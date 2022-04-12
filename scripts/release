@@ -49,11 +49,13 @@ if [[ "$current_branch" != "dev" ]]; then
     exit 1
 fi
 
+echo "Ensuring latest changes"
+git pull --rebase origin dev
+
 echo "Updating version: ${old_version} -> ${new_version}"
 echo -n "$new_version" > "$version_file"
 
 echo "Creating PR"
-git pull --rebase origin dev
 git add "$version_file"
 # TODO: Add details about merged PRs.
 git ci -m "Release version $new_version"
