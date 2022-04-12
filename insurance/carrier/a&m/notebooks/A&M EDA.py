@@ -16,6 +16,10 @@ warnings.filterwarnings("ignore")
 
 pd.set_option('display.max_columns', None)
 
+recreate_ts = False
+recreate_mapping = True
+recreate_master = False
+
 # COMMAND ----------
 
 #load in data
@@ -25,29 +29,7 @@ sqlContext
 
 # COMMAND ----------
 
-#load in raw ts data
-spark_ts = sqlContext.sql(
-    '''
-    select *
-    from tp_carrier_bronze.amcstl_2021_20220110
-    '''
-)
-ts = spark_ts.toPandas()
-
-# COMMAND ----------
-
-ts.info(memory_usage='deep')
-
-# COMMAND ----------
-
-#load in fleed mapping
-spark_mapping = sqlContext.sql(
-    '''
-    select *
-    from tp_carrier_bronze.amcstl_fleet_to_asset_data_20220110
-    '''
-)
-mapping = spark_mapping.toPandas()
+# MAGIC %md # Funtions for time series
 
 # COMMAND ----------
 
@@ -86,36 +68,66 @@ def split_alarms(df):
 
 # COMMAND ----------
 
-###SPLIT OUT ALARMS###
-
-#subset on non-null alarm rows
-ts_nonnull = ts[ts.AlarmCodes.notnull()]
-ts_nonnull_split = split_alarms(ts_nonnull)
-
-#filter down to just alarm cols
-cols = ['ReadID','AlarmNumber0','AlarmCode0','AlarmActive0','AlarmChangedTime0',
-        'AlarmNumber1','AlarmCode1','AlarmActive1','AlarmChangedTime1',
-        'AlarmNumber2','AlarmCode2','AlarmActive2','AlarmChangedTime2',
-        'AlarmNumber3','AlarmCode3','AlarmActive3','AlarmChangedTime3',
-        'AlarmNumber4','AlarmCode4','AlarmActive4','AlarmChangedTime4',
-        'AlarmNumber5','AlarmCode5','AlarmActive5','AlarmChangedTime5',
-        'AlarmNumber6','AlarmCode6','AlarmActive6','AlarmChangedTime6',
-        'AlarmNumber7','AlarmCode7','AlarmActive7','AlarmChangedTime7']
-merge_alarms = ts_nonnull_split[cols]
-
-#then merge back onto entire ts to get expanded alarm cols
-ts = pd.merge(ts,merge_alarms,left_on='ReadID',right_on='ReadID',how='left')
-
-ts['EventDateTimeUTC'] = pd.to_datetime(ts['EventDateTimeUTC'],yearfirst=True)
-ts = ts.replace({'np.nan':np.nan})
+# MAGIC %md # Load time series & Mapping
 
 # COMMAND ----------
 
-# ts.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts.p')
+if recreate_ts : 
+    #load in raw ts data
+    spark_ts = sqlContext.sql(
+        '''
+        select *
+        from tp_carrier_bronze.amcstl_2021_20220110
+        '''
+    )
+    ts = spark_ts.toPandas()
+
+    ###SPLIT OUT ALARMS###
+
+    #subset on non-null alarm rows
+    ts_nonnull = ts[ts.AlarmCodes.notnull()]
+    ts_nonnull_split = split_alarms(ts_nonnull)
+
+    #filter down to just alarm cols
+    cols = ['ReadID','AlarmNumber0','AlarmCode0','AlarmActive0','AlarmChangedTime0',
+            'AlarmNumber1','AlarmCode1','AlarmActive1','AlarmChangedTime1',
+            'AlarmNumber2','AlarmCode2','AlarmActive2','AlarmChangedTime2',
+            'AlarmNumber3','AlarmCode3','AlarmActive3','AlarmChangedTime3',
+            'AlarmNumber4','AlarmCode4','AlarmActive4','AlarmChangedTime4',
+            'AlarmNumber5','AlarmCode5','AlarmActive5','AlarmChangedTime5',
+            'AlarmNumber6','AlarmCode6','AlarmActive6','AlarmChangedTime6',
+            'AlarmNumber7','AlarmCode7','AlarmActive7','AlarmChangedTime7']
+    merge_alarms = ts_nonnull_split[cols]
+
+    #then merge back onto entire ts to get expanded alarm cols
+    ts = pd.merge(ts,merge_alarms,left_on='ReadID',right_on='ReadID',how='left')
+
+    ts['EventDateTimeUTC'] = pd.to_datetime(ts['EventDateTimeUTC'],yearfirst=True)
+    ts = ts.replace({'np.nan':np.nan})    
+    
+    #save
+    ts.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts.p')
+
+else : 
+    ts = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts.p')
+
+ts_rows, ts_cols = ts.shape    
+print(f"Time series data loaded with {ts_rows} rows and {ts_cols} columns")
 
 # COMMAND ----------
 
-ts = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts.p')
+#load in fleed mapping
+spark_mapping = sqlContext.sql(
+    '''
+    select *
+    from tp_carrier_bronze.amcstl_fleet_to_asset_data_20220110
+    '''
+)
+mapping = spark_mapping.toPandas()
+
+# COMMAND ----------
+
+# MAGIC %md # Split assets DF
 
 # COMMAND ----------
 
