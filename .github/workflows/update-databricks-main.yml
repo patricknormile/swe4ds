@@ -1,0 +1,17 @@
+name: update-databricks-dev
+on:
+  push:
+    branches:
+      - main
+jobs:
+  pull-main-on-databricks:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Pull Latest Main Branch
+      uses: fjogeleit/http-request-action@v1
+      with:
+        method: 'PATCH'
+        url: 'https://dbc-52ae8aa6-0ea9.cloud.databricks.com/api/2.0/repos/816005721207468'
+        data: '{"branch":"main"}'
+        username: token
+        password: ${{ secrets.DATABRICKS_TOKEN }}

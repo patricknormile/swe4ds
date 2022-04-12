@@ -7,7 +7,7 @@ jobs:
   pull-dev-on-databricks:
     runs-on: ubuntu-latest
     steps:
-    - name: Deploy Stage
+    - name: Pull Latest Dev Branch
       uses: fjogeleit/http-request-action@v1
       with:
         method: 'PATCH'
