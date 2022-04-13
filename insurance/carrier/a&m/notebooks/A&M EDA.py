@@ -1,12 +1,16 @@
 # Databricks notebook source
+# MAGIC %pip install geopandas
+
+# COMMAND ----------
+
 #note: if running with the entire ts, run on single-node-large cluster. else, can run on smaller cluster
 
 import pandas as pd
 import numpy as np 
 import os
 from collections import defaultdict
-# import geopandas as gpd
-# from shapely.geometry import Point
+import geopandas as gpd
+from shapely.geometry import Point
 from pyspark.sql import SQLContext
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -16,9 +20,11 @@ warnings.filterwarnings("ignore")
 
 pd.set_option('display.max_columns', None)
 
+#controls for re-creating vs loading previously computed dataframes
 recreate_ts = False
 recreate_mapping = True
 recreate_master = False
+recreate_agged = False
 
 # COMMAND ----------
 
@@ -29,7 +35,9 @@ sqlContext
 
 # COMMAND ----------
 
-# MAGIC %md # Funtions for time series
+# MAGIC %md # Funtion for time series
+# MAGIC 
+# MAGIC Split alarm column into various alarms
 
 # COMMAND ----------
 
@@ -116,14 +124,21 @@ print(f"Time series data loaded with {ts_rows} rows and {ts_cols} columns")
 
 # COMMAND ----------
 
-#load in fleed mapping
-spark_mapping = sqlContext.sql(
-    '''
-    select *
-    from tp_carrier_bronze.amcstl_fleet_to_asset_data_20220110
-    '''
-)
-mapping = spark_mapping.toPandas()
+if recreate_mapping :
+    #load in fleed mapping
+    spark_mapping = sqlContext.sql(
+        '''
+        select *
+        from tp_carrier_bronze.amcstl_fleet_to_asset_data_20220110
+        '''
+    )
+    mapping = spark_mapping.toPandas()
+    #save
+    
+else : 
+    #load
+    pass
+
 
 # COMMAND ----------
 
@@ -225,47 +240,39 @@ def split_whole_df(df,max_gap,min_shipment_length):
 
 # COMMAND ----------
 
-#first, clean the ts and add distance data (warning, this takes many hours)
-master = pd.DataFrame()
-for n,asset_name in enumerate(ts.AssetName.unique()):
-    if n%20==0:
-        print(n)
-    #get ts for one asset
-    sub = ts[ts.AssetName == asset_name]
-    #remove weird case where reefer resets
-    sub = sub[(sub.Latitude != 0)]
-    sub = sub.sort_values('EventDateTimeUTC').reset_index(drop=True)
-    #get point to point distances
-    gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(sub.Longitude, sub.Latitude),
-                           crs="EPSG:4326").to_crs("EPSG:2163")
-    sub['distance_from_previous'] = gdf.distance(gdf.shift(1))
+if recreate_master : 
+    #first, clean the ts and add distance data (warning, this takes many hours)
+    master = pd.DataFrame()
+    for n,asset_name in enumerate(ts.AssetName.unique()):
+        if n%20==0:
+            print(n)
+        #get ts for one asset
+        sub = ts[ts.AssetName == asset_name]
+        #remove weird case where reefer resets
+        sub = sub[(sub.Latitude != 0)]
+        sub = sub.sort_values('EventDateTimeUTC').reset_index(drop=True)
+        #get point to point distances
+        gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(sub.Longitude, sub.Latitude),
+                               crs="EPSG:4326").to_crs("EPSG:2163")
+        sub['distance_from_previous'] = gdf.distance(gdf.shift(1))
+
+        master = pd.concat([master,sub])
+        
+    #save it
+    master.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts_distance.p')
     
-    master = pd.concat([master,sub])
-
-# COMMAND ----------
-
-#save it
-# master.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts_distance.p')
-
-# COMMAND ----------
-
-#read it back in
-master = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts_distance.p')
-
-# COMMAND ----------
-
-#now split all the time series (again, takes about 3 hours)
-master_split = split_whole_df(master,max_gap = '0 days 12:05:00', min_shipment_length = '0 days 2:05:00')
-
-# COMMAND ----------
-
-#save it
-# master_split.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_sh_st_split.p')
-
-# COMMAND ----------
-
-#read it back in
-master_split = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_sh_st_split.p')
+    #now split all the time series (again, takes about 3 hours)
+    master_split = split_whole_df(master,max_gap = '0 days 12:05:00', min_shipment_length = '0 days 2:05:00')
+    
+    #save it
+    master_split.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_sh_st_split.p')
+    
+else : 
+    #master = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts_distance.p')
+    master_split = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_sh_st_split.p')
+    
+ms_rows, ms_cols = master_split.shape
+print(f"Master split data frame loaded with {ms_rows} rows and {ms_cols} columns")
 
 # COMMAND ----------
 
@@ -288,163 +295,154 @@ storage_ts = master_split[master_split.seg_type == 'st']
 
 # COMMAND ----------
 
-#aggregate into individual shipments/storage sessions with summary info
-ship_agged = shipment_ts.groupby('seg_id',as_index=False).agg({
-    'EventDateTimeUTC':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'TRUModelNumber':lambda x:x.values[0],
-    'AssetName':lambda x:x.values[0],
-    'ControlMode':lambda x:x.values[0],
-    'SwitchOnHours':'mean',
-    'EngineRunHours':'mean',
-    'StandbyHours':'mean',
-    'SetpointTemp1':lambda x:x.values[0],
-    'AmbientTemp':['mean','min','max'],
-    'ReturnAirTemp1':['mean','min','max'],
-    'SupplyAirTemp1':['mean','min','max'],
-    'FuelLevel':['mean','min','max'],
-    'Latitude':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'Longitude':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'AlarmCode0':'max','AlarmCode1':'max','AlarmCode2':'max','AlarmCode3':'max',
-    'AlarmCode4':'max','AlarmCode5':'max','AlarmCode6':'max','AlarmCode7':'max'
-})
-
-stor_agged = storage_ts.groupby('seg_id',as_index=False).agg({
-    'EventDateTimeUTC':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'TRUModelNumber':lambda x:x.values[0],
-    'AssetName':lambda x:x.values[0],
-    'ControlMode':lambda x:x.values[0],
-    'SwitchOnHours':'mean',
-    'EngineRunHours':'mean',
-    'StandbyHours':'mean',
-    'SetpointTemp1':lambda x:x.values[0],
-    'AmbientTemp':['mean','min','max'],
-    'ReturnAirTemp1':['mean','min','max'],
-    'SupplyAirTemp1':['mean','min','max'],
-    'FuelLevel':['mean','min','max'],
-    'Latitude':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'Longitude':[lambda x:x.values[0],lambda x:x.values[-1]],
-    'AlarmCode0':'max','AlarmCode1':'max','AlarmCode2':'max','AlarmCode3':'max',
-    'AlarmCode4':'max','AlarmCode5':'max','AlarmCode6':'max','AlarmCode7':'max'
-})
+master_split.head()
 
 # COMMAND ----------
 
-#rename our cols
-ship_agged = ship_agged.droplevel(axis=1, level=0)
-ship_agged.columns = ['ship_id','start','stop','TRUModelNumber','AssetName','ControlMode',
-                      'SwitchOnHours','EngineRunHours','StandbyHours',
-                      'SetpointTemp1','AmbientTemp_mean','AmbientTemp_min','AmbientTemp_max',
-                      'ReturnAirTemp1_mean','ReturnAirTemp1_min','ReturnAirTemp1_max','SupplyAirTemp1_mean','SupplyAirTemp1_min','SupplyAirTemp1_max',
-                      'FuelLevel_mean','FuelLevel_min','FuelLevel_max',
-                      'Latitude_start','Latitude_stop','Longitude_start','Longitude_stop',
-                      'AlarmCode0','AlarmCode1','AlarmCode2','AlarmCode3','AlarmCode4','AlarmCode5','AlarmCode6','AlarmCode7']
-
-stor_agged = stor_agged.droplevel(axis=1, level=0)
-stor_agged.columns = ['ship_id','start','stop','TRUModelNumber','AssetName','ControlMode',
-                      'SwitchOnHours','EngineRunHours','StandbyHours',
-                      'SetpointTemp1','AmbientTemp_mean','AmbientTemp_min','AmbientTemp_max',
-                      'ReturnAirTemp1_mean','ReturnAirTemp1_min','ReturnAirTemp1_max','SupplyAirTemp1_mean','SupplyAirTemp1_min','SupplyAirTemp1_max',
-                      'FuelLevel_mean','FuelLevel_min','FuelLevel_max',
-                      'Latitude_start','Latitude_stop','Longitude_start','Longitude_stop',
-                      'AlarmCode0','AlarmCode1','AlarmCode2','AlarmCode3','AlarmCode4','AlarmCode5','AlarmCode6','AlarmCode7']
+# MAGIC %md # Aggregated data frame
 
 # COMMAND ----------
 
-#create flags for temp alarms
-ship_agged['temp_alarm_flag'] = np.where((ship_agged.AlarmCode0.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode1.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode2.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode3.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode4.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode5.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode6.isin([53,62,63])) | 
-                                         (ship_agged.AlarmCode7.isin([53,62,63])),1,0)
-stor_agged['temp_alarm_flag'] = np.where((stor_agged.AlarmCode0.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode1.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode2.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode3.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode4.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode5.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode6.isin([53,62,63])) | 
-                                         (stor_agged.AlarmCode7.isin([53,62,63])),1,0)
-
-mech_fail_alarms = [
-    4,6,7,11,12,13,14,15,16,17,18,20,
-    30,31,32,35,39,41,51,56,71,72,
-    74,75,76,77,96,100,101,102,204,255,
-    2003,2004,2005,2006,3000,3002,5005,
-    5006,5008,5009,5010,5024,5025,5026,
-    5027,5028,5030,5031,5032,5033,5034,
-    6000,6002,21100,22100,22103,22400,
-    22403,22500,22503,22800,22803,23100,
-    23101,23800,23803,24100,24103,24200,
-    24203,24300,24303,24400,24403,25100,
-    25200,25300,25400,25500,25503,25600,
-    25603,25800,25803,26100,26105,26106,
-    26109,26110,26217,26218,26300,26500,
-    27100,29000,29001,29002,29006
-]
-
-#create flag for mechanical failure alarms
-ship_agged['mech_fail_flag'] = np.where((ship_agged.AlarmCode0.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode1.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode2.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode3.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode4.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode5.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode6.isin(mech_fail_alarms)) | 
-                                         (ship_agged.AlarmCode7.isin(mech_fail_alarms)),1,0)
-stor_agged['mech_fail_flag'] = np.where((stor_agged.AlarmCode0.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode1.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode2.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode3.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode4.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode5.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode6.isin(mech_fail_alarms)) | 
-                                         (stor_agged.AlarmCode7.isin(mech_fail_alarms)),1,0)
-
-# COMMAND ----------
-
-#create flags for temp alarms caused by mechanical failure and those not
-ship_agged['mech_temp_alarm_flag'] = np.where((ship_agged.mech_fail_flag == 1) & (ship_agged.temp_alarm_flag == 1),1,0)
-stor_agged['mech_temp_alarm_flag'] = np.where((stor_agged.mech_fail_flag == 1) & (stor_agged.temp_alarm_flag == 1),1,0)
-
-ship_agged['non_mech_temp_alarm_flag'] = np.where((ship_agged.mech_fail_flag == 0) & (ship_agged.temp_alarm_flag == 1),1,0)
-stor_agged['non_mech_temp_alarm_flag'] = np.where((stor_agged.mech_fail_flag == 0) & (stor_agged.temp_alarm_flag == 1),1,0)
-
-# COMMAND ----------
-
-#create shipment length measures
-ship_agged['length'] = pd.to_datetime(ship_agged.stop,yearfirst=True)-pd.to_datetime(ship_agged.start,yearfirst=True)
-stor_agged['length'] = pd.to_datetime(stor_agged.stop,yearfirst=True)-pd.to_datetime(stor_agged.start,yearfirst=True)
-
-# COMMAND ----------
-
-#remove outliers/clearly non-sensically timed shipments
-ship_agged = ship_agged[(ship_agged.length < '14 days 0:0:0')]
-stor_agged = stor_agged[(stor_agged.length >= '0 days 2:0:0') & (stor_agged.length < '28 days 0:0:0')]
-
-# COMMAND ----------
-
-#read in model data and add to agged dfs
 model_df = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/model_info.p')
+if recreate_agged : 
+    #aggregate into individual shipments/storage sessions with summary info
+    ship_agged = shipment_ts.groupby('seg_id',as_index=False).agg({
+        'EventDateTimeUTC':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'TRUModelNumber':lambda x:x.values[0],
+        'AssetName':lambda x:x.values[0],
+        'ControlMode':lambda x:x.values[0],
+        'SwitchOnHours':'mean',
+        'EngineRunHours':'mean',
+        'StandbyHours':'mean',
+        'SetpointTemp1':lambda x:x.values[0],
+        'AmbientTemp':['mean','min','max'],
+        'ReturnAirTemp1':['mean','min','max'],
+        'SupplyAirTemp1':['mean','min','max'],
+        'FuelLevel':['mean','min','max'],
+        'Latitude':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'Longitude':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'AlarmCode0':'max','AlarmCode1':'max','AlarmCode2':'max','AlarmCode3':'max',
+        'AlarmCode4':'max','AlarmCode5':'max','AlarmCode6':'max','AlarmCode7':'max'
+    })
 
-ship_agged = pd.merge(ship_agged,model_df.reset_index(),left_on='TRUModelNumber',right_on='index')
-stor_agged = pd.merge(stor_agged,model_df.reset_index(),left_on='TRUModelNumber',right_on='index')
+    stor_agged = storage_ts.groupby('seg_id',as_index=False).agg({
+        'EventDateTimeUTC':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'TRUModelNumber':lambda x:x.values[0],
+        'AssetName':lambda x:x.values[0],
+        'ControlMode':lambda x:x.values[0],
+        'SwitchOnHours':'mean',
+        'EngineRunHours':'mean',
+        'StandbyHours':'mean',
+        'SetpointTemp1':lambda x:x.values[0],
+        'AmbientTemp':['mean','min','max'],
+        'ReturnAirTemp1':['mean','min','max'],
+        'SupplyAirTemp1':['mean','min','max'],
+        'FuelLevel':['mean','min','max'],
+        'Latitude':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'Longitude':[lambda x:x.values[0],lambda x:x.values[-1]],
+        'AlarmCode0':'max','AlarmCode1':'max','AlarmCode2':'max','AlarmCode3':'max',
+        'AlarmCode4':'max','AlarmCode5':'max','AlarmCode6':'max','AlarmCode7':'max'
+    })
+    #rename our cols
+    ship_agged = ship_agged.droplevel(axis=1, level=0)
+    ship_agged.columns = ['ship_id','start','stop','TRUModelNumber','AssetName','ControlMode',
+                          'SwitchOnHours','EngineRunHours','StandbyHours',
+                          'SetpointTemp1','AmbientTemp_mean','AmbientTemp_min','AmbientTemp_max',
+                          'ReturnAirTemp1_mean','ReturnAirTemp1_min','ReturnAirTemp1_max','SupplyAirTemp1_mean','SupplyAirTemp1_min','SupplyAirTemp1_max',
+                          'FuelLevel_mean','FuelLevel_min','FuelLevel_max',
+                          'Latitude_start','Latitude_stop','Longitude_start','Longitude_stop',
+                          'AlarmCode0','AlarmCode1','AlarmCode2','AlarmCode3','AlarmCode4','AlarmCode5','AlarmCode6','AlarmCode7']
 
+    stor_agged = stor_agged.droplevel(axis=1, level=0)
+    stor_agged.columns = ['ship_id','start','stop','TRUModelNumber','AssetName','ControlMode',
+                          'SwitchOnHours','EngineRunHours','StandbyHours',
+                          'SetpointTemp1','AmbientTemp_mean','AmbientTemp_min','AmbientTemp_max',
+                          'ReturnAirTemp1_mean','ReturnAirTemp1_min','ReturnAirTemp1_max','SupplyAirTemp1_mean','SupplyAirTemp1_min','SupplyAirTemp1_max',
+                          'FuelLevel_mean','FuelLevel_min','FuelLevel_max',
+                          'Latitude_start','Latitude_stop','Longitude_start','Longitude_stop',
+                          'AlarmCode0','AlarmCode1','AlarmCode2','AlarmCode3','AlarmCode4','AlarmCode5','AlarmCode6','AlarmCode7']
+    #create flags for temp alarms
+    ship_agged['temp_alarm_flag'] = np.where((ship_agged.AlarmCode0.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode1.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode2.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode3.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode4.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode5.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode6.isin([53,62,63])) | 
+                                             (ship_agged.AlarmCode7.isin([53,62,63])),1,0)
+    stor_agged['temp_alarm_flag'] = np.where((stor_agged.AlarmCode0.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode1.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode2.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode3.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode4.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode5.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode6.isin([53,62,63])) | 
+                                             (stor_agged.AlarmCode7.isin([53,62,63])),1,0)
 
-# COMMAND ----------
+    mech_fail_alarms = [
+        4,6,7,11,12,13,14,15,16,17,18,20,
+        30,31,32,35,39,41,51,56,71,72,
+        74,75,76,77,96,100,101,102,204,255,
+        2003,2004,2005,2006,3000,3002,5005,
+        5006,5008,5009,5010,5024,5025,5026,
+        5027,5028,5030,5031,5032,5033,5034,
+        6000,6002,21100,22100,22103,22400,
+        22403,22500,22503,22800,22803,23100,
+        23101,23800,23803,24100,24103,24200,
+        24203,24300,24303,24400,24403,25100,
+        25200,25300,25400,25500,25503,25600,
+        25603,25800,25803,26100,26105,26106,
+        26109,26110,26217,26218,26300,26500,
+        27100,29000,29001,29002,29006
+    ]
 
-#save it
-# ship_agged.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_ship_agged.p')
-# stor_agged.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_stor_agged.p')
+    #create flag for mechanical failure alarms
+    ship_agged['mech_fail_flag'] = np.where((ship_agged.AlarmCode0.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode1.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode2.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode3.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode4.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode5.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode6.isin(mech_fail_alarms)) | 
+                                             (ship_agged.AlarmCode7.isin(mech_fail_alarms)),1,0)
+    stor_agged['mech_fail_flag'] = np.where((stor_agged.AlarmCode0.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode1.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode2.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode3.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode4.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode5.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode6.isin(mech_fail_alarms)) | 
+                                             (stor_agged.AlarmCode7.isin(mech_fail_alarms)),1,0)    
+    
+    #create flags for temp alarms caused by mechanical failure and those not
+    ship_agged['mech_temp_alarm_flag'] = np.where((ship_agged.mech_fail_flag == 1) & (ship_agged.temp_alarm_flag == 1),1,0)
+    stor_agged['mech_temp_alarm_flag'] = np.where((stor_agged.mech_fail_flag == 1) & (stor_agged.temp_alarm_flag == 1),1,0)
 
+    ship_agged['non_mech_temp_alarm_flag'] = np.where((ship_agged.mech_fail_flag == 0) & (ship_agged.temp_alarm_flag == 1),1,0)
+    stor_agged['non_mech_temp_alarm_flag'] = np.where((stor_agged.mech_fail_flag == 0) & (stor_agged.temp_alarm_flag == 1),1,0)    
+    
+    #create shipment length measures
+    ship_agged['length'] = pd.to_datetime(ship_agged.stop,yearfirst=True)-pd.to_datetime(ship_agged.start,yearfirst=True)
+    stor_agged['length'] = pd.to_datetime(stor_agged.stop,yearfirst=True)-pd.to_datetime(stor_agged.start,yearfirst=True)
+    
+    #remove outliers/clearly non-sensically timed shipments
+    ship_agged = ship_agged[(ship_agged.length < '14 days 0:0:0')]
+    stor_agged = stor_agged[(stor_agged.length >= '0 days 2:0:0') & (stor_agged.length < '28 days 0:0:0')]
+    
+    #read in model data and add to agged dfs
 
-# COMMAND ----------
+    ship_agged = pd.merge(ship_agged,model_df.reset_index(),left_on='TRUModelNumber',right_on='index')
+    stor_agged = pd.merge(stor_agged,model_df.reset_index(),left_on='TRUModelNumber',right_on='index')
+    
+    #save it
+    ship_agged.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_ship_agged.p')
+    stor_agged.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_stor_agged.p')
 
-#read it back in
-ship_agged = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_ship_agged.p')
-stor_agged = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_stor_agged.p')
+    
+else : 
+    #read it back in
+    ship_agged = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_ship_agged.p')
+    stor_agged = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_stor_agged.p')    
 
 # COMMAND ----------
 
@@ -496,6 +494,12 @@ fresh_stor_agged.non_mech_temp_alarm_flag.mean()
 # COMMAND ----------
 
 from scipy.stats import kruskal,ttest_ind,mannwhitneyu,pearsonr,pointbiserialr,chi2_contingency,chisquare
+
+# COMMAND ----------
+
+# MAGIC %md # Ambient Temperature & failure rate
+# MAGIC 
+# MAGIC ## Continuous
 
 # COMMAND ----------
 
@@ -553,6 +557,12 @@ corr,p = pointbiserialr(fresh_stor_agged[fresh_stor_agged.AmbientTemp_max.notnul
 print('fresh storage non mech failure')
 print('corr:',corr)
 print('p:',p)
+
+# COMMAND ----------
+
+# MAGIC %md # Ambient Temperature & failure rate
+# MAGIC 
+# MAGIC ## Binned
 
 # COMMAND ----------
 
@@ -686,6 +696,10 @@ plt.xlabel('Proportion of Shipments with Alarm')
 
 # COMMAND ----------
 
+# MAGIC %md # Failure Rate by Model
+
+# COMMAND ----------
+
 #BY MODEL
 top_models = ['X4 7500','X4 7300','X4 7300 ADE','Vector 8500','Vector 8500, 8600MT']
 print('froz_ship_agged')
@@ -770,6 +784,10 @@ plt.title('Mechanical Failure Rate by Model')
 
 # COMMAND ----------
 
+# MAGIC %md # Shipment Length
+
+# COMMAND ----------
+
 ###SHIPMENT LENGTH ANALYSIS
 corr, p = pointbiserialr(froz_ship_agged.length.dt.total_seconds(),froz_ship_agged.mech_temp_alarm_flag)
 print('overall corr:',corr)
@@ -816,6 +834,10 @@ print('overall p:',p)
 corr, p = pointbiserialr(fresh_stor_agged.length.dt.total_seconds(),fresh_stor_agged.non_mech_temp_alarm_flag)
 print('overall corr:',corr)
 print('overall p:',p)
+
+# COMMAND ----------
+
+# MAGIC %md # Mechancial age
 
 # COMMAND ----------
 
@@ -884,6 +906,10 @@ for col in ['EngineRunHours','SwitchOnHours']:
 
 # COMMAND ----------
 
+# MAGIC %md # Company Leasee
+
+# COMMAND ----------
+
 ###BY COMPANY LEASEE
 trimmed_mapping = mapping[(mapping.FleetName != 'A M Cold Storage and Trailer Leasing') &
                           (mapping.FleetName != 'NATT - All Assets - 10/11') &
@@ -907,7 +933,7 @@ trimmed_mapping = trimmed_mapping.drop_duplicates('AssetName',keep='first')
 # COMMAND ----------
 
 #still looking at very small sample size
-trimmed_mapping.FleetName.value_counts()
+trimmed_mapping.FleetName.value_counts(dropna=False)
 
 # COMMAND ----------
 
@@ -969,9 +995,13 @@ sns.barplot(data=agged,y='non_mech_temp_alarm_flag',x='FleetName')
 
 # COMMAND ----------
 
+# MAGIC %md # Mechanical Age Plots & Data for Deck
+
+# COMMAND ----------
+
 #plotting some more mechanical age charts for the deck
 
-def plot_age_bins_mech(df,model):
+def plot_age_bins_mech(df,model='q'):
     col = 'SwitchOnHours'
     conditions = [
         df[col] < 1000,
@@ -1054,8 +1084,4 @@ sns.barplot(data=aaa_agg.reindex([5,1,2,3,4,0]),x='age_bin',y='mech_temp_alarm_f
 plt.xlabel('Operational Hours (Thousands)')
 plt.ylabel('Proportion of Shipments with Mechanical Failure Alarm')
 plt.title('Mechanical Failure by Mechanical Age')
-
-
-# COMMAND ----------
-
 
