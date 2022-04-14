@@ -193,6 +193,14 @@ for c in interested_fields :
 # MAGIC %md # Split assets DF
 # MAGIC 
 # MAGIC make sure it is sorted by time
+# MAGIC 
+# MAGIC My understanding - 
+# MAGIC 
+# MAGIC change index when time lag greater than max_gap, temperature setting is changed, control mode is changed, event type is changed
+# MAGIC 
+# MAGIC set to shipment if it moves more than 500 units? 
+# MAGIC 
+# MAGIC Need to see some examples
 
 # COMMAND ----------
 
@@ -287,6 +295,75 @@ def split_whole_df(df,max_gap,min_shipment_length):
                                       , min_shipment_length = min_shipment_length)
         master = pd.concat([master,shipment_asset_df])
     return master
+
+# COMMAND ----------
+
+asset_example = '195307S'
+ts[ts.AssetName==asset_example].shape
+
+# COMMAND ----------
+
+df = ts[ts.AssetName==asset_example]
+df = df[df.Latitude!=0]
+df = df.sort_values('EventDateTimeUTC').reset_index(drop=True)
+gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(df.Longitude, df.Latitude),
+                               crs="EPSG:4326").to_crs("EPSG:2163")
+df['distance_from_previous'] = gdf.distance(gdf.shift(1))
+
+# COMMAND ----------
+
+df['distance_from_previous'].hist(bins=3000,)
+plt.xlim((0,200))
+
+# COMMAND ----------
+
+splt = split_asset_df(asset_example, df, max_gap = '0 days 12:05:00', min_shipment_length = '0 days 2:05:00')
+splt
+
+# COMMAND ----------
+
+splt.seg_id.value_counts().hist()
+
+# COMMAND ----------
+
+# MAGIC %md 
+# MAGIC shipments lasting 3 days, do they stop/start? does that make sense?
+# MAGIC 
+# MAGIC Storage periods less than an hour - exclude those? 
+
+# COMMAND ----------
+
+gf = ['seg_type','seg_id']
+sf = ['EventDateTimeUTC']
+all_segs = splt[gf + sf].groupby(gf).agg(['min','max']).reset_index()
+all_segs.columns = gf + ['start_datetime','end_datetime']
+
+all_segs['elapsed_time'] = all_segs['end_datetime']-all_segs['start_datetime']
+all_segs
+
+# COMMAND ----------
+
+all_segs[all_segs['seg_type']=='st']
+
+# COMMAND ----------
+
+# MAGIC %md # Check saved file to see if true
+
+# COMMAND ----------
+
+master_split = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_sh_st_split.p')
+
+# COMMAND ----------
+
+master_split[master_split['seg_id']=='195307S_st20']
+
+# COMMAND ----------
+
+master_split[master_split['seg_id']=='195307S_st3']
+
+# COMMAND ----------
+
+# MAGIC %md # Keep reviewing types of failures
 
 # COMMAND ----------
 
