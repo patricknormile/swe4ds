@@ -1,0 +1,39 @@
+name: build-docs
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'docs-site/**'
+      - '.github/workflows/build-docs.yml'
+
+jobs:
+  build-docs:
+    name: "Build & Deploy Documentation Site"
+    runs-on: ubuntu-latest
+    permissions:
+     id-token: write
+     contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+        with:
+          lfs: 'true'
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: arn:aws:iam::921379171117:role/github-actions
+          aws-region: us-east-1
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: '0.97.2'
+      - name: Build and Release Docs Site
+        run: |
+          cd docs-site
+          ./init
+          hugo
+          aws s3 sync public s3://docs.data.parsyl.com
+          aws cloudfront create-invalidation --distribution-id E5P5QG8MGEPA8 --paths "/*"
+
