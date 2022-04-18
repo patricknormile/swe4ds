@@ -29,6 +29,7 @@ jobs:
       - name: Build and Release Docs Site
         run: |
           cd docs-site
+          ./init
           hugo
           aws s3 sync docs-site/public s3://docs.data.parsyl.com
           aws cloudfront create-invalidation --distribution-id E5P5QG8MGEPA8 --paths "/*"
