@@ -1,0 +1,31 @@
+baseURL = 'https://docs.data.parsyl.com/'
+languageCode = 'en-us'
+title = 'Data Team Docs'
+theme = 'hugo-geekdoc'
+
+# Required to get well formatted code blocks
+pygmentsUseClasses = true
+pygmentsCodeFences = true
+disablePathToLower = true
+enableGitInfo = true
+
+custom_css = ["static/custom.css"]
+
+
+[markup]
+  [markup.goldmark.renderer]
+    # Needed for mermaid shortcode
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 1
+    endLevel = 9
+
+[taxonomies]
+  tag = "tags"
+
+[params]
+  geekdocToC = 3
+  geekdocLogo = "logo.svg"
+
+  geekdocRepo = "https://github.com/paarsyl/data-team"
+  geekdocEditPath = "edit/dev/docs-site"

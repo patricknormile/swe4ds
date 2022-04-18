@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+themes_dir="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )/themes/" &> /dev/null && pwd )"
+theme_dir="${themes_dir}/hugo-geekdoc"
+
+if [[ ! -d "$theme_dir" ]] ; then 
+    echo "Extracting theme to ${theme_dir}"
+    mkdir "$theme_dir"
+    tar -xzf "${themes_dir}/hugo-geekdoc.tar.gz" -C "$theme_dir" --strip-components=1
+else
+    echo "Theme found: $theme_dir"
+fi

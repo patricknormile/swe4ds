@@ -1,0 +1,32 @@
+name: build-docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs-site/**'
+
+jobs:
+  build-docs:
+    name: "Build & Deploy Documentation Site"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v2
+        with:
+          hugo-version: '0.97.2'
+      - name: Build
+        run: hugo
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: arn:aws:iam::921379171117:role/github-actions
+          aws-region: us-east-1
+      - name: Upload Docs Site
+        run: aws s3 sync docs-site/public s3://docs.data.parsyl.com
+      - name: Invalidate CloudFront Distribution
+        run: aws cloudfront create-invalidation --distribution-id E5P5QG8MGEPA8 --paths "/*"
+
