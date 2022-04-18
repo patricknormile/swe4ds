@@ -1,7 +1,18 @@
-pathadd() {
+function pathadd() {
     if [ -d "$1" ] && [[ ":$PATH:" != *":$1:"* ]]; then
         PATH="${PATH:+"$PATH:"}$1"
     fi
 }
 
-export -f pathadd
+# check_cmd_success runs any command that is passed in, redirecting all output to /dev/null.
+# This is useful when we need to check the result of a command, but we do not care about its
+# output.
+function check_cmd_success() {
+    "$@" &>/dev/null
+}
+
+script_directory() {
+    echo "$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+}
+
+export -f pathadd check_cmd_success script_directory

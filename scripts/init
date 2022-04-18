@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+##
+## Initialize repository on a new machine.
+##
+## This script is designed to automate the process of setting up a new
+## developer machine to work in this repository.
+##
+
+set -e
+
+exit_with_error() {
+    msg="$1"
+    echo ""
+    echo "ERROR: $msg"
+    exit 1
+}
+
+printf "Checking for direnv... "
+if [[ -z "${DT_ENVRC_ACTIVE}" ]] ; then
+    exit_with_error "Direnv is not installed or is blocked. See https://direnv.net/"
+fi
+echo "OK"
+
+
+source "${DT_SCRIPTS_DIR}/include"
+
+function ensure_cmd_exists() {
+    printf "Checking for command: $1...\t"
+    if command -v "$1" &>/dev/null ; then
+        printf "OK\n"
+    else
+        echo "Not Found"
+        exit_with_error "Command not found: $1"
+    fi
+}
+
+ensure_cmd_exists jq
+ensure_cmd_exists git
+
+printf "Checking for Git LFS... "
+if ! check_cmd_success git lfs ; then
+    exit_with_error "Git LFS not installed. See https://git-lfs.github.com/"
+fi
+echo "OK"
+
+echo "Looking for additional init scripts"
+for f in "$(find $DT_ROOT_DIR -type f -name init -not \( -path "${DT_SCRIPTS_DIR}/*" -prune \))" ; do
+    echo "  Runnning Script: $f"
+    name="$(basename $(dirname "$f"))"
+    esc=$(printf '\033')
+    set +e
+    "$f" > >(sed "s/^/    ${esc}[0;32m${name}${esc}[0m /") 2> >(sed "s/^/    ${esc}[0;31m${name}${esc}[0m /" >&2)
+    if [[ $? -ne 0 ]] ; then
+        exit_with_error "Error running init script for $name"
+    fi
+    set -e
+done
+
+echo "Initialization complete"

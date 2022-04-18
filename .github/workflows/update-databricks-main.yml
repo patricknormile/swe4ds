@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs-site/**'
 jobs:
   pull-main-on-databricks:
     runs-on: ubuntu-latest

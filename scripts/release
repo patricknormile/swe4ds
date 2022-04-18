@@ -19,7 +19,7 @@ if [[ -z "$1" ]]; then
 fi
 
 op="$1"
-version_file="${ROOT_DIR}/VERSION"
+version_file="${DT_ROOT_DIR}/VERSION"
 old_version="$(cat "$version_file")"
 
 IFS='.' read -r -a version_parts <<< "$old_version"
