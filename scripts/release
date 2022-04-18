@@ -60,4 +60,4 @@ git add "$version_file"
 # TODO: Add details about merged PRs.
 git ci -m "Release version $new_version"
 git push origin dev
-open 'https://github.com/parsyl/data-team/compare/main...dev?expand=1&title=Release%20Version%20$new_version'
+open "https://github.com/parsyl/data-team/compare/main...dev?expand=1&title=Release%20Version%20$new_version"
