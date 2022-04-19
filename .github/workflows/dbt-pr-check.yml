@@ -3,7 +3,7 @@ name: dbt-pr-check
 on:
   pull_request:
     branches:
-      - main
+      - dev
     paths:
       - 'dbt/**'
 

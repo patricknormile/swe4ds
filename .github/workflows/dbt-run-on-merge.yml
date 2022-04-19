@@ -3,7 +3,7 @@ name: dbt-run-on-merge
 on:
   push:
     branches:
-      - main
+      - dev
     paths:
       - 'dbt/**'
 
