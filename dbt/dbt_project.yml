@@ -1,0 +1,45 @@
+name: 'parsyl'
+version: '1.0.0'
+config-version: 2
+
+profile: 'parsyl'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"  # directory which will store compiled SQL files
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+models:
+  +incremental_strategy: "merge"
+  +file_format: "delta"
+  +post-hook:
+    - "ALTER TABLE {{ this }} OWNER TO `data-engineering`"
+    - "GRANT ALL PRIVILEGES ON TABLE {{ this }} TO `data-science`"
+    - "GRANT SELECT, READ_METADATA ON TABLE {{ this }} TO `report-viewers`"
+  parsyl:
+    silver:
+      +schema: silver
+      +materialized: view
+      billing:
+        +schema: silver_billing
+    gold:
+      +schema: gold
+      billing:
+        +schema: gold_billing
+
+seeds:
+  +post-hook:
+    - "ALTER TABLE {{ this }} OWNER TO `data-engineering`"
+    - "GRANT ALL PRIVILEGES ON TABLE {{ this }} TO `data-science`"
+    - "GRANT SELECT, READ_METADATA ON TABLE {{ this }} TO `report-viewers`"
+  parsyl:
+    +schema: bronze
+    billing:
+      +schema: bronze_billing

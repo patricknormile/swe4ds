@@ -45,14 +45,14 @@ fi
 echo "OK"
 
 echo "Looking for additional init scripts"
-for f in "$(find $DT_ROOT_DIR -type f -name init -not \( -path "${DT_SCRIPTS_DIR}/*" -prune \))" ; do
+find $DT_ROOT_DIR -type f -name init -not \( -path "${DT_SCRIPTS_DIR}/*" -prune \) | while read f ; do
     echo "  Runnning Script: $f"
     name="$(basename $(dirname "$f"))"
     esc=$(printf '\033')
     set +e
     "$f" > >(sed "s/^/    ${esc}[0;32m${name}${esc}[0m /") 2> >(sed "s/^/    ${esc}[0;31m${name}${esc}[0m /" >&2)
     if [[ $? -ne 0 ]] ; then
-        exit_with_error "Error running init script for $name"
+        exit_with_error "Error running init script for $name in $f"
     fi
     set -e
 done

@@ -1,0 +1,102 @@
+version: 2
+models:
+    - name: gavi_dos_shipment_2_8_time
+      description: "This table calculates the amount of time (on a daily basis) that a given shipment is spending within the typically desirable 2-8C temp range, as well as above and below it."
+      columns:
+        - name: company_name
+          description: "company/customer name as stored in Parsyl db/on web app"
+        - name: company_id
+          description: "unique identifier for company as stored in Parsyl db"
+        - name: country_grant
+          description: "describes which country and grant the trek is associated with using the first word in the country's name, an underscore, and then the grant abbreviation. ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant."
+        - name: temp_range
+          description: "label describing one of 3 temperature ranges, above 8C, below 2C, or between 2-8C"
+        - name: shipment_id
+          description: '{{ doc("shipment_id") }}'
+        - name: device_id
+          description: '{{ doc("device_id") }}'
+          tests:
+            - device_id_med_length
+        - name: mins_in_range
+          description: "calculates the minutes that a single shipment on a single day spent within, above, and below the 2-8C range. This time is calculated using the following method- Individual, non-null temperature readings from one day are labeled as “in 2-8 range”, “below 2C”, and “above 8C”. This is done on a per-device basis.
+The number of temperature readings within each category is counted and then multiplied by 10 (most typical monitoring interval) to get the time in minutes spent in each temperature range for that day.
+The minutes in range are converted to hours and days in range.
+The time spent in each temperature range can then be aggregated on a monthly or weekly basis depending on the user’s need.
+Since this calculation is done on a per-device basis, unless final aggregations are divided by the number of devices recording in the given time frame, many months will show more days spent in some ranges than exist in the month. This is because, for example, two devices may record 24 days in a 30 day month within that 2-8C temperature range. When considering these devices together, they will show a combined 48 days in the 2-8 C range for a 30 day month."
+        - name: hours_in_range
+          description: "converts mins in range to hours."
+        - name: days_in_range
+          description: "converts hours in range to days."
+        - name: date_time
+          description: "timestamp (one day) from which temperatures were taken and analyzed."
+    - name: gavi_dos_storage_overall_2_8_time
+      description: "adds up all time spent in and out of the 2-8C temp range for each country involved in gavi/dos. considers overall storage performance only, not specifically container/facility/regional level, etc"
+      columns:
+        - name: company_name
+          description: "company/customer name as stored in Parsyl db/on web app"
+        - name: company_id
+          description: "unique identifier for company as stored in Parsyl db"
+        - name: country_grant
+          description: "describes which country and grant the trek is associated with using the first word in the country's name, an underscore, and then the grant abbreviation. ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant."
+        - name: device_id
+          description: '{{ doc("device_id") }}'
+          tests:
+            - device_id_med_length
+        - name: container_id
+          description: "unique identifier for a single storage asset."
+        - name: date_time
+          description: "timestamp (one day) from which temperatures were taken and analyzed."
+        - name: created_at
+          description: "timestamp describing when a container was created in Parsyl's system."
+        - name: container_type
+          description: "string, one of 7 (as of 3/17/22) potential types of storage assets, ex freezers, refrigerators."
+        - name: container_name
+          description: "string, name is more specific to the individual container, though not necessarily a unique column"
+        - name: group1_name
+          description: "name specific to a grouping of container ids. may be a facility name, a region name, or a name specific to some other type of group 1. will correspond to a specific grouping of containers on the web app."
+        - name: group1_type
+          description: "general designation of a collection of containers-may be designated as 'facility', 'region', 'district', and the like."
+        - name: group2_id
+          description: "previously referred to as a parent id, this id links a group1 entry to a group2 entry. a group2 entry is a collection of 1 or more group1 entries and typically covers a larger geographic region."
+        - name: group2_name
+          description: "name specific to a grouping of group1 ids. group 2s may be a facility name, a region name, or a name specific to some other type of group2. will correspond to a grouping of 1 or more group1 entries."
+        - name: group2_type
+          description: "general designation of a collection of group1 entries-may be designated as 'facility', 'region', 'district', and the like."
+        - name: group3_name
+          description: "name specific to a grouping of group2 ids. group 3s may be a name of a region or district (and occasionally refer to states)."
+        - name: group3_type
+          description: "General designation of a collection of group3 entries, may be a region or district, sometimes designated as state."
+        - name: temp_range
+          description: "label describing one of 3 temperature ranges, above 8C, below 2C, or between 2-8C"
+        - name: mins_in_range
+          description: "calculates the minutes that a single container on a single day spent within, above, and below the 2-8C range. This time is calculated using the following method- Individual, non-null temperature readings from one day are labeled as “in 2-8 range”, “below 2C”, and “above 8C”. This is done on a per-device basis.
+The number of temperature readings within each category is counted and then multiplied by 10 (most typical monitoring interval) to get the time in minutes spent in each temperature range for that day.
+The minutes in range are converted to hours and days in range.
+The time spent in each temperature range can then be aggregated on a monthly or weekly basis depending on the user’s need.
+Since this calculation is done on a per-device basis, unless final aggregations are divided by the number of devices recording in the given time frame, many months will show more days spent in some ranges than exist in the month. This is because, for example, two devices may record 24 days in a 30 day month within that 2-8C temperature range. When considering these devices together, they will show a combined 48 days in the 2-8 C range for a 30 day month."
+        - name: hours_in_range
+          description: "converts mins in range to hours."
+        - name: days_in_range
+          description: "converts hours in range to days."
+    - name: shipment_data_status_company_info
+      description: "For each unique shipment ID, this table counts the total number of devices assigned to the shipment, and then counts the number of those devices that have at least one non-null temperature record in the data lake as a proxy for whether or not that devices has “offloaded”. This table is meant only to capture total device failure, or scenarios where devices never offload data. It is not meant to and will not capture scenarios where devices record several non-null temperature records in the data lake, but then fail later on for other reasons. the test assigned to this model ensures that the number of offloaded devices never exceeds the number of devices assigned to the shipment itself."
+      tests:
+        - offloaded_vs_ship_devs
+      columns:
+        - name: company_name
+          description: "company/customer name as listed in Parsyl DB"
+        - name: company_id
+          description: "unique identifier assigned to company in Parsyl DB"
+        - name: shipment_id
+          description: '{{ doc("shipment_id") }}'
+        - name: ship_start_date
+          description: "timestamp describing shipment departure date"
+        - name: ship_end_date
+          description: "timestamp describing shipment arrival date"
+        - name: ship_devs
+          description: "count of devices assigned to a given shipment, based on shipment_device table."
+        - name: offloaded_devices
+          description: "count of devices associated with a given shipment that have at least one non-null temperature record in the data lake."
+    
+
+    

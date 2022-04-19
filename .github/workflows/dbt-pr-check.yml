@@ -1,0 +1,47 @@
+name: dbt-pr-check
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'dbt/**'
+
+defaults:
+ run:
+  working-directory: ./app
+
+env:
+  DBT_PROFILES_DIR: ./
+
+  DBT_DATABRICKS_HOST_DEV: ${{ secrets.DBT_DATABRICKS_HOST_DEV }}
+  DBT_DATABRICKS_HTTP_PATH_DEV: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_DEV }}
+  DBT_DATABRICKS_SCHEMA_DEV: ${{ secrets.DBT_DATABRICKS_SCHEMA_DEV }}
+  DBT_DATABRICKS_TOKEN_DEV: ${{ secrets.DBT_DATABRICKS_TOKEN_DEV }}
+
+jobs:
+  pr_check:
+    name: pr_check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v1
+        with:
+          python-version: "3.7.x"
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-databricks
+          dbt deps
+      
+      - name: Run seeds
+        run: dbt seed
+
+      - name: Run dbt models
+        run: dbt run
+
+      - name: Test dbt models
+        run: dbt test

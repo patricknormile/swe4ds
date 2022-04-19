@@ -1,0 +1,1660 @@
+version: 2
+
+# NOTE [additional metadata]:
+# 1. Create a mechanism for adding information about JSON schema, column invariants/tests,
+#    lineage info, etc. to column comments and table properties in Databricks's metastore.
+# 2. Parse table properties and column comments to populate meta, tests, and description
+#    in the DBT properties file. See commented code below for example of previously hand-
+#    written schema.
+
+sources:
+
+########################################
+# Base databases.
+
+- &bronze-db
+  name: prod_bronze
+  tables:
+  - name: device_data
+  - columns:
+    - data_type: string
+      name: pk
+    - data_type: string
+      name: id
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: cause
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: deleted_at
+    - data_type: boolean
+      name: active
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: action_cause__history
+  - columns:
+    - data_type: string
+      name: id
+      tests:
+        - unique
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: container_id
+    - data_type: string
+      name: user_id
+    - data_type: array<string>
+      name: cause_ids
+    - data_type: array<string>
+      name: resolution_ids
+    - data_type: timestamp
+      name: external_created_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: action__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: resolution
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: deleted_at
+    - data_type: boolean
+      name: active
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: action_resolution__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: description
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: settings
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: company__history
+  - columns:
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: stakeholder_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: company_stakeholder__history
+  - columns:
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: user_id
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: company_user__history
+  - columns:
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: waypoint_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: company_waypoint__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: description
+    - data_type: string
+      name: properties
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: group_id
+    - data_type: string
+      name: company_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: container__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: type
+    - data_type: string
+      name: make
+    - data_type: string
+      name: model
+    - data_type: string
+      name: version
+    - data_type: string
+      name: manufacturer
+    - data_type: int
+      name: hardware_revision
+    - data_type: int
+      name: batch
+    - data_type: string
+      name: metadata
+    - data_type: string
+      name: description
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_batch__history
+  - columns:
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: container_id
+    - data_type: timestamp
+      name: associated_at
+    - data_type: timestamp
+      name: disassociated_at
+    - data_type: string
+      name: location
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_container__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: nice_id
+    - data_type: string
+      name: label
+    - data_type: string
+      name: batch_id
+    - data_type: boolean
+      name: active
+    - data_type: string
+      name: lifecycle
+    - data_type: string
+      name: company_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: associated_at
+    - data_type: timestamp
+      name: last_pinged_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device__history
+  - columns:
+    - data_type: int
+      name: id
+    - data_type: boolean
+      name: in_use
+    - data_type: boolean
+      name: in_batch
+    - data_type: string
+      name: provision_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_id_pool__history
+  - columns:
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: hardware_version
+    - data_type: string
+      name: firmware_version
+    - data_type: string
+      name: gateway_app_version
+    - data_type: string
+      name: soft_device_version
+    - data_type: string
+      name: bootloader_version
+    - data_type: string
+      name: android_app_version
+    - data_type: bigint
+      name: actual_device_time
+    - data_type: bigint
+      name: expected_device_time
+    - data_type: string
+      name: gateway_id
+    - data_type: string
+      name: client_id
+    - data_type: string
+      name: user_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_info__history
+  - columns:
+    - data_type: string
+      name: provision_id
+    - data_type: string
+      name: action
+    - data_type: string
+      name: user_id
+    - data_type: int
+      name: num
+    - data_type: smallint
+      name: manufacturer
+    - data_type: smallint
+      name: revision
+    - data_type: smallint
+      name: batch
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_provision_history__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: timestamp
+      name: uploaded_at
+    - data_type: string
+      name: user_id
+    - data_type: string
+      name: user_agent
+    - data_type: string
+      name: client_id
+    - data_type: string
+      name: gateway_id
+    - data_type: timestamp
+      name: latest_sensor_data
+    - data_type: string
+      name: device_upload_location_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: device_upload__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: balena_id
+    - data_type: string
+      name: serial_number
+    - data_type: string
+      name: location
+    - data_type: string
+      name: notes
+    - data_type: string
+      name: cell_modem_type
+    - data_type: string
+      name: cell_carrier
+    - data_type: string
+      name: sim_id
+    - data_type: timestamp
+      name: shipped_at
+    - data_type: timestamp
+      name: returned_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: waypoint_id
+    - data_type: timestamp
+      name: pinged_at
+    - data_type: boolean
+      name: monitoring
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: gateway__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: description
+    - data_type: string
+      name: properties
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: parent_id
+    - data_type: string
+      name: company_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: group__history
+  - columns:
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: name
+    - data_type: int
+      name: depth
+    - data_type: string
+      name: values
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: group_type__history
+  - columns:
+    - data_type: string
+      name: name
+    - data_type: string
+      name: values
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: hierarchy_level__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: float
+      name: threshold
+    - data_type: boolean
+      name: polarity
+    - data_type: float
+      name: maximum
+    - data_type: float
+      name: minimum
+    - data_type: float
+      name: mean
+    - data_type: float
+      name: median
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: int
+      name: severity
+    - data_type: string
+      name: type
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: humidity_excursion__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: policy_number
+    - data_type: string
+      name: type
+    - data_type: string
+      name: metric
+    - data_type: string
+      name: link
+    - data_type: timestamp
+      name: start_date
+    - data_type: timestamp
+      name: end_date
+    - data_type: string
+      name: broker_contact
+    - data_type: string
+      name: broker_phone
+    - data_type: string
+      name: broker_email
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: deleted_at
+    - data_type: string
+      name: company_id
+    - data_type: string
+      name: program
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: insurance_policy__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: bigint
+      name: value
+    - data_type: string
+      name: currency
+    - data_type: string
+      name: units
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: insured_value__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: float
+      name: threshold
+    - data_type: boolean
+      name: polarity
+    - data_type: float
+      name: lumens
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: light_excursion__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: make
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: make__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: make_id
+    - data_type: string
+      name: model
+    - data_type: string
+      name: type
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: model__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: monitoring_interval__history
+  - columns:
+    - data_type: string
+      name: monitoring_interval_id
+    - data_type: string
+      name: shipment_id
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: monitoring_interval_shipment__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: profile_id
+    - data_type: string
+      name: group_id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: company_id
+    - data_type: smallint
+      name: version
+    - data_type: string
+      name: profile
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: boolean
+      name: global
+    - data_type: string
+      name: scan_ux
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: product_profile__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: smallint
+      name: version
+    - data_type: string
+      name: profile
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: product_profile_template__history
+  - columns:
+    - data_type: string
+      name: receiver_id
+    - data_type: string
+      name: supplier_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: receiver_supplier__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: array<string>
+      name: permissions
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: role__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: segment__history
+  - columns:
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: shipment_id
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: label
+    - data_type: bigint
+      name: shelf_life_lost
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: shipment_device__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: description
+    - data_type: string
+      name: status
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: insured_value_id
+    - data_type: string
+      name: origin_id
+    - data_type: string
+      name: destination_id
+    - data_type: string
+      name: goods
+    - data_type: string
+      name: company_id
+    - data_type: boolean
+      name: stopped_by_gateway
+    - data_type: boolean
+      name: auto_generated
+    - data_type: string
+      name: identifiers
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: shipment__history
+  - columns:
+    - data_type: string
+      name: shipment_id
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: string
+      name: user_id
+    - data_type: string
+      name: gateway_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: stop_reason
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: client_id
+    - data_type: string
+      name: id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: shipment_history__history
+  - columns:
+    - data_type: string
+      name: shipment_id
+    - data_type: string
+      name: segment_id
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: shipment_segment__history
+  - columns:
+    - data_type: string
+      name: shipment_id
+    - data_type: string
+      name: stakeholder_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: shipment_stakeholder__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: device_id
+    - data_type: bigint
+      name: start
+    - data_type: bigint
+      name: stop
+    - data_type: float
+      name: threshold
+    - data_type: boolean
+      name: polarity
+    - data_type: float
+      name: maximum
+    - data_type: float
+      name: minimum
+    - data_type: float
+      name: mean
+    - data_type: float
+      name: median
+    - data_type: float
+      name: degree_minutes
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: int
+      name: severity
+    - data_type: string
+      name: type
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: temperature_excursion__history
+  - columns:
+    - data_type: string
+      name: device_id
+    - data_type: string
+      name: external_id
+    - data_type: string
+      name: profile_id
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: thirdparty_device__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: external_id
+    - data_type: string
+      name: email
+    - data_type: string
+      name: name
+    - data_type: string
+      name: settings
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: first_name
+    - data_type: string
+      name: last_name
+    - data_type: string
+      name: cognito_id
+    - data_type: string
+      name: phone
+    - data_type: string
+      name: job_title
+    - data_type: timestamp
+      name: last_active_at
+    - data_type: timestamp
+      name: welcome_notification_sent_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: user__history
+  - columns:
+    - data_type: string
+      name: user_id
+    - data_type: string
+      name: role_id
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: user_role__history
+  - columns:
+    - data_type: string
+      name: id
+    - data_type: string
+      name: name
+    - data_type: string
+      name: custom_name
+    - data_type: string
+      name: location
+    - data_type: timestamp
+      name: updated_at
+    - data_type: timestamp
+      name: created_at
+    - data_type: string
+      name: timezone
+    - data_type: timestamp
+      name: deleted_at
+    - data_type: string
+      name: company_id
+    - data_type: timestamp
+      name: as_of
+    - data_type: timestamp
+      name: until
+    name: waypoint__history
+  - name: device_ping__history
+    columns:
+      - name: device_id
+        data_type: string
+      - name: metadata
+        data_type: string
+      - name: time
+        data_type: timestamp
+  - name: gateway_ping__history
+    columns:
+      - name: gateway_id
+        data_type: string
+      - name: metadata
+        data_type: string
+      - name: time
+        data_type: timestamp
+
+- <<: *bronze-db
+  name: dev_bronze
+
+########################################
+# Billing databases.
+
+- &bronze-billing-db
+  name: prod_bronze_billing
+  tables:
+  - name: databricks
+    description: '{{ doc("table_databricks") }}'
+    columns:
+    - data_type: string
+      name: id
+    - name: workspace_id
+      data_type: string
+    - name: timestamp
+      data_type: timestamp
+    - name: cluster_id
+      data_type: string
+    - name: cluster_name
+      data_type: string
+    - name: cluster_node_type
+      data_type: string
+    - name: cluster_owner_user_id
+      data_type: string
+    - name: cluster_custom_tags
+      data_type: string
+    - name: sku
+      data_type: string
+    - name: dbus
+      data_type: float
+    - name: machine_hours
+      data_type: float
+    - name: cluster_owner_user_name
+      data_type: string
+    - name: tags
+      data_type: string
+  - name: aws
+    description: '{{ doc("table_aws") }}'
+    columns:
+    - name: identity_line_item_id
+      data_type: string
+    - name: identity_time_interval
+      data_type: string
+    - name: bill_invoice_id
+      data_type: string
+    - name: bill_invoicing_entity
+      data_type: string
+    - name: bill_billing_entity
+      data_type: string
+    - name: bill_bill_type
+      data_type: string
+    - name: bill_payer_account_id
+      data_type: string
+    - name: bill_billing_period_start_date
+      data_type: timestamp
+    - name: bill_billing_period_end_date
+      data_type: timestamp
+    - name: line_item_usage_account_id
+      data_type: string
+    - name: line_item_line_item_type
+      data_type: string
+    - name: line_item_usage_start_date
+      data_type: timestamp
+    - name: line_item_usage_end_date
+      data_type: timestamp
+    - name: line_item_product_code
+      data_type: string
+    - name: line_item_usage_type
+      data_type: string
+    - name: line_item_operation
+      data_type: string
+    - name: line_item_availability_zone
+      data_type: string
+    - name: line_item_resource_id
+      data_type: string
+    - name: line_item_usage_amount
+      data_type: double
+    - name: line_item_normalization_factor
+      data_type: double
+    - name: line_item_normalized_usage_amount
+      data_type: double
+    - name: line_item_currency_code
+      data_type: string
+    - name: line_item_unblended_rate
+      data_type: string
+    - name: line_item_unblended_cost
+      data_type: double
+    - name: line_item_blended_rate
+      data_type: string
+    - name: line_item_blended_cost
+      data_type: double
+    - name: line_item_line_item_description
+      data_type: string
+    - name: line_item_tax_type
+      data_type: string
+    - name: line_item_legal_entity
+      data_type: string
+    - name: product_product_name
+      data_type: string
+    - name: product_account_assistance
+      data_type: string
+    - name: product_alarm_type
+      data_type: string
+    - name: product_architectural_review
+      data_type: string
+    - name: product_architecture_support
+      data_type: string
+    - name: product_availability
+      data_type: string
+    - name: product_availability_zone
+      data_type: string
+    - name: product_best_practices
+      data_type: string
+    - name: product_capacitystatus
+      data_type: string
+    - name: product_case_severityresponse_times
+      data_type: string
+    - name: product_classicnetworkingsupport
+      data_type: string
+    - name: product_clock_speed
+      data_type: string
+    - name: product_current_generation
+      data_type: string
+    - name: product_customer_service_and_communities
+      data_type: string
+    - name: product_database_engine
+      data_type: string
+    - name: product_dedicated_ebs_throughput
+      data_type: string
+    - name: product_deployment_option
+      data_type: string
+    - name: product_description
+      data_type: string
+    - name: product_durability
+      data_type: string
+    - name: product_ecu
+      data_type: string
+    - name: product_edition
+      data_type: string
+    - name: product_engine_code
+      data_type: string
+    - name: product_enhanced_networking_supported
+      data_type: string
+    - name: product_equivalentondemandsku
+      data_type: string
+    - name: product_event_type
+      data_type: string
+    - name: product_feature
+      data_type: string
+    - name: product_fee_code
+      data_type: string
+    - name: product_fee_description
+      data_type: string
+    - name: product_free_query_types
+      data_type: string
+    - name: product_from_location
+      data_type: string
+    - name: product_from_location_type
+      data_type: string
+    - name: product_from_region_code
+      data_type: string
+    - name: product_gpu
+      data_type: string
+    - name: product_group
+      data_type: string
+    - name: product_group_description
+      data_type: string
+    - name: product_included_services
+      data_type: string
+    - name: product_indexing_source
+      data_type: string
+    - name: product_instance_family
+      data_type: string
+    - name: product_instance_type
+      data_type: string
+    - name: product_instance_type_family
+      data_type: string
+    - name: product_intel_avx2_available
+      data_type: string
+    - name: product_intel_avx_available
+      data_type: string
+    - name: product_intel_turbo_available
+      data_type: string
+    - name: product_launch_support
+      data_type: string
+    - name: product_license_model
+      data_type: string
+    - name: product_location
+      data_type: string
+    - name: product_location_type
+      data_type: string
+    - name: product_logs_destination
+      data_type: string
+    - name: product_marketoption
+      data_type: string
+    - name: product_max_iops_burst_performance
+      data_type: string
+    - name: product_max_iopsvolume
+      data_type: string
+    - name: product_max_throughputvolume
+      data_type: string
+    - name: product_max_volume_size
+      data_type: string
+    - name: product_maximum_extended_storage
+      data_type: string
+    - name: product_memory
+      data_type: string
+    - name: product_message_delivery_frequency
+      data_type: string
+    - name: product_message_delivery_order
+      data_type: string
+    - name: product_min_volume_size
+      data_type: string
+    - name: product_network_performance
+      data_type: string
+    - name: product_newcode
+      data_type: string
+    - name: product_normalization_size_factor
+      data_type: string
+    - name: product_operating_system
+      data_type: string
+    - name: product_operation
+      data_type: string
+    - name: product_operations_support
+      data_type: string
+    - name: product_physical_processor
+      data_type: string
+    - name: product_platopricingtype
+      data_type: string
+    - name: product_platostoragetype
+      data_type: string
+    - name: product_platousagetype
+      data_type: string
+    - name: product_platovolumetype
+      data_type: string
+    - name: product_pre_installed_sw
+      data_type: string
+    - name: product_pricingplan
+      data_type: string
+    - name: product_proactive_guidance
+      data_type: string
+    - name: product_processor_architecture
+      data_type: string
+    - name: product_processor_features
+      data_type: string
+    - name: product_product_family
+      data_type: string
+    - name: product_programmatic_case_management
+      data_type: string
+    - name: product_protocol
+      data_type: string
+    - name: product_provider
+      data_type: string
+    - name: product_queue_type
+      data_type: string
+    - name: product_region
+      data_type: string
+    - name: product_region_code
+      data_type: string
+    - name: product_request_description
+      data_type: string
+    - name: product_request_type
+      data_type: string
+    - name: product_routing_target
+      data_type: string
+    - name: product_routing_type
+      data_type: string
+    - name: product_servicecode
+      data_type: string
+    - name: product_servicename
+      data_type: string
+    - name: product_sku
+      data_type: string
+    - name: product_standard_storage_retention_included
+      data_type: string
+    - name: product_storage
+      data_type: string
+    - name: product_storage_class
+      data_type: string
+    - name: product_storage_media
+      data_type: string
+    - name: product_storage_type
+      data_type: string
+    - name: product_subscription_type
+      data_type: string
+    - name: product_subservice
+      data_type: string
+    - name: product_technical_support
+      data_type: string
+    - name: product_tenancy
+      data_type: string
+    - name: product_thirdparty_software_support
+      data_type: string
+    - name: product_to_location
+      data_type: string
+    - name: product_to_location_type
+      data_type: string
+    - name: product_to_region_code
+      data_type: string
+    - name: product_training
+      data_type: string
+    - name: product_transfer_type
+      data_type: string
+    - name: product_type
+      data_type: string
+    - name: product_usagetype
+      data_type: string
+    - name: product_vcpu
+      data_type: string
+    - name: product_version
+      data_type: string
+    - name: product_volume_api_name
+      data_type: string
+    - name: product_volume_type
+      data_type: string
+    - name: product_vpcnetworkingsupport
+      data_type: string
+    - name: product_who_can_open_cases
+      data_type: string
+    - name: pricing_rate_code
+      data_type: string
+    - name: pricing_rate_id
+      data_type: string
+    - name: pricing_currency
+      data_type: string
+    - name: pricing_public_on_demand_cost
+      data_type: double
+    - name: pricing_public_on_demand_rate
+      data_type: string
+    - name: pricing_term
+      data_type: string
+    - name: pricing_unit
+      data_type: string
+    - name: reservation_amortized_upfront_cost_for_usage
+      data_type: double
+    - name: reservation_amortized_upfront_fee_for_billing_period
+      data_type: double
+    - name: reservation_effective_cost
+      data_type: double
+    - name: reservation_end_time
+      data_type: string
+    - name: reservation_modification_status
+      data_type: string
+    - name: reservation_normalized_units_per_reservation
+      data_type: string
+    - name: reservation_number_of_reservations
+      data_type: string
+    - name: reservation_recurring_fee_for_usage
+      data_type: double
+    - name: reservation_start_time
+      data_type: string
+    - name: reservation_subscription_id
+      data_type: string
+    - name: reservation_total_reserved_normalized_units
+      data_type: string
+    - name: reservation_total_reserved_units
+      data_type: string
+    - name: reservation_units_per_reservation
+      data_type: string
+    - name: reservation_unused_amortized_upfront_fee_for_billing_period
+      data_type: double
+    - name: reservation_unused_normalized_unit_quantity
+      data_type: double
+    - name: reservation_unused_quantity
+      data_type: double
+    - name: reservation_unused_recurring_fee
+      data_type: double
+    - name: reservation_upfront_value
+      data_type: double
+    - name: savings_plan_total_commitment_to_date
+      data_type: double
+    - name: savings_plan_savings_plan_a_r_n
+      data_type: string
+    - name: savings_plan_savings_plan_rate
+      data_type: double
+    - name: savings_plan_used_commitment
+      data_type: double
+    - name: savings_plan_savings_plan_effective_cost
+      data_type: double
+    - name: savings_plan_amortized_upfront_commitment_for_billing_period
+      data_type: double
+    - name: savings_plan_recurring_commitment_for_billing_period
+      data_type: double
+  - name: aws_dev
+    description: This table is identical to `aws` but is populated with billing and usage reports from the development AWS account.
+    columns:
+    - name: identity_line_item_id
+      data_type: string
+    - name: identity_time_interval
+      data_type: string
+    - name: bill_invoice_id
+      data_type: string
+    - name: bill_invoicing_entity
+      data_type: string
+    - name: bill_billing_entity
+      data_type: string
+    - name: bill_bill_type
+      data_type: string
+    - name: bill_payer_account_id
+      data_type: string
+    - name: bill_billing_period_start_date
+      data_type: timestamp
+    - name: bill_billing_period_end_date
+      data_type: timestamp
+    - name: line_item_usage_account_id
+      data_type: string
+    - name: line_item_line_item_type
+      data_type: string
+    - name: line_item_usage_start_date
+      data_type: timestamp
+    - name: line_item_usage_end_date
+      data_type: timestamp
+    - name: line_item_product_code
+      data_type: string
+    - name: line_item_usage_type
+      data_type: string
+    - name: line_item_operation
+      data_type: string
+    - name: line_item_availability_zone
+      data_type: string
+    - name: line_item_resource_id
+      data_type: string
+    - name: line_item_usage_amount
+      data_type: double
+    - name: line_item_normalization_factor
+      data_type: double
+    - name: line_item_normalized_usage_amount
+      data_type: double
+    - name: line_item_currency_code
+      data_type: string
+    - name: line_item_unblended_rate
+      data_type: string
+    - name: line_item_unblended_cost
+      data_type: double
+    - name: line_item_blended_rate
+      data_type: string
+    - name: line_item_blended_cost
+      data_type: double
+    - name: line_item_line_item_description
+      data_type: string
+    - name: line_item_tax_type
+      data_type: string
+    - name: line_item_legal_entity
+      data_type: string
+    - name: product_product_name
+      data_type: string
+    - name: product_account_assistance
+      data_type: string
+    - name: product_alarm_type
+      data_type: string
+    - name: product_architectural_review
+      data_type: string
+    - name: product_architecture_support
+      data_type: string
+    - name: product_availability
+      data_type: string
+    - name: product_availability_zone
+      data_type: string
+    - name: product_best_practices
+      data_type: string
+    - name: product_capacitystatus
+      data_type: string
+    - name: product_case_severityresponse_times
+      data_type: string
+    - name: product_classicnetworkingsupport
+      data_type: string
+    - name: product_clock_speed
+      data_type: string
+    - name: product_current_generation
+      data_type: string
+    - name: product_customer_service_and_communities
+      data_type: string
+    - name: product_database_engine
+      data_type: string
+    - name: product_dedicated_ebs_throughput
+      data_type: string
+    - name: product_deployment_option
+      data_type: string
+    - name: product_description
+      data_type: string
+    - name: product_durability
+      data_type: string
+    - name: product_ecu
+      data_type: string
+    - name: product_edition
+      data_type: string
+    - name: product_engine_code
+      data_type: string
+    - name: product_enhanced_networking_supported
+      data_type: string
+    - name: product_equivalentondemandsku
+      data_type: string
+    - name: product_event_type
+      data_type: string
+    - name: product_feature
+      data_type: string
+    - name: product_fee_code
+      data_type: string
+    - name: product_fee_description
+      data_type: string
+    - name: product_free_query_types
+      data_type: string
+    - name: product_from_location
+      data_type: string
+    - name: product_from_location_type
+      data_type: string
+    - name: product_from_region_code
+      data_type: string
+    - name: product_gpu
+      data_type: string
+    - name: product_group
+      data_type: string
+    - name: product_group_description
+      data_type: string
+    - name: product_included_services
+      data_type: string
+    - name: product_indexing_source
+      data_type: string
+    - name: product_instance_family
+      data_type: string
+    - name: product_instance_type
+      data_type: string
+    - name: product_instance_type_family
+      data_type: string
+    - name: product_intel_avx2_available
+      data_type: string
+    - name: product_intel_avx_available
+      data_type: string
+    - name: product_intel_turbo_available
+      data_type: string
+    - name: product_launch_support
+      data_type: string
+    - name: product_license_model
+      data_type: string
+    - name: product_location
+      data_type: string
+    - name: product_location_type
+      data_type: string
+    - name: product_logs_destination
+      data_type: string
+    - name: product_marketoption
+      data_type: string
+    - name: product_max_iops_burst_performance
+      data_type: string
+    - name: product_max_iopsvolume
+      data_type: string
+    - name: product_max_throughputvolume
+      data_type: string
+    - name: product_max_volume_size
+      data_type: string
+    - name: product_maximum_extended_storage
+      data_type: string
+    - name: product_memory
+      data_type: string
+    - name: product_message_delivery_frequency
+      data_type: string
+    - name: product_message_delivery_order
+      data_type: string
+    - name: product_min_volume_size
+      data_type: string
+    - name: product_network_performance
+      data_type: string
+    - name: product_newcode
+      data_type: string
+    - name: product_normalization_size_factor
+      data_type: string
+    - name: product_operating_system
+      data_type: string
+    - name: product_operation
+      data_type: string
+    - name: product_operations_support
+      data_type: string
+    - name: product_physical_processor
+      data_type: string
+    - name: product_platopricingtype
+      data_type: string
+    - name: product_platostoragetype
+      data_type: string
+    - name: product_platousagetype
+      data_type: string
+    - name: product_platovolumetype
+      data_type: string
+    - name: product_pre_installed_sw
+      data_type: string
+    - name: product_pricingplan
+      data_type: string
+    - name: product_proactive_guidance
+      data_type: string
+    - name: product_processor_architecture
+      data_type: string
+    - name: product_processor_features
+      data_type: string
+    - name: product_product_family
+      data_type: string
+    - name: product_programmatic_case_management
+      data_type: string
+    - name: product_protocol
+      data_type: string
+    - name: product_provider
+      data_type: string
+    - name: product_queue_type
+      data_type: string
+    - name: product_region
+      data_type: string
+    - name: product_region_code
+      data_type: string
+    - name: product_request_description
+      data_type: string
+    - name: product_request_type
+      data_type: string
+    - name: product_routing_target
+      data_type: string
+    - name: product_routing_type
+      data_type: string
+    - name: product_servicecode
+      data_type: string
+    - name: product_servicename
+      data_type: string
+    - name: product_sku
+      data_type: string
+    - name: product_standard_storage_retention_included
+      data_type: string
+    - name: product_storage
+      data_type: string
+    - name: product_storage_class
+      data_type: string
+    - name: product_storage_media
+      data_type: string
+    - name: product_storage_type
+      data_type: string
+    - name: product_subscription_type
+      data_type: string
+    - name: product_subservice
+      data_type: string
+    - name: product_technical_support
+      data_type: string
+    - name: product_tenancy
+      data_type: string
+    - name: product_thirdparty_software_support
+      data_type: string
+    - name: product_to_location
+      data_type: string
+    - name: product_to_location_type
+      data_type: string
+    - name: product_to_region_code
+      data_type: string
+    - name: product_training
+      data_type: string
+    - name: product_transfer_type
+      data_type: string
+    - name: product_type
+      data_type: string
+    - name: product_usagetype
+      data_type: string
+    - name: product_vcpu
+      data_type: string
+    - name: product_version
+      data_type: string
+    - name: product_volume_api_name
+      data_type: string
+    - name: product_volume_type
+      data_type: string
+    - name: product_vpcnetworkingsupport
+      data_type: string
+    - name: product_who_can_open_cases
+      data_type: string
+    - name: pricing_rate_code
+      data_type: string
+    - name: pricing_rate_id
+      data_type: string
+    - name: pricing_currency
+      data_type: string
+    - name: pricing_public_on_demand_cost
+      data_type: double
+    - name: pricing_public_on_demand_rate
+      data_type: string
+    - name: pricing_term
+      data_type: string
+    - name: pricing_unit
+      data_type: string
+    - name: reservation_amortized_upfront_cost_for_usage
+      data_type: double
+    - name: reservation_amortized_upfront_fee_for_billing_period
+      data_type: double
+    - name: reservation_effective_cost
+      data_type: double
+    - name: reservation_end_time
+      data_type: string
+    - name: reservation_modification_status
+      data_type: string
+    - name: reservation_normalized_units_per_reservation
+      data_type: string
+    - name: reservation_number_of_reservations
+      data_type: string
+    - name: reservation_recurring_fee_for_usage
+      data_type: double
+    - name: reservation_start_time
+      data_type: string
+    - name: reservation_subscription_id
+      data_type: string
+    - name: reservation_total_reserved_normalized_units
+      data_type: string
+    - name: reservation_total_reserved_units
+      data_type: string
+    - name: reservation_units_per_reservation
+      data_type: string
+    - name: reservation_unused_amortized_upfront_fee_for_billing_period
+      data_type: double
+    - name: reservation_unused_normalized_unit_quantity
+      data_type: double
+    - name: reservation_unused_quantity
+      data_type: double
+    - name: reservation_unused_recurring_fee
+      data_type: double
+    - name: reservation_upfront_value
+      data_type: double
+    - name: savings_plan_total_commitment_to_date
+      data_type: double
+    - name: savings_plan_savings_plan_a_r_n
+      data_type: string
+    - name: savings_plan_savings_plan_rate
+      data_type: double
+    - name: savings_plan_used_commitment
+      data_type: double
+    - name: savings_plan_savings_plan_effective_cost
+      data_type: double
+    - name: savings_plan_amortized_upfront_commitment_for_billing_period
+      data_type: double
+    - name: savings_plan_recurring_commitment_for_billing_period
+      data_type: double
+
+- <<: *bronze-billing-db
+  name: dev_bronze_billing

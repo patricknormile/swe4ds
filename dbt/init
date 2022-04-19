@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+
+set -e
+
+DBT_DIR="$DT_ROOT_DIR/dbt"
+VENV_DIR="${DBT_DIR}/dbt-env"
+DBT_PROFILES="${HOME}/.dbt/profiles.yml"
+
+DATABRICKS_HOST="dbc-52ae8aa6-0ea9.cloud.databricks.com"
+DATABRICKS_SCHEMA_DEV="dev"
+DATABRICKS_SCHEMA_PRODUCTION="prod"
+DATABRICKS_SQL_ENDPOINT="cd361d79416eb85d"
+PROFILE_NAME="parsyl"
+
+if hash "python3"; then
+    python="python3"
+elif hash "python"; then
+    python="python"
+else
+    echo "Could not find python. Is it installed?"
+    exit 1
+fi
+
+create_venv()
+{
+    # Ensure that you have the most recent pip and setuptools.
+    $python -m pip install --upgrade pip wheel setuptools
+
+    # Create and activate a virtual environment.
+    $python -m venv "$VENV_DIR"
+    source "${VENV_DIR}/bin/activate"
+
+    # Install dependencies.
+    $python -m pip install -r "${DBT_DIR}/requirements.txt"
+}
+
+create_dbt_profile()
+{
+    echo ""
+    echo "In order to create a DBT profile for $PROFILE_NAME, you need to generate a personal access token from: https://${DATABRICKS_HOST}/sql/personal_access_tokens"
+    echo ""
+    read -r -p "Databricks token: " databricks_token
+    if [ -z "$databricks_token" ] ; then
+        echo "ERROR: Token may not be empty"
+        exit 1
+    fi
+    echo ""
+
+    mkdir -p "$(dirname "$DBT_PROFILES")"
+    cat <<EOF >> "${DBT_PROFILES}"
+${PROFILE_NAME}:
+  outputs:
+    dev:
+      host: "${DATABRICKS_HOST}"
+      http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
+      schema: "$DATABRICKS_SCHEMA_DEV"
+      threads: 1
+      token: ${databricks_token}
+      type: databricks
+    prod:
+      host: "${DATABRICKS_HOST}"
+      http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
+      schema: "$DATABRICKS_SCHEMA_PRODUCTION"
+      threads: 1
+      token: ${databricks_token}
+      type: databricks
+  target: dev
+EOF
+}
+
+if [[ ! -d "${DBT_DIR}/dbt-env" ]]; then
+    echo "Virtual Environment not found. Creating in ${VENV_DIR}."
+    create_venv
+fi
+
+if [[ ! -f "$DBT_PROFILES" ]] || ! grep -q "${PROFILE_NAME}:" "$DBT_PROFILES" ; then
+    echo "DBT profile not found. Creating at ${DBT_PROFILES}."
+    create_dbt_profile
+fi
+
+echo "Done."
