@@ -27,5 +27,5 @@ custom_css = ["static/custom.css"]
   geekdocToC = 3
   geekdocLogo = "logo.svg"
 
-  geekdocRepo = "https://github.com/paarsyl/data-team"
+  geekdocRepo = "https://github.com/parsyl/data-team"
   geekdocEditPath = "edit/dev/docs-site"
