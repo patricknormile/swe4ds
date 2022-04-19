@@ -6,6 +6,7 @@ on:
       - dev
     paths:
       - 'dbt/**'
+      - '.github/workflows/dbt-run-on-merge.yml'
 
 defaults:
  run:

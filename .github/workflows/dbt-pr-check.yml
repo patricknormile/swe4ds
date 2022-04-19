@@ -6,6 +6,7 @@ on:
       - dev
     paths:
       - 'dbt/**'
+      - '.github/workflows/dbt-pr-check.yml'
 
 defaults:
  run:
