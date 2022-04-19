@@ -1,6 +1,6 @@
 # dbt
 
-This repository contains the DBT code that Parsyl uses to define its SQL-based data pipelines.
+This directory contains the DBT code that Parsyl uses to define its SQL-based data pipelines.
 
 ## Running Locally
 
