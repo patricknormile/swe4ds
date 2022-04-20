@@ -258,23 +258,14 @@ models:
       description: '{{ doc("device_id") }}'
     - name: date_time
       description: "timestamp referring to when temperature reading was taken."
+    - name: year_month
+      description: Partion column passed through from device_data
     - name: temperature
       description: "celsius temperature reading"
     - name: data_offload
       description: "boolean, either 1 or 0. will be indicated as 1 if on the given date, the device in question has offloaded at least one non-null temperature reading into the data lake. 0 if there are no non-null temperature readings in the data lake for that date."
       tests:
         - not_null
-- name: data_status_shipment_end
-  description: "for each individual shipment id, checks how many devices associated with the shipment have at least one non-null record in the data lake. displays that number side by side with the number of devices associated with the shipment."
-  columns:
-    - name: shipment_id
-      description: '{{ doc("shipment_id") }}'
-      tests:
-        - not_null
-    - name: ship_devs
-      description: "integer referring to the number of devices assigned to the designated shipment."
-    - name: offloaded_devices
-      description: "integer referring to the number of devices associated with the designated shipment that have at least one non-null temperature record in the data lake."
 - name: device_batch
   description: "links devices and device ids to their batch and manufacturing info"
   columns:

@@ -98,5 +98,18 @@ Since this calculation is done on a per-device basis, unless final aggregations 
         - name: offloaded_devices
           description: "count of devices associated with a given shipment that have at least one non-null temperature record in the data lake."
     
-
+    - name: data_status_shipment_end
+      description: |
+        For each individual shipment id, checks how many devices associated with the shipment
+        have at least one non-null record in the data lake. displays that number side by side
+        with the number of devices associated with the shipment.
+      columns:
+        - name: shipment_id
+          description: '{{ doc("shipment_id") }}'
+          tests:
+            - not_null
+        - name: ship_devs
+          description: Number of devices assigned to the designated shipment
+        - name: offloaded_devices
+          description: Number of devices associated with the designated shipment that have at least one non-null temperature record
     
