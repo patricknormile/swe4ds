@@ -8,14 +8,14 @@ This directory contains the DBT code that Parsyl uses to define its SQL-based da
 
 To run locally, we recommend setting up a virtual environment to install the necessary Python
 packages. Additionally, you will need a DBT profile configured with Databricks connection
-information. We have provided a script at `scripts/init.sh` that will perform the necessary
+information. We have provided a script at `init` that will perform the necessary
 configuration for you. You will need to [create a personal access token](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/sql/personal_access_tokens)
 in Databricks before running this script, as it will prompt you to enter the token.
 
 #### Example
 
 ```
-$ ./scripts/init.sh
+$ ./init.sh
 Virtual Environment not found. Creating in /home/andrew/code/parsyl/dbt/dbt-env.
 DBT profile not found. Creating at /home/andrew/.dbt/profiles.yml.
 
