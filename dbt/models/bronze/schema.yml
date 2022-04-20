@@ -16,6 +16,48 @@ sources:
   name: prod_bronze
   tables:
   - name: device_data
+  - name: databricks_sql_endpoint
+    columns:
+      - name: id
+        data_type: string
+      - name: auto_resume
+        data_type: boolean
+      - name: auto_stop_mins
+        data_type: bigint
+      - name: channel
+        data_type: map<string,string>
+      - name: cluster_size
+        data_type: string
+      - name: creator_id
+        data_type: bigint
+      - name: creator_name
+        data_type: string
+      - name: enable_photon
+        data_type: boolean
+      - name: enable_serverless_compute
+        data_type: boolean
+      - name: jdbc_url
+        data_type: string
+      - name: max_num_clusters
+        data_type: int
+      - name: min_num_clusters
+        data_type: int
+      - name: name
+        data_type: string
+      - name: num_active_sessions
+        data_type: int
+      - name: odbc_params
+        data_type: map<string,string>
+      - name: size
+        data_type: string
+      - name: spot_instance_policy
+        data_type: string
+      - name: state
+        data_type: string
+      - name: tags
+        data_type: map<string,array<map<string,string>>>
+      - name: health
+        data_type: map<string,string>
   - columns:
     - data_type: string
       name: pk

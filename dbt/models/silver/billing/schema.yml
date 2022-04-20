@@ -9,7 +9,7 @@ models:
     columns:
       - name: cluster
         type: string
-        description: Name of all-purpose or job cluster, or ID of SQL endpoint.
+        description: Name of all-purpose or job cluster or most recent name for SQL endpoint.
 
       - name: timestamp
         type: timestamp

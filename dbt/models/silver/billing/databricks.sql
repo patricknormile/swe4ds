@@ -1,5 +1,5 @@
 SELECT
-    coalesce(d.cluster_name, d.cluster_id) as cluster,
+    coalesce(d.cluster_name, '[SQL] ' || dse.name, d.cluster_id) AS cluster,
     d.timestamp,
     d.dbus,
     d.machine_hours,
@@ -12,3 +12,4 @@ SELECT
 FROM
     {{ source(env_schema('bronze_billing'), 'databricks') }} AS d
     INNER JOIN {{ ref('databricks_skus') }} AS s ON d.sku = s.sku
+    LEFT OUTER JOIN {{ source(env_schema('bronze'), 'databricks_sql_endpoint') }} AS dse ON d.cluster_id = dse.id
