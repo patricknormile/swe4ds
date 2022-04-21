@@ -295,7 +295,7 @@ def split_whole_kde_df(df,
 
 # COMMAND ----------
 
-recreate_master = True
+recreate_master = False
 recreate_asset = False
 if recreate_master : 
     if recreate_asset : 
