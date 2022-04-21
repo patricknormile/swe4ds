@@ -6,7 +6,7 @@ end date, but this is because the shipments only have one end date, but a
 device may offload data multiple times before or within 30 days of that end date.*/
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized='incremental',
         unique_key='shipment_id'
     )
 }}

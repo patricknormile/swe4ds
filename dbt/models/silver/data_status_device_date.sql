@@ -1,28 +1,41 @@
+{{
+    config(
+        materialized='incremental',
+        partition_by=['year_month'],
+        unique_key='id'
+    )
+}}
 with device_check_inner as (
     select
-        dt.device_id,
-        dt.date_time,
-        dt.year_month,
-        dt.temperature,
+        device_id,
+        date_time::date as `date`,
+        year_month,
+        temperature,
         case
-            when dt.temperature is null then 0
+            when temperature is null then 0
         else 1
-        end as data_offload
+        end as data_offload_cnt
     from
-        {{ ref('device_temp_time') }} dt
+        {{ ref('device_temp_time') }}
+    {%- if is_incremental() %}
+    where
+        date_time >= (select max(`date`) - interval '5' day from {{ this }})
+        and year_month >= date_format((select max(`date`) - interval '5' day from {{ this }}), 'yyyyMM')
+    {%- endif %}
 )
 
 select
-    dc.device_id,
-    dc.date_time,
-    dc.year_month,
-    max(dc.temperature) temperature,
-    max(dc.data_offload) data_offload
+    xxhash64(device_id, `date`) as id,
+    device_id,
+    `date`,
+    year_month,
+    max(temperature) temperature,
+    max(data_offload_cnt) data_offload
 from
-    device_check_inner dc
+    device_check_inner
 group by
-    dc.device_id,
-    dc.date_time,
-    dc.year_month
+    device_id,
+    `date`,
+    year_month
 order by
-    dc.device_id
+    device_id
