@@ -69,7 +69,7 @@ models:
       tests:
         - unique
         - not_null
-    - name: name 
+    - name: name
       description: "company name-inclusive of all past and present companies associated with Parsyl."
     - name: description
       description: "text description of company or entity. not always populated."
@@ -191,7 +191,7 @@ models:
       description: "generally only applicable to refrigerators and freezers, not populated for carriers."
 - name: container
   description: "expands the 'properties' JSON so that each key is its own column. derived from bronze contaienrs_expanded table."
-  columns: 
+  columns:
     - name: id
       description: "refers to the company id"
       tests:
@@ -252,16 +252,18 @@ models:
     - name: model
       description: "refers to a refrigerator model. may or may not be populated."
 - name: data_status_device_date
-  description: "checks and records whether there was there non-null temp data in the data lake for a given unique device on a given, single day"
+  description: |
+    Checks and records whether there was at least one non-null temperature reading for
+    a device on a given day.
   columns:
     - name: device_id
       description: '{{ doc("device_id") }}'
-    - name: date_time
-      description: "timestamp referring to when temperature reading was taken."
+    - name: date
+      description: Date on which reating was taken
     - name: year_month
       description: Partion column passed through from device_data
     - name: temperature
-      description: "celsius temperature reading"
+      description: Maximum temperature reading for the day; may be null if no data was offloaded
     - name: data_offload
       description: "boolean, either 1 or 0. will be indicated as 1 if on the given date, the device in question has offloaded at least one non-null temperature reading into the data lake. 0 if there are no non-null temperature readings in the data lake for that date."
       tests:
@@ -349,7 +351,7 @@ models:
       description: "timestamp referring to when device was associated with a country."
     - name: last_pinged_at
       description: "Timestamp referring to last ping device received. "
-    - name: id 
+    - name: id
       description: '{{ doc("device_id") }}'
     - name: device_id_long
       description: "refers to the long device id"
@@ -435,7 +437,7 @@ models:
       description: "goods on shipment."
 - name: light_excursion
   description: "modifies and enriches bronze light_excursion table to include human-readable dates, extracted months, named months, elapsed light excursion minutes, etc "
-  columns: 
+  columns:
     - name: light_exc_id
       description: "unique excursion id"
       tests:

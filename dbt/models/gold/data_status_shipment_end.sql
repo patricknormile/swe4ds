@@ -39,13 +39,13 @@ data_offload as (
         dsd.device_id,
         dsd.data_offload,
         s.end_date_time ship_end_date,
-        dsd.date_time as read_at
+        dsd.`date` as read_at
     from
         {{ ref('data_status_device_date') }} dsd
         join {{ ref('shipment_device') }} sd on dsd.device_id = sd.device_id
         join {{ ref('shipment') }} s on sd.shipment_id = s.id
     where
-        dsd.date_time between s.start_date_time and (s.end_date_time + interval '30' day)
+        dsd.`date` between s.start_date_time and (s.end_date_time + interval '30' day)
         and dsd.year_month >= date_format((select oldest_start_timestamp from min_device_data), "yyyyMM") -- partition predicate
         and s.end_date_time > s.start_date_time
 ),

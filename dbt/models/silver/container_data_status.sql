@@ -6,24 +6,25 @@ with data_offload as (
         cnt.container_id,
         dsd.device_id,
         dsd.data_offload,
-        dsd.date_time
+        dsd.`date`
     from
         {{ ref('data_status_device_date') }} dsd
         join {{ ref('device_container') }} dc on dsd.device_id = dc.device_id
         join {{ ref('container_group') }} cnt on dc.container_id = cnt.container_id
     where
-        dsd.date_time > cnt.created_at
+        dsd.`date` >= cnt.created_at
 ),
 containers_offloaded_devices as (
-select
-    count(distinct device_id) offloaded_devices,
-    container_id
-from
-    data_offload
-where
-    data_offload = 1
-group by
-    container_id),
+    select
+        count(distinct device_id) offloaded_devices,
+        container_id
+    from
+        data_offload
+    where
+        data_offload = 1
+    group by
+        container_id
+),
 container_device_count as (
   select
     count(distinct device_id) cnt_devs,
@@ -31,7 +32,9 @@ container_device_count as (
   from
     {{ ref('device_container') }}
   group by
-    container_id)
+    container_id
+)
+
 select
     so.container_id,
     sd.cnt_devs,
