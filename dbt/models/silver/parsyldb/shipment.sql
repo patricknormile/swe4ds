@@ -55,6 +55,7 @@ with shipment_silver_inner as (
     left join {{ ref('shipment__goods_mapping') }} gm on s.goods = gm.source
   where
     s.__until is null
+  and s.company_id not in (select id from {{ ref('test_company') }})
 )
 select
   *,
