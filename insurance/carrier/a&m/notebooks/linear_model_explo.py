@@ -91,7 +91,7 @@ log_df['AmbientTemp_max'] = np.clip(log_df['AmbientTemp_max'], -10.,  45.)
 
 # COMMAND ----------
 
-# MAGIC %md ### Scaler should be applied after splitting!!!
+# MAGIC %md ### Scaler should be applied after splitting
 # MAGIC 
 # MAGIC ##### Modified use of standard scaler to minmax scaler for LR so indicator variables will be 0,1 rather than -1.835, 0.8449 etc.
 
@@ -191,6 +191,7 @@ proba_preds2 = model2.predict_proba(X_test_poly2select)
 # COMMAND ----------
 
 ###CREATE PRICING MATRIX###
+# create with itertools.product
 
 from collections import defaultdict
 matrix_dict = defaultdict()
