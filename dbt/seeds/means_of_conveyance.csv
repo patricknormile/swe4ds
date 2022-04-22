@@ -1,0 +1,173 @@
+company_id,origin_name,destination_name,conveyance_1,conveyance_2
+3554cf00-fc58-11eb-bf57-8f4ee0729b02,"Bíldudalur, Iceland - Arnalax",Keflavík Airport (KEF),air,
+3554cf00-fc58-11eb-bf57-8f4ee0729b02,Reykjavík Iceland,"US Foods, Florida",air,
+81baa73a-8fbb-11ea-b703-f7c1a0fd6a0a,Keflavík Airport (KEF),US Foods -  Florida,air,
+1c9e7ea2-8ad3-11ec-aa0d-73b41b154b7f,Reykjavík Iceland,US Foods -  Florida,air,
+1c9e7ea2-8ad3-11ec-aa0d-73b41b154b7f,"Parsyl HQ, 2825 Larimer St, Denver CO 80205","Adrian's House, 240 E 47th St Apt 22D NYC 10017",air,truck
+90a5f74a-0b43-11ec-91d7-57e28b048672,Keflavík Airport (KEF),Liège Airport (LGG) Belgium,air,
+281dc24c-8dda-11ec-a747-1fa1e1b1b8ec,Reykjavík Iceland,"US Foods, Florida",air,truck
+5a607454-9ed7-11eb-a2a4-b3ebb43ac479,Keflavík Airport (KEF),"Aquanor Seafood - Boston, MA",air,truck
+5a607454-9ed7-11eb-a2a4-b3ebb43ac479,Keflavík Airport (KEF),"Boston Logan Airport- Boston, MA, USA",air,
+5a607454-9ed7-11eb-a2a4-b3ebb43ac479,KEF,CFI BOS,air,truck
+5a607454-9ed7-11eb-a2a4-b3ebb43ac479,KEF,"Los Angeles, CA, USA - CFI",air,truck
+5a607454-9ed7-11eb-a2a4-b3ebb43ac479,KEF,DEN,air,truck
+759d0a14-fb95-11eb-8afd-73746434c572,KEF,CARTYS JFK,air,
+480d8a62-cc5f-11ea-b261-4fe9991b760d,KEF,CFI LAX (old),air,truck
+480d8a62-cc5f-11ea-b261-4fe9991b760d,KEF,CFI SFO,air,truck
+480d8a62-cc5f-11ea-b261-4fe9991b760d,"Germany (EXW - Dreieich, GE - Warehouse)","Burkina Faso (CAMEG, Ouagadougou) ",air,truck
+480d8a62-cc5f-11ea-b261-4fe9991b760d,"Norderstedt, Germany-Sysmex",Uganda ,air,truck
+e5b12d4a-8e30-11ea-b3f7-e31d2d1a487f,Amsterdam-Logenix,Guinea-Bissau,air,truck
+e5b12d4a-8e30-11ea-b3f7-e31d2d1a487f,Amsterdam-Cyberfreight ,Pakistan,air,truck
+e5b12d4a-8e30-11ea-b3f7-e31d2d1a487f,"Roermond, NL",Pakistan,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Rockville, Maryland - Maxim Biomedical",Belarus,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Cyberfreight ,Malawi,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Norderstedt, Germany-Sysmex","Benin, West Africa",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Bandol, France","Manzini, Swaziland",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Great Britain ,Honduras,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Norderstedt, Germany-Sysmex",Malawi,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Logenix,"Manzini, Swaziland",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Temse, Belgium","Lome, Togo",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Cyberfreight ,"Lome, Togo",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Cyberfreight ,"N'djamena, Chad",air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Amsterdam, Damco",Mozambique ,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Hong Kong, China",Guinea-Bissau,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Logenix,Mongolia,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,Amsterdam-Logenix,Placeholder,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"Wiesbaden, Germany",Malawi,air,truck
+94081000-cd52-11eb-bec5-7fbfe2b8e643,"San Pedro Sula, Honduras","Jessup, MD, USA - NAFCO",air,truck
+8d2db456-94df-11ec-9807-1325b5e36621,"San Pedro Sula, Honduras",MIT- Miami International,air,truck
+06c5d4a4-3a3e-11eb-927c-d7db353713b4,"Samherji Ísland, Dalvík - Ice Fresh Seafood","Boston, MA - Worldwide Perishables",air,truck
+06c5d4a4-3a3e-11eb-927c-d7db353713b4,"Grindavik, Iceland ","World Wide Perishables, Boston",air,truck
+0aa1956a-4380-11e9-b030-53f933c3d302,"Hafnarfjordur, IS","Boston, MA",air,truck
+0aa1956a-4380-11e9-b030-53f933c3d302,Iceland - Búlandstindur Ehf.,KEF Airport,air,
+fdb4578a-b820-11eb-9dd6-6f873ad30223,Vietnam - Amanda Seafood,"Felixstowe, UK",marine,truck
+fdb4578a-b820-11eb-9dd6-6f873ad30223,Vietnam - Amanda Seafood,"New York, NY, USA",marine,truck
+fdb4578a-b820-11eb-9dd6-6f873ad30223,"South Fujian,  China","Lineage Logistics- Richmond, VA",marine,truck
+fdb4578a-b820-11eb-9dd6-6f873ad30223,"South Fujian,  China","Sandston, VA - Lineage Logistics",marine,truck
+d2ed44b4-e0d2-11eb-af23-13ecf4069732,"South Fujian,  China","Amory Cold Storage - Newport News, VA",marine,truck
+d2ed44b4-e0d2-11eb-af23-13ecf4069732,"Douala, Cameroon",Indonesia,marine,
+d2ed44b4-e0d2-11eb-af23-13ecf4069732,"Abidjan, Cote d'Ivoire","Amsterdam, The Netherlands",marine,
+97a8ff80-cb78-11ea-a1b0-27237067c542,Dalian Changyu - Qingdao,"Newark, NJ - Lineage Logistics (Western Edge)",marine,
+631514e4-f92f-11eb-8099-13e4845bf12f,Dalian Changyu- Dalian,"Newark, NJ - Lineage Logistics (Western Edge)",marine,
+631514e4-f92f-11eb-8099-13e4845bf12f,"Nichirei Fresh Inc., Japan","Los Angeles Cold Storage, Los Angeles, CA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Polar Seafoods Denmark A/S, Denmark","Nova Cold Storage (Taunton), Taunton, MA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Nichirei Fresh Inc., Japan","Garden State Cold Storage, Cateret, NJ",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Daalimpex Velsen BV, The Netherlands","Nova Cold Storage (Fall River), Fall River, MA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Polar Seafoods Denmark A/S, Denmark","Ice Cube Cold Storage, Fall River, MA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Daalimpex Velsen BV, The Netherlands","Ice Cube Cold Storage, Fall River, MA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Daalimpex Velsen BV, The Netherlands","Nova Cold Storage (Taunton), Taunton, MA",marine,
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Bayside, New Brunswick (CA) - Kloosterboer","Braintree, MA (USA) - Channel Fish Processing",marine,truck
+1a54e9b6-512b-11eb-b051-5bda418286a7,"Dutch Harbor, Alaska - Kloosterboer","Braintree, MA (USA) - Channel Fish Processing",marine,truck
+68d04a80-c072-11ea-b50a-6749fe263cb7,"Guangdong, China - Jiangmen Zhenye Fishery","Newark, NJ - Lineage Logistics (Western Edge)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Guangdong, China - Jiangmen Zhenye Fishery","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jawa Timur, Indonesia - PT Prima Sari","Everett (Boston), MA - Lineage Logistics (Slade Gorton)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jawa Timur, Indonesia - PT Prima Sari","Elizabeth, NJ - Lineage Logistics (Slade Gorton)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,Belawan,Chicago,marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,Belawan,"Perth Amboy, NJ - Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,Sumatera Utara – Indonesia,"Perth Amboy, NJ - Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,Belawan,Belawan,marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,Sumatera Utara – Indonesia,"Miami, FL- Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Qingdao, Chengyand, China - Qingdao Tanford Foods Co., Ltd.","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"San Pedro Sula, Honduras","Lineage Logistics- Medley, FL (GW)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Chicago, IL, USA - Lineage West Anne Lurie Pl.",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia",MIT- Miami International,marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Tacoma, WA, USA",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Halifax, Nova Scotia, Canada",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Raynham, MA - Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Carson, CA, USA",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Jakarta, Indonesia","Vernon, CA, USA - Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,RGE Agridev- Philippines ,Los Angeles Cold Storage- 4th St. Warehouse,marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,"Barranquilla, Columbia","Miami, FL- Go Fish Cargo",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,NIRSA- Ecuador,"Ft. Worth, TX. - Lineage Logistics",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,NIRSA- Ecuador,"Raleigh, NC - Seafood Exchange",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,NIRSA- Ecuador,"Miami, FL - Lineage Logistics (South Fl)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,NIRSA- Ecuador,"Houston, TX -  Lineage Logistics (Houston Express)",marine,truck
+813f6f86-cf7d-11eb-8a00-c710ad6a69ba,NIRSA- Ecuador,"Philadelphia, PA - Lineage Logistics",marine,truck
+96f36f24-94dc-11ec-842d-5780e91fce18,Thailand - SeaFresh,"Boston, MA, USA - Rich's ",marine,truck
+34f3fa7c-05a4-11ec-ac3b-5b4a791d1b36,Vietnam - Amanda Seafood,"Boston, MA, USA - Rich's ",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,Thailand - SeaFresh,"Reddich, UK - HSH ColdStores",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,Thailand - SeaFresh,"Boston, MA, USA - Rich's ",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,Vietnam - Amanda Seafood,"Ice Cube Cold Storage, Fall River, MA",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,Vietnam - Amanda Seafood,"Reddich, UK - HSH ColdStores",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,"Shantou, Guangdong, China - Shantou Oceanking","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,"Shantou, Guangdong, China - Shantou Oceanking","Elizabeth, NJ - Lineage Logistics (Slade Gorton)",marine,truck
+ea66e158-7783-11eb-9868-e7da4b3f7189,"Shantou, Guangdong, China - Shantou Oceanking","Everett (Boston), MA - Lineage Logistics (Slade Gorton)",marine,truck
+51283a12-88c9-11eb-b6ed-37fc13834740,"Shantou, Guangdong, China - Shantou Oceanking","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+51283a12-88c9-11eb-b6ed-37fc13834740,"Shantou City, Guangdong, China - Zhangzhou Wantong Food Co","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"Castro, CL","Newark, NJ",marine,
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"ZHANGZHOU WANTONG FOOD, FUJIAN PROVINCE,CHINA","Boston, MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"Vinh Hoan, Vietnam",Lineage Logistics- Elizabeth NJ,marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"Shantou Oceanking, Guangdong China","Lineage, Hialeah FL",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"QINGDAO TANFORD FOODS CO. LTD, QINGDAO CHINA",Lineage Logistics- Elizabeth NJ,marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"QINGDAO TANFORD FOODS CO. LTD, QINGDAO CHINA","Lineage Logistics, Everett MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"ZHANGZHOU WANTONG FOOD, FUJIAN PROVINCE,CHINA","Lineage Logistics, Everett MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"QINGDAO TANFORD FOODS CO. LTD, QINGDAO CHINA","Boston, MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"ZHANGZHOU WANTONG FOOD, FUJIAN PROVINCE,CHINA","Fort Lauderdale, FL",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,Prima Sari- Indonesia,"Boston, MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,Prima Sari- Indonesia,"Lineage Logistics, Everett MA",marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"Vinh Hoan, Vietnam",Lineage Logistics- Miami 4 (GW),marine,truck
+819a5bb0-b47a-11e8-bed9-a7787a7e5890,"ZHANGZHOU WANTONG FOOD, FUJIAN PROVINCE,CHINA",Lineage Logistics- Miami 4 (GW),marine,truck
+37e3d192-eedc-11ea-b028-9bdb28abd304,"Vinh Hoan, Vietnam",Port Everglades (Ft. Lauderdale),marine,truck
+793422de-236f-11ea-a5ca-0f05b36e0105,"Dalian Hongdao Marine, Dalian China","Lineage Logistics, Everett MA",marine,truck
+75734432-8fe8-11ea-9f22-23b09758fb26,Global Seafoods- Sri Lanka,Stavis Seafoods- Peabody MA,marine,truck
+75734432-8fe8-11ea-9f22-23b09758fb26,"Dong Thap, Vietnam - Vinh Hoan Corp.","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+75734432-8fe8-11ea-9f22-23b09758fb26,"Dong Thap, Vietnam - Vinh Hoan Corp.","Jacksonville, FL - Lineage Logistics (Slade Gorton)",marine,truck
+a6121c3a-e8f7-11eb-93b3-eb0d2168809f,Dalian Changyu- Dalian,"Newark, NJ - Lineage Logistics (Western Edge)",marine,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Shantou City, Guangdong, China - Zhangzhou Wantong Food Co","Miami, FL - Lineage Logistics (Miami IV) (Slade Gorton)",marine,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Shantou City, Guangdong, China - Zhangzhou Wantong Food Co","Everett (Boston), MA - Lineage Logistics (Slade Gorton)",marine,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Urk, Netherlands","Boston, MA, USA - CFI",marine fast boat,
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - Arnalax A960,"Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Urk, Netherlands - Het Urker Zalmhuys","Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - B√∫landstindur Ehf.,"Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - Arnalax A960,"Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - Laxar A924,"Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Urk, Netherlands - Het Urker Zalmhuys","Boston, MA, USA - CFI",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,"Urk, Netherlands - Het Urker Zalmhuys","Los Angeles, CA, USA - CFI",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - B√∫landstindur Ehf.,"Araho Transfer - Boston, MA",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - Laxar A924,Toronto,marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Iceland - IFF A924,"Jessup, MD, USA - NAFCO",marine fast boat,truck
+097737ae-2b6d-11eb-b06b-7b7a83dbe3b9,Unknown,Lineage Logistics- Elizabeth NJ,marine,
+24fb33ac-576f-11ec-8cb8-a342796f537c,"Acme Smoked Fish- New York, NY","KEHE DC16- Ellettsville, IN",truck,
+5b796910-8859-11ec-9509-6348bc86023f,"Acme Smoked Fish- New York, NY","KEHE DC15 - Lehigh Valley, PA",truck,
+5b796910-8859-11ec-9509-6348bc86023f,"Lineage Logistics- Richmond, VA","Araho Transfer - Boston, MA",truck,
+84b6ef62-165a-11ec-bac2-2b73aaef0743,40 Herman Melville Blvd.,"Lineage - Jacksonville, FL (West Beaver)",truck,
+84b6ef62-165a-11ec-bac2-2b73aaef0743,"Encinitas, CA","Tolleson, AZ",truck,
+84b6ef62-165a-11ec-bac2-2b73aaef0743,"San Marcos, CA","Brookshire, CA",truck,
+84b6ef62-165a-11ec-bac2-2b73aaef0743,"Encinitas, CA","Brookshire, TX",truck,
+04af6be4-0478-11ec-948e-d7532c0685bc,"Encinitas, CA","Sumner, WA",truck,
+ce8bb502-d03a-11eb-9e40-b3e325d18731,"San Marcos, CA","Sumner, WA",truck,
+ce8bb502-d03a-11eb-9e40-b3e325d18731,"Patterson, CA","Tracy, CA",truck,
+ce8bb502-d03a-11eb-9e40-b3e325d18731,"San Marcos, CA","Van Buren, MI",truck,
+ce8bb502-d03a-11eb-9e40-b3e325d18731,"Encinitas, CA","Dallas, TX",truck,
+ce8bb502-d03a-11eb-9e40-b3e325d18731,"San Marcos, CA","Owatonna, MN",truck,
+e47f363c-5f55-11eb-b348-b786aafb2d83,"San Marcos, CA","Tolleson, AZ",truck,
+e47f363c-5f55-11eb-b348-b786aafb2d83,"Encinitas, CA","Tracy, CA",truck,
+bf0e78c8-a13f-11eb-9396-af02744ffd6a,"San Marcos, CA","Tracy, CA",truck,
+c5076a86-10d5-11ec-9362-5b5519087eeb,"Encinitas, CA","Owatonna, MN",truck,
+5e899e86-498e-11ec-beba-6b0992ffd7cc,"Encinitas, CA","Van Buren, MI",truck,
+5e899e86-498e-11ec-beba-6b0992ffd7cc,"San Marcos, CA","Mira Loma, CA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Tracy, CA","Tracy, CA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Patterson, CA","Salinas, CA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Encinitas, CA","Brookshire, CA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"San Marcos, CA","Dallas, TX",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Encinitas, CA","Mira Loma, CA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Acme Smoked Fish- New York, NY","KEHE DC16- Ellettsville, IN",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Pacific Seafood, OR",KEHE DC41 - Chino CA - A,truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Pacific Seafood, OR","KEHE DC15 - Lehigh Valley, PA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,"Pacific Seafood, OR","KEHE DC55 - Douglasville, GA",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,#712 Houston Distribution Center,"#703 Ft. Worth, TX",truck,
+41a075d2-723f-11eb-aabf-87ef63a62483,#712 Houston Distribution Center,"#568 Dallas, TX",truck,
+b42af654-fc55-11eb-aa63-a39689ac7c29,#712 Houston Distribution Center,"#570 San Antonio, TX",truck,
+588e41ea-6712-11ea-ae11-e7213900f536,#712 Houston Distribution Center,"#701 Austin, TX",truck,
+588e41ea-6712-11ea-ae11-e7213900f536,#712 Houston Distribution Center,"#457 Baton Rouge, LA",truck,
+a46ea374-cb7c-11ea-a1b1-d31755a317b2,#712 Houston Distribution Center,"#702 SW Houston, TX",truck,
+2db449e0-4f71-11eb-8491-634d1d016e49,#712 Houston Distribution Center,"#708 Tomball, TX",truck,
+2db449e0-4f71-11eb-8491-634d1d016e49,#712 Houston Distribution Center,"#575 Richardson, TX",truck,
+2db449e0-4f71-11eb-8491-634d1d016e49,#712 Houston Distribution Center,"#709 Pasadena, TX",truck,
+42ec32c2-a1c6-11ea-bee8-9b6e6e35ecb5,"Vita Food Products Chicago, IL","KEHE DC01 - Elkton, FL",truck,
+5d7d4758-966a-11ec-93e2-8bdfa48e9f90,"Vita Food Products Chicago, IL","KEHE DC15 - Lehigh Valley, PA",truck,
+86cd7b58-b47a-11e8-bede-8fee55bd2cbe,"Vita Food Products Chicago, IL","KEHE DC27 - North East, MD",truck,
+5de5c4d8-6ddf-11e9-bf6d-b7bdacec4444,Cape Cod,Chicago,truck,
+5de5c4d8-6ddf-11e9-bf6d-b7bdacec4444,"Acuagranjas Dos Lagos S.A., Chiapas, Mexico","Los Angeles, CA - Evo Logistics",truck,
+5de5c4d8-6ddf-11e9-bf6d-b7bdacec4444,"Acuagranjas Dos Lagos S.A., Chiapas, Mexico","Laredo, TX - US Cold Storage",truck,
+5de5c4d8-6ddf-11e9-bf6d-b7bdacec4444,"Acuagranjas Dos Lagos S.A., Chiapas, Mexico","Los Angeles, CA - Pacific Seafood",truck,

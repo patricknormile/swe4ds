@@ -542,6 +542,10 @@ models:
       description: "string describing shipment origin"
     - name: destination
       description: "string describing shipment destination"
+    - name: conveyance_1
+      description: "describes first means of conveyance used in shipment"
+    - name: conveyance_2
+      description: "describes second means of conveyance used in shipment"
 - name: shipments_no_stop
   description: "identical to shipment, but only for shipments with no stop time assigned. these shipments are generally auto generated."
   columns:
