@@ -543,9 +543,9 @@ models:
     - name: destination
       description: "string describing shipment destination"
     - name: conveyance_1
-      description: "describes first means of conveyance used in shipment"
+      description: "describes chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet."
     - name: conveyance_2
-      description: "describes second means of conveyance used in shipment"
+      description: "describes chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet."
 - name: shipments_no_stop
   description: "identical to shipment, but only for shipments with no stop time assigned. these shipments are generally auto generated."
   columns:
