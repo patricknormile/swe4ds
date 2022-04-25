@@ -450,6 +450,10 @@ ship_agged
 
 # COMMAND ----------
 
+stor_agged
+
+# COMMAND ----------
+
 #divide into fresh and frozen
 froz_ship_agged = ship_agged[ship_agged.SetpointTemp1 < 0]
 fresh_ship_agged = ship_agged[ship_agged.SetpointTemp1 > 0]

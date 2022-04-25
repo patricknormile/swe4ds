@@ -7,7 +7,7 @@
 
 # COMMAND ----------
 
-# MAGIC %md # This has not been run yet! 
+# MAGIC %md # Run on Single Node Large due to pandas operations
 
 # COMMAND ----------
 
@@ -22,7 +22,7 @@ from collections import defaultdict
 import geopandas as gpd
 from shapely.geometry import Point
 from pyspark.sql import SQLContext
-
+from sklearn.cluster import DBSCAN
 import matplotlib
 import seaborn as sns
 sns.set()
@@ -39,8 +39,8 @@ pd.set_option('display.max_columns', None)
 
 #controls for re-creating vs loading previously computed dataframes
 recreate_ts = False
+recreate_distance = False
 recreate_master = True
-recreate_agged = True
 
 # COMMAND ----------
 
@@ -123,18 +123,164 @@ if recreate_ts :
     ts = ts.replace({'np.nan':np.nan})    
     
     #save
-    ts.to_pickle('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts.p')
+    ts.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_parquet')
 
 else : 
-    ts = pd.read_pickle('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts.p')
-    pass
+    if recreate_distance : 
+        ts = pd.read_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_parquet')
+    else :
+        print("Time series not needed so not created")
+try : 
 
-ts_rows, ts_cols = ts.shape    
-print(f"Time series data loaded with {ts_rows} rows and {ts_cols} columns")
+    ts_rows, ts_cols = ts.shape    
+    print(f"Time series data loaded with {ts_rows} rows and {ts_cols} columns")
+except : 
+    pass
 
 # COMMAND ----------
 
-from sklearn.cluster import DBSCAN
+# MAGIC %md # Add distance
+
+# COMMAND ----------
+
+if recreate_distance : 
+    master = pd.DataFrame()
+    unq_asset = ts.AssetName.unique()
+    print(len(unq_asset))
+    for n,asset_name in enumerate(unq_asset):
+        if n%20==0:
+            print(n)
+        #get ts for one asset
+        sub = ts[ts.AssetName == asset_name]
+        #remove weird case where reefer resets
+        sub = sub[(sub.Latitude != 0)]
+        sub = sub.sort_values('EventDateTimeUTC').reset_index(drop=True)
+        #get point to point distances
+        gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(sub.Longitude, sub.Latitude),
+                               crs="EPSG:4326").to_crs("EPSG:2163")
+        sub['distance_from_previous'] = gdf.distance(gdf.shift(1))
+
+        master = pd.concat([master,sub])
+
+    #save it
+    master.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_distance_parquet')
+else : 
+    master = pd.read_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_distance_parquet')
+
+master_nrow, master_ncol = master.shape
+print(f"Distance df created with {master_nrow} rows & {master_ncol} columns")
+
+# COMMAND ----------
+
+###########################################################################
+###########################################################################
+###########################################################################
+################################# DELETE ##################################
+###########################################################################
+###########################################################################
+###########################################################################
+
+dbscan_eps = 8
+dbscan_minpts = 10
+min_shipment_length = '0 days 2:05:00'
+min_storage_length = '0 days 2:05:00'
+min_excursion_pts = 2
+distance_param=500
+
+split_df = pd.DataFrame()
+asset_ex = '175365S'
+asset_df = master[master.AssetName==asset_ex]
+
+asset_df = asset_df[asset_df.SetpointTemp1.notnull()]
+asset_df.sort_values('EventDateTimeUTC', inplace=True)
+asset_df.reset_index(drop=True,inplace=True)
+#create additional ts df of just regularly scheduled readings (we'll use asset_ts_df to divide it into segments,
+#then loop back and include non-regularly scheduled readings (eg alarm-triggered readings) in our final segments)
+
+asset_df.drop_duplicates(subset=['EventDateTimeUTC','EventType'],inplace=True)
+
+def _hours_from_start(df, utc_time) : 
+    """
+    function to add hours from first instance column
+    """
+    timestamp = df[utc_time].map(pd.Timestamp.timestamp)
+    mintime = np.min(timestamp)
+    timestamp -= mintime
+    timestamphours = timestamp / 3600
+    return timestamphours
+
+# create new field hours_since to group time series data into 'near' groupings
+asset_df['hours_since'] = _hours_from_start(asset_df, 'EventDateTimeUTC')
+
+dbscan = DBSCAN(dbscan_eps, dbscan_minpts, )
+
+# use dbscan to get KDE of hours since and find 'near' times
+X_dbscan = asset_df['hours_since'].values
+n_X = X_dbscan.shape[0]
+
+X_dbscan = X_dbscan.reshape((n_X, 1))
+
+dbscan.fit(X_dbscan)
+
+cluster_labels = dbscan.labels_
+
+asset_df['cluster_label'] = cluster_labels
+
+# remove outlier cluster entirely
+asset_df = asset_df[asset_df['cluster_label'] != -1]
+
+nonoutlier_cluster_labels = np.unique(asset_df['cluster_label'])
+
+if len(asset_df) > 0 and len(nonoutlier_cluster_labels) > 0 : 
+
+    asset_df['lag'] = asset_df.EventDateTimeUTC - asset_df.EventDateTimeUTC.shift(1)
+
+    asset_df['lag'].replace({pd.NaT : pd.Timedelta('0 days 00:00:01')})
+
+    # Should you do the same splitting based on changes in setpoint/event/etc.?
+    #counters for segment ids
+    ship_counter = 0
+    stor_counter = 0
+    uk_counter = 0
+
+    for cn in nonoutlier_cluster_labels :
+
+        subdf = asset_df[asset_df['cluster_label'] == cn]
+        mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
+        mean_movement = subdf['distance_from_previous'].mean()
+
+        if len(subdf) > min_excursion_pts : 
+
+            if (
+                (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
+                and mean_movement > distance_param # find a better way to do this
+            ) : 
+                segtype = 'sh'
+                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                subdf['seg_type'] = segtype
+                ship_counter += 1
+
+            elif (
+                (maxtime - mintime) > pd.Timedelta(min_storage_length) 
+                and mean_movement <= distance_param
+            ) :
+                segtype = 'st'
+                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                subdf['seg_type'] = segtype
+                stor_counter += 1
+
+            else : 
+                segtype = 'uk'
+                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                subdf['seg_type'] = segtype
+                uk_counter += 1
+
+            split_df = pd.concat([split_df, subdf])
+            
+print(ship_counter, stor_counter, uk_counter)    
+
+# COMMAND ----------
+
 
 def split_asset_df_kde(asset,
                        asset_df,
@@ -277,7 +423,9 @@ def split_whole_kde_df(df,
     min_shipment_length -- str in format 'D days HH:MM:SS'; minimum allowed length of a shipment
     '''
     master = pd.DataFrame()
-    for i,asset in enumerate(df.AssetName.unique()):
+    unq_assets = df.AssetName.unique()
+    print(len(unq_assets))
+    for i,asset in enumerate(unq_assets):
         if i%20 == 0:
             print(i)
         asset_df = df[df.AssetName == asset]
@@ -295,45 +443,18 @@ def split_whole_kde_df(df,
 
 # COMMAND ----------
 
-recreate_master = False
-recreate_asset = False
-if recreate_master : 
-    if recreate_asset : 
-        master = pd.DataFrame()
-        for n,asset_name in enumerate(ts.AssetName.unique()):
-            if n%20==0:
-                print(n)
-            #get ts for one asset
-            sub = ts[ts.AssetName == asset_name]
-            #remove weird case where reefer resets
-            sub = sub[(sub.Latitude != 0)]
-            sub = sub.sort_values('EventDateTimeUTC').reset_index(drop=True)
-            #get point to point distances
-            gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(sub.Longitude, sub.Latitude),
-                                   crs="EPSG:4326").to_crs("EPSG:2163")
-            sub['distance_from_previous'] = gdf.distance(gdf.shift(1))
-
-            master = pd.concat([master,sub])
-
-        #save it
-        master.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_distance_parquet')
-    else : 
-        master = pd.read_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_split_alarm_ts_distance_parquet')
-    
-    master_nrow, master_ncol = master.shape
-    print(f"Master created with {master_nrow} rows & {master_ncol} columns")
-    
-    
+if recreate_master :     
     #now split all the time series (again, takes about 3 hours)
     master_split = split_whole_kde_df(master
-                                      ,dbscan_eps = 4
-                                      , dbscan_minpts = 10
+                                      ,dbscan_eps = 8
+                                      , dbscan_minpts = 2
                                       , min_shipment_length = '0 days 2:05:00'
                                       , min_storage_length = '0 days 2:05:00'
                                       , min_excursion_pts = 5
                                       , distance_param=500)
     
     #save it
+    master_split['lag'] = master_split['lag'] / np.timedelta64(1, 's')
     master_split.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_sh_st_split_parquet')
     
 else : 
