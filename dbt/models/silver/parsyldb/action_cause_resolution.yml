@@ -1,0 +1,32 @@
+models:
+- columns:
+  - description: refers to the individual action id.
+    name: id
+    tests:
+    - not_null
+  - description: unique identifier for a company, matched to a company name in the
+      company_silver table.
+    name: company_id
+    tests:
+    - not_null
+  - description: unique identifier for a user interacting with app. matches to more
+      context info in user table
+    name: user_id
+  - description: date and time at which record was last updated in database.
+    name: updated_at
+  - description: matches to a specific, predefined cause of a temperature event (ex
+      Power issue, door not closed, etc).
+    name: action_cause_id
+  - description: string, one of 6 (as of 3/17/22) possible causes for a temperature
+      excursion
+    name: cause_description
+  - description: matches to a specific, predefined resolution of a recorded temperature
+      excursion, ex Adjusted Thermostat or closed the door
+    name: action_resolution_id
+  - description: string, one of 9 (as of 3/17/22) possible resolutions for a temperature
+      excursion
+    name: resolution_description
+  description: populates individual actions with their cause descriptions and resolution
+    descriptions
+  name: action_cause_resolution
+version: 2

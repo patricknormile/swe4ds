@@ -1,0 +1,19 @@
+models:
+- columns:
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - device_id_med_length
+  - description: unique identifier for individual storage assets. repeated entries
+      in this table happen because one container may have multiple devices associated
+      with it.
+    name: container_id
+  - description: timestamp describing when a given device was associated with a container.
+    name: associated_at
+  - description: timestamp describing when (if ever) a given device was disassociated
+      with a container.
+    name: disassociated_at
+  description: revises bronze device_container table to show the medium length device
+    id(s) associated with each container id
+  name: device_container
+version: 2

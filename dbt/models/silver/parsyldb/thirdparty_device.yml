@@ -1,0 +1,4 @@
+models:
+- description: catalogues thirdparty devices in use, like frigga
+  name: thirdparty_device
+version: 2

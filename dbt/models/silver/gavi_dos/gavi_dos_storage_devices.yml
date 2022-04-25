@@ -1,0 +1,15 @@
+models:
+- columns:
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: refers to an individual container/storage asset
+    name: container_id
+  - description: describes which country and grant the trek is associated with using
+      the first word in the country's name, an underscore, and then the grant abbreviation.
+      ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+    name: country_grant
+  description: stores all gavi and dos devices associated with storage
+  name: gavi_dos_storage_devices
+version: 2

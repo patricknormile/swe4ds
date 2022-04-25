@@ -1,0 +1,5 @@
+models:
+- description: divides shipments into segments with a start/stop tag and a description
+    of the segment. each segment has its own id as well.
+  name: segment
+version: 2

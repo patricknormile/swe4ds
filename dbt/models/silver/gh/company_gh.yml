@@ -1,0 +1,28 @@
+models:
+- columns:
+  - description: refers to the company id
+    name: id
+    tests:
+    - not_null
+  - description: company name. should only include active global health entities.
+    name: name
+  - description: text description of company or entity. not always populated.
+    name: description
+  - description: date and time at which record was last updated in database.
+    name: updated_at
+  - description: refers to when individual records in the table were created
+    name: created_at
+  - description: boolean, refers to whether a listed company is insured through Parsyl
+      or not.
+    name: is_insured
+  - description: boolean, refers to whether a listed company can download csv versions
+      of their web app data.
+    name: can_download_csv
+  - description: may be v1-3, or null. refers to which version of shipment logging
+      the customer uses.
+    name: shipping_experience
+  description: Filters the 'company' table so that it only includes active global
+    health entities, as indicated by the 'Active Companies' google sheet in Parsyl
+    Data Science Global Health GDrive
+  name: company_gh
+version: 2

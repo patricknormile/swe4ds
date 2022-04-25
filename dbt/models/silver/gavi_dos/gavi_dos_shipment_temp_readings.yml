@@ -1,0 +1,26 @@
+models:
+- columns:
+  - description: refers to company name
+    name: name
+  - description: unique identifier for company in parsyl db
+    name: id
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+  - description: describes which country and grant the trek is associated with using
+      the first word in the country's name, an underscore, and then the grant abbreviation.
+      ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+    name: country_grant
+  - description: celsius temperature reading
+    name: temperature
+  - description: timestamp referring to when temperature was recorded.
+    name: date_time
+  - description: extracted year and month from date_time timestamp.
+    name: year_month
+  description: pulls all temp readings related to  shipments for the GAVI expansion
+    and dos grant
+  name: gavi_dos_shipment_temp_readings
+version: 2

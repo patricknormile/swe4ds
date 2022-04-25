@@ -1,0 +1,38 @@
+models:
+- columns:
+  - description: unique excursion id
+    name: light_exc_id
+    tests:
+    - not_null
+    - unique
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: the recorded time a light excursion started. timestamp
+    name: exc_start_date_time
+    tests:
+    - not_null
+  - description: the recorded time a light excursion stopped. this field has been
+      pre-filtered so that excursion stop times have to be greater than the associated
+      shipment start time.
+    name: exc_stop_date_time
+    tests:
+    - not_null
+  - description: length of time of excursion in minutes
+    name: elapsed_exc_min
+  - description: length of time of excursion in days
+    name: elapsed_exc_days
+  - description: main unit of excursion severity for light excursions. more lumens
+      = more severe excursion.
+    name: lumens
+  - description: if a light reading is above this value, the Trek begins recording
+      a light excursion.
+    name: threshold
+  - description: This column decribes whether an excursion was above or below the
+      threshold ('light' or 'dark' relative to the profile)
+    name: polarity
+  description: 'modifies and enriches bronze light_excursion table to include human-readable
+    dates, extracted months, named months, elapsed light excursion minutes, etc '
+  name: light_excursion
+version: 2

@@ -1,0 +1,21 @@
+models:
+- columns:
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+  - description: Date on which reating was taken
+    name: date
+  - description: Partion column passed through from device_data
+    name: year_month
+  - description: Maximum temperature reading for the day; may be null if no data was
+      offloaded
+    name: temperature
+  - description: boolean, either 1 or 0. will be indicated as 1 if on the given date,
+      the device in question has offloaded at least one non-null temperature reading
+      into the data lake. 0 if there are no non-null temperature readings in the data
+      lake for that date.
+    name: data_offload
+    tests:
+    - not_null
+  description: Checks and records whether there was at least one non-null temperature reading for a device on a given day.
+  name: data_status_device_date
+version: 2

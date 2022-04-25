@@ -1,0 +1,5 @@
+models:
+- description: details what insurance policy insured companies have, includes cold
+    cover and parametric policies, as well as deductibe based.
+  name: insurance_policy
+version: 2

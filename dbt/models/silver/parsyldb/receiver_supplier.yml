@@ -1,0 +1,5 @@
+models:
+- description: links receiver and supplier ids to clarify relationships in the web
+    app.
+  name: receiver_supplier
+version: 2

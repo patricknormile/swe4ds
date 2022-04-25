@@ -1,0 +1,5 @@
+models:
+- description: describes how storage assets are grouped in hierarchical structure.
+    see storage_locations_group_expanded for better version of this table.
+  name: group
+version: 2

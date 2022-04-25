@@ -1,0 +1,23 @@
+models:
+- columns:
+  - description: unique identifier for a single storage asset.
+    name: container_id
+  - description: count of devices associated with the related container. based on
+      device_container_silver table
+    name: cnt_devs
+  - description: count of devices associated with related container that have at least
+      one non-null temperature record in the data lake. Test offloaded_vs_cnt_devs
+      applied to this model ensures that the number of offloaded devices does not
+      exceed the number of devices assigned to any given container.
+    name: offloaded_devices
+  description: Counts total devices associated with any given container, and counts
+    number of container-associated devices that have at least one non-null temperature
+    record in the data lake as a proxy for whether or not that device has 'offloaded'.
+    This table is meant only to capture total device failure, or scenarios where devices
+    never offload data. It is not meant to and will not capture scenarios where devices
+    record several non-null temperature records in the data lake, but then fail later
+    on for other reasons.
+  name: container_data_status
+  tests:
+  - offloaded_vs_cnt_devs
+version: 2

@@ -1,0 +1,29 @@
+models:
+- columns:
+  - description: integer describing batch number
+    name: batch
+  - description: describes revision of hardware on device
+    name: hardware_revision
+  - description: string to describe device batch further
+    name: description
+  - description: indicates who manufactured device
+    name: manufacturer
+  - description: describes device version
+    name: version
+  - description: describes device model (trek tab or pro)
+    name: model
+  - description: describes who made device (parsyl, frigga, etc)
+    name: make
+  - description: may be sensor or gateway
+    name: type
+  - description: Timestamp describing when record was last updated
+    name: updated_at
+  - description: Timestamp describing when record was created
+    name: created_at
+  - description: unique identifier for device
+    name: id
+  - description: further device information.
+    name: metadata
+  description: links devices and device ids to their batch and manufacturing info
+  name: device_batch
+version: 2

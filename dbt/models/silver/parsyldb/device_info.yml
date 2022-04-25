@@ -1,0 +1,7 @@
+models:
+- columns:
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+  description: further device specs
+  name: device_info
+version: 2

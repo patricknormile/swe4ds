@@ -1,0 +1,4 @@
+models:
+- description: records various cold storage models (usually fridge or freezer)
+  name: model
+version: 2

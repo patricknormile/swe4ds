@@ -1,0 +1,5 @@
+models:
+- description: links company ids to details about their product profiles (temperature/humidity
+    requirements, etc)
+  name: product_profile
+version: 2

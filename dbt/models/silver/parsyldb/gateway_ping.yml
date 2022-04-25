@@ -1,0 +1,4 @@
+models:
+- description: describes recent gateway pings
+  name: gateway_ping
+version: 2

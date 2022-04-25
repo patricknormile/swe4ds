@@ -1,0 +1,5 @@
+models:
+- description: describes various group types and hierarchical structures associated
+    with the indicated company.
+  name: group_type
+version: 2

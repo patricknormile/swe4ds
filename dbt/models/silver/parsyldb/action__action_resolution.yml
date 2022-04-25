@@ -1,0 +1,15 @@
+models:
+- columns:
+  - description: identifies an individual action taken in response to an alarm on
+      the Parsyl app. may refer to the user selecting a cause or resolution.
+    name: action_id
+    tests:
+    - not_null
+  - description: matches to a specific, predefined resolution of a recorded temperature
+      excursion, ex Adjusted Thermostat or closed the door
+    name: action_resolution_id
+    tests:
+    - not_null
+  description: matches action ids to their associated resolution ids
+  name: action__action_resolution
+version: 2

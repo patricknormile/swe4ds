@@ -1,0 +1,40 @@
+models:
+- columns:
+  - description: refers to company name
+    name: company_name
+  - description: unique identifier for company in parsyl db
+    name: company_id
+  - description: unique identifier for a single light excursion event
+    name: light_exc_id
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: the recorded time a light excursion started. timestamp
+    name: exc_start_date_time
+    tests:
+    - not_null
+  - description: the recorded time a light excursion stopped. this field has been
+      pre-filtered so that excursion stop times have to be greater than the associated
+      shipment start time.
+    name: exc_stop_date_time
+    tests:
+    - not_null
+  - description: measure of intensity of a light excursion, analagous to degree-minutes
+    name: lumens
+  - description: length of time of excursion in minutes
+    name: elapsed_exc_min
+  - description: length of time of excursion in days
+    name: elapsed_exc_days
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+  - description: timestamp, shipment departure date
+    name: ship_start_date_time
+  - description: timestamp, shipment arrival date.
+    name: ship_end_date_time
+  - description: goods on shipment.
+    name: goods
+  description: pulls in shipment, device, and device light excursion info for all
+    shipments, with company name.
+  name: light_exc_info_shipments
+version: 2

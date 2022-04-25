@@ -1,0 +1,4 @@
+models:
+- description: records various cold storage makes (usually fridge or freezer)
+  name: make
+version: 2

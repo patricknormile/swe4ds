@@ -1,0 +1,22 @@
+models:
+- columns:
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+    tests:
+    - not_null
+  - description: Number of devices assigned to the designated shipment
+    name: ship_devs
+  - description: Number of devices associated with the designated shipment that have
+      at least one non-null temperature record
+    name: offloaded_devices
+  description: 'For each individual shipment id, checks how many devices associated
+    with the shipment
+
+    have at least one non-null record in the data lake. displays that number side
+    by side
+
+    with the number of devices associated with the shipment.
+
+    '
+  name: data_status_shipment_end
+version: 2

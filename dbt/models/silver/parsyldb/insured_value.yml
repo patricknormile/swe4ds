@@ -1,0 +1,4 @@
+models:
+- description: records value insured for a given policy, usually in cents
+  name: insured_value
+version: 2

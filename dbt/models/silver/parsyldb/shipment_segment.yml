@@ -1,0 +1,4 @@
+models:
+- description: links shipment ids with segment ids to further describe shipment segments.
+  name: shipment_segment
+version: 2

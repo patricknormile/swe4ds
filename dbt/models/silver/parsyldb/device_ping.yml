@@ -1,0 +1,4 @@
+models:
+- description: describes recent device pings
+  name: device_ping
+version: 2

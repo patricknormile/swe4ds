@@ -1,0 +1,10 @@
+models:
+- columns:
+  - description: matches to a waypoint with a string name/description in the waypoint
+      table
+    name: waypoint_id
+  - description: unique identifier for parsyl company
+    name: company_id
+  description: links company ids to waypoint ids
+  name: company_waypoint
+version: 2

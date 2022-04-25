@@ -1,0 +1,59 @@
+models:
+- columns:
+  - description: '{{ doc("shipment_id") }}'
+    name: id
+    tests:
+    - not_null
+    - unique
+  - description: string, describes shipment in further detail
+    name: name
+  - description: further string describing shipment, not always populated.
+    name: description
+  - description: unix timestamp. shipment departure time.
+    name: start
+  - description: unix timestamp. shipment arrival time.
+    name: stop
+  - description: reads 'no recorded stop time' if the shipment doesn't have a stop
+      time.
+    name: stop_nulls
+  - description: id matching the origin to a name in the waypoint table
+    name: origin_id
+  - description: id matching the destination to a name in the waypoint table.
+    name: destination_id
+  - description: timestamp describing when record was last updated.
+    name: updated_at
+  - description: timestamp describing when record was created
+    name: created_at
+  - description: null if shipment is not insured. id number if it is.
+    name: insured_value_id
+  - description: string describing goods on shipment
+    name: goods
+  - description: one of 10 possible broad goods categories assigned by a seed for
+      better reporting.
+    name: goods_category
+  - description: unique identifier for parsyl comapnies.
+    name: company_id
+  - description: boolean describing whether devices on shipment were automatically
+      stopped by a gateway and offloaded via gateway.
+    name: stopped_by_gateway
+  - description: number describing days of shelf life lost, valid only for finfish
+      shipments.
+    name: shelf_life_lost
+  - description: further shipment context info.
+    name: identifiers
+  - description: timestamp, describes shipment departure time
+    name: start_date_time
+  - description: timestamp, describes shipment arrival time
+    name: end_date_time
+  - description: string describing shipment origin
+    name: origin
+  - description: string describing shipment destination
+    name: destination
+  - name: conveyance_1
+    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet.
+  - name: conveyance_2
+    description: Chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet.
+  description: Augmented version of 'shipment' table that converts start and stop
+    time to human readable time, adds origin/destination info, and goods category.
+  name: shipment
+version: 2

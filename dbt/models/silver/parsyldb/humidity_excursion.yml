@@ -1,0 +1,5 @@
+models:
+- description: records incidents of humidity recorded that are above or below the
+    established profile.
+  name: humidity_excursion
+version: 2

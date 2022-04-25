@@ -1,0 +1,16 @@
+models:
+- columns:
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: describes which country and grant the trek is associated with using
+      the first word in the country's name, an underscore, and then the grant abbreviation.
+      ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+    name: country_grant
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+  description: stores all gavi and dos devices associated with shipments, tags according
+    to grant
+  name: gavi_dos_shipment_devices
+version: 2

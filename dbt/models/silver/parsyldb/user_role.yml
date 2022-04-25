@@ -1,0 +1,5 @@
+models:
+- description: links individual user ids to their role in interacting with the parsyl
+    app.
+  name: user_role
+version: 2

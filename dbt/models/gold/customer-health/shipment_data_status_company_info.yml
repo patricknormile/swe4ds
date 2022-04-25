@@ -1,0 +1,32 @@
+models:
+- columns:
+  - description: company/customer name as listed in Parsyl DB
+    name: company_name
+  - description: unique identifier assigned to company in Parsyl DB
+    name: company_id
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+  - description: timestamp describing shipment departure date
+    name: ship_start_date
+  - description: timestamp describing shipment arrival date
+    name: ship_end_date
+  - description: count of devices assigned to a given shipment, based on shipment_device
+      table.
+    name: ship_devs
+  - description: count of devices associated with a given shipment that have at least
+      one non-null temperature record in the data lake.
+    name: offloaded_devices
+  description: "For each unique shipment ID, this table counts the total number of\
+    \ devices assigned to the shipment, and then counts the number of those devices\
+    \ that have at least one non-null temperature record in the data lake as a proxy\
+    \ for whether or not that devices has \u201Coffloaded\u201D. This table is meant\
+    \ only to capture total device failure, or scenarios where devices never offload\
+    \ data. It is not meant to and will not capture scenarios where devices record\
+    \ several non-null temperature records in the data lake, but then fail later on\
+    \ for other reasons. the test assigned to this model ensures that the number of\
+    \ offloaded devices never exceeds the number of devices assigned to the shipment\
+    \ itself."
+  name: shipment_data_status_company_info
+  tests:
+  - offloaded_vs_ship_devs
+version: 2

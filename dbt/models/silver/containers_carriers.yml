@@ -1,0 +1,42 @@
+models:
+- columns:
+  - description: unique identifier for a single container--only referring to carriers
+    name: id
+  - description: string, provides more context on the specific carrier in question.
+    name: name
+  - description: longer form description of the carrier in question, may or may not
+      be populated.
+    name: description
+  - description: date and time at which record was last updated in database.
+    name: updated_at
+  - description: refers to when individual records in the table were created
+    name: created_at
+  - description: generally will match corresponding 'group1_id' in container_group_silver,
+      refers to first level grouping of carrier into a facility, province, district,
+      etc.
+    name: group_id
+  - description: unique identifier for a company, matched to a company name in the
+      company_silver table.
+    name: company_id
+  - description: refers to the type of container, here it is only carriers, which
+      refers to portable, temperature-controlled containers used to transport vaccines
+      to their final destination, often referred to as the 'last mile.'
+    name: type
+  - description: derived column to account for the fact that sometimes the same type
+      information is entered with capital letters and sometimes lower case. makes
+      all column contents lower case. same content as type column
+    name: type_normalized
+    tests:
+    - is_carrier
+  - description: further identifier for container, generally null or blank for carriers
+    name: serial
+  - description: generally only applicable to refrigerators and freezers, not populated
+      for carriers.
+    name: make
+  - description: generally only applicable to refrigerators and freezers, not populated
+      for carriers.
+    name: model
+  description: derived from the container_silver table, pulls all container info for
+    units designated as 'carrier' or 'Carrier' in the 'type' field
+  name: containers_carriers
+version: 2

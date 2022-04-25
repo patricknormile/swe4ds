@@ -1,0 +1,20 @@
+models:
+- columns:
+  - description: refers to the individual action id.
+    name: id
+    tests:
+    - unique
+    - not_null
+  - description: unique identifier for a company, matched to a company name in the
+      company_silver table.
+    name: company_id
+  - description: refers to an individual container/storage asset
+    name: container_id
+  - description: unique identifier for a user interacting with app. matches to more
+      context info in user table
+    name: user_id
+  - description: refers to when individual records in the table were created
+    name: created_at
+  description: expands json columns in bronze action table
+  name: action
+version: 2

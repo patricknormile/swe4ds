@@ -1,0 +1,4 @@
+models:
+- description: provides information on users interacting with the parsyl app.
+  name: user
+version: 2

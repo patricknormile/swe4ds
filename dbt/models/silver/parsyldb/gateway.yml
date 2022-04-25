@@ -1,0 +1,9 @@
+models:
+- columns:
+  - description: describes gateway id, unique identifier
+    name: id
+  - description: unique identifier for company associated with gateway.
+    name: company_id
+  description: describes gateway specs and associates gateway ids to company ids
+  name: gateway
+version: 2

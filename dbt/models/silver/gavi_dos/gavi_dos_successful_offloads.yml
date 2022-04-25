@@ -1,0 +1,14 @@
+models:
+- columns:
+  - description: describes which country and grant the trek is associated with using
+      the first word in the country's name, an underscore, and then the grant abbreviation.
+      ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+    name: country_grant
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - unique
+  description: tracks all devices that have had at least one non-null temperature
+    reading in the data lake for GAVI and DOS, tags appropriately.
+  name: gavi_dos_successful_offloads
+version: 2

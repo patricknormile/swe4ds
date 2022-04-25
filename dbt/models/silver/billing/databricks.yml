@@ -1,0 +1,42 @@
+models:
+- columns:
+  - description: Name of all-purpose or job cluster or most recent name for SQL endpoint.
+    name: cluster
+    type: string
+  - name: timestamp
+    type: timestamp
+  - description: The Databricks Units (DBUs) concumed by this activity.
+    name: dbus
+    type: float
+  - description: Time billable by Databricks for this activity.
+    name: machine_hours
+    type: float
+  - description: AWS instance type used for this cluster.
+    name: cluster_node_type
+    type: string
+  - description: Databricks line item SKU.
+    name: sku
+    type: string
+  - description: Human-readable description of this activity - derived from SKU.
+    name: cluster_class
+    type: string
+  - description: Type of workload running on the cluster. Valid values are "All Purpose",
+      "Jobs", and "SQL".
+    name: workload
+    tests:
+    - accepted_values:
+        values:
+        - All Purpose
+        - Job
+        - SQL
+    type: string
+  - description: The price in cents per each dbu.
+    name: dbu_price_cents
+    type: integer
+  description: 'This table contains a subset of columns from the `databricks` bronze
+
+    table with per-DBU pricing information from `databricks_skus` joined.
+
+    '
+  name: databricks
+version: 2

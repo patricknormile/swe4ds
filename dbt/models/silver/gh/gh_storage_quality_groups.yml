@@ -1,0 +1,55 @@
+models:
+- columns:
+  - description: refers to company name
+    name: company_name
+  - description: unique identifier for company in parsyl db
+    name: company_id
+  - description: refers to an individual container/storage asset
+    name: container_id
+  - description: string, name is more specific to the individual container, though
+      not necessarily a unique column
+    name: container_name
+  - description: string, one of 7 (as of 3/17/22) potential types of storage assets,
+      ex freezers, refrigerators.
+    name: container_type
+  - description: text description of individual container. not always populated.
+    name: container_description
+  - description: name specific to a grouping of container ids. may be a facility name,
+      a region name, or a name specific to some other type of group 1. will correspond
+      to a specific grouping of containers on the web app.
+    name: group1_name
+  - description: general designation of a collection of containers-may be designated
+      as 'facility', 'region', 'district', and the like.
+    name: group1_type
+  - description: string, longer form description of the group 1 entry. may or may
+      not be populated.
+    name: group1_description
+  - description: name specific to a grouping of group1 ids. group 2s may be a facility
+      name, a region name, or a name specific to some other type of group2. will correspond
+      to a grouping of 1 or more group1 entries.
+    name: group2_name
+  - description: general designation of a collection of group1 entries-may be designated
+      as 'facility', 'region', 'district', and the like.
+    name: group2_type
+  - description: string, longer form description of the group 2 entry. may or may
+      not be populated.
+    name: group2_description
+  - description: name specific to a grouping of group2 ids. group 3s may be a name
+      of a region or district (and occasionally refer to states).
+    name: group3_name
+  - description: General designation of a collection of group3 entries, may be a region
+      or district, sometimes designated as state.
+    name: group3_type
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - not_null
+  - description: unique identifier for a temperature excursion
+    name: exc_id
+  - description: number describing the intensity of a temperature excursion
+    name: degree_minutes
+  description: provides excursion information for global health storage facilities
+    along with information about their grouping into regions, districts, facilities,
+    and the like.
+  name: gh_storage_quality_groups
+version: 2

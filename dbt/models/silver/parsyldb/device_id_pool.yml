@@ -1,0 +1,13 @@
+models:
+- columns:
+  - description: boolean, describes whether a device id is used in a batch
+    name: in_batch
+  - description: boolean, describes whether a device id is in use
+    name: in_use
+  - description: integer id
+    name: id
+  - description: describes unique provision group.
+    name: provision_id
+  description: used in assigning device ids
+  name: device_id_pool
+version: 2

@@ -1,0 +1,6 @@
+models:
+- description: links shipment_ids with stakeholder_ids to clarify which shipments
+    that stakeholders (not the company who owns the shipment, but a company that may
+    have access to it) have access to.
+  name: shipment_stakeholder
+version: 2

@@ -1,0 +1,5 @@
+models:
+- description: partial shipment information, includes start/stop and user id associated
+    with shipment.
+  name: shipment_history
+version: 2

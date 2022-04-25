@@ -1,0 +1,5 @@
+models:
+- description: links shipment ids to unique monitoring intervals, as not all shipments
+    use the standard 10 m interval.
+  name: monitoring_interval
+version: 2

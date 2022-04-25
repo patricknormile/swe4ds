@@ -1,0 +1,4 @@
+models:
+- description: tracks most recent device uploads
+  name: device_upload
+version: 2

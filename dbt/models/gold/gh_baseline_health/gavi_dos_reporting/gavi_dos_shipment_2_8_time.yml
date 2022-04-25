@@ -1,0 +1,47 @@
+models:
+- columns:
+  - description: company/customer name as stored in Parsyl db/on web app
+    name: company_name
+  - description: unique identifier for company as stored in Parsyl db
+    name: company_id
+  - description: describes which country and grant the trek is associated with using
+      the first word in the country's name, an underscore, and then the grant abbreviation.
+      ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+    name: country_grant
+  - description: label describing one of 3 temperature ranges, above 8C, below 2C,
+      or between 2-8C
+    name: temp_range
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - device_id_med_length
+  - description: "calculates the minutes that a single shipment on a single day spent\
+      \ within, above, and below the 2-8C range. This time is calculated using the\
+      \ following method- Individual, non-null temperature readings from one day are\
+      \ labeled as \u201Cin 2-8 range\u201D, \u201Cbelow 2C\u201D, and \u201Cabove\
+      \ 8C\u201D. This is done on a per-device basis. The number of temperature readings\
+      \ within each category is counted and then multiplied by 10 (most typical monitoring\
+      \ interval) to get the time in minutes spent in each temperature range for that\
+      \ day. The minutes in range are converted to hours and days in range. The time\
+      \ spent in each temperature range can then be aggregated on a monthly or weekly\
+      \ basis depending on the user\u2019s need. Since this calculation is done on\
+      \ a per-device basis, unless final aggregations are divided by the number of\
+      \ devices recording in the given time frame, many months will show more days\
+      \ spent in some ranges than exist in the month. This is because, for example,\
+      \ two devices may record 24 days in a 30 day month within that 2-8C temperature\
+      \ range. When considering these devices together, they will show a combined\
+      \ 48 days in the 2-8 C range for a 30 day month."
+    name: mins_in_range
+  - description: converts mins in range to hours.
+    name: hours_in_range
+  - description: converts hours in range to days.
+    name: days_in_range
+  - description: timestamp (one day) from which temperatures were taken and analyzed.
+    name: date_time
+  description: This table calculates the amount of time (on a daily basis) that a
+    given shipment is spending within the typically desirable 2-8C temp range, as
+    well as above and below it.
+  name: gavi_dos_shipment_2_8_time
+version: 2

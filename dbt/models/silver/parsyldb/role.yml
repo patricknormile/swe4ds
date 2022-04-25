@@ -1,0 +1,4 @@
+models:
+- description: describes roles available in interacting with the web app.
+  name: role
+version: 2

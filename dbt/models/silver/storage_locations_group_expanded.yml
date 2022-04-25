@@ -1,0 +1,23 @@
+models:
+- columns:
+  - description: container description
+    name: description
+  - description: site or container name
+    name: name
+  - description: timestamp describing when container was created.
+    name: created_at
+  - description: matches to map location of storage location.
+    name: location_id
+  - description: unique identifier for parsyl comapnies.
+    name: company_id
+  - description: unique id to link storage group to its next level up in storage hierarchy.
+    name: parent_id
+  - description: unique identifier for storage group detailed in this record.
+    name: id
+  - description: describes storage group, ex facility, district, etc.
+    name: type
+  description: stores info on storage facilities, lets you know which are regional,
+    district level, etc. also stores info on some locations, i.e. Colorado is stored
+    as a state here.
+  name: storage_locations_group_expanded
+version: 2

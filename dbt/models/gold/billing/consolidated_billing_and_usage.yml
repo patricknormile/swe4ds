@@ -1,0 +1,36 @@
+models:
+- columns:
+  - description: Timestamp at which line item occurred (if instantaneous event) or
+      completed (if interval).
+    name: timestamp
+    type: string
+  - description: Vendor to which the line item belongs.
+    name: vendor
+    type: string
+  - description: Service or product. This is a categorization of `resource`.
+    name: service
+    type: string
+  - description: Identifier for the resource associated with this billing line item.
+    name: resource
+    type: string
+  - description: Operation describing the billable activity.
+    name: operation
+    type: string
+  - description: Cost in cents per billable unit. May be fractional. For AWS, this
+      is not directly available for Spot instances (and possibly other pricing terms),
+      so it is calculated from the actual cost and the quantity.
+    name: unit_rate
+    type: double
+  - description: Number of billable units. May be fractional.
+    name: unit_quantity
+    type: double
+  - description: Cost in cents for all units associated with this line item. This
+      is `unit_rate` * `unit_quantity`.
+    name: unit_cost
+    type: double
+  description: 'A simplified table with data from both AWS and Databricks billing
+    tables.
+
+    '
+  name: consolidated_billing_and_usage
+version: 2
