@@ -1,0 +1,20 @@
+{{ $table := getCSV "," (.Get 0) }}
+
+<table class="data-table">
+  {{ range $i, $row := $table }}
+    <tr>
+    {{ range $fields := $row }}
+      {{ if eq 0 $i }}
+      <th>
+          {{ . }}
+      </th>
+      {{ else }}
+      <td >
+          {{ safeHTML . }}
+      </td>
+      {{ end }}
+    {{ end }}
+    </tr>
+    {{ $.Scratch.Add "count" 1 }}
+  {{ end }}
+</table>
