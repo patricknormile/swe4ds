@@ -14,6 +14,7 @@ from functools import reduce
 
 from pyspark.sql.types import IntegerType, StringType, DoubleType, StructType, ArrayType, StructField, BooleanType
 import matplotlib
+import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
 import warnings
@@ -48,6 +49,7 @@ matt_dataframe_orig = matt_dataframe.copy()
 # COMMAND ----------
 
 pat_dataframe = spark.read.parquet('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet').toPandas()
+pat_dataframe = pat_dataframe[pat_dataframe['seg_type']!= 'uk']
 pat_dataframe['ship_flag'] = np.where(pat_dataframe['seg_type']=='sh', 1, 0)
 pat_dataframe_orig = pat_dataframe.copy()
 
@@ -66,7 +68,7 @@ pat_dataframe.describe()
 # COMMAND ----------
 
 matt_dataframe = matt_dataframe[matt_dataframe['length'] > '0 days 05:00:00']
-pat_dataframe = pat_dataframe[(pat_dataframe['length_hours'] >= 5) & (pat_dataframe['length_hours'] < 28*24)]
+pat_dataframe = pat_dataframe[(pat_dataframe['length_hours'] >= 3) & (pat_dataframe['length_hours'] < 50*24)]
 
 # COMMAND ----------
 
@@ -91,4 +93,39 @@ pat_dataframe[pat_dataframe.seg_type=='st'].net_distance.hist()
 
 # COMMAND ----------
 
+gdf1 = gpd.GeoDataFrame(geometry=gpd.points_from_xy(matt_dataframe['Longitude_stop'], matt_dataframe['Latitude_stop']),
+                               crs="EPSG:4326").to_crs("EPSG:2163")
+gdf0 = gpd.GeoDataFrame(geometry=gpd.points_from_xy(matt_dataframe['Longitude_start'], matt_dataframe['Latitude_start']),
+                               crs="EPSG:4326").to_crs("EPSG:2163")
+dist = gdf1.distance(gdf0)
+matt_dataframe['net_distance'] = dist
+
+# COMMAND ----------
+
+matt_dataframe[matt_dataframe.ship_flag==0].net_distance.hist()
+
+# COMMAND ----------
+
 pat_dataframe.display()
+
+# COMMAND ----------
+
+BBox = (pat_dataframe.last_Longitude.min(),   pat_dataframe.last_Longitude.max(),  pat_dataframe.last_Latitude.min(), pat_dataframe.last_Latitude.max())
+BBox
+
+# COMMAND ----------
+
+
+plt.scatter(pat_dataframe.last_Longitude, pat_dataframe.last_Latitude)
+plt.show()
+
+# COMMAND ----------
+
+df = pat_dataframe[(pat_dataframe.last_Longitude < -1) & (pat_dataframe.last_Latitude > 1)][['last_Longitude','last_Latitude','first_Longitude','first_Latitude']]
+plt.scatter(df.last_Longitude, df.last_Latitude)
+plt.show()
+
+# COMMAND ----------
+
+plt.scatter(df.first_Longitude, df.first_Latitude)
+plt.show()

@@ -153,7 +153,7 @@ if recreate_distance :
         #get ts for one asset
         sub = ts[ts.AssetName == asset_name]
         #remove weird case where reefer resets
-        sub = sub[(sub.Latitude != 0)]
+        sub = sub[(sub.Latitude > 1) & (sub.Longitude < -1)]
         sub = sub.sort_values('EventDateTimeUTC').reset_index(drop=True)
         #get point to point distances
         gdf = gpd.GeoDataFrame(geometry=gpd.points_from_xy(sub.Longitude, sub.Latitude),
@@ -180,15 +180,15 @@ print(f"Distance df created with {master_nrow} rows & {master_ncol} columns")
 ###########################################################################
 ###########################################################################
 
-dbscan_eps = 8
-dbscan_minpts = 10
+dbscan_eps = 6
+dbscan_minpts = 4
 min_shipment_length = '0 days 2:05:00'
 min_storage_length = '0 days 2:05:00'
-min_excursion_pts = 2
-distance_param=500
+min_excursion_pts = 5
+distance_param=3000
 
 split_df = pd.DataFrame()
-asset_ex = '175365S'
+asset_ex = '195389R'
 asset_df = master[master.AssetName==asset_ex]
 
 asset_df = asset_df[asset_df.SetpointTemp1.notnull()]
@@ -247,13 +247,13 @@ if len(asset_df) > 0 and len(nonoutlier_cluster_labels) > 0 :
 
         subdf = asset_df[asset_df['cluster_label'] == cn]
         mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
-        mean_movement = subdf['distance_from_previous'].mean()
+        max_movement = subdf['distance_from_previous'].max()
 
         if len(subdf) > min_excursion_pts : 
 
             if (
                 (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
-                and mean_movement > distance_param # find a better way to do this
+                and max_movement > distance_param # find a better way to do this
             ) : 
                 segtype = 'sh'
                 subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
@@ -262,7 +262,7 @@ if len(asset_df) > 0 and len(nonoutlier_cluster_labels) > 0 :
 
             elif (
                 (maxtime - mintime) > pd.Timedelta(min_storage_length) 
-                and mean_movement <= distance_param
+                and max_movement <= distance_param
             ) :
                 segtype = 'st'
                 subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
@@ -281,6 +281,14 @@ print(ship_counter, stor_counter, uk_counter)
 
 # COMMAND ----------
 
+nonoutlier_cluster_labels
+
+# COMMAND ----------
+
+split_asset_df_kde('195389R', asset_df, 6,2,'0 days 2:05:00','0 days 2:05:00',1,3000)
+
+# COMMAND ----------
+
 
 def split_asset_df_kde(asset,
                        asset_df,
@@ -289,7 +297,7 @@ def split_asset_df_kde(asset,
                        min_shipment_length, 
                        min_storage_length, 
                        min_excursion_pts,
-                       distance_param=500
+                       distance_param=3000
                       ) :
     '''
     Takes in ts df of one asseet and splits it into logical shipments
@@ -369,13 +377,13 @@ def split_asset_df_kde(asset,
 
                 subdf = asset_df[asset_df['cluster_label'] == cn]
                 mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
-                mean_movement = subdf['distance_from_previous'].mean()
+                max_movement = np.clip(subdf['distance_from_previous'], 0, 9999999).max()
 
                 if len(subdf) > min_excursion_pts : 
 
                     if (
                         (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
-                        and mean_movement > distance_param # find a better way to do this
+                        and max_movement > distance_param 
                     ) : 
                         segtype = 'sh'
                         subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
@@ -384,7 +392,7 @@ def split_asset_df_kde(asset,
 
                     elif (
                         (maxtime - mintime) > pd.Timedelta(min_storage_length) 
-                        and mean_movement <= distance_param
+                        and max_movement <= distance_param
                     ) :
                         segtype = 'st'
                         subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
@@ -446,12 +454,12 @@ def split_whole_kde_df(df,
 if recreate_master :     
     #now split all the time series (again, takes about 3 hours)
     master_split = split_whole_kde_df(master
-                                      ,dbscan_eps = 8
-                                      , dbscan_minpts = 2
+                                      ,dbscan_eps = 6
+                                      , dbscan_minpts = 4
                                       , min_shipment_length = '0 days 2:05:00'
                                       , min_storage_length = '0 days 2:05:00'
                                       , min_excursion_pts = 5
-                                      , distance_param=500)
+                                      , distance_param=3000)
     
     #save it
     master_split['lag'] = master_split['lag'] / np.timedelta64(1, 's')

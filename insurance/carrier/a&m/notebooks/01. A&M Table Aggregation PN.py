@@ -12,6 +12,7 @@ from functools import reduce
 
 from pyspark.sql.types import IntegerType, StringType, DoubleType, StructType, ArrayType, StructField, BooleanType
 import matplotlib
+import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
 #plt.rcParams['axes.facecolor'] = 'white'
@@ -44,7 +45,10 @@ master_split_spark = (
 for ac in alarm_cols : 
     master_split_spark = master_split_spark.withColumn(ac, col(ac).cast(IntegerType()))
     
-master_split_spark = master_split_spark.sort(['seg_id','EventDateTimeUTC'])
+master_split_spark = (master_split_spark
+                      .sort(['seg_id','EventDateTimeUTC'])
+                      .filter((col('Latitude') > 1) & (col('Longitude') < -1))
+                     )
 
 # COMMAND ----------
 
