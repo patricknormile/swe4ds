@@ -1,7 +1,6 @@
 ---
 title: "Postgres CDC"
 date: 2022-04-26T11:29:03-06:00
-draft: true
 ---
 
 This document gives an overview of the Change Data Capture (CDC) agent that runs
