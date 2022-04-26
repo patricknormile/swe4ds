@@ -13,6 +13,7 @@ with shipment_silver_inner as (
       when stop is null then 'No Recorded Stop Time'
       else stop
     end stop_nulls,
+    (stop - start)/86400000 duration_days,
     s.origin_id,
     s.destination_id,
     s.updated_at,
@@ -62,7 +63,6 @@ with shipment_silver_inner as (
 middle as (
 select
   *,
-  end_date_time - start_date_time shipment_duration,
   {{ origin_to_country('origin') }} as origin_country,
   {{ destination_to_country('destination') }} as destination_country
 from
