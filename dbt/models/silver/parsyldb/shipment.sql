@@ -62,6 +62,7 @@ with shipment_silver_inner as (
 middle as (
 select
   *,
+  end_date_time - start_date_time shipment_duration,
   {{ origin_to_country('origin') }} as origin_country,
   {{ destination_to_country('destination') }} as destination_country
 from
