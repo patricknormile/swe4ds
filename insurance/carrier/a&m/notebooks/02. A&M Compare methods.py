@@ -129,3 +129,100 @@ plt.show()
 
 plt.scatter(df.first_Longitude, df.first_Latitude)
 plt.show()
+
+# COMMAND ----------
+
+# MAGIC %md # Pricing Matrix - Descriptive Stats
+# MAGIC 
+# MAGIC 
+# MAGIC Descriptive stats for mechanical age (control for shipment length) & model 
+
+# COMMAND ----------
+
+pat_dataframe
+
+# COMMAND ----------
+
+model_df = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/model_info.p')
+model_df
+def add_model_info(df) : 
+    merge_df = pd.merge(df, 
+                        model_df.reset_index(),
+                        left_on = 'TRUModelNumber',
+                        right_on = 'index'
+                       )
+    return merge_df
+
+pat_df = add_model_info(pat_dataframe)
+pat_df.head()
+
+# COMMAND ----------
+
+model_counts = pat_df.model.value_counts()
+n_models = (model_counts.values > 100).sum()
+model_cond_list = [pat_df.model == x for x in model_counts.index[:n_models]]
+model_choice_list = [x for x in model_counts.index[:n_models]]
+pat_df['model_clean'] = np.select(model_cond_list, model_choice_list,'other')
+
+# COMMAND ----------
+
+# MAGIC %md ## By Model
+
+# COMMAND ----------
+
+gf, sf = ['model_clean'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gbdf = pat_df[gf+sf].groupby(gf).agg(['mean','count'])
+gbdf.columns = [x + '_' + y for y in sf for x in ['mean','count']]
+gbdf = gbdf[['mean_' + y for y in sf] + ['count_AlarmCodeMech']]
+gbdf.columns = ['mean_' + y for y in sf] + ['count']
+gbdf.sort_values('count',ascending=False)
+
+# COMMAND ----------
+
+on_hours_list = ['start_SwitchOnHours','start_EngineRunHours','start_StandbyHours']
+for x in on_hours_list : 
+    print(x, np.percentile(pat_df[x], [5,25,50,75,95]))
+    print(x, 'exactly zero', len(pat_df[pat_df[x]==0][x]) / len(pat_df[x]))
+    pat_df[x + '_quartile'] = pd.qcut(pat_df[pat_df[x]>0][x], 4, ['q1','q2','q3','q4'])
+    pat_df[x + '_quartile'].fillna('q1',inplace=True)
+
+# COMMAND ----------
+
+pat_df['start_EngineRunHours_quartile'].value_counts(dropna=False)
+
+# COMMAND ----------
+
+gf, sf = ['model_clean','start_SwitchOnHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+def gbdf_func(df, gf, sf, aggs:list) : 
+    gbdf = df[gf+sf].groupby(gf).agg(aggs)
+    gbdf.columns = [x + '_' + y for y in sf for x in aggs]
+    return gbdf
+
+def gbdf_mean(df, gf, sf, aggs = ['mean','count']) :
+    assert 'count' in aggs
+    gbdf = gbdf_func(df, gf, sf, aggs)
+    gbdf = gbdf[['mean_' + y for y in sf] + ['count_AlarmCodeMech']]
+    gbdf.columns = ['mean_' + y for y in sf] + ['count']
+    return gbdf
+
+gbdf = gbdf_mean(pat_df, gf, sf)
+#gbdf.sort_values('count',ascending=False)
+gbdf
+
+# COMMAND ----------
+
+gf, sf = ['model_clean','start_EngineRunHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gbdf_mean(pat_df, gf, sf)
+
+# COMMAND ----------
+
+gf, sf = ['model_clean','start_StandbyHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gbdf_mean(pat_df, gf, sf)
+
+# COMMAND ----------
+
+np.percentile(pat_df['length_hours'], [0, 25, 50, 75, 100])
+
+# COMMAND ----------
+
+gbdf_mean(pat_df, ['seg_type'], sf)
