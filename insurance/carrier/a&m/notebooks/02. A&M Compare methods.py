@@ -3,6 +3,22 @@
 
 # COMMAND ----------
 
+# MAGIC %pip install xgboost
+
+# COMMAND ----------
+
+# MAGIC %pip install scikit-optimize
+
+# COMMAND ----------
+
+# MAGIC %pip install mlflow
+
+# COMMAND ----------
+
+# MAGIC %pip install hyperopt
+
+# COMMAND ----------
+
 import pandas as pd
 import numpy as np 
 import os
@@ -11,6 +27,11 @@ from collections import defaultdict
 from shapely.geometry import Point
 from pyspark.sql import SQLContext
 from functools import reduce
+import mlflow
+import mlflow.sklearn
+import mlflow.xgboost
+mlflow.sklearn.autolog()
+mlflow.xgboost.autolog()
 
 from pyspark.sql.types import IntegerType, StringType, DoubleType, StructType, ArrayType, StructField, BooleanType
 import matplotlib
@@ -430,7 +451,7 @@ y_vecs_test_dict = dict(zip(y_variables, y_vecs_test))
 lr_1_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
 for k,v in lr_1_ests.items() :
     print(f"********************* {k} *********************")
-    v = fit_score_model(v, X_0_train_scl, X_0_test_scl, y_vecs_dict[k], y_vecs_test_dict[k])
+    v = fit_score_model(v, X_1_train, X_1_test, y_vecs_dict[k], y_vecs_test_dict[k])
     lr_1_ests[k] = v
     print("\n\n")
 
@@ -454,3 +475,420 @@ for k in lr_1_ests :
 # MAGIC The longer a machine has been in use in totallity (mech age), the more likely a mechanical alarm (though effect on heat alarm is smaller).
 # MAGIC 
 # MAGIC The longer a journey has been running, the more likely a mechanical alarm or heat alarm.
+# MAGIC 
+# MAGIC need to separate out age by model since that feature is wild for mechanical heat alarms.
+
+# COMMAND ----------
+
+# MAGIC %md 
+# MAGIC # Linear Model with DeCoupled Mechanical Age
+# MAGIC 
+# MAGIC This model actually does a terrible job
+
+# COMMAND ----------
+
+X = pd.concat(
+    [
+        model_dummies,
+        pat_df['start_SwitchOnHours'],
+        #pd.Series(seg_type_ctrl, name='shipping'),
+        length_ctrl_dummies
+    ],
+    axis=1
+)
+
+def get_minmax_model(X, flds, timefld)  :
+    """
+    X - dataframe 
+    flds - dummy variable fields in dataframe X to filter by
+    timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
+    
+    returns - dict of flds and minmax for scaling
+    
+    use on train data to avoid data leakage
+    """
+    
+    def _subdf_minmax(X, fld, timefld) : 
+        subX = X[X[fld]==1][timefld]
+        xmin, xmax = subX.min(), subX.max()
+        return xmin, xmax
+    outdict = {fld : _subdf_minmax(X, fld, timefld) for fld in flds}
+    return outdict
+
+def transform_minmax_model(X, flds, timefld, minmaxdict) : 
+    """
+    use result of previous function to transform dataset 
+    use same minmaxdict on train & test
+    create minmaxdict from train set
+    """
+    outdf = pd.DataFrame()
+    for fld in flds : 
+        subX = X[X[fld] == 1]
+        xmin, xmax = minmaxdict[fld]
+        subX[timefld] = (xmax - subX[timefld]) / (xmax - xmin)
+        outdf = pd.concat([outdf, subX])
+        
+    return outdf
+
+# COMMAND ----------
+
+X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+    X, *(pat_df[x].values for x in y_variables),
+    test_size=0.2,
+    random_state=990,
+)
+dummy_vars_model = [*model_dummies.columns]
+timefield = 'start_SwitchOnHours'
+
+scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
+X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
+X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
+
+X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()
+
+# COMMAND ----------
+
+cv_output(X_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
+
+# COMMAND ----------
+
+y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train]
+y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test]
+y_vecs_dict = dict(zip(y_variables, y_vecs))
+y_vecs_test_dict = dict(zip(y_variables, y_vecs_test))
+lr_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
+for k,v in lr_ests.items() :
+    print(f"********************* {k} *********************")
+    v = fit_score_model(v, X_train_scl, X_test_scl, y_vecs_dict[k], y_vecs_test_dict[k])
+    lr_ests[k] = v
+    print("\n\n")
+
+# COMMAND ----------
+
+print("ODDS RATIO")
+for k in lr_ests : 
+    print(k)
+    coef_dict = dict(zip([*X_train_scl.columns],lr_ests[k].coef_.ravel()))
+    for k,v in coef_dict.items() : 
+        print("\t",k,":",np.exp(v))
+    print("\n")
+
+# COMMAND ----------
+
+# MAGIC %md # Nonlinear model
+# MAGIC 
+# MAGIC Use XGBoost as the non-linear model
+
+# COMMAND ----------
+
+from skopt import BayesSearchCV
+from skopt.space import Real, Integer, Categorical
+from xgboost import XGBClassifier
+from sklearn.metrics import make_scorer
+
+def get_tuned_clf(classifier, search_space, cv, scorer, X_train, y_train) : 
+    bayes_search = BayesSearchCV(
+        estimator=classifier,
+        search_spaces=search_space,
+        n_jobs=-1,
+        cv=cv,
+        scoring=scorer,
+        verbose=1,
+        random_state=291,
+        n_iter=50
+    )
+    bayes_search.fit(X_train,y_train)
+    return bayes_search
+scorer = make_scorer(log_loss)
+
+# COMMAND ----------
+
+def sample_weight_array(y_train) :
+    sample_weight = len(y_train) / (len(np.unique(y_train)) * np.bincount(y_train))
+    weight_array = np.ones(len(y_train), dtype='float')
+    for i, x in enumerate(y_train) : 
+        weight_array[i] = sample_weight[x]
+    return weight_array
+
+def create_xgb(X_train, y_train) :
+    cnts = np.bincount(y_train)
+    weight_array = sample_weight_array(y_train)
+    xgb = XGBClassifier(
+        objective='binary:logistic',
+        seed=78,
+        n_jobs=-1,
+        sample_weight=weight_array,
+        scale_pos_weight = cnts[0] / cnts[1],
+        eval_metric='logloss'
+    )
+    XGBOOST_CLASSIFICATION_SEARCH_SPACES = {
+        'learning_rate': Real(0.01, 1, prior='log-uniform'),
+        'eta': Real(0.005, 1),
+        'min_child_weight': Integer(1, 8),
+        'n_estimators': Integer(50, 1500),
+        'max_depth': Integer(1, 15),
+        'subsample': Real(0.1, 1),
+        'colsample': Real(0.5, 1),
+        'colsample_bynode': Real(0.5, 1),
+        'colsample_bylevel': Real(1e-6, 1),
+        'gamma': Real(0, 0.5),
+        'alpha': Real(0.01, 10, prior='log-uniform'),
+        'lambda': Real(0.01, 10, prior='log-uniform'),
+        'colsample_bytree': Real(1e-6, 1),
+        'importance_type': Categorical(['gain', 'weight', 'cover', 'total_gain', 'total_cover'])
+    }    
+    cv = KFold(n_splits=3, random_state=1, shuffle=True)
+    xgb_bayes_search = get_tuned_clf(
+        xgb,
+        XGBOOST_CLASSIFICATION_SEARCH_SPACES,
+        cv,
+        scorer,
+        X_train,
+        y_train
+    )
+    return xgb_bayes_search
+
+# COMMAND ----------
+
+X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+    X_0, *(pat_df[x].values for x in y_variables),
+    test_size=0.2,
+    random_state=990,
+)
+mm_scl = MinMaxScaler()
+X_0_train_scl = mm_scl.fit_transform(X_0_train)
+X_0_test_scl = mm_scl.transform(X_0_test)
+
+# COMMAND ----------
+
+xgb_mt = create_xgb(X_0_train_scl, y_mt_train)
+
+# COMMAND ----------
+
+def score_model(fittedmodel, X_test, y_test) : 
+    
+    preds = fittedmodel.predict(X_test)
+    probas = fittedmodel.predict_proba(X_test)[:,1]
+    print(f"Class Positive percent: {round(y_test.mean()*100,2)}%")
+    print(f"Accuracy: {accuracy_score(y_test,preds)}")
+    print(f"Recall: {recall_score(y_test,preds)}")
+    print(f"Precision: {precision_score(y_test,preds)}")
+    print(f"F1 score: {f1_score(y_test,preds)}")
+    print(f"ROC AUC: {roc_auc_score(y_test, probas)}")
+    print(f"LogLoss: {log_loss(y_test, probas)}")
+score_model(xgb_mt, X_0_test_scl, y_mt_test)
+
+# COMMAND ----------
+
+# MAGIC %md ### This does basically as well as the logistic regression trained on the same dataset
+# MAGIC 
+# MAGIC ********************* MechTempAlarm *********************
+# MAGIC 
+# MAGIC 2022/04/29 15:11:15 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID 'cd79e0ed853b447ea2738956902d93b9', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 
+# MAGIC Class Positive percent: 3.0%
+# MAGIC 
+# MAGIC Accuracy: 0.706500328299409
+# MAGIC 
+# MAGIC Recall: 0.6274509803921569
+# MAGIC 
+# MAGIC Precision: 0.06956521739130435
+# MAGIC 
+# MAGIC F1 score: 0.12524461839530332
+# MAGIC 
+# MAGIC ROC AUC: 0.7140678282182438
+# MAGIC 
+# MAGIC LogLoss: 0.5377254839592319
+
+# COMMAND ----------
+
+xgb_mt.best_estimator_.get_params()
+
+# COMMAND ----------
+
+# MAGIC %md ## XGB on decoupled data set
+
+# COMMAND ----------
+
+X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+    X, *(pat_df[x].values for x in y_variables),
+    test_size=0.2,
+    random_state=990,
+)
+dummy_vars_model = [*model_dummies.columns]
+timefield = 'start_SwitchOnHours'
+
+scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
+X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
+X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
+
+X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()
+
+# COMMAND ----------
+
+xgb_mt_decoup = create_xgb(X_train_scl, y_mt_train)
+
+# COMMAND ----------
+
+score_model(xgb_mt_decoup, X_test_scl, y_mt_test)
+
+# COMMAND ----------
+
+# MAGIC %md ### This does similar compared to LR on decoupled data set
+# MAGIC ********************* MechTempAlarm *********************
+# MAGIC 
+# MAGIC 2022/04/29 15:54:04 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID '8eba236dd52e4e9fa8c608327fdc261a', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 
+# MAGIC Class Positive percent: 3.0%
+# MAGIC 
+# MAGIC Accuracy: 0.5305318450426789
+# MAGIC 
+# MAGIC Recall: 0.5686274509803921
+# MAGIC 
+# MAGIC Precision: 0.04016620498614958
+# MAGIC 
+# MAGIC F1 score: 0.07503234152652005
+# MAGIC 
+# MAGIC ROC AUC: 0.5260483269394715
+# MAGIC 
+# MAGIC LogLoss: 0.6931475312821618
+
+# COMMAND ----------
+
+xgb_mt_decoup.best_estimator_.get_params()
+
+# COMMAND ----------
+
+xgb_mt.optimizer_results_
+
+# COMMAND ----------
+
+# MAGIC %md # Pricing Matrix
+# MAGIC Take in features (include distribution of continuous features) and spit out probability from different models
+
+# COMMAND ----------
+
+# MAGIC %md ### First, take aggregated time column
+
+# COMMAND ----------
+
+from itertools import product
+
+# COMMAND ----------
+
+in_cols = X.columns
+model_identity_matrix = np.identity(len([*model_dummies.columns]), dtype='int')
+model_feat_dict = {x : model_identity_matrix[i] for i,x in enumerate(model_dummies.columns)}
+time_sample = sorted(X['start_SwitchOnHours'].sample(50))
+length_identity_matrix = np.identity(4, dtype='int')
+length_feat_dict = {'length_q' + repr(i+1) : length_identity_matrix[i] for i in range(4)}
+
+def _assemble_inputs_0(model_vals, time, length_vals) : 
+    assert len(model_vals) == len(model_dummies.columns), 'model vals wrong length'
+    assert sum(model_vals) == 1, 'please choose exactly one model'
+    assert len(length_vals) == 4, 'length vals wrong length'
+    assert sum(length_vals) == 1, 'please pick one & only one quartile'
+    out = pd.DataFrame()
+    row = np.array([*model_vals] + [time] + [*length_vals]).reshape((1, len(model_vals)+1+len(length_vals)))
+    out = pd.DataFrame(row, columns=in_cols)
+    return out
+
+def create_dataframe_0() : 
+    df = pd.DataFrame()
+    for m, t, l in product(model_feat_dict.values(), time_sample, length_feat_dict.values()) : 
+        df = pd.concat([df, _assemble_inputs_0(m,t,l)])
+    return df
+df_0 = create_dataframe_0()
+df_0
+
+# COMMAND ----------
+
+scld_X_matrix = mm_scl.transform(df_0)
+df_0['LogReg_proba'] = lr_0_ests['MechTempAlarm'].predict_proba(scld_X_matrix)[:,1]
+df_0['XGB_proba'] = xgb_mt.predict_proba(scld_X_matrix)[:,1]
+df_0
+
+# COMMAND ----------
+
+def pricing_matrix_plot(matrix, model, proba_field) : 
+    submatrix = matrix[matrix[model]==1]
+    plt.figure()
+    lgnd = ['length_q'+repr(i) for i in range(1,5)]
+    for i, val in enumerate(lgnd) : 
+        newsub = submatrix[submatrix[val] == 1]
+        x = newsub['start_SwitchOnHours']
+        y = newsub[proba_field]
+        plt.plot(x,y)
+    plt.legend(lgnd)
+    plt.xlabel('Mechanical Age (hours)')
+    plt.title(f"{model} failure probability by segment length ({proba_field})" )
+    plt.show()
+    
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_0, x, 'LogReg_proba')
+
+# COMMAND ----------
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_0, x, 'XGB_proba')
+
+# COMMAND ----------
+
+# MAGIC %md ### Next, pricing matrix for disagregated time column
+
+# COMMAND ----------
+
+X
+
+# COMMAND ----------
+
+time_sample_model = {x : sorted(X[X[x]==1]['start_SwitchOnHours'].sample(50,replace=True)) for i,x in enumerate(model_dummies.columns)}
+
+# COMMAND ----------
+
+def create_dataframe_1() :
+    df = pd.DataFrame()
+    for k,m in model_feat_dict.items() : 
+        for t in time_sample_model[k] : 
+            for l in length_feat_dict.values() : 
+                df = pd.concat([df, _assemble_inputs_0(m,t,l)])
+                
+    return df
+
+df_1 = create_dataframe_1()
+df_1
+
+# COMMAND ----------
+
+df_1_scl = transform_minmax_model(df_1, dummy_vars_model, timefield, scl_dict)
+df_1['LogReg_proba'] = lr_ests['MechTempAlarm'].predict_proba(df_1_scl)[:,1]
+df_1['XGB_proba'] = xgb_mt_decoup.predict_proba(df_1_scl)[:,1]
+df_1
+
+# COMMAND ----------
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_1, x, 'LogReg_proba')
+
+# COMMAND ----------
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_1, x, 'XGB_proba')
+
+# COMMAND ----------
+
+# MAGIC %md # Compare predicted probabilities to frequency
+
+# COMMAND ----------
+
+pat_df
+
+# COMMAND ----------
+
+pd.set_option('max_rows',112)
+gbdf_mean(pat_df, ['model_clean','start_SwitchOnHours_quartile','length_quartile'], ['MechTempAlarm'])
+
+# COMMAND ----------
+
+gbdf_mean(pat_df, ['model_clean','length_quartile','start_SwitchOnHours_quartile'], ['MechTempAlarm'])
