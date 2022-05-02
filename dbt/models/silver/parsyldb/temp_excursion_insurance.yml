@@ -1,0 +1,39 @@
+models:
+- columns:
+  - description: unique excursion_id
+    name: exc_id
+    tests:
+    - unique
+    - not_null
+  - description: '{{ doc("device_id") }}'
+    name: device_id
+    tests:
+    - device_id_med_length
+  - description: timestamp describing when excursion began.
+    name: exc_start_date_time
+  - description: timestamp describing when excursion ended.
+    name: exc_stop_date_time
+  - description: measurement of damage that combines the time out of spec for a given
+      excursion with the degrees out of spec to indicate excursion severity.
+    name: degree-minutes
+  - description: this column describes whether an excursion was above or below threshold
+      ('hot' or 'cold' relative to the profile.) t = above profile specs, f = below
+      profile specs.
+    name: polarity
+  - description: this column describes whether an excursion constituted an excursion
+      (designated 0), warning (designated 1), or alarm (designated 2) relative to
+      the company's individual profile. Not all companies use all 3 designations,
+      some may only use 0 and 2.
+    name: severity
+  - description: calculated field, (stop-start), describes number of minutes spent
+      out of spec by the device in question.
+    name: elapsed_exc_min
+  - description: calculated field, describes number of days (or fraction of days)
+      spent out of spec by the device in question.
+    name: elapsed_exc_days
+  description: modifies and enriches bronze temperature_excursion table to include
+    human-readable dates, extracted months, named months, elapsed excursion minutes,
+    etc. Modifies temp excursion table for insurance purposes so that all first-hour 
+    excursions are excluded, and all excursions happening more than 30 days after a shipment has ended are excluded.
+  name: temp_excursion_insurance
+version: 2
