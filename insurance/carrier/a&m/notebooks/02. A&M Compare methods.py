@@ -314,8 +314,10 @@ from sklearn.linear_model import LogisticRegression
 
 from sklearn.model_selection import train_test_split,KFold,cross_val_score
 from sklearn.multiclass import OneVsRestClassifier
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, PolynomialFeatures, FunctionTransformer
+from sklearn.pipeline import Pipeline
 from sklearn.metrics import log_loss, f1_score, precision_score, recall_score, accuracy_score, roc_auc_score
+from sklearn.feature_selection import SelectKBest, mutual_info_classif
 
 features_to_use = ['model_clean','length_hours','start_SwitchOnHours']
 features_to_use_ctrl = ['model_clean','start_SwitchOnHours_quartile','length_quartile']
@@ -415,6 +417,90 @@ for k in lr_0_ests :
 
 # COMMAND ----------
 
+# MAGIC %md ### Model with interaction terms
+# MAGIC 
+# MAGIC Only going to order 2 right now. Could in theory go to order 3 to combine model, age, and shipment length.
+
+# COMMAND ----------
+
+# MAGIC %md Interraction terms that make sense
+
+# COMMAND ----------
+
+model_cols = [*model_dummies.columns]
+time_col = ['start_SwitchOnHours']
+length_cols = [f'length_q{i}' for i in range(1,5)]
+cols_want = ['1'] + \
+    model_cols + \
+    time_col + \
+    length_cols + \
+    [' '.join([x, y]) for x in model_cols for y in time_col] + \
+    [' '.join([x, y]) for x in time_col for y in length_cols] + \
+    [' '.join([x, y]) for x in model_cols for y in length_cols]
+
+# COMMAND ----------
+
+X_0.max(axis=0)
+
+# COMMAND ----------
+
+pf = PolynomialFeatures(degree=2,interaction_only=True)
+#selector = SelectKBest(score_func = mutual_info_classif, k = 20)
+pf.fit(X_0_train)
+X_0_train_poly = pf.transform(X_0_train)
+X_cols_in = [*X_0.columns]
+poly_feature_names = pf.get_feature_names(X_cols_in)
+
+scaler_0 = MinMaxScaler()
+
+def selector_function(X) :
+    df = pd.DataFrame(X, columns=poly_feature_names) 
+    df = df[cols_want]
+    return df
+
+selector = FunctionTransformer(selector_function)
+
+pipeline_steps_0 = []
+
+# add polynomial features
+pipeline_steps_0.append(('polynomial_features', pf))
+
+# add selector
+pipeline_steps_0.append(('feature_selector', selector))
+
+# add scaler
+pipeline_steps_0.append(('scaler', scaler_0))
+
+preprocess_pipe = Pipeline(steps = pipeline_steps_0)
+
+X_0_train_process = preprocess_pipe.fit_transform(X_0_train)
+
+# COMMAND ----------
+
+X_0_test_process = preprocess_pipe.transform(X_0_test)
+
+# COMMAND ----------
+
+lr_int_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
+
+for k,v in lr_int_ests.items() :
+    print(f"********************* {k} *********************")
+    v = fit_score_model(v, X_0_train_process, X_0_test_process, y_vecs_dict[k], y_vecs_test_dict[k])
+    lr_int_ests[k] = v
+    print("\n\n")
+
+# COMMAND ----------
+
+print("ODDS RATIO")
+for k in lr_int_ests : 
+    print(k)
+    coef_dict = dict(zip(cols_want,lr_int_ests[k].coef_.ravel()))
+    for k,v in coef_dict.items() : 
+        print("\t",k,":",np.exp(v))
+    print("\n")
+
+# COMMAND ----------
+
 # MAGIC %md ### Model with binned mechanical age variable
 
 # COMMAND ----------
@@ -487,6 +573,7 @@ for k in lr_1_ests :
 
 # COMMAND ----------
 
+"""
 X = pd.concat(
     [
         model_dummies,
@@ -499,13 +586,13 @@ X = pd.concat(
 
 def get_minmax_model(X, flds, timefld)  :
     """
-    X - dataframe 
-    flds - dummy variable fields in dataframe X to filter by
-    timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
+    #X - dataframe 
+    #flds - dummy variable fields in dataframe X to filter by
+    #timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
     
-    returns - dict of flds and minmax for scaling
+    #returns - dict of flds and minmax for scaling
     
-    use on train data to avoid data leakage
+    #use on train data to avoid data leakage
     """
     
     def _subdf_minmax(X, fld, timefld) : 
@@ -517,9 +604,9 @@ def get_minmax_model(X, flds, timefld)  :
 
 def transform_minmax_model(X, flds, timefld, minmaxdict) : 
     """
-    use result of previous function to transform dataset 
-    use same minmaxdict on train & test
-    create minmaxdict from train set
+    #use result of previous function to transform dataset 
+    #use same minmaxdict on train & test
+    #create minmaxdict from train set
     """
     outdf = pd.DataFrame()
     for fld in flds : 
@@ -528,10 +615,11 @@ def transform_minmax_model(X, flds, timefld, minmaxdict) :
         subX[timefld] = (xmax - subX[timefld]) / (xmax - xmin)
         outdf = pd.concat([outdf, subX])
         
-    return outdf
+    return outdf"""
 
 # COMMAND ----------
 
+"""
 X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
     X, *(pat_df[x].values for x in y_variables),
     test_size=0.2,
@@ -544,14 +632,15 @@ scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
 X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
 X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
 
-X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()
+X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()"""
 
 # COMMAND ----------
 
-cv_output(X_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
+#cv_output(X_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
 
 # COMMAND ----------
 
+"""
 y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train]
 y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test]
 y_vecs_dict = dict(zip(y_variables, y_vecs))
@@ -562,16 +651,18 @@ for k,v in lr_ests.items() :
     v = fit_score_model(v, X_train_scl, X_test_scl, y_vecs_dict[k], y_vecs_test_dict[k])
     lr_ests[k] = v
     print("\n\n")
+    """
 
 # COMMAND ----------
 
+"""
 print("ODDS RATIO")
 for k in lr_ests : 
     print(k)
     coef_dict = dict(zip([*X_train_scl.columns],lr_ests[k].coef_.ravel()))
     for k,v in coef_dict.items() : 
         print("\t",k,":",np.exp(v))
-    print("\n")
+    print("\n")"""
 
 # COMMAND ----------
 
@@ -600,6 +691,10 @@ def get_tuned_clf(classifier, search_space, cv, scorer, X_train, y_train) :
     bayes_search.fit(X_train,y_train)
     return bayes_search
 scorer = make_scorer(log_loss)
+
+# COMMAND ----------
+
+# MAGIC %md In future, use hyperopt instead of skopt because mlflow tracks the skopt trials as sklearn experiements and it doesn't actually show the scores. hyperopt will make it easier to see the scores and how the model does. you can also parallelize hyperopt to make it faster. 
 
 # COMMAND ----------
 
@@ -648,6 +743,13 @@ def create_xgb(X_train, y_train) :
     )
     return xgb_bayes_search
 
+def create_xgb_params(X_train, y_train, **kwargs) :
+    params = kwargs
+    params['sample_weight'] = sample_weight_array(y_train)
+    xgb = XGBClassifier(**params)
+    xgb.fit(X_train, y_train)
+    return xgb
+
 # COMMAND ----------
 
 X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
@@ -661,7 +763,58 @@ X_0_test_scl = mm_scl.transform(X_0_test)
 
 # COMMAND ----------
 
-xgb_mt = create_xgb(X_0_train_scl, y_mt_train)
+#run this to fit & hyperparameter train new model
+#xgb_mt = create_xgb(X_0_train_scl, y_mt_train)
+#otherwise, use parameter set
+xgb_mt_param_set = {'objective': 'binary:logistic',
+ 'use_label_encoder': False,
+ 'base_score': 0.5,
+ 'booster': 'gbtree',
+ 'callbacks': None,
+ 'colsample_bylevel': 1.0,
+ 'colsample_bynode': 1.0,
+ 'colsample_bytree': 1e-06,
+ 'early_stopping_rounds': None,
+ 'enable_categorical': False,
+ 'eval_metric': 'logloss',
+ 'gamma': 0.0,
+ 'gpu_id': -1,
+ 'grow_policy': 'depthwise',
+ 'importance_type': 'cover',
+ 'interaction_constraints': '',
+ 'learning_rate': 0.01,
+ 'max_bin': 256,
+ 'max_cat_to_onehot': 4,
+ 'max_delta_step': 0,
+ 'max_depth': 1,
+ 'max_leaves': 0,
+ 'min_child_weight': 1,
+ 'missing': np.nan,
+ 'monotone_constraints': '()',
+ 'n_estimators': 1348,
+ 'n_jobs': -1,
+ 'num_parallel_tree': 1,
+ 'predictor': 'auto',
+ 'random_state': 78,
+ 'reg_alpha': 0.061979983,
+ 'reg_lambda': 0.0219728053,
+ 'sampling_method': 'uniform',
+ 'scale_pos_weight': 32.2896174863388,
+ 'subsample': 0.9438967744884176,
+ 'tree_method': 'exact',
+ 'validate_parameters': 1,
+ 'verbosity': None,
+ 'seed': 78,
+ 'alpha': 0.0619799825802746,
+ 'colsample': 1.0,
+ 'eta': 0.02691981119391711,
+ 'lambda': 0.021972805412293777}
+
+xgb_mt = create_xgb_params(X_0_train_scl, y_mt_train, **xgb_mt_param_set)
+
+# COMMAND ----------
+
+#xgb_mt_pol = create_xgb(X_0_train_process, y_mt_train)
 
 # COMMAND ----------
 
@@ -702,7 +855,34 @@ score_model(xgb_mt, X_0_test_scl, y_mt_test)
 
 # COMMAND ----------
 
-xgb_mt.best_estimator_.get_params()
+#params = xgb_mt_pol.best_estimator_.get_params()
+
+# COMMAND ----------
+
+# MAGIC %md #### XGB with interractions
+# MAGIC 
+# MAGIC this model did not do very well, unless I set parameters to same as above model, then it does essentially the same
+
+# COMMAND ----------
+
+#xgb_mt_pol2 = create_xgb_params(X_0_train_process, y_mt_train, **params)
+xgb_mt_pol2 = create_xgb_params(X_0_train_process, y_mt_train, **xgb_mt_param_set)
+
+# COMMAND ----------
+
+log_loss(y_mt_test,xgb_mt_pol2.predict_proba(X_0_test_process)[:,1],eps=0.0000001)
+
+# COMMAND ----------
+
+score_model(xgb_mt_pol2, X_0_test_process, y_mt_test)
+
+# COMMAND ----------
+
+try : 
+    paramsout = xgb_mt.best_estimator_.get_params()
+except : 
+    paramsout = xgb_mt.get_params()
+paramsout
 
 # COMMAND ----------
 
@@ -710,6 +890,7 @@ xgb_mt.best_estimator_.get_params()
 
 # COMMAND ----------
 
+"""
 X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
     X, *(pat_df[x].values for x in y_variables),
     test_size=0.2,
@@ -722,15 +903,63 @@ scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
 X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
 X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
 
-X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()
+X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()"""
 
 # COMMAND ----------
 
-xgb_mt_decoup = create_xgb(X_train_scl, y_mt_train)
+"""
+# Run to retrain & hyperparameter optimize
+#xgb_mt_decoup = create_xgb(X_train_scl, y_mt_train)
+
+# or use already found parameter set
+xgb_mt_decoup_param_set = {'objective': 'binary:logistic',
+ 'use_label_encoder': False,
+ 'base_score': 0.5,
+ 'booster': 'gbtree',
+ 'callbacks': None,
+ 'colsample_bylevel': 1e-06,
+ 'colsample_bynode': 0.5,
+ 'colsample_bytree': 1.0,
+ 'early_stopping_rounds': None,
+ 'enable_categorical': False,
+ 'eval_metric': 'logloss',
+ 'gamma': 0.5,
+ 'gpu_id': -1,
+ 'grow_policy': 'depthwise',
+ 'importance_type': 'weight',
+ 'interaction_constraints': '',
+ 'learning_rate': 1.0,
+ 'max_bin': 256,
+ 'max_cat_to_onehot': 4,
+ 'max_delta_step': 0,
+ 'max_depth': 1,
+ 'max_leaves': 0,
+ 'min_child_weight': 1,
+ 'missing': np.nan,
+ 'monotone_constraints': '()',
+ 'n_estimators': 50,
+ 'n_jobs': -1,
+ 'num_parallel_tree': 1,
+ 'predictor': 'auto',
+ 'random_state': 78,
+ 'reg_alpha': 10,
+ 'reg_lambda': 10,
+ 'sampling_method': 'uniform',
+ 'scale_pos_weight': 32.2896174863388,
+ 'subsample': 0.1,
+ 'tree_method': 'exact',
+ 'validate_parameters': 1,
+ 'verbosity': None,
+ 'seed': 78,
+ 'alpha': 10.0,
+ 'colsample': 0.5377775076789089,
+ 'eta': 1.0,
+ 'lambda': 10.0}
+xgb_mt_decoup = create_xgb_params(X_train_scl, y_mt_train, **xgb_mt_decoup_param_set)"""
 
 # COMMAND ----------
 
-score_model(xgb_mt_decoup, X_test_scl, y_mt_test)
+#score_model(xgb_mt_decoup, X_test_scl, y_mt_test)
 
 # COMMAND ----------
 
@@ -755,11 +984,11 @@ score_model(xgb_mt_decoup, X_test_scl, y_mt_test)
 
 # COMMAND ----------
 
-xgb_mt_decoup.best_estimator_.get_params()
-
-# COMMAND ----------
-
-xgb_mt.optimizer_results_
+#try : 
+#    paramsoutdecoup = xgb_mt_decoup.best_estimator_.get_params()
+#except AttributeError :
+#    paramsoutdecoup = xgb_mt_decoup.get_params()
+#paramsoutdecoup
 
 # COMMAND ----------
 
@@ -804,8 +1033,16 @@ df_0
 # COMMAND ----------
 
 scld_X_matrix = mm_scl.transform(df_0)
+poly_X_matrix = preprocess_pipe.transform(df_0)
+
 df_0['LogReg_proba'] = lr_0_ests['MechTempAlarm'].predict_proba(scld_X_matrix)[:,1]
 df_0['XGB_proba'] = xgb_mt.predict_proba(scld_X_matrix)[:,1]
+
+#interaction terms
+
+df_0['LogRegInteract_proba'] = lr_int_ests['MechTempAlarm'].predict_proba(poly_X_matrix)[:,1]
+df_0['XGBInteract_proba'] = xgb_mt_pol2.predict_proba(poly_X_matrix)[:,1]
+
 df_0
 
 # COMMAND ----------
@@ -832,6 +1069,16 @@ for x in model_dummies.columns :
 
 for x in model_dummies.columns : 
     pricing_matrix_plot(df_0, x, 'XGB_proba')
+
+# COMMAND ----------
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_0, x, 'LogRegInteract_proba')
+
+# COMMAND ----------
+
+for x in model_dummies.columns : 
+    pricing_matrix_plot(df_0, x, 'XGBInteract_proba')
 
 # COMMAND ----------
 
@@ -892,3 +1139,91 @@ gbdf_mean(pat_df, ['model_clean','start_SwitchOnHours_quartile','length_quartile
 # COMMAND ----------
 
 gbdf_mean(pat_df, ['model_clean','length_quartile','start_SwitchOnHours_quartile'], ['MechTempAlarm'])
+
+# COMMAND ----------
+
+# MAGIC %md # Probability Calibration
+
+# COMMAND ----------
+
+# MAGIC %md #### Probabilities are overestimated in all models
+# MAGIC 
+# MAGIC Substantial overestimation - possibly due to using log-loss as a target (probabilities closer to 0.5 are penalized less) & imbalanced nature
+
+# COMMAND ----------
+
+from sklearn.calibration import calibration_curve
+
+prob_true, proba_lr_means = calibration_curve(y_mt_test, 
+                                              lr_0_ests['MechTempAlarm'].predict_proba(X_0_test_scl)[:,1],
+                                              n_bins=8,
+                                              strategy='uniform'
+                                             )
+
+prob_true, proba_lr_means
+
+plt.plot([0, 1], [0, 1], linestyle = '--', label = 'Perfect calibration')
+plt.plot(proba_lr_means, prob_true)
+plt.title('Logistic Regression Calibration')
+plt.show()
+
+# COMMAND ----------
+
+prob_true, proba_xgb_means = calibration_curve(y_mt_test, 
+                                              xgb_mt.predict_proba(X_0_test_scl)[:,1],
+                                              n_bins=8,
+                                              strategy='uniform'
+                                             )
+
+
+plt.plot([0, 1], [0, 1], linestyle = '--', label = 'Perfect calibration')
+plt.plot(proba_xgb_means, prob_true)
+plt.title('XGBoost calibration')
+plt.show()
+
+# COMMAND ----------
+
+prob_true, proba_lr_means = calibration_curve(y_mt_test, 
+                                              lr_int_ests['MechTempAlarm'].predict_proba(X_0_test_process)[:,1],
+                                              n_bins=8,
+                                              strategy='uniform'
+                                             )
+
+prob_true, proba_lr_means
+
+plt.plot([0, 1], [0, 1], linestyle = '--', label = 'Perfect calibration')
+plt.plot(proba_lr_means, prob_true)
+plt.title('Logistic Regression (interaction) Calibration')
+plt.show()
+
+# COMMAND ----------
+
+prob_true, proba_xgb_means = calibration_curve(y_mt_test, 
+                                              xgb_mt_pol2.predict_proba(X_0_test_process)[:,1],
+                                              n_bins=8,
+                                              strategy='uniform'
+                                             )
+
+
+plt.plot([0, 1], [0, 1], linestyle = '--', label = 'Perfect calibration')
+plt.plot(proba_xgb_means, prob_true)
+plt.title('XGBoost (interaction) calibration')
+plt.show()
+
+# COMMAND ----------
+
+# MAGIC %md # Save models
+
+# COMMAND ----------
+
+model_dir = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_models"
+def save_model(model, model_type, path) : 
+    assert model_type in ['xgboost','sklearn']
+    if model_type == 'xgboost' : 
+        mlflow.xgboost.save_model(model, path)
+    else : 
+        mlflow.sklearn.save_model(model, path)
+save_model(lr_0_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_no_interaction_may3")
+save_model(lr_int_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_with_interaction_may3")
+save_model(xgb_mt, 'xgboost', model_dir + "/xgboost_no_interaction_may3")
+save_model(xgb_mt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_may3")
