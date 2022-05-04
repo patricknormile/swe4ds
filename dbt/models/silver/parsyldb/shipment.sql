@@ -165,8 +165,8 @@ select
     when company_name like '%ULTCO%' then 'truck'
     else 'no conveyance recorded'
   end conveyance_2
-  from middle)
-
+  from middle),
+final as (
 select 
   *,
   case
@@ -191,7 +191,6 @@ select
   else goods_category
   end goods_category_cleaned
 from 
-  conveyance 
-where 
-  company_name like '%Stavis%'
+  conveyance)
+select distinct * from final
 
