@@ -66,8 +66,8 @@ select
   {{ origin_to_country('origin') }} as origin_country,
   {{ destination_to_country('destination') }} as destination_country
 from
-  shipment_silver_inner)
-
+  shipment_silver_inner),
+conveyance as (
 select
   *,
   case
@@ -83,7 +83,7 @@ select
     when company_name like '%Slade%' and origin like '%Hafnarfjordur%' and destination like '%Boston%' then 'air'
     when company_name like '%ULTCO%' and origin like '%Iceland%' and destination like '%KEF%' then 'air'
     when company_name like '%Amanda Seafood%' then 'ocean marine'
-    when company_name like '%Asian Pacific%' and origin like '%China%' then 'marine'
+    when company_name like '%Asian Pacific%' and origin like '%China%' then 'ocean marine'
     when company_name like '%Cargill%' then 'ocean marine'
     when company_name like '%Dalian Changyu%' then 'ocean marine'
     when company_name like '%Fisher King%' then 'ocean marine'
@@ -165,5 +165,33 @@ select
     when company_name like '%ULTCO%' then 'truck'
     else 'no conveyance recorded'
   end conveyance_2
-  from middle
+  from middle)
+
+select 
+  *,
+  case
+  when goods is null and company_name like '%AquaChile%' then 'Fresh Seafood'
+  when goods is null and company_name like '%Acme Smoked Fish%' then 'Seafood'
+  when goods is null and company_name like '%Dalian Changyu%' then 'Frozen Seafood'
+  when goods like '%Frozen%' and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
+  when goods is null and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
+  when goods is null and company_name like '%Samherji%' then 'Fresh Seafood'
+  when goods is null and company_name like '%Cozy Harbor%' then 'Seafood'
+  when goods is null and company_name like '%Tri Marine%' then 'Frozen Seafood'
+  when goods is null and company_name like '%Seafresh%' then 'Frozen Seafood'
+  when goods is null and company_name like '%Western Edge Seafood%' then 'Frozen Seafood'
+  when goods is null and company_name like '%RGE Compound%' then 'Seafood'
+  when goods is null and company_name like '%Stavis%' then 'Seafood'
+  when company_name like '%Vinh Hoan%' then 'Frozen Seafood'
+  when company_name like '%Zhangzhou%' then 'Frozen Seafood'
+  when goods like '%REFRIGERATED SEAFOOD%' then 'Seafood'
+  when goods like '%FROZEN RAW & COOKED PEELED, RAW SHRIMP SKEWERS AND SUSHI%' then 'Frozen Seafood'
+  when goods like '%FROZEN RAW PEELED%' then 'Frozen Seafood'
+  when goods like '%FROZEN RAW & COOKED PEELED%' then 'Frozen Seafood'
+  else goods_category
+  end goods_category_cleaned
+from 
+  conveyance 
+where 
+  company_name like '%Stavis%'
 
