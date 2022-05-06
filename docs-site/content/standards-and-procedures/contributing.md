@@ -35,7 +35,7 @@ and there is automation enforcing this workflow:
    applicable to your change to ensure that the code that is merged meets the
    standard for production readiness.
 
-{{< hint type=tip title="Multiple Branches") >}}
+{{< hint type=tip title="Multiple Branches" >}}
 Databricks only allows a repo to have a single branch checked out at any given time.
 If you plan to have several streams of work running concurrently, you will need to
 check out _multiple copies_ of the Data Team repository and name them appropriately.
