@@ -58,7 +58,7 @@ with shipment_silver_inner as (
     left join {{ ref('shipment__goods_mapping') }} gm on s.goods = gm.source
   where
     s.__until is null
-  and s.company_id not in (select id from {{ ref('test_company') }})
+  and s.company_id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
 ),
 middle as (
 select
@@ -231,7 +231,7 @@ select
   end conveyance_2
   from middle),
 final as (
-select 
+select
   *,
   case
   when goods is null and company_name like '%AquaChile%' then 'Fresh Seafood'
@@ -254,7 +254,7 @@ select
   when goods like '%FROZEN RAW & COOKED PEELED%' then 'Frozen Seafood'
   else goods_category
   end goods_category_cleaned
-from 
+from
   conveyance)
 select distinct * from final
 

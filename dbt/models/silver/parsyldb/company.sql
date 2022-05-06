@@ -10,4 +10,4 @@ from
     left outer join {{ source(env_schema('bronze'), 'industry') }} AS i ON ci.industry_id = i.id
 where
     __until is null
-    and c.id not in (select id from {{ ref('test_company') }})
+    and c.id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
