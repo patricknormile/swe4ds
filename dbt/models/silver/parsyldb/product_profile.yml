@@ -1,5 +1,28 @@
 models:
-- description: links company ids to details about their product profiles (temperature/humidity
-    requirements, etc)
+- columns:
+  - description: 'If "true", the product profile is available to be used by any company, if "false", only the company it was created under.'
+    name: global
+  - description: 'describes version of profile'
+    name: version
+  - description: 'Determines what an unauthenticated mobile users when interact with Trek from the mobile app.'
+    name: scan_ux
+  - description: 'The name of the product profile, this shows in the mobile app and the web app.'
+    name: name
+  - description: 'The unique ID of the product profile'
+    name: profile_id
+  - description: 'unique id for company associated with the given profile.'
+    name: company_id
+  - description: 'first threshold id listed--often lower temperature bound'
+    name: id_lower
+  - description: 'time needed to trigger exit from threshold, for first threshold listed'
+    name: duration_lower
+  - description: 'true or false, describes whether going above or below the threshold will trigger an alarm.'
+    name: polarity_lower
+  - description: 'for first threshold listed, describes whether the temp value is a going to trigger a count timer to begin an alarm/warning/excursion'
+    name: trigger_lower
+  - description: 'for first threshold listed-the actual value at which timers around the threshold get triggered to start counting time out of spec The actual value (eg "2" for 2°C) -- this value is in metric'
+    name: type_lower
+  description: 'links company ids to details about their product profiles (temperature/humidity
+    requirements, etc). repeated information that refers to the second and third profiles listed in the thresholds are not listed in the documentation given that their definitions are the same.'
   name: product_profile
 version: 2
