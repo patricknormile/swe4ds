@@ -15,6 +15,27 @@ sources:
 - &bronze-db
   name: prod_bronze
   tables:
+  - name: industry
+    description: |
+      This table is managed within the datatools application. It contains industries that
+      may be assigned to a company via the company_industry table.
+    columns:
+    - name: id
+      data_type: string
+      description: Unique identifier (UUID)
+    - name: name
+      data_type: string
+      description: Industry name
+  - name: company_industry
+    description: |
+      This table is managed within the datatools application. It maps a company to its industry.
+    columns:
+    - name: company_id
+      data_type: string
+      description: Foreign key to `<env>_bronze.company (id)`
+    - name: industry_id
+      data_type: string
+      description: Foreign key to `<env>_bronze.insudtry (id)`
   - name: device_data
   - name: databricks_sql_endpoint
     description: |

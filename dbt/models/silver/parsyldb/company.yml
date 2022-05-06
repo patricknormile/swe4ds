@@ -10,6 +10,8 @@ models:
     name: name
   - description: text description of company or entity. not always populated.
     name: description
+  - description: company industry - populated from [`company_industry` table](/#!/source/source.parsyl.dev_bronze.company_industry)
+    name: industry
   - name: updated_at
   - name: created_at
   - description: whether a listed company is insured through Parsyl or not.
