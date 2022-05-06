@@ -35,6 +35,16 @@ and there is automation enforcing this workflow:
    applicable to your change to ensure that the code that is merged meets the
    standard for production readiness.
 
+{{< hint type=tip title="Multiple Branches") >}}
+Databricks only allows a repo to have a single branch checked out at any given time.
+If you plan to have several streams of work running concurrently, you will need to
+check out _multiple copies_ of the Data Team repository and name them appropriately.
+
+We recommend having one copy checked out for your typical day-to-day work and an
+additional copy for each long-running project that you are working on. When the
+project is complete and your work is merged, you can delete the repository.
+{{< /hint >}}
+
 Given this process, we assume that under normal circumstances, the `dev` branch
 is in a releasable state. In order to create a release from all changes in
 `dev`, the `release` script should be run: `./scripts/release
