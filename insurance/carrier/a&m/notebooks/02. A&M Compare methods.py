@@ -281,6 +281,8 @@ gbdf_mean(matt_dataframe, ['ship_flag'], matt_sf)
 # COMMAND ----------
 
 # MAGIC %md ## Control for segment length
+# MAGIC 
+# MAGIC This actually leads to some data leakage, fix in the future
 
 # COMMAND ----------
 
@@ -360,6 +362,10 @@ mm_scl = MinMaxScaler()
 X_0_train_scl = mm_scl.fit_transform(X_0_train)
 X_0_test_scl = mm_scl.transform(X_0_test)
 X_0_train_scl.min(), X_0_train_scl.max(), X_0_test_scl.min(), X_0_test_scl.max()
+
+# COMMAND ----------
+
+X_0_train
 
 # COMMAND ----------
 
@@ -570,6 +576,8 @@ for k in lr_1_ests :
 # MAGIC # Linear Model with DeCoupled Mechanical Age
 # MAGIC 
 # MAGIC This model actually does a terrible job
+# MAGIC 
+# MAGIC Remove
 
 # COMMAND ----------
 
@@ -585,15 +593,15 @@ X = pd.concat(
 )
 
 def get_minmax_model(X, flds, timefld)  :
-    """
-    #X - dataframe 
-    #flds - dummy variable fields in dataframe X to filter by
-    #timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
+"""
+#    #X - dataframe 
+#    #flds - dummy variable fields in dataframe X to filter by
+#    #timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
     
-    #returns - dict of flds and minmax for scaling
+#    #returns - dict of flds and minmax for scaling
     
-    #use on train data to avoid data leakage
-    """
+#    #use on train data to avoid data leakage
+"""
     
     def _subdf_minmax(X, fld, timefld) : 
         subX = X[X[fld]==1][timefld]
@@ -603,11 +611,11 @@ def get_minmax_model(X, flds, timefld)  :
     return outdict
 
 def transform_minmax_model(X, flds, timefld, minmaxdict) : 
-    """
-    #use result of previous function to transform dataset 
-    #use same minmaxdict on train & test
-    #create minmaxdict from train set
-    """
+"""
+#    #use result of previous function to transform dataset 
+#    #use same minmaxdict on train & test
+#    #create minmaxdict from train set
+"""
     outdf = pd.DataFrame()
     for fld in flds : 
         subX = X[X[fld] == 1]
@@ -669,6 +677,8 @@ for k in lr_ests :
 # MAGIC %md # Nonlinear model
 # MAGIC 
 # MAGIC Use XGBoost as the non-linear model
+# MAGIC 
+# MAGIC In future, change to hyperopt and work with mlflow
 
 # COMMAND ----------
 
@@ -887,6 +897,8 @@ paramsout
 # COMMAND ----------
 
 # MAGIC %md ## XGB on decoupled data set
+# MAGIC 
+# MAGIC Remove
 
 # COMMAND ----------
 
@@ -997,18 +1009,14 @@ xgb_mt_decoup = create_xgb_params(X_train_scl, y_mt_train, **xgb_mt_decoup_param
 
 # COMMAND ----------
 
-# MAGIC %md ### First, take aggregated time column
-
-# COMMAND ----------
-
 from itertools import product
 
 # COMMAND ----------
 
-in_cols = X.columns
+in_cols = X_0.columns
 model_identity_matrix = np.identity(len([*model_dummies.columns]), dtype='int')
 model_feat_dict = {x : model_identity_matrix[i] for i,x in enumerate(model_dummies.columns)}
-time_sample = sorted(X['start_SwitchOnHours'].sample(50))
+time_sample = sorted(X_0['start_SwitchOnHours'].sample(50))
 length_identity_matrix = np.identity(4, dtype='int')
 length_feat_dict = {'length_q' + repr(i+1) : length_identity_matrix[i] for i in range(4)}
 
@@ -1048,6 +1056,11 @@ df_0
 # COMMAND ----------
 
 def pricing_matrix_plot(matrix, model, proba_field) : 
+    """
+    matrix - pricing matrix
+    model - one of fridge models
+    proba field - one of the probability fields in pricing matrix
+    """
     submatrix = matrix[matrix[model]==1]
     plt.figure()
     lgnd = ['length_q'+repr(i) for i in range(1,5)]
@@ -1082,18 +1095,49 @@ for x in model_dummies.columns :
 
 # COMMAND ----------
 
+def compare_probs_by_model(matrix, model) : 
+    """
+    matrix - pricing matrix (inputs/outputs)
+    model - one of the models
+    make sure pricing matrix has fields for LR proba w/&w/o interaction and same for xgb
+    """
+    submatrix = matrix[matrix[model]==1]
+    fig, axs = plt.subplots(2, 2, figsize=(12,7))
+    names = np.array([['LogReg_proba','LogRegInteract_proba'],['XGB_proba','XGBInteract_proba']])
+    lgnd = ['length_q'+repr(i) for i in range(1,5)]
+    for r, nmr in zip(axs, names) : 
+        for ax , nm in zip(r, nmr) : 
+            for i, val in enumerate(lgnd) : 
+                newsub = submatrix[submatrix[val] == 1]
+                x = newsub['start_SwitchOnHours']
+                y = newsub[nm]
+                ax.plot(x,y)
+                ax.set_ylim((0.,1.))
+                ax.legend(lgnd)
+                ax.set_title(f"pred. probs. ({nm})")
+    fig.suptitle(model)
+    plt.show()
+
+for x in model_dummies.columns : 
+    compare_probs_by_model(df_0, x)
+
+# COMMAND ----------
+
 # MAGIC %md ### Next, pricing matrix for disagregated time column
+# MAGIC 
+# MAGIC Remove
 
 # COMMAND ----------
 
-X
+#X
 
 # COMMAND ----------
 
-time_sample_model = {x : sorted(X[X[x]==1]['start_SwitchOnHours'].sample(50,replace=True)) for i,x in enumerate(model_dummies.columns)}
+#time_sample_model = {x : sorted(X[X[x]==1]['start_SwitchOnHours'].sample(50,replace=True)) for i,x in enumerate(model_dummies.columns)}
 
 # COMMAND ----------
 
+"""
 def create_dataframe_1() :
     df = pd.DataFrame()
     for k,m in model_feat_dict.items() : 
@@ -1104,24 +1148,26 @@ def create_dataframe_1() :
     return df
 
 df_1 = create_dataframe_1()
-df_1
+df_1"""
 
 # COMMAND ----------
 
+"""
 df_1_scl = transform_minmax_model(df_1, dummy_vars_model, timefield, scl_dict)
 df_1['LogReg_proba'] = lr_ests['MechTempAlarm'].predict_proba(df_1_scl)[:,1]
 df_1['XGB_proba'] = xgb_mt_decoup.predict_proba(df_1_scl)[:,1]
 df_1
+"""
 
 # COMMAND ----------
 
-for x in model_dummies.columns : 
-    pricing_matrix_plot(df_1, x, 'LogReg_proba')
+#for x in model_dummies.columns : 
+#    pricing_matrix_plot(df_1, x, 'LogReg_proba')
 
 # COMMAND ----------
 
-for x in model_dummies.columns : 
-    pricing_matrix_plot(df_1, x, 'XGB_proba')
+#for x in model_dummies.columns : 
+#    pricing_matrix_plot(df_1, x, 'XGB_proba')
 
 # COMMAND ----------
 
@@ -1217,6 +1263,9 @@ plt.show()
 # COMMAND ----------
 
 model_dir = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_models"
+
+# COMMAND ----------
+
 def save_model(model, model_type, path) : 
     assert model_type in ['xgboost','sklearn']
     if model_type == 'xgboost' : 
@@ -1227,3 +1276,88 @@ save_model(lr_0_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regress
 save_model(lr_int_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_with_interaction_may3")
 save_model(xgb_mt, 'xgboost', model_dir + "/xgboost_no_interaction_may3")
 save_model(xgb_mt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_may3")
+
+# COMMAND ----------
+
+# MAGIC %md # Pricing matrix for output
+# MAGIC 
+# MAGIC Goal - have a risk-relative output based on series of inputs 
+# MAGIC 
+# MAGIC User inputs model & how much model has been used, tool outputs "relative risk" for short/long journey
+# MAGIC 
+# MAGIC Need to have sample from realistic distribution of model/age to find mean "risk"
+# MAGIC 
+# MAGIC Find relative riskiness for model as well.
+# MAGIC 
+# MAGIC Input - model, use
+# MAGIC 
+# MAGIC Output - riskiness compared to other reefers in model, riskiness compared to overall world of reefers
+
+# COMMAND ----------
+
+X_scl_all = np.concatenate([X_0_train_scl, X_0_test_scl])
+X_scl_all.shape,X_0_train_scl.shape,X_0_test_scl.shape
+
+X_all_df = pd.DataFrame(X_scl_all, columns=X_0.columns)
+
+X_all_df['predicted_probability'] = xgb_mt.predict_proba(X_scl_all)[:,1]
+X_all_df.mean()
+
+# COMMAND ----------
+
+gf,sf = [f'length_q{i}' for i in range(1,5)],['predicted_probability']
+dfagg = lambda x : X_all_df[X_all_df[x]==1][gf+sf].groupby(gf).mean().reset_index()
+dfextract = lambda df,flds : {y : df[df[y]==1]['predicted_probability'].values[0] for y in flds}
+
+df_agged = pd.DataFrame().from_dict({x : dfextract(dfagg(x), gf) for x in model_dummies.columns}, orient='index')
+gf, sf = [*model_dummies.columns], ['predicted_probability']
+#df_agged = pd.DataFrame().from_dict({x : dfagg(x) for x in model_dummies.columns},)
+df_total_agged = pd.DataFrame().from_dict({x : dfagg(x)['predicted_probability'].values for x in gf}, orient='index')
+df_total_agged.columns = ['overall_predicted_prob']
+df_relative = df_agged.merge(df_total_agged, left_index=True, right_index=True)
+df_relative.to_csv(model_dir + "/overall_pricing.csv")
+
+# COMMAND ----------
+
+age_dist = {x : np.percentile(X_all_df[X_all_df[x]==1]['start_SwitchOnHours'], [0,25,50,75,100]) for x in model_dummies.columns}
+age_dist
+
+# COMMAND ----------
+
+age_lookup_idxs = dict(zip(('low', 'medlow', 'medhigh', 'high') , ([0,1], [1,2], [2,3], [3,4])))
+age_lookup = lambda model, id0 : age_dist[model][id0]
+
+out_matrix = pd.DataFrame()
+
+for m_k, m_v in model_feat_dict.items() : 
+    for a_k, a_v in age_lookup_idxs.items() : 
+        for bound, idx in zip( ('lowerbound','upperbound'), a_v) : 
+            age_input = age_lookup(m_k, idx)
+            row_dict = {'model' : [m_k], 'age' : [a_k], 'bound' : [bound]}
+            row_df = pd.DataFrame().from_dict(row_dict, orient='columns')
+            for l_k, l_v in length_feat_dict.items() : 
+                pred_row = _assemble_inputs_0(m_v, age_input, l_v)
+                pred_proba = xgb_mt.predict_proba(pred_row)[:,1]
+                row_df[f'{l_k}_prob'] = pred_proba
+            out_matrix = pd.concat([out_matrix,row_df])
+out_matrix
+out_matrix.to_csv(model_dir + '/pricing_matrix_xgb.csv')
+
+# COMMAND ----------
+
+gbdf_mean(pat_df, ['model_clean'], ['MechTempAlarm']).reset_index().to_csv(model_dir + '/actual_rate_by_model.csv')
+
+# COMMAND ----------
+
+# MAGIC %md # File export
+
+# COMMAND ----------
+
+def get_file_url_carrier(file) : 
+    s0 = "https://dbc-52ae8aa6-0ea9.cloud.databricks.com/" 
+    s1 = "files/shared_uploads/pnormile@parsyl.com/carrier_models/" + file
+    s2 = "?o=817889694835938"
+    return s0 + s1 + s2
+print(get_file_url_carrier('overall_pricing.csv'))
+print(get_file_url_carrier('pricing_matrix_xgb.csv'))
+print(get_file_url_carrier('actual_rate_by_model.csv'))

@@ -61,12 +61,21 @@ master_split_spark = (master_split_spark
 # MAGIC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; values[0] - list of functions to aggregate
 # MAGIC 
 # MAGIC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; values[1] - list of prefixes to add to aggregated field
+# MAGIC 
+# MAGIC 
+# MAGIC Need these fields : TruSerielNumber, DeviceID. These may help calculate chronological age
+# MAGIC 
+# MAGIC Latitude/Longitude - bin these to locations? 
+# MAGIC 
+# MAGIC EventDateTimeUTC - Seasons in NA? 
 
 # COMMAND ----------
 
 aggdict = {
     'EventDateTimeUTC' : [[f.min, f.max], ['min_','max_']]
     ,'TRUModelNumber' : [[f.first], ['']]
+    ,'TruSerialNumber' : [[f.first], ['']]
+    ,'DeviceID' : [[f.first], ['']]
     ,'AssetName' : [[f.first],['']]
     ,'ControlMode' : [[f.first],['']]
     ,'SwitchOnHours' : [[f.min,f.max], ['start_','end_']]
