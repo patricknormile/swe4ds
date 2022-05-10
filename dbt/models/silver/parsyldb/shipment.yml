@@ -36,9 +36,6 @@ models:
   - description: boolean describing whether devices on shipment were automatically
       stopped by a gateway and offloaded via gateway.
     name: stopped_by_gateway
-  - description: number describing days of shelf life lost, valid only for finfish
-      shipments.
-    name: shelf_life_lost
   - description: further shipment context info.
     name: identifiers
   - description: timestamp, describes shipment departure time

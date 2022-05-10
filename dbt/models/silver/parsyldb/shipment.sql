@@ -23,7 +23,6 @@ with shipment_silver_inner as (
     gm.target goods_category,
     s.company_id,
     s.stopped_by_gateway == 't' stopped_by_gateway,
-    s.shelf_life_lost,
     s.auto_generated == 't' auto_generated,
     s.identifiers,
     to_timestamp(start / 1000) start_date_time,
