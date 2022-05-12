@@ -49,7 +49,8 @@ with profiles as (
     and name not like '%No start%'
     and name not like '%No thresholds%'
     and name not like '%Every 30%'
-)
+),
+final as (
 select
 *,
 case
@@ -86,4 +87,6 @@ case
 else 'no profile recorded'
 end profile_type
 from
-  profiles
+  profiles)
+
+select * from final

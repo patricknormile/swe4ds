@@ -18,5 +18,5 @@ models:
     description: assigns one of 5 potential profile types to the temeprature profile detailed in a unique row.
     tests:
       - accepted_values:
-          values: ['ambient','fresh','frozen','live','vaccine']
+          values: ['ambient','fresh','frozen','live','vaccine', 'no profile recorded']
 version: 2
