@@ -273,7 +273,7 @@ from
   conveyance)
 
 
-select distinct * from final where company_name = 'Restaurant Depot' and goods_category_cleaned is null order by goods desc
+select distinct * from final 
 
 
 

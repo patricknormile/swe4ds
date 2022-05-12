@@ -272,3 +272,5 @@ plt.savefig(filepath, bbox_inches='tight')
 #also grab a webapp visual with the device inside and outside packaging to show them
 #inside/outisde https://app.parsyl.com/report/shipments/v3/a987189e-d25b-4b96-b0b9-4031010555cd
 #inside/outisde https://app.parsyl.com/report/shipments/v3/68d6f416-6062-4b73-913c-2100d6885226
+
+
