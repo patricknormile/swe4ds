@@ -3,7 +3,7 @@ models:
   name: device_profile
   columns:
   - name: year_month
-    description: "partitioning column used for incremental materialization. interval section in 'if_incremental' where clause was introduced as a buffer for late-arriving data."
+    description: "partitioning column-used for incremental materialization. interval section in 'if_incremental' where clause was introduced as a buffer for late-arriving data."
   - name: device_id
     data_type: string
     description: '{{ doc("device_id") }}'
