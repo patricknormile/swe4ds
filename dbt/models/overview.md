@@ -113,8 +113,8 @@ select
   bar.id as bar_id
 from
   foo_bar
-  inner join {{ ref('foo') }} as foo on foo_bar.foo_id = foo.id
-  inner join {{ ref('bar') }} as bar on foo_bar.bar_id = bar.id
+  inner join {{'{{'}} ref('foo') }} as foo on foo_bar.foo_id = foo.id
+  inner join {{'{{'}} ref('bar') }} as bar on foo_bar.bar_id = bar.id
 -- where ...
 ```
 
