@@ -234,28 +234,46 @@ select
   *,
   case
   when goods is null and company_name like '%AquaChile%' then 'Fresh Seafood'
+  when goods is null and company_name like '%Slade%' then 'Seafood'
+  when goods is null and company_name like '%Northline%' then 'Seafood'
+  when goods_category like '%Unknown%' and company_name like '%Northline%' then 'Seafood'
+  when goods_category like '%Unknown%' and company_name like '%Blue Harvest%' then 'Seafood'
+  when goods like '%Frozen%' and company_name like '%Slade%' then 'Frozen Seafood'
+  when goods_category like '%Unknown%' and company_name like '%ULTCO%' then 'Seafood'
   when goods is null and company_name like '%Acme Smoked Fish%' then 'Seafood'
   when goods is null and company_name like '%Dalian Changyu%' then 'Frozen Seafood'
   when goods like '%Frozen%' and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
   when goods is null and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
   when goods is null and company_name like '%Samherji%' then 'Fresh Seafood'
+  when goods like '%Fresh%' and company_name like '%Samherji%' then 'Fresh Seafood'
   when goods is null and company_name like '%Cozy Harbor%' then 'Seafood'
   when goods is null and company_name like '%Tri Marine%' then 'Frozen Seafood'
   when goods is null and company_name like '%Seafresh%' then 'Frozen Seafood'
+  when goods_category like '%Unknown%' and company_name like '%Seafresh%' then 'Frozen Seafood'
   when goods is null and company_name like '%Western Edge Seafood%' then 'Frozen Seafood'
   when goods is null and company_name like '%RGE Compound%' then 'Seafood'
   when goods is null and company_name like '%Stavis%' then 'Seafood'
+  when goods_category like '%Unknown%' and company_name like '%Seafood Exchange%' then 'Seafood'
+  when goods_category like '%Unknown%' and company_name like '%Central PEV MSAS%' then 'Vaccines'
   when company_name like '%Vinh Hoan%' then 'Frozen Seafood'
   when company_name like '%Zhangzhou%' then 'Frozen Seafood'
   when goods like '%REFRIGERATED SEAFOOD%' then 'Seafood'
   when goods like '%FROZEN RAW & COOKED PEELED, RAW SHRIMP SKEWERS AND SUSHI%' then 'Frozen Seafood'
   when goods like '%FROZEN RAW PEELED%' then 'Frozen Seafood'
   when goods like '%FROZEN RAW & COOKED PEELED%' then 'Frozen Seafood'
+  when goods like '%Frozen%' and company_name like '%Milarex%' then 'Frozen Seafood'
+  when goods like '%Frozen%' and company_name like '%Noordzee%' then 'Frozen Seafood'
+  when goods like '%produce%' and company_name like '%Restaurant Depot%' then 'Produce'
+  when goods like '%Produce%' and company_name like '%Restaurant Depot%' then 'Produce'
+  when goods like '%frozen%' and company_name like '%Restaurant Depot%' then 'Frozen'
+  when goods like '%FROZEN%' and company_name like '%Restaurant Depot%' then 'Frozen'
   else goods_category
   end goods_category_cleaned
 from
   conveyance)
 
-select distinct * from final
+
+select distinct * from final where company_name = 'Restaurant Depot' and goods_category_cleaned is null order by goods desc
+
 
 
