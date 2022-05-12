@@ -17,8 +17,8 @@ models:
   - description: celsius temperature reading
     name: temperature
   - description: timestamp referring to when temperature was recorded.
-    name: date_time
-  - description: extracted year and month from date_time timestamp.
+    name: recorded_at
+  - description: extracted year and month from recorded_at timestamp.
     name: year_month
   description: pulls all temp readings related to  shipments for the GAVI expansion
     and dos grant

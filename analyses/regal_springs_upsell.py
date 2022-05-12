@@ -6,12 +6,12 @@
 # MAGIC * fresh, air shipments:
 # MAGIC   * Origin=San Pedro Sula Honduras & destination=MIT
 # MAGIC   * Origin=Mexico
-# MAGIC * Shipments prior to March 11, 2022 have faulty start delay. Should chop off first hour for those. 
+# MAGIC * Shipments prior to March 11, 2022 have faulty start delay. Should chop off first hour for those.
 # MAGIC * Frozen sea shipments:
 # MAGIC   * Destination=Lineage Medley FL
 # MAGIC   * Origin=Indonesia
-# MAGIC 
-# MAGIC --- 
+# MAGIC
+# MAGIC ---
 # MAGIC * SLL wasn't calculated so need to grab time series and calculate it
 
 # COMMAND ----------
@@ -33,15 +33,15 @@ def apply_SLL_formula(ser, time_interval=10): #time_interval should be in minute
 
 # COMMAND ----------
 
-# ### get data -- or just read in saved pickles below ### 
+# ### get data -- or just read in saved pickles below ###
 
 # # get relevant shipment level data
-# ship_sql = spark.sql(''' 
+# ship_sql = spark.sql('''
 # select s.id, s.name, s.goods, s.goods_category, s.shelf_life_lost
 #      , s.start_date_time, s.end_date_time
 #      , s.origin, s.origin_country, s.destination, s.destination_country
 #      , sd.device_id
-# from prod_silver.shipment s 
+# from prod_silver.shipment s
 # join prod_silver.company c
 #   on c.id = s.company_id
 # join prod_silver.shipment_device sd
@@ -54,18 +54,18 @@ def apply_SLL_formula(ser, time_interval=10): #time_interval should be in minute
 
 # # get time series data for relevant shipments
 # ts_sql = spark.sql('''
-# select sd.device_id, temperature, date_time, s.id, s.start_date_time, s.end_date_time 
+# select sd.device_id, temperature, recorded_at, s.id, s.start_date_time, s.end_date_time
 # from prod_silver.shipment s
 # join prod_silver.company c
 #   on c.id = s.company_id
 # join prod_silver.shipment_device sd
 #   on sd.shipment_id = s.id
-# join prod_silver.device_temp_time dtts
-#   on dtts.device_id = sd.device_id
+# join prod_silver.device_data dd
+#   on dd.device_id = sd.device_id
 # where c.name like "%Regal%"
-# and year_month > '2021-6' -- this is when their shipments started 
-# and date_time < s.end_date_time -- only grab device data during the shipment
-# and date_time > s.start_date_time 
+# and year_month > '2021-6' -- this is when their shipments started
+# and recorded_at < s.end_date_time -- only grab device data during the shipment
+# and recorded_at > s.start_date_time
 # ''')
 # ts_df = ts_sql.toPandas()
 # display(ts_df)
@@ -95,7 +95,7 @@ print(duration.duration.describe())
 #this checks out with most shipments being Honduras --> MIT, and most of those being about 1 day (spot checking the webapp)
 # at least one very long shipment
 
-# add shipment duration 
+# add shipment duration
 ts_df = pd.merge(ts_df, duration, on='id')
 ships_df = pd.merge(ships_df, duration, on='id')
 
@@ -158,8 +158,8 @@ SP_MIT_ships.SLL.describe()
 
 # COMMAND ----------
 
-# check out on webapp what's up with the outliers 
-SP_MIT_ships.sort_values('SLL') 
+# check out on webapp what's up with the outliers
+SP_MIT_ships.sort_values('SLL')
 
 # COMMAND ----------
 
@@ -168,7 +168,7 @@ SP_MIT_ships['duration_days'] = SP_MIT_ships.duration.apply(lambda x: x.total_se
 
 #remove artificially long shipments & those rows with a device on the outside of the packaging
 bad_shipment_ids = SP_MIT_ships[(SP_MIT_ships.SLL > 20) | (SP_MIT_ships.duration_days > 10)].id
- 
+
 SP_MIT_ships = SP_MIT_ships[~SP_MIT_ships.id.isin(bad_shipment_ids)]
 SP_MIT_ships = SP_MIT_ships[~((SP_MIT_ships.id == '68d6f416-6062-4b73-913c-2100d6885226') \
                               & (SP_MIT_ships.device_id == '62181944'))]
@@ -177,7 +177,7 @@ SP_MIT_ships = SP_MIT_ships[~((SP_MIT_ships.id == 'a987189e-d25b-4b96-b0b9-40310
 SP_MIT_ships = SP_MIT_ships[~((SP_MIT_ships.id == '8b311078-b8dd-4094-9a61-c333cc848c84') \
                               & (SP_MIT_ships.device_id == '6220f722'))]
 
-SP_MIT_ships.sort_values('SLL') 
+SP_MIT_ships.sort_values('SLL')
 
 # COMMAND ----------
 
@@ -222,7 +222,7 @@ def make_histo(df, xlabel, title, filepath):
     ax.tick_params(left = False, bottom = False)
     for ax, spine in ax.spines.items():
         spine.set_visible(False)
-        
+
     plt.savefig(filepath, bbox_inches='tight')
     plt.show()
 
@@ -269,6 +269,6 @@ plt.savefig(filepath, bbox_inches='tight')
 #dd=2.75, 4.75=SLL is https://app.parsyl.com/report/shipments/v3/01b24bc5-4f11-44c7-b466-c4da5c460081
 #highest SLL in diagram is https://app.parsyl.com/report/shipments/v3/b75ebe27-bea2-471c-b66f-a64a269cae58
 
-#also grab a webapp visual with the device inside and outside packaging to show them 
+#also grab a webapp visual with the device inside and outside packaging to show them
 #inside/outisde https://app.parsyl.com/report/shipments/v3/a987189e-d25b-4b96-b0b9-4031010555cd
 #inside/outisde https://app.parsyl.com/report/shipments/v3/68d6f416-6062-4b73-913c-2100d6885226

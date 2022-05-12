@@ -15,6 +15,17 @@ sources:
 - &bronze-db
   name: prod_bronze
   tables:
+  - name: battery_test_device
+    description: |
+      This table was derived from a spreadsheet provided by engineering that contains the devices used
+      for the Trek battery test. See the [original spreadsheet](https://docs.google.com/spreadsheets/d/1Fk3oroDKqLEcJFEuLnAbAO37D9r-j2Y20rHsSvDmVHA).
+    columns:
+    - name: device_id
+      data_type: string
+      description: Device id
+    - name: test_name
+      data_type: string
+      description: Name of the configuration used for the test
   - name: product
     description: |
       This table is managed within the datatools application (TODO: Add link).

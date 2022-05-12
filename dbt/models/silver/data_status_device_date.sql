@@ -8,7 +8,7 @@
 with device_check_inner as (
     select
         device_id,
-        date_time::date as `date`,
+        recorded_at::date as `date`,
         year_month,
         temperature,
         case
@@ -16,10 +16,10 @@ with device_check_inner as (
         else 1
         end as data_offload_cnt
     from
-        {{ ref('device_temp_time') }}
+        {{ ref('device_data') }}
     {%- if is_incremental() %}
     where
-        date_time >= (select max(`date`) - interval '5' day from {{ this }})
+        recorded_at >= (select max(`date`) - interval '5' day from {{ this }})
         and year_month >= date_format((select max(`date`) - interval '5' day from {{ this }}), 'yyyyMM')
     {%- endif %}
 )

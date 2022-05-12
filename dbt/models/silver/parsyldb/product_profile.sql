@@ -1,6 +1,12 @@
 with profiles as (
   select
-    * except(profile, __as_of, __until),
+    {#
+     Because there are no tables that reference the original `id` column, we
+     use the `profile_id` column from the original table as `id`, and we drop
+     the original `id` from the projection.
+    #}
+    * except(id, profile_id, profile, __as_of, __until),
+    profile_id AS id,
     profile : thresholds[0].id id_lower,
     profile : thresholds[0].duration duration_lower,
     profile : thresholds[0].polarity polarity_lower,
@@ -46,7 +52,7 @@ with profiles as (
 )
 select
 *,
-case 
+case
   when name like '%Frozen%' or name like '%frozen%' or name like '%Freezer%' or name like '%FROZEN%' then 'frozen'
   when name like '%Fresh%' or name like '%fresh%' then 'fresh'
   when name like '%Vacc%' or name like '%vacc%' or name like '%VACC%' then 'vaccine'

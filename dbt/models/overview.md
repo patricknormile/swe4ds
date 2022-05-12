@@ -110,13 +110,10 @@ will be the shortest device id, formerly referred to as `nice_id`.
 
 ### Dates and Times
 
-`date_time` as a column name or suffix will always mean unix time converted to a
-timestamp with the date and time of day. `date` will always mean date-only.
-Since we are using Looker, not all tables need a `date` column, since it can be
-calculated from `date_time`.
+`_at` as a column name or suffix will always indicate a `TIMESTAMP` column, and
+`date` as a column name will always indicate a `DATE` type. Since we are using
+Looker, not all tables need a `date` column, since it can be calculated from
+`_at`. Note that some tables use a timestamp column called `date_time`, but we
+are moving away from this pattern in favor of a more standard naming scheme.
 
-If a more appropriate name for a `DATE` or `TIMESTAMP` column is appropriate,
-that may be used instead. For example, a hypothetical `event` table has a
-`TIMESTAMP` column indicating when the event occurred, it would be acceptable to
-name this column `occurred_at` instead of `date_time`.
 {% enddocs %}

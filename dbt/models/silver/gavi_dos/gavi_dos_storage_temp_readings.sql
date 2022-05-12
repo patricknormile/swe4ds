@@ -9,9 +9,9 @@ with storage_inner as (
         gs.country_grant,
         gs.device_id,
         gs.container_id,
-        dt.temperature,
-        dt.date_time,
-        dt.year_month,
+        dd.temperature,
+        dd.recorded_at,
+        dd.year_month,
         cg.created_at,
         cg.container_type,
         cg.container_name,
@@ -25,8 +25,8 @@ with storage_inner as (
     from
         {{ref('company')}} c
         join {{ref('device')}} d on c.id = d.company_id
-        join {{ref('device_temp_time')}} dt on d.id = dt.device_id
-        join {{ref('gavi_dos_storage_devices')}} gs on dt.device_id = gs.device_id
+        join {{ref('device_data')}} dd on d.id = dd.device_id
+        join {{ref('gavi_dos_storage_devices')}} gs on dd.device_id = gs.device_id
         join {{ref('container_group')}} cg on gs.container_id = cg.container_id
     where
         d.id in (
@@ -35,9 +35,9 @@ with storage_inner as (
             from
                 {{ref('gavi_dos_storage_devices')}}
         )
-    and dt.temperature is not null
-    and dt.date_time > '2022-01-01'
-    and dt.date_time > cg.created_at
+    and dd.temperature is not null
+    and dd.recorded_at > '2022-01-01'
+    and dd.recorded_at > cg.created_at
 )
 select distinct * from storage_inner
 

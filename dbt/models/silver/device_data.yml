@@ -1,0 +1,208 @@
+version: 2
+
+models:
+- name: device_data
+  description: '{{ doc("table_device_data") }}'
+  columns:
+  - name: year_month
+    data_type: string
+    description: Partition column made from a formatted version of recorded_at. Format=yyyyMM. Example="202205".
+  - name: pk
+    data_type: string
+    description: Synthetic primary key derived from a hash of the triple `(device_id, type, time)`
+  - name: device_id
+    data_type: string
+    description: Foreign key to [device](/#!/model/model.parsyl.device).id
+  - name: recorded_at_ms
+    data_type: bigint
+    description: Unix timestamp of reading, millisecond resolution
+  - name: recorded_at
+    data_type: timestamp
+    description: Timestamp of reading
+  - name: type_name
+    data_type: string
+    description: Human-readable name of the record identifier.
+  - name: has_temperature
+    data_type: boolean
+    description: Flag indicating presence of temperature reading
+  - name: has_humidity
+    data_type: boolean
+    description: Flag indicating presence of humidity reading
+  - name: has_light
+    data_type: boolean
+    description: Flag indicating presence of light reading
+  - name: product_profile_id
+    data_type: string
+    description: Foreign key to [product_profile](/#!/model/model.parsyl.product_profile).id
+  - name: upload_time
+    data_type: int
+    description: Unix timestamp of upload, second resolution
+  - name: upload_delay
+    data_type: int
+    description: Seconds between event time and upload time
+  - name: temperature
+    data_type: float
+    description: Temperature in °C
+  - name: humidity
+    data_type: float
+    description: Percent humidity
+  - name: lux
+    data_type: float
+    description: Illuminance in lux
+  - name: shock_avg_above_thresh
+    data_type: float
+    description: Average magnitude of shock event above threshold, measured as acceleration in G
+  - name: shock_peak_mag
+    data_type: float
+    description: Peak magnitude of shock event above threshold, measured as acceleration in G
+  - name: shock_dur_above_thresh
+    data_type: int
+    description: Duration of above-threshold time of shock, measured in milliseconds
+  - name: shock_mag_thresh
+    data_type: float
+    description: Minimum configured acceleration in G for which a shock event should be triggered. This should always be > 5 when not null.
+  - name: shock_dur_thresh
+    data_type: int
+    description: Minimim configured duration of shock, measured in milliseconds. Should be < 20000 when not null.
+  - name: battery_mv
+    data_type: int
+    description: Battery voltage in mV
+  - name: evt_mode_switch_to_storage
+    data_type: boolean
+    description: 'Event triggered: mode switch moved to "storage" position'
+  - name: evt_mode_switch_to_shipment
+    data_type: boolean
+    description: 'Event triggered: mode switch moved to "shipment" position'
+  - name: evt_button_pressed
+    data_type: boolean
+    description: 'Event triggered: button pressed'
+  - name: evt_device_mode_to_storage
+    data_type: boolean
+    description: 'Event triggered: device mode changed to "storage"'
+  - name: evt_device_mode_to_shipment
+    data_type: boolean
+    description: 'Event triggered: device mode changed to "shipment"'
+  - name: epoch_update_previous_time
+    data_type: int
+    description: Previous epoch time from Epoch Update event; Unix timestamp, second resolution.
+  - name: epoch_update_current_uptime
+    data_type: int
+    description: Total time in seconds the device has been running without resetting
+  - name: epoch_update_previous_uptime
+    data_type: int
+    description: Previous epoch set uptime in seconds; can be used with current system uptime to determine elapsed time
+  - name: light_evt_threshold_crossed
+    data_type: string
+    description: 'Which threshold was crossed for a light event. Values: "high", "low"'
+  - name: light_evt_timestamp
+    data_type: int
+    description: Timestamp at which light event occurred. Unix timestamp, second resolution
+  - name: light_evt_reading
+    data_type: float
+    description: Most extreme value in lux beyond the active threshold recorded within a short configurable amount of time after the threshold was first crossed
+  - name: light_evt_threshold
+    data_type: float
+    description: Threshold that was active when the event began
+  - name: sys_uptime
+    data_type: int
+    description: Total system uptime in seconds since boot
+  - name: sys_shipment_mode_time
+    data_type: int
+    description: Total time in seconds spent in shipment mode
+  - name: sys_battery_voltage
+    data_type: int
+    description: Battery voltage in mV at the time of metrics generation
+  - name: sys_ble_connection_count
+    data_type: int
+    description: Total number of BLE connection events
+  - name: sys_ble_connection_time
+    data_type: int
+    description: Total time in milliseconds spent connected via BLE
+  - name: sys_ble_advert_count
+    data_type: int
+    description: Total number of BLE advertisement events
+  - name: sys_temp_hum_readings
+    data_type: int
+    description: Total number of temperature/humidity sensor readings
+  - name: sys_light_readings
+    data_type: int
+    description: Total number of light sensor readings
+  - name: sys_shock_count
+    data_type: int
+    description: Total number of shock events triggered
+  - name: sys_shock_time
+    data_type: int
+    description: Total time in milliseconds spent actively analyzing shock events
+  - name: sys_shock_enabled_time
+    data_type: int
+    description: Total time in seconds spent with accelerometer enabled
+  - name: sys_led_on_time
+    data_type: int
+    description: Total time in seconds spent driving at least one LED
+  - name: sys_spi_flash_write_count
+    data_type: int
+    description: Total SPI flash write events (regardless of length per write)
+  - name: gps_latitude
+    data_type: float
+    description: Degrees latitude of GPS reading
+  - name: gps_longitude
+    data_type: float
+    description: Degrees longitude of GPS reading
+  - name: latitude
+    data_type: float
+    description: (DEPRECATED) Alias for latitude
+  - name: longitude
+    data_type: float
+    description: (DEPRECATED) Alias for longitude
+  - name: gps_elevation
+    data_type: float
+    description: Elevation in meters above WGS84 ellipsoid
+  - name: gps_course
+    data_type: float
+    description: Direction of motion as degrees from North
+  - name: gps_heading
+    data_type: float
+    description: Direction of vehicle as degrees from North
+  - name: gps_speed
+    data_type: float
+    description: Speed in m/s
+  - name: gps_location_accuracy
+    data_type: float
+    description: Hoizontal location accuracy estimate in m
+  - name: gps_timestamp
+    data_type: bigint
+    description: Unix timestamp recorded from GPS, millisecond resolution
+  - name: gps_fix_request_flags
+    data_type: int
+    description: Flags for GPS fix request. `0` indicates timer/manual fix. Other flag values are not documented.
+  - name: gps_fix_type
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+        - No Fix
+        - Dead Reckoning
+        - 2D
+        - 3D
+        - GNSS + Dead Reckoning
+        - Time Only
+        - Fix Started / Pending
+  - name: shipment_reset_succeeded
+    data_type: boolean
+    description: Flag indicating whether a shipment reset request was successful. Can fail if the device is physically in storage mode.
+  - name: shipment_reset_user_id
+    data_type: string
+    description: UUID of the user that requested the shipment reset; foreign key to [user](/#!/model/model.parsyl.user).id
+  - name: shipment_ended_via_switch
+    data_type: boolean
+    description: Logged when a shipment ends due to switch activity (rather than as a result of a BLE shipment restart request)
+  - name: tag
+    data_type: string
+    description: Arbitrary tag.
+  - name: entered_silent_mode
+    data_type: boolean
+    description: Flag indicating whether device entered (`true`) or exited (`false`) silent mode.
+  - name: time_in_silent_mode
+    data_type: bigint
+    description: Time in seconds that the device spent in silent mode before exiting. The value is `0` when silent mode is entered.
+

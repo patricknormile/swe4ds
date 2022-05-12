@@ -39,7 +39,7 @@ models:
   - description: converts hours in range to days.
     name: days_in_range
   - description: timestamp (one day) from which temperatures were taken and analyzed.
-    name: date_time
+    name: recorded_at
   description: This table calculates the amount of time (on a daily basis) that a
     given shipment is spending within the typically desirable 2-8C temp range, as
     well as above and below it.

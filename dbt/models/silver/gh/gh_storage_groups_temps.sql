@@ -1,5 +1,5 @@
 /* This table provides temperature information for global health specific entities that have a nested structure
-in their storage. For example, this table will hold excursion information for a container grouped with 
+in their storage. For example, this table will hold excursion information for a container grouped with
 other containers in a facility, and multiple facilities may be grouped dogether in a district, and multiple districts
 may be grouped together in a region. Exact structure will vary from company to company.
 
@@ -24,12 +24,12 @@ with gh_groups as (select
   cg.group3_type,
   cg.group3_description,
   dc.device_id,
-  dt.temperature,
-  dt.date_time
+  dd.temperature,
+  dd.recorded_at
 from
   {{ ref('container_group') }} cg
   join {{ ref('device_container') }} dc on cg.container_id = dc.container_id
- left join {{ ref('device_temp_time') }} dt on dc.device_id = dt.device_id
+ left join {{ ref('device_data') }} dd on dc.device_id = dd.device_id
   join {{ ref('company') }} c on cg.company_id = c.id
 where
   cg.container_id in (

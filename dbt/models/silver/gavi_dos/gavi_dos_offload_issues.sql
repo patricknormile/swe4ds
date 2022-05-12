@@ -1,23 +1,23 @@
 --This model will track devices that have no non-null temp records in the data lake but do have an associated shipment or container
 with no_issues as (
-    select 
+    select
         ds.country_grant,
         ds.device_id,
-        count(dt.temperature) temp_points
+        count(dd.temperature) temp_points
     from
         {{ref('gavi_dos_devices')}} ds
-       left join {{ref('device_temp_time')}} dt on ds.device_id = dt.device_id
+       left join {{ref('device_data')}} dd on ds.device_id = dd.device_id
     where
-        dt.temperature is not null
+        dd.temperature is not null
     group by
         ds.country_grant,
         ds.device_id
 ),
 successful_offloads as (
-    select 
+    select
         device_id,
         country_grant
-    from 
+    from
         no_issues)
 select
     ds.country_grant,

@@ -16,3 +16,15 @@ macros:
       - name: node
         type: dictionary
         description: information about the current dbt resource
+
+  - name: true_bigint_from_unsigned_int
+    description: |
+      This macro takes a number that was stored in an external system as a `uint32` and
+      reinterprets it as a `bigint`. Since all numbers are signed in SQL, uint32 values
+      that make use of the most significant bit cannot be represented in an `int`. This
+      macro uses the trick of converting the number to a hex string, taking only the last
+      4 bytes, and converting it back to a bigint.
+    arguments:
+      - name: column_name
+        type: string
+        description: The column holding the number to convert

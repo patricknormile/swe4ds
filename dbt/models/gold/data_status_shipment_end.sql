@@ -1,33 +1,38 @@
-/* This model matches shipment ids with devices that are associated
+{#
+This model matches shipment ids with devices that are associated
 with those shipments, as well as whether they offloaded data to the
 platform after the shipment start date and within 30 days of the
 shipment end date. There may be multiple entries for each device and shipment
 end date, but this is because the shipments only have one end date, but a
-device may offload data multiple times before or within 30 days of that end date.*/
+device may offload data multiple times before or within 30 days of that end date.
+#}
 {{
     config(
         materialized='incremental',
         unique_key='shipment_id'
     )
 }}
+-- depends_on: {{ ref('device_data') }}
 with min_device_data as (
     select
         {%- if is_incremental() %}
         (
-            -- Get the minimum start time for any shipment with device data that may have changed since the
-            -- last incremental run. Since we can have late data, we are conservative here and allow data to
-            -- be up to 5 days late. This ensures that in each incremental run, we select all of the data for
-            -- all of the shipments that may have been updated since the last run.
+            {#
+                Get the minimum start time for any shipment with device data that may have changed since the
+                last incremental run. Since we can have late data, we are conservative here and allow data to
+                be up to 5 days late. This ensures that in each incremental run, we select all of the data for
+                all of the shipments that may have been updated since the last run.
+            #}
             select
                 min(s.start_date_time)
             from
                 {{ ref('shipment') }} s
                 inner join {{ ref('shipment_device') }} sd on s.id = sd.shipment_id
-                inner join {{ source(env_schema('bronze'), 'device_data') }} d on sd.device_id = d.device_id
+                inner join {{ ref('device_data') }} d on sd.device_id = d.device_id
             where
-                d.event_datetime >= (select max(last_activity_at) - interval '5' day from {{ this }})
+                d.recorded_at >= (select max(last_activity_at) - interval '5' day from {{ this }})
                 and d.year_month >= date_format((select max(last_activity_at) - interval '5' day from {{ this }}), 'yyyyMM') -- partition predicate
-                and d.event_datetime between s.start_date_time and (s.end_date_time + interval '30' day)
+                and d.recorded_at between s.start_date_time and (s.end_date_time + interval '30' day)
         )
         {%- else %}
         to_timestamp(0)

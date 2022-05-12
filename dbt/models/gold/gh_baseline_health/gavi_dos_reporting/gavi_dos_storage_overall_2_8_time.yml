@@ -15,7 +15,7 @@ models:
   - description: unique identifier for a single storage asset.
     name: container_id
   - description: timestamp (one day) from which temperatures were taken and analyzed.
-    name: date_time
+    name: recorded_at
   - description: timestamp describing when a container was created in Parsyl's system.
     name: created_at
   - description: string, one of 7 (as of 3/17/22) potential types of storage assets,

@@ -1,4 +1,20 @@
-models:
-- description: catalogues thirdparty devices in use, like frigga
-  name: thirdparty_device
 version: 2
+models:
+- description: Catalogues thirdparty devices in use, like frigga
+  name: thirdparty_device
+  columns:
+  - name: external_id
+    data_type: string
+    description: Reference to ID managed in a third-party system
+  - name: device_id
+    data_type: string
+    description: Foreign key to `device (id)`
+  - name: profile_id
+    data_type: string
+    description: Foreign key to `product_profile (id)`
+  - name: created_at
+    data_type: timestamp
+    description: Record insertion timestamp
+  - name: updated_at
+    data_type: timestamp
+    description: Last record update timestamp

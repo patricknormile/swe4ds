@@ -11,7 +11,7 @@ models:
         - not_null
   - name: profile_id
     data_type: string
-    description: "unique identifier for profile information, foreign key to product_profile"
+    description: Foreign key to `product_profile (id)`
   - name: container_id
     description: "unique identifier for individual containers monitored by parsyl."
   - name: profile_type

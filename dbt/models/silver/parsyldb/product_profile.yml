@@ -1,5 +1,7 @@
 models:
 - columns:
+  - name: id
+    description: The unique 8-digit lower-case hexadecimal ID of the product profile
   - description: 'If "true", the product profile is available to be used by any company, if "false", only the company it was created under.'
     name: global
   - description: 'describes version of profile'
@@ -8,10 +10,6 @@ models:
     name: scan_ux
   - description: 'The name of the product profile, this shows in the mobile app and the web app.'
     name: name
-  - description: 'The unique ID of the product profile'
-    name: profile_id
-    tests:
-      - unique
   - description: 'unique id for company associated with the given profile.'
     name: company_id
   - description: 'first threshold id listed--often lower temperature bound'
