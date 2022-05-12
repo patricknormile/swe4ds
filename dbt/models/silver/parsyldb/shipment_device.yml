@@ -3,14 +3,16 @@ version: 2
 models:
 - name: shipment_device
   description: |
-    modifies bronze shipment_device table so that the medium length device id(s)
-    associated with any given shipment are displayed.
+    This model modifies bronze shipment_device table so that the medium length
+    device id(s) associated with any given shipment are displayed. It also
+    filters out links belonging to shipments or devices that have been filtered
+    out in the silver versions of `shipment` and `device`.
   columns:
   - name: shipment_id
     data_type: string
-    description: '{{ doc("shipment_id") }}'
+    description: Foreign key to `shipment (id)`
   - name: device_id
-    description: '{{ doc("device_id") }}'
+    description: Foreign key to `device (id)`
     data_type: string
     tests:
     - not_null

@@ -100,6 +100,35 @@ should typically have a description as well.
 The following sections describe some conventions that are used across multiple
 models.
 
+### Link Tables
+
+When defining a silver version of a link table, we should perform an inner join
+on the silver versions of the linked tables so that the link table excludes
+entries that correspond to records that have been filtered out. By doing this,
+we can rely on the fact that other mod For example, we should prefer this:
+
+```sql
+select
+  foo.id as foo_id
+  bar.id as bar_id
+from
+  foo_bar
+  inner join {{ ref('foo') }} as foo on foo_bar.foo_id = foo.id
+  inner join {{ ref('bar') }} as bar on foo_bar.bar_id = bar.id
+-- where ...
+```
+
+over this:
+
+```sql
+select
+  fb.foo_id
+  fb.bar_id
+from
+  foo_bar as fb
+-- where ...
+```
+
 ### Device ID
 
 All tables that reference a device id (except for the device

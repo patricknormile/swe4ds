@@ -1,19 +1,28 @@
+version: 2
 models:
-- columns:
-  - description: '{{ doc("device_id") }}'
-    name: device_id
+- name: device_container
+  description: |
+    This model revises bronze `device_container` link table to use the medium
+    length device id(s) associated with each container id. It also filters out
+    links belonging to containers or devices that have been filtered out in the
+    silver versions of `container` and `device`.
+  columns:
+  - name: device_id
+    description: Foreign key to `device (id)`
     tests:
     - device_id_med_length
-  - description: unique identifier for individual storage assets. repeated entries
-      in this table happen because one container may have multiple devices associated
-      with it.
-    name: container_id
-  - description: timestamp describing when a given device was associated with a container.
-    name: associated_at
-  - description: timestamp describing when (if ever) a given device was disassociated
-      with a container.
-    name: disassociated_at
-  description: revises bronze device_container table to show the medium length device
-    id(s) associated with each container id
-  name: device_container
-version: 2
+  - name: container_id
+    description: |
+      Foreign key to `container (id). Unique identifier for individual storage
+      assets. Repeated entries in this table happen because one container may
+      have multiple devices associated with it.
+  - name: associated_at
+    data_type: timestamp
+    description: When a given device was associated with a container.
+    tests:
+    - not_null
+  - name: disassociated_at
+    data_type: timestamp
+    description: |
+      When (if ever) a given device was disassociated from a container. A `NULL`
+      value indicates that the device is still associated with the container.
