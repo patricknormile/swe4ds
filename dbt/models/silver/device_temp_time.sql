@@ -3,6 +3,7 @@ subsequent gold table will join shipment to this one, and grab shipment ids, com
 shipment start/end dates and start/end months, and tag each shipment as having data offloaded or not offloaded */
 select
     device_id,
+    profile_id,
     temperature,
     lux,
     humidity,

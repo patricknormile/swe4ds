@@ -1,25 +1,83 @@
-select
-    * except(profile,__as_of, __until),
-  profile : thresholds[0].id id_lower,
-  profile : thresholds[0].duration duration_lower,
-  profile : thresholds[0].polarity polarity_lower,
-  profile : thresholds[0].trigger trigger_lower,
-  profile : thresholds[0].type type_lower,
-  profile : thresholds[0].value value_lower,
-  profile : thresholds[1].id id_middle,
-  profile : thresholds[1].duration duration_middle,
-  profile : thresholds[1].polarity polarity_middle,
-  profile : thresholds[1].trigger trigger_middle,
-  profile : thresholds[1].type type_middle,
-  profile : thresholds[1].value value_middle,
-  profile : thresholds[2].id id_upper,
-  profile : thresholds[2].duration duration_upper,
-  profile : thresholds[2].polarity polarity_upper,
-  profile : thresholds[2].trigger trigger_upper,
-  profile : thresholds[2].type type_upper,
-  profile : thresholds[2].value value_upper
-from
+with profiles as (
+  select
+    * except(profile, __as_of, __until),
+    profile : thresholds[0].id id_lower,
+    profile : thresholds[0].duration duration_lower,
+    profile : thresholds[0].polarity polarity_lower,
+    profile : thresholds[0].trigger trigger_lower,
+    profile : thresholds[0].type type_lower,
+    profile : thresholds[0].value value_lower,
+    profile : thresholds[1].id id_middle,
+    profile : thresholds[1].duration duration_middle,
+    profile : thresholds[1].polarity polarity_middle,
+    profile : thresholds[1].trigger trigger_middle,
+    profile : thresholds[1].type type_middle,
+    profile : thresholds[1].value value_middle,
+    profile : thresholds[2].id id_upper,
+    profile : thresholds[2].duration duration_upper,
+    profile : thresholds[2].polarity polarity_upper,
+    profile : thresholds[2].trigger trigger_upper,
+    profile : thresholds[2].type type_upper,
+    profile : thresholds[2].value value_upper
+  from
     {{ source(env_schema('bronze'), 'product_profile__history') }}
-where
+  where
     __until is null
-
+    and name not like '%Test%'
+    and name not like '%Demo%'
+    and name not like '%Parsyl%'
+    and name not like '%Log Tag%'
+    and name not like '%Training%'
+    and name not like '%Sydney%'
+    and name not like '%Puppy%'
+    and name not like '%Souley%'
+    and name not like '%Trek Pro Asset Video%'
+    and name not like '%user%'
+    and name not like '%Tab (5%'
+    and name not like '%Type%'
+    and name not like '%Office Shipments%'
+    and name not like '%Shipments Quick Start%'
+    and name not like '%Thermostat%'
+    and name not like '%Gumdrops%'
+    and name not like '%Profile tester%'
+    and name not like '%No start%'
+    and name not like '%No thresholds%'
+    and name not like '%Every 30%'
+)
+select
+*,
+case 
+  when name like '%Frozen%' or name like '%frozen%' or name like '%Freezer%' or name like '%FROZEN%' then 'frozen'
+  when name like '%Fresh%' or name like '%fresh%' then 'fresh'
+  when name like '%Vacc%' or name like '%vacc%' or name like '%VACC%' then 'vaccine'
+  when name like '%Live%' or name like '%live%' then 'live'
+  when name like '%Impact' then 'impact'
+  when name like '%Beer%' then 'fresh' --again i'd say it's a safe assumption that beer is always refrigerated.
+  when name like '%Coffee%' then 'ambient' --if research serves, coffee is more sensitive to humidity than temp.
+  when name like '%Cocoa%' then 'ambient' --i'd say it's pretty reliable that cocoa is stored at ambient temps.
+  when name like '%Surgical%' then 'ambient' --surgical equipment storage is ambient, more concerned about humidity and shock.
+  when name like '%Avocados%' then 'fresh'
+  when name like '%Bed Nets%' then 'ambient'
+  when name like '%Cold Room%' then 'fresh' --cold rooms look in between freezer and fridge temps.
+  when name like '%Cooler%' then 'fresh'
+  when name like '%Dry Storage%' then 'ambient'
+  when name like '%Room Temp%' then 'ambient'
+  when name like '%HPV%' then 'vaccine'
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower <= 10 and value_middle <= 10 then 'frozen' --general profile for subzero temps
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower between 0 and 15 and value_middle between 0 and 15 then 'fresh' --general profile for colder things that don't have temp values at ambient.
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 20 and value_middle = 2 then 'fresh' --general 2-20C profile, not quite frozen and not quite ambient.
+  when type_upper = 'temperature' and value_upper = 0 then 'fresh' --catches honey smoked salmon at a not-quite-frozen temp.
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower >= 15 and value_middle >= 15 and value_upper >= 15 then 'ambient' --catching all temp thresholds that are at or above ambient
+  when type_lower = 'temperature' and type_middle = 'temperature' and type_upper is null and value_lower > 20 and value_middle > 20 then 'ambient' --catches wine configured somewhat differently with no upper threshold.
+  when type_lower = 'temperature' and value_lower < 0 and type_middle is null and type_upper is null then 'frozen' --handful of entries that are pretty clearly for frozen things bc only temp threshold value is negative but there's not multiple temp values.
+  when type_lower = 'temperature' and value_lower > 20 and type_middle = 'temperature' and value_middle > 0 then 'ambient'
+  when type_lower = 'temperature' and value_lower = 20 and type_middle = 'temperature' and value_middle = 5 then 'fresh' --fruit and veg profiles that are not quite ambient but not as consistently entered as the other fresh ones.
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower > 20 and value_middle > 20 then 'ambient'
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 35 and value_middle = 5 then 'fresh' --range is enough in the fresh range (this is a general 5-35 C profile) i think.
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 25 and value_middle = 8 then 'fresh' --generic 8-25 model, not quite frozen/ambient.
+  when type_lower = 'temperature' and value_lower <= 20 and type_middle is null then 'fresh' --catches low-specificity fruit/veg entries, white tale warehouse, trout, and lobsta.
+  when type_lower = 'temperature' and type_middle = 'temperature' and type_upper = 'temperature' and value_lower < 10 and value_middle < 20 and value_upper <= 10 then 'fresh' --catches weird wine profile.
+else 'no profile recorded'
+end profile_type
+from
+  profiles

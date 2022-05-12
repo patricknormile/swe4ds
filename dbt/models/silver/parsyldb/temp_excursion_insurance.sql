@@ -7,7 +7,7 @@ left join  {{ref('shipment')}} s on sd.shipment_id = s.id
 left join {{ ref('company')}} c on s.company_id = c.id
 where
   s.id is null or (
-te.exc_start_date_time > (s.start_date_time + interval '1 hour') --where, first excursion starts one hour after the start of the shipment
+te.exc_start_date_time > (s.start_date_time + interval '1 hour') --where, first excursion starts one hour after the start of the shipment.
 and
   te.exc_stop_date_time < (s.end_date_time + interval '30 days') --where no excursion end date is more than 30 days after the shipment ended.
   ))

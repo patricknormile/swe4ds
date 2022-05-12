@@ -255,5 +255,7 @@ select
   end goods_category_cleaned
 from
   conveyance)
+
 select distinct * from final
+
 

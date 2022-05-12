@@ -14,6 +14,8 @@ models:
     name: date_time
   - description: extracted year and month from record timestamp.
     name: year_month
+  - description: links the device to the temperature/humidity profile from which it was recording at the time.
+    name: profile_id
   description: Pulls device_id_med, raw temperature, light, and humidity readings
     from the data lake.
   name: device_temp_time
