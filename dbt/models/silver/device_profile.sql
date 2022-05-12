@@ -29,7 +29,7 @@ b.*,
 p.profile_type,
 dc.container_id,
 sd.shipment_id,
-xxhash64(b.device_id, b.`date`, b.profile_id, dc.container_id) as id
+xxhash64(b.device_id, b.`date`, b.profile_id, dc.container_id, sd.shipment_id) as id
 from base b
 left join {{ref('device_container')}} dc on dc.device_id = b.device_id
 join {{ref('product_profile')}} p on b.profile_id = p.id
