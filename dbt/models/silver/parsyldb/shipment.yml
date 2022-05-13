@@ -1,56 +1,80 @@
+version: 2
 models:
-- columns:
-  - description: '{{ doc("shipment_id") }}'
-    name: id
+- name: shipment
+  description: '{{ doc("table_shipment") }}'
+  columns:
+  - name: id
+    data_type: string
+    description: '{{ doc("shipment_id") }}'
     tests:
     - not_null
     - unique
-  - description: string, describes shipment in further detail
-    name: name
-  - description: further string describing shipment, not always populated.
-    name: description
-  - description: unix timestamp. shipment departure time.
-    name: start
-  - description: unix timestamp. shipment arrival time.
-    name: stop
-  - description: reads 'no recorded stop time' if the shipment doesn't have a stop
-      time.
-    name: stop_nulls
-  - description: id matching the origin to a name in the waypoint table
-    name: origin_id
-  - description: id matching the destination to a name in the waypoint table.
-    name: destination_id
-  - description: timestamp describing when record was last updated.
-    name: updated_at
-  - description: timestamp describing when record was created
-    name: created_at
-  - description: null if shipment is not insured. id number if it is.
-    name: insured_value_id
-  - description: string describing goods on shipment
-    name: goods
-  - description: one of 10 possible broad goods categories assigned by a seed for
-      better reporting.
-    name: goods_category
-  - description: unique identifier for parsyl comapnies.
-    name: company_id
-  - description: boolean describing whether devices on shipment were automatically
-      stopped by a gateway and offloaded via gateway.
+  - name: name
+    data_type: string
+    description: short name
+  - name: description
+    data_type: string
+    description: long description, not always populated.
+  - name: start
+    data_type: bigint
+    description: departure time as Unix timestamp, millisecond granularity
+  - name: stop
+    data_type: bigint
+    description: arrival time as Unix timestamp, millisecond granularity
+  - name: has_stopped
+    data_type: boolean
+    description: flag indicating whether the shipment is complete
+  - name: origin_id
+    data_type: string
+    description: origin. Foreign key to `waypoint (id)`
+  - name: destination_id
+    data_type: string
+    description: destination. Foreign key to `waypoint (id)`
+  - name: insured_value_id
+    data_type: string
+    description: foreign key to `insured_value (id)`. `NULL` if shipment is not insured.
+  - name: goods
+    data_type: string
+    description: goods on shipment
+  - name: goods_category
+    data_type: string
+    description: one of 10 possible broad goods categories assigned by a seed for better reporting.
+  - name: company_id
+    data_type: string
+    description: parsyl company identifier. foreign key to `company (id)`
+  - description: flag describing whether devices on shipment were automatically stopped by a gateway and offloaded via gateway.
+    data_type: boolean
     name: stopped_by_gateway
-  - description: further shipment context info.
-    name: identifiers
-  - description: timestamp, describes shipment departure time
-    name: start_date_time
-  - description: timestamp, describes shipment arrival time
-    name: end_date_time
-  - description: string describing shipment origin
-    name: origin
-  - description: string describing shipment destination
-    name: destination
+  - name: identifiers
+    data_type: string
+    description: further shipment context info
+  - name: departed_at
+    data_type: timestamp
+    description: departure time
+  - name: arrived_at
+    data_type: timestamp
+    description: arrival time
+  - name: start_date_time
+    data_type: timestamp
+    description: (deprecated) alias of `departed_at`
+  - name: end_date_time
+    data_type: timestamp
+    description: (deprecated) alias of `arrived_at`
+  - name: origin
+    data_type: string
+    description: name of shipment origin
+  - name: destination
+    data_type: string
+    description: name of shipment destination
   - name: conveyance_1
+    data_type: string
     description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet.
   - name: conveyance_2
+    data_type: string
     description: Chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet.
-  description: Augmented version of 'shipment' table that converts start and stop
-    time to human readable time, adds origin/destination info, and goods category.
-  name: shipment
-version: 2
+  - name: created_at
+    data_type: timestamp
+    description: '{{ doc("created_at") }}'
+  - name: updated_at
+    data_type: timestamp
+    description: '{{ doc("updated_at") }}'

@@ -1,0 +1,23 @@
+{% docs table_shipment %}
+This model contains the shipments created in the production system.
+
+### Filtering
+
+- Shipments belonging to test companies
+- Records starting before `2018-01-01`. Most of these are invalid timestamps.
+- Records with a duration of less than 1 hour, including records with negative
+  durations.
+- Deduplicates records on unique values of `(origin_id, destination_id, start,
+  stop, company_id)`
+
+### Augmentation
+
+This model adds a category to the goods being monitored on the shipment. In
+general, we should use `goods_category` rather than `goods` to group shipment by
+contents. The mapping of goods to category is managed externally in Parsyl data
+tools.
+
+It also adds fields that track means of conveyance: `conveyance_1` and
+`conveyance_2`.
+
+{% enddocs %}

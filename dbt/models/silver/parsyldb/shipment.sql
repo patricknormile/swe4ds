@@ -1,6 +1,9 @@
-/* This table formats dates from the bronze shipment table, extracts and labels arrival months and years.
- It also filters out any shipments associated with companies that are test companies.
- */
+{{
+    config(
+        materialized=('incremental' if target.name == 'prod' else 'view'),
+        unique_key='id'
+    )
+}}
 with shipment_silver_inner as (
   select
     c.name company_name,
@@ -9,22 +12,19 @@ with shipment_silver_inner as (
     s.description,
     s.start,
     s.stop,
-    case
-      when stop is null then 'No Recorded Stop Time'
-      else stop
-    end stop_nulls,
-    (stop - start)/86400000 duration_days,
+    s.stop is not null as has_stopped,
+    (s.stop - s.start)/86400000 duration_days,
     s.origin_id,
     s.destination_id,
-    s.updated_at,
-    s.created_at,
     s.insured_value_id,
     s.goods,
     gm.target goods_category,
     s.company_id,
-    s.stopped_by_gateway == 't' stopped_by_gateway,
-    s.auto_generated == 't' auto_generated,
+    coalesce(s.stopped_by_gateway, false) stopped_by_gateway,
+    coalesce(s.auto_generated, false) auto_generated,
     s.identifiers,
+    to_timestamp(start / 1000) departed_at,
+    to_timestamp(stop / 1000) arrived_at,
     to_timestamp(start / 1000) start_date_time,
     to_timestamp(stop / 1000) end_date_time,
      extract(
@@ -48,7 +48,9 @@ with shipment_silver_inner as (
         to_timestamp(stop / 1000)
     ) arrival_year,
     o.name origin,
-    d.name destination
+    d.name destination,
+    s.updated_at,
+    s.created_at
   from
     {{ source(env_schema('bronze'), 'shipment__history') }} s
     left join {{ ref('company') }} c  on s.company_id = c.id
@@ -57,224 +59,240 @@ with shipment_silver_inner as (
     left join {{ ref('shipment__goods_mapping') }} gm on s.goods = gm.source
   where
     s.__until is null
-  and s.company_id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
+    and s.company_id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
+    -- Exclude old records.
+    and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
+    -- Exclude short (or negative) durations.
+    and (stop is null or stop - start >= 3600*1000)
+    {%- if is_incremental() %}
+    and s.updated_at > (SELECT max(updated_at) FROM {{ this }})
+    {%- endif %}
 ),
 middle as (
-select
-  *,
-  {{ origin_to_country('origin') }} as origin_country,
-  {{ destination_to_country('destination') }} as destination_country
-from
-  shipment_silver_inner),
+  select
+    *,
+    {{ origin_to_country('origin') }} as origin_country,
+    {{ destination_to_country('destination') }} as destination_country
+  from
+    shipment_silver_inner
+),
 conveyance as (
-select
-  *,
-  case
-    when company_name like '%Arnarlax%' then 'air'
-    when company_name like '%ksson sf%' then 'air'
-    when company_name like '%Hudson Structured%' then 'air'
-    when company_name like '%IcelandAir%' then 'air'
-    when company_name like '%Niceland%' then 'air'
-    when company_name like '%PFSCM%' then 'air'
-    when company_name like '%Regal Springs%' and origin like '%Honduras%' and destination like '%Jessup%' then 'air'
-    when company_name like '%Samherji%' then 'air'
-    when company_name like '%Slade%' and origin like '%Iceland%' and destination like '%Boston%' then 'air'
-    when company_name like '%Slade%' and origin like '%Hafnarfjordur%' and destination like '%Boston%' then 'air'
-    when company_name like '%ULTCO%' and origin like '%Iceland%' and destination like '%KEF%' then 'air'
-    when company_name like '%Amanda Seafood%' then 'ocean marine'
-    when company_name like '%Asian Pacific%' and origin like '%China%' then 'ocean marine'
-    when company_name like '%Cargill%' then 'ocean marine'
-    when company_name like '%Dalian Changyu%' then 'ocean marine'
-    when company_name like '%Fisher King%' then 'ocean marine'
-    when company_name like '%Golden Alaska%' then 'ocean marine'
-    when company_name like '%Jiangmen Zhenye%' then 'ocean marine'
-    when company_name like '%PT Prima Sari%' then 'ocean marine'
-    when company_name like '%PT Toba Surimi%' then 'ocean marine'
-    when company_name like '%Qingdao%' then 'ocean marine'
-    when company_name like '%Regal Springs%' and origin like '%Honduras' and destination like '%Medley%' then 'ocean marine'
-    when company_name like '%Regal Springs%' and origin like '%Jakarta%' then 'ocean marine'
-    when company_name like '%RGE Compound%' then 'ocean marine'
-    when company_name like '%River City%' then 'ocean marine'
-    when company_name like '%Seafood Exchange%' then 'ocean marine'
-    when company_name like '%Seafresh%' then 'ocean marine'
-    when company_name like '%Shantou%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%Shantou Oceanking%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%Shantou City%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%Castro%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%CHINA%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%Vietnam%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%Prima Sari%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and origin like '%China%' then 'ocean marine'
-    when company_name like '%Slade Gorton%' and destination like '%Lineage%' then 'ocean marine'
-    when company_name like '%Stavis%' then 'ocean marine'
-    when company_name like '%Vinh Hoan%' then 'ocean marine'
-    when company_name like '%Western Edge%' then 'ocean marine'
-    when company_name like '%Zhangzhou%' then 'ocean marine'
-    when company_name like '%Het Urker%' then 'ocean marine fast boat'
-    when company_name like '%Seaborn%' then 'ocean marine fast boat'
-    when company_name like '%ULTCO%' and destination like '%Jessup%' then 'ocean marine fast boat'
-    when company_name like '%ULTCO%' and destination like '%Boston%' then 'ocean marine fast boat'
-    when company_name like '%ULTCO%' and destination like '%Los Angeles%' then 'ocean marine fast boat'
-    when company_name like '%ULTCO%' and destination like '%Araho%' then 'ocean marine fast boat'
-    when company_name like '%ULTCO%' and destination like '%Toronto%' then 'ocean marine fast boat'
-    when company_name like '%Acme Smoked Fish%'  then 'truck'
-    when company_name like '%Asian Pacific%' and origin like '%Lineage%' and destination like '%Araho%' then 'truck'
-    when company_name like '%Blue Harvest%' then 'truck'
-    when company_name like '%Go Green%' then 'truck'
-    when company_name like '%KEHE%' then 'truck'
-    when company_name like '%Pacific Sustainable Seafood%'  then 'truck'
-    when company_name like '%Restaurant Depot%'  then 'truck'
-    when company_name like '%Vita%'  then 'truck'
-    when company_name like '%Wellfleet Shellfish%' then 'truck'
-    when company_name like '%Regal Springs%' and origin like '%Mexico%' and destination like '%Los Angeles%'  then 'truck'
-    when company_name like '%Regal Springs%' and origin like '%Mexico%' and destination like '%Laredo%'  then 'truck'
-    --gh companies
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Tibiri%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dogondoutchi%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%Direction des Immunisations%' and destination like '%DRSP Dosso%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Boboye%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Tillaberi%' and destination like '%DS Ouallam%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dioundiou%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Gaya%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Falmey%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Loga%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%Direction des Immunisations%' and destination like '%DRSP Tillaberi%' then 'truck'
-    when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dosso Ville%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%Addis Ababa%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Odolla health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Tula P.Hospital%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gobe health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Meiro Kebado health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Shambel kadir health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%ToshIne health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Taratu health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Boroo  health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gasara Kuwe health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Meti health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Soka Sonicho health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Abaya zuria health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Edo HC%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Danama banko health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Rophi health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Lamarada Health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Wele Magado health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Tulla health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Daye health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Hare chafa health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Allo health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Osse health center%' then 'truck'
-    when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gajaba health center%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Ziguinchor%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Saint Louis%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Matam%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Diourbel%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like "%Régional Kédougou%" then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Kolda%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%Regional Thi%' then 'truck'
-    when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%PEV Hopital Fann%' then 'truck'
-    when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Anyama-Adobo Est-Abodo%' then 'truck'
-    when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Divo-Gagnoa-Soubr%' then 'truck'
-    when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Abidjan%' then 'truck'
-    when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Pourt Bouet-Koumassi%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like "%gional de l'Est%" then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%Depot PEV Bobo Dioulasso%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Centre Est%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%egional du Plateau Central%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Sud Ouest%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional de la boucle du Mouhoun%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV region du Centre%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV District de Gourcy%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV Centre SUD%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Sahel%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional des Cascades%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV District de Yako%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV Centre Ouest%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Nord%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Centre Sud%' then 'truck'
-    when company_name like '%Burkina Faso%' and origin like '%Depot PEV Bobo Dioulasso%' and destination like '%Depot PEV region du Centre%' then 'truck'
-    else 'no conveyance recorded'
+  select
+    *,
+    case
+      when company_name like '%Arnarlax%' then 'air'
+      when company_name like '%ksson sf%' then 'air'
+      when company_name like '%Hudson Structured%' then 'air'
+      when company_name like '%IcelandAir%' then 'air'
+      when company_name like '%Niceland%' then 'air'
+      when company_name like '%PFSCM%' then 'air'
+      when company_name like '%Regal Springs%' and origin like '%Honduras%' and destination like '%Jessup%' then 'air'
+      when company_name like '%Samherji%' then 'air'
+      when company_name like '%Slade%' and origin like '%Iceland%' and destination like '%Boston%' then 'air'
+      when company_name like '%Slade%' and origin like '%Hafnarfjordur%' and destination like '%Boston%' then 'air'
+      when company_name like '%ULTCO%' and origin like '%Iceland%' and destination like '%KEF%' then 'air'
+      when company_name like '%Amanda Seafood%' then 'ocean marine'
+      when company_name like '%Asian Pacific%' and origin like '%China%' then 'ocean marine'
+      when company_name like '%Cargill%' then 'ocean marine'
+      when company_name like '%Dalian Changyu%' then 'ocean marine'
+      when company_name like '%Fisher King%' then 'ocean marine'
+      when company_name like '%Golden Alaska%' then 'ocean marine'
+      when company_name like '%Jiangmen Zhenye%' then 'ocean marine'
+      when company_name like '%PT Prima Sari%' then 'ocean marine'
+      when company_name like '%PT Toba Surimi%' then 'ocean marine'
+      when company_name like '%Qingdao%' then 'ocean marine'
+      when company_name like '%Regal Springs%' and origin like '%Honduras' and destination like '%Medley%' then 'ocean marine'
+      when company_name like '%Regal Springs%' and origin like '%Jakarta%' then 'ocean marine'
+      when company_name like '%RGE Compound%' then 'ocean marine'
+      when company_name like '%River City%' then 'ocean marine'
+      when company_name like '%Seafood Exchange%' then 'ocean marine'
+      when company_name like '%Seafresh%' then 'ocean marine'
+      when company_name like '%Shantou%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%Shantou Oceanking%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%Shantou City%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%Castro%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%CHINA%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%Vietnam%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%Prima Sari%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and origin like '%China%' then 'ocean marine'
+      when company_name like '%Slade Gorton%' and destination like '%Lineage%' then 'ocean marine'
+      when company_name like '%Stavis%' then 'ocean marine'
+      when company_name like '%Vinh Hoan%' then 'ocean marine'
+      when company_name like '%Western Edge%' then 'ocean marine'
+      when company_name like '%Zhangzhou%' then 'ocean marine'
+      when company_name like '%Het Urker%' then 'ocean marine fast boat'
+      when company_name like '%Seaborn%' then 'ocean marine fast boat'
+      when company_name like '%ULTCO%' and destination like '%Jessup%' then 'ocean marine fast boat'
+      when company_name like '%ULTCO%' and destination like '%Boston%' then 'ocean marine fast boat'
+      when company_name like '%ULTCO%' and destination like '%Los Angeles%' then 'ocean marine fast boat'
+      when company_name like '%ULTCO%' and destination like '%Araho%' then 'ocean marine fast boat'
+      when company_name like '%ULTCO%' and destination like '%Toronto%' then 'ocean marine fast boat'
+      when company_name like '%Acme Smoked Fish%'  then 'truck'
+      when company_name like '%Asian Pacific%' and origin like '%Lineage%' and destination like '%Araho%' then 'truck'
+      when company_name like '%Blue Harvest%' then 'truck'
+      when company_name like '%Go Green%' then 'truck'
+      when company_name like '%KEHE%' then 'truck'
+      when company_name like '%Pacific Sustainable Seafood%'  then 'truck'
+      when company_name like '%Restaurant Depot%'  then 'truck'
+      when company_name like '%Vita%'  then 'truck'
+      when company_name like '%Wellfleet Shellfish%' then 'truck'
+      when company_name like '%Regal Springs%' and origin like '%Mexico%' and destination like '%Los Angeles%'  then 'truck'
+      when company_name like '%Regal Springs%' and origin like '%Mexico%' and destination like '%Laredo%'  then 'truck'
+      --gh companies
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Tibiri%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dogondoutchi%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%Direction des Immunisations%' and destination like '%DRSP Dosso%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Boboye%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Tillaberi%' and destination like '%DS Ouallam%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dioundiou%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Gaya%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Falmey%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Loga%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%Direction des Immunisations%' and destination like '%DRSP Tillaberi%' then 'truck'
+      when company_name like '%JSI Niger%' and origin like '%DRSP Dosso%' and destination like '%DS Dosso Ville%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%Addis Ababa%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Odolla health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Tula P.Hospital%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gobe health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Meiro Kebado health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Shambel kadir health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%ToshIne health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Taratu health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Boroo  health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gasara Kuwe health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Meti health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Soka Sonicho health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Abaya zuria health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Edo HC%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Danama banko health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Rophi health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Lamarada Health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Wele Magado health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Tulla health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Daye health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Hare chafa health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Allo health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Osse health center%' then 'truck'
+      when company_name like '%Ethiopia FiT%' and origin like '%EPSA Hawassa Hub%' and destination like '%Gajaba health center%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Ziguinchor%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Saint Louis%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Matam%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Diourbel%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like "%Régional Kédougou%" then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%gional Kolda%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%Regional Thi%' then 'truck'
+      when company_name like '%Central PEV MSAS%' and origin like '%PEV Hopital Fann%' and destination like '%PEV Hopital Fann%' then 'truck'
+      when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Anyama-Adobo Est-Abodo%' then 'truck'
+      when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Divo-Gagnoa-Soubr%' then 'truck'
+      when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Abidjan%' then 'truck'
+      when company_name like '%Ivoire DCPEV%' and origin like '%DEPOT DCPEV TREICHVILLE%' and destination like '%Pourt Bouet-Koumassi%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like "%gional de l'Est%" then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%Depot PEV Bobo Dioulasso%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Centre Est%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%egional du Plateau Central%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Sud Ouest%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional de la boucle du Mouhoun%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV region du Centre%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV District de Gourcy%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV Centre SUD%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Sahel%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional des Cascades%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV District de Yako%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%PEV Centre Ouest%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Nord%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Centre Sud%' then 'truck'
+      when company_name like '%Burkina Faso%' and origin like '%Depot PEV Bobo Dioulasso%' and destination like '%Depot PEV region du Centre%' then 'truck'
+      else 'no conveyance recorded'
     end conveyance_1,
     case
-    when company_name like '%Hudson%' then 'truck'
-    when company_name like '%IcelandAir Cargo%' and origin like '%Iceland%' and destination like '%US Foods%' then 'truck'
-    when company_name like '%IcelandAir%' and origin like '%KEF%' and destination like '%Boston%' then 'truck'
-    when company_name like '%Niceland%' and destination like '%CFI BOS%' then 'truck'
-    when company_name like '%Niceland%' and destination like '%Los Angeles%' then 'truck'
-    when company_name like '%Niceland%' and destination like '%DEN%' then 'truck'
-    when company_name like '%Niceland%' and destination like '%CFI LAX%' then 'truck'
-    when company_name like '%Niceland%' and destination like '%CFI SFO%' then 'truck'
-    when company_name like '%PFSCM%' then 'truck'
-    when company_name like '%Regal Springs%' then 'truck'
-    when company_name like '%Samherji%' then 'truck'
-    when company_name like '%Slade Gorton%' then 'truck'
-    when company_name like '%ULTCO%' then 'truck'
-    when company_name like '%Amanda Seafood%' then 'truck'
-    when company_name like '%Asian Pacific%' then 'truck'
-    when company_name like '%Golden Alaska%' then 'truck'
-    when company_name like '%Jiangmen Zhenye%' then 'truck'
-    when company_name like '%PT Prima Sari%' then 'truck'
-    when company_name like '%PT Toba Surimi%' then 'truck'
-    when company_name like '%Qingdao%' then 'truck'
-    when company_name like '%RGE Compound%' then 'truck'
-    when company_name like '%River City Seafood%' then 'truck'
-    when company_name like '%Seafood Exchange%' then 'truck'
-    when company_name like '%Seafresh%' then 'truck'
-    when company_name like '%Shantou Oceanking%' then 'truck'
-    when company_name like '%Stavis Seafoods%' then 'truck'
-    when company_name like '%Vinh Hoan Corporation%' then 'truck'
-    when company_name like '%Western Edge%' then 'truck'
-    when company_name like '%Zhangzhou Wantong%' then 'truck'
-    when company_name like '%Seaborn%' then 'truck'
-    when company_name like '%ULTCO%' then 'truck'
-    else 'no conveyance recorded'
-  end conveyance_2
-  from middle),
-final as (
+      when company_name like '%Hudson%' then 'truck'
+      when company_name like '%IcelandAir Cargo%' and origin like '%Iceland%' and destination like '%US Foods%' then 'truck'
+      when company_name like '%IcelandAir%' and origin like '%KEF%' and destination like '%Boston%' then 'truck'
+      when company_name like '%Niceland%' and destination like '%CFI BOS%' then 'truck'
+      when company_name like '%Niceland%' and destination like '%Los Angeles%' then 'truck'
+      when company_name like '%Niceland%' and destination like '%DEN%' then 'truck'
+      when company_name like '%Niceland%' and destination like '%CFI LAX%' then 'truck'
+      when company_name like '%Niceland%' and destination like '%CFI SFO%' then 'truck'
+      when company_name like '%PFSCM%' then 'truck'
+      when company_name like '%Regal Springs%' then 'truck'
+      when company_name like '%Samherji%' then 'truck'
+      when company_name like '%Slade Gorton%' then 'truck'
+      when company_name like '%ULTCO%' then 'truck'
+      when company_name like '%Amanda Seafood%' then 'truck'
+      when company_name like '%Asian Pacific%' then 'truck'
+      when company_name like '%Golden Alaska%' then 'truck'
+      when company_name like '%Jiangmen Zhenye%' then 'truck'
+      when company_name like '%PT Prima Sari%' then 'truck'
+      when company_name like '%PT Toba Surimi%' then 'truck'
+      when company_name like '%Qingdao%' then 'truck'
+      when company_name like '%RGE Compound%' then 'truck'
+      when company_name like '%River City Seafood%' then 'truck'
+      when company_name like '%Seafood Exchange%' then 'truck'
+      when company_name like '%Seafresh%' then 'truck'
+      when company_name like '%Shantou Oceanking%' then 'truck'
+      when company_name like '%Stavis Seafoods%' then 'truck'
+      when company_name like '%Vinh Hoan Corporation%' then 'truck'
+      when company_name like '%Western Edge%' then 'truck'
+      when company_name like '%Zhangzhou Wantong%' then 'truck'
+      when company_name like '%Seaborn%' then 'truck'
+      when company_name like '%ULTCO%' then 'truck'
+      else 'no conveyance recorded'
+    end conveyance_2
+  from
+    middle
+),
+cleaned as (
+  select
+    *,
+    case
+      when goods is null and company_name like '%AquaChile%' then 'Fresh Seafood'
+      when goods is null and company_name like '%Slade%' then 'Seafood'
+      when goods is null and company_name like '%Northline%' then 'Seafood'
+      when goods_category like '%Unknown%' and company_name like '%Northline%' then 'Seafood'
+      when goods_category like '%Unknown%' and company_name like '%Blue Harvest%' then 'Seafood'
+      when goods like '%Frozen%' and company_name like '%Slade%' then 'Frozen Seafood'
+      when goods_category like '%Unknown%' and company_name like '%ULTCO%' then 'Seafood'
+      when goods is null and company_name like '%Acme Smoked Fish%' then 'Seafood'
+      when goods is null and company_name like '%Dalian Changyu%' then 'Frozen Seafood'
+      when goods like '%Frozen%' and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
+      when goods is null and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
+      when goods is null and company_name like '%Samherji%' then 'Fresh Seafood'
+      when goods like '%Fresh%' and company_name like '%Samherji%' then 'Fresh Seafood'
+      when goods is null and company_name like '%Cozy Harbor%' then 'Seafood'
+      when goods is null and company_name like '%Tri Marine%' then 'Frozen Seafood'
+      when goods is null and company_name like '%Seafresh%' then 'Frozen Seafood'
+      when goods_category like '%Unknown%' and company_name like '%Seafresh%' then 'Frozen Seafood'
+      when goods is null and company_name like '%Western Edge Seafood%' then 'Frozen Seafood'
+      when goods is null and company_name like '%RGE Compound%' then 'Seafood'
+      when goods is null and company_name like '%Stavis%' then 'Seafood'
+      when goods_category like '%Unknown%' and company_name like '%Seafood Exchange%' then 'Seafood'
+      when goods_category like '%Unknown%' and company_name like '%Central PEV MSAS%' then 'Vaccines'
+      when company_name like '%Vinh Hoan%' then 'Frozen Seafood'
+      when company_name like '%Zhangzhou%' then 'Frozen Seafood'
+      when goods like '%REFRIGERATED SEAFOOD%' then 'Seafood'
+      when goods like '%FROZEN RAW & COOKED PEELED, RAW SHRIMP SKEWERS AND SUSHI%' then 'Frozen Seafood'
+      when goods like '%FROZEN RAW PEELED%' then 'Frozen Seafood'
+      when goods like '%FROZEN RAW & COOKED PEELED%' then 'Frozen Seafood'
+      when goods like '%Frozen%' and company_name like '%Milarex%' then 'Frozen Seafood'
+      when goods like '%Frozen%' and company_name like '%Noordzee%' then 'Frozen Seafood'
+      when goods like '%produce%' and company_name like '%Restaurant Depot%' then 'Produce'
+      when goods like '%Produce%' and company_name like '%Restaurant Depot%' then 'Produce'
+      when goods like '%frozen%' and company_name like '%Restaurant Depot%' then 'Frozen'
+      when goods like '%FROZEN%' and company_name like '%Restaurant Depot%' then 'Frozen'
+      else goods_category
+    end as goods_category_cleaned
+  from
+    conveyance
+), deduplicated as (
+  select
+    *,
+    row_number() over (partition by origin_id, destination_id, start, stop, company_id order by updated_at asc) as row_num
+  from
+    cleaned
+)
+
 select
-  *,
-  case
-  when goods is null and company_name like '%AquaChile%' then 'Fresh Seafood'
-  when goods is null and company_name like '%Slade%' then 'Seafood'
-  when goods is null and company_name like '%Northline%' then 'Seafood'
-  when goods_category like '%Unknown%' and company_name like '%Northline%' then 'Seafood'
-  when goods_category like '%Unknown%' and company_name like '%Blue Harvest%' then 'Seafood'
-  when goods like '%Frozen%' and company_name like '%Slade%' then 'Frozen Seafood'
-  when goods_category like '%Unknown%' and company_name like '%ULTCO%' then 'Seafood'
-  when goods is null and company_name like '%Acme Smoked Fish%' then 'Seafood'
-  when goods is null and company_name like '%Dalian Changyu%' then 'Frozen Seafood'
-  when goods like '%Frozen%' and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
-  when goods is null and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
-  when goods is null and company_name like '%Samherji%' then 'Fresh Seafood'
-  when goods like '%Fresh%' and company_name like '%Samherji%' then 'Fresh Seafood'
-  when goods is null and company_name like '%Cozy Harbor%' then 'Seafood'
-  when goods is null and company_name like '%Tri Marine%' then 'Frozen Seafood'
-  when goods is null and company_name like '%Seafresh%' then 'Frozen Seafood'
-  when goods_category like '%Unknown%' and company_name like '%Seafresh%' then 'Frozen Seafood'
-  when goods is null and company_name like '%Western Edge Seafood%' then 'Frozen Seafood'
-  when goods is null and company_name like '%RGE Compound%' then 'Seafood'
-  when goods is null and company_name like '%Stavis%' then 'Seafood'
-  when goods_category like '%Unknown%' and company_name like '%Seafood Exchange%' then 'Seafood'
-  when goods_category like '%Unknown%' and company_name like '%Central PEV MSAS%' then 'Vaccines'
-  when company_name like '%Vinh Hoan%' then 'Frozen Seafood'
-  when company_name like '%Zhangzhou%' then 'Frozen Seafood'
-  when goods like '%REFRIGERATED SEAFOOD%' then 'Seafood'
-  when goods like '%FROZEN RAW & COOKED PEELED, RAW SHRIMP SKEWERS AND SUSHI%' then 'Frozen Seafood'
-  when goods like '%FROZEN RAW PEELED%' then 'Frozen Seafood'
-  when goods like '%FROZEN RAW & COOKED PEELED%' then 'Frozen Seafood'
-  when goods like '%Frozen%' and company_name like '%Milarex%' then 'Frozen Seafood'
-  when goods like '%Frozen%' and company_name like '%Noordzee%' then 'Frozen Seafood'
-  when goods like '%produce%' and company_name like '%Restaurant Depot%' then 'Produce'
-  when goods like '%Produce%' and company_name like '%Restaurant Depot%' then 'Produce'
-  when goods like '%frozen%' and company_name like '%Restaurant Depot%' then 'Frozen'
-  when goods like '%FROZEN%' and company_name like '%Restaurant Depot%' then 'Frozen'
-  when goods is null and company_name like '%Regal Springs%' then 'Seafood'
-  else goods_category
-  end goods_category_cleaned
+  * except (row_num)
 from
-  conveyance)
-
-
-select distinct * from final 
-
-
-
+  deduplicated
+where row_num = 1

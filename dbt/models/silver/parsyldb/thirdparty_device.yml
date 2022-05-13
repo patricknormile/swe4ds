@@ -14,7 +14,7 @@ models:
     description: Foreign key to `product_profile (id)`
   - name: created_at
     data_type: timestamp
-    description: Record insertion timestamp
+    description: '{{ doc("created_at") }}'
   - name: updated_at
     data_type: timestamp
-    description: Last record update timestamp
+    description: '{{ doc("updated_at") }}'
