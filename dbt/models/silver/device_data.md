@@ -13,6 +13,8 @@ table](/#!/source/source.parsyl.prod_bronze.device_data):
 
 - Any reading from a known test device (see, e.g.
   [battery_test_device](/#!/source/source.parsyl.prod_bronze.battery_test_device)).
+- Any reading that is associated with a shipment or container belonging to a
+  test company.
 - Readings that were processed more than ~3 months after being taken. These
   often come from test data or devices with mis-set clocks.
 
