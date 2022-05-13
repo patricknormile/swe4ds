@@ -1,55 +1,5 @@
 # Databricks notebook source
-# MAGIC %md #Title
-
-# COMMAND ----------
-
-# MAGIC %pip install geopandas
-
-# COMMAND ----------
-
-# MAGIC %pip install xgboost
-
-# COMMAND ----------
-
-# MAGIC %pip install scikit-optimize
-
-# COMMAND ----------
-
-# MAGIC %pip install mlflow
-
-# COMMAND ----------
-
-# MAGIC %pip install hyperopt
-
-# COMMAND ----------
-
-import pandas as pd
-import numpy as np 
-import os
-import geopandas as gpd
-from collections import defaultdict
-from shapely.geometry import Point
-from pyspark.sql import SQLContext
-from functools import reduce
-import mlflow
-import mlflow.sklearn
-import mlflow.xgboost
-mlflow.sklearn.autolog()
-mlflow.xgboost.autolog()
-
-from pyspark.sql.types import IntegerType, StringType, DoubleType, StructType, ArrayType, StructField, BooleanType
-import matplotlib
-import matplotlib.pyplot as plt
-import seaborn as sns
-sns.set()
-import warnings
-warnings.filterwarnings("ignore")
-from pyspark.sql import functions as f
-from pyspark.sql.functions import lit, col, udf
-pd.set_option('max_rows', 200)
-
-
-pd.set_option('display.max_columns', None)
+# MAGIC %run "./A&M Config"
 
 # COMMAND ----------
 
@@ -73,10 +23,15 @@ matt_dataframe_orig = matt_dataframe.copy()
 
 # COMMAND ----------
 
-pat_dataframe = spark.read.parquet('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet').toPandas()
+#pat_dataframe = spark.read.parquet('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet').toPandas()
+pat_dataframe = spark.read.parquet('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet_updt').toPandas()
 pat_dataframe = pat_dataframe[pat_dataframe['seg_type']!= 'uk']
 pat_dataframe['ship_flag'] = np.where(pat_dataframe['seg_type']=='sh', 1, 0)
 pat_dataframe_orig = pat_dataframe.copy()
+
+# COMMAND ----------
+
+len(matt_dataframe_orig['AssetName'].unique()),len(pat_dataframe_orig['AssetName'].unique())
 
 # COMMAND ----------
 
@@ -93,7 +48,8 @@ pat_dataframe.describe()
 # COMMAND ----------
 
 matt_dataframe = matt_dataframe[matt_dataframe['length'] > '0 days 05:00:00']
-pat_dataframe = pat_dataframe[(pat_dataframe['length_hours'] >= 3) & (pat_dataframe['length_hours'] < 50*24)]
+pat_dataframe = pat_dataframe[(pat_dataframe['length_hours'] >= 3) & (pat_dataframe['length_hours'] < 100*24)]
+len(matt_dataframe['AssetName'].unique()),len(pat_dataframe['AssetName'].unique())
 
 # COMMAND ----------
 
@@ -199,7 +155,7 @@ pat_df['model_clean'] = np.select(model_cond_list, model_choice_list,'other')
 
 # COMMAND ----------
 
-gf, sf = ['model_clean'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gf, sf = ['model_clean'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm', 'SevereMechTempAlarm'] 
 gbdf = pat_df[gf+sf].groupby(gf).agg(['mean','count'])
 gbdf.columns = [x + '_' + y for y in sf for x in ['mean','count']]
 gbdf = gbdf[['mean_' + y for y in sf] + ['count_AlarmCodeMech']]
@@ -221,7 +177,7 @@ pat_df['start_EngineRunHours_quartile'].value_counts(dropna=False)
 
 # COMMAND ----------
 
-gf, sf = ['model_clean','start_SwitchOnHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gf, sf = ['model_clean','start_SwitchOnHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm', 'SevereMechTempAlarm'] 
 def gbdf_func(df, gf, sf, aggs:list) : 
     gbdf = df[gf+sf].groupby(gf).agg(aggs)
     gbdf.columns = [x + '_' + y for y in sf for x in aggs]
@@ -240,12 +196,12 @@ gbdf
 
 # COMMAND ----------
 
-gf, sf = ['model_clean','start_EngineRunHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gf, sf = ['model_clean','start_EngineRunHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm','SevereMechTempAlarm'] 
 gbdf_mean(pat_df, gf, sf)
 
 # COMMAND ----------
 
-gf, sf = ['model_clean','start_StandbyHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm'] 
+gf, sf = ['model_clean','start_StandbyHours_quartile'], ['AlarmCodeMech', 'AlarmCodeTemp', 'MechTempAlarm', 'NonMechTempAlarm','SevereMechTempAlarm'] 
 gbdf_mean(pat_df, gf, sf)
 
 # COMMAND ----------
@@ -293,6 +249,10 @@ gbdf_mean(matt_dataframe, ['ship_flag'], matt_sf)
 ntile_col = lambda col, n : pd.qcut(col, n, ['q'+str(i) for i in range(1,n+1)])
 pat_df['length_quartile'] = ntile_col(pat_df['length_hours'], 4)
 pat_df['length_decile'] = ntile_col(pat_df['length_hours'], 10)
+
+# COMMAND ----------
+
+pd.qcut(pat_df['length_hours'],4)
 
 # COMMAND ----------
 
@@ -357,7 +317,12 @@ X_0 = pd.concat(
 
 # COMMAND ----------
 
-X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+pat_df.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_pat_df_updt')
+X_0.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_X_0_updt')
+
+# COMMAND ----------
+
+X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test, y_sev_train, y_sev_test = train_test_split(
     X_0, *(pat_df[x].values for x in y_variables),
     test_size=0.2,
     random_state=990,
@@ -386,15 +351,15 @@ def cv_output(X, ys:list, ynames:list) :
             print('mean neg log loss:',np.mean(scores)) #auc not same as log loss is my understanding
         print("\n"*4)
             
-cv_output(X_0_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
+cv_output(X_0_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train, y_sev_train], y_variables)
 
 # COMMAND ----------
 
-y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train]
-y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test]
+y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train, y_sev_train]
+y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test, y_sev_test]
 y_vecs_dict = dict(zip(y_variables, y_vecs))
 y_vecs_test_dict = dict(zip(y_variables, y_vecs_test))
-lr_0_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
+lr_0_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(len(y_variables))]))
 def fit_score_model(model, X_train, X_test, y_train, y_test) : 
     model.fit(X_train, y_train)
     preds = model.predict(X_test)
@@ -491,13 +456,56 @@ X_0_test_process = preprocess_pipe.transform(X_0_test)
 
 # COMMAND ----------
 
-lr_int_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
+lr_int_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(len(y_variables))]))
 
 for k,v in lr_int_ests.items() :
     print(f"********************* {k} *********************")
     v = fit_score_model(v, X_0_train_process, X_0_test_process, y_vecs_dict[k], y_vecs_test_dict[k])
     lr_int_ests[k] = v
     print("\n\n")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC 
+# MAGIC From linear model
+# MAGIC 
+# MAGIC ********************* MechTempAlarm *********************
+# MAGIC 
+# MAGIC 2022/05/12 22:55:53 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID 'fd41204159dc454587862947fdafad52', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 
+# MAGIC Class Positive percent: 4.01%
+# MAGIC 
+# MAGIC Accuracy: 0.7042151162790697
+# MAGIC 
+# MAGIC Recall: 0.7310924369747899
+# MAGIC 
+# MAGIC Precision: 0.1001150747986191
+# MAGIC 
+# MAGIC F1 score: 0.17611336032388664
+# MAGIC 
+# MAGIC ROC AUC: 0.7961937528524512
+# MAGIC 
+# MAGIC LogLoss: 0.5503499414469856
+# MAGIC 
+# MAGIC 
+# MAGIC ********************* SevereMechTempAlarm *********************
+# MAGIC 
+# MAGIC 2022/05/12 22:56:05 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID '5d17f7569f184ed6ab9fd44640c8ccb6', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 
+# MAGIC Class Positive percent: 2.89%
+# MAGIC 
+# MAGIC Accuracy: 0.7023982558139535
+# MAGIC 
+# MAGIC Recall: 0.75
+# MAGIC 
+# MAGIC Precision: 0.07976878612716763
+# MAGIC 
+# MAGIC F1 score: 0.14420062695924765
+# MAGIC 
+# MAGIC ROC AUC: 0.8002022719843086
+# MAGIC 
+# MAGIC LogLoss: 0.5533918253341249
 
 # COMMAND ----------
 
@@ -527,7 +535,7 @@ X_1 = pd.concat(
 
 # COMMAND ----------
 
-X_1_train, X_1_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+X_1_train, X_1_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test, y_sev_train, y_sev_test = train_test_split(
     X_1, *(pat_df[x].values for x in y_variables),
     test_size=0.2,
     random_state=990,
@@ -536,15 +544,15 @@ X_1_train.values.min(), X_1_train.values.max(), X_1_test.values.min(), X_1_test.
 
 # COMMAND ----------
 
-cv_output(X_1_train, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
+cv_output(X_1_train, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train, y_sev_train], y_variables)
 
 # COMMAND ----------
 
-y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train]
-y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test]
+y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train, y_sev_train]
+y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test, y_sev_test]
 y_vecs_dict = dict(zip(y_variables, y_vecs))
 y_vecs_test_dict = dict(zip(y_variables, y_vecs_test))
-lr_1_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
+lr_1_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(len(y_variables))]))
 for k,v in lr_1_ests.items() :
     print(f"********************* {k} *********************")
     v = fit_score_model(v, X_1_train, X_1_test, y_vecs_dict[k], y_vecs_test_dict[k])
@@ -573,108 +581,6 @@ for k in lr_1_ests :
 # MAGIC The longer a journey has been running, the more likely a mechanical alarm or heat alarm.
 # MAGIC 
 # MAGIC need to separate out age by model since that feature is wild for mechanical heat alarms.
-
-# COMMAND ----------
-
-# MAGIC %md 
-# MAGIC # Linear Model with DeCoupled Mechanical Age
-# MAGIC 
-# MAGIC This model actually does a terrible job
-# MAGIC 
-# MAGIC Remove
-
-# COMMAND ----------
-
-"""
-X = pd.concat(
-    [
-        model_dummies,
-        pat_df['start_SwitchOnHours'],
-        #pd.Series(seg_type_ctrl, name='shipping'),
-        length_ctrl_dummies
-    ],
-    axis=1
-)
-
-def get_minmax_model(X, flds, timefld)  :
-"""
-#    #X - dataframe 
-#    #flds - dummy variable fields in dataframe X to filter by
-#    #timefld - name of time field you want to find relationship by (ex. start_SwitchOnHours)
-    
-#    #returns - dict of flds and minmax for scaling
-    
-#    #use on train data to avoid data leakage
-"""
-    
-    def _subdf_minmax(X, fld, timefld) : 
-        subX = X[X[fld]==1][timefld]
-        xmin, xmax = subX.min(), subX.max()
-        return xmin, xmax
-    outdict = {fld : _subdf_minmax(X, fld, timefld) for fld in flds}
-    return outdict
-
-def transform_minmax_model(X, flds, timefld, minmaxdict) : 
-"""
-#    #use result of previous function to transform dataset 
-#    #use same minmaxdict on train & test
-#    #create minmaxdict from train set
-"""
-    outdf = pd.DataFrame()
-    for fld in flds : 
-        subX = X[X[fld] == 1]
-        xmin, xmax = minmaxdict[fld]
-        subX[timefld] = (xmax - subX[timefld]) / (xmax - xmin)
-        outdf = pd.concat([outdf, subX])
-        
-    return outdf"""
-
-# COMMAND ----------
-
-"""
-X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
-    X, *(pat_df[x].values for x in y_variables),
-    test_size=0.2,
-    random_state=990,
-)
-dummy_vars_model = [*model_dummies.columns]
-timefield = 'start_SwitchOnHours'
-
-scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
-X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
-X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
-
-X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()"""
-
-# COMMAND ----------
-
-#cv_output(X_train_scl, [y_mech_train, y_temp_train, y_mt_train, y_nmt_train], y_variables)
-
-# COMMAND ----------
-
-"""
-y_vecs = [y_mech_train, y_temp_train, y_mt_train, y_nmt_train]
-y_vecs_test = [y_mech_test, y_temp_test, y_mt_test, y_nmt_test]
-y_vecs_dict = dict(zip(y_variables, y_vecs))
-y_vecs_test_dict = dict(zip(y_variables, y_vecs_test))
-lr_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(4)]))
-for k,v in lr_ests.items() :
-    print(f"********************* {k} *********************")
-    v = fit_score_model(v, X_train_scl, X_test_scl, y_vecs_dict[k], y_vecs_test_dict[k])
-    lr_ests[k] = v
-    print("\n\n")
-    """
-
-# COMMAND ----------
-
-"""
-print("ODDS RATIO")
-for k in lr_ests : 
-    print(k)
-    coef_dict = dict(zip([*X_train_scl.columns],lr_ests[k].coef_.ravel()))
-    for k,v in coef_dict.items() : 
-        print("\t",k,":",np.exp(v))
-    print("\n")"""
 
 # COMMAND ----------
 
@@ -766,7 +672,7 @@ def create_xgb_params(X_train, y_train, **kwargs) :
 
 # COMMAND ----------
 
-X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
+X_0_train, X_0_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test, y_sev_train, y_sev_test = train_test_split(
     X_0, *(pat_df[x].values for x in y_variables),
     test_size=0.2,
     random_state=990,
@@ -825,6 +731,7 @@ xgb_mt_param_set = {'objective': 'binary:logistic',
  'lambda': 0.021972805412293777}
 
 xgb_mt = create_xgb_params(X_0_train_scl, y_mt_train, **xgb_mt_param_set)
+xgb_smt = create_xgb_params(X_0_train_scl, y_sev_train, **xgb_mt_param_set)
 
 # COMMAND ----------
 
@@ -844,28 +751,49 @@ def score_model(fittedmodel, X_test, y_test) :
     print(f"ROC AUC: {roc_auc_score(y_test, probas)}")
     print(f"LogLoss: {log_loss(y_test, probas)}")
 score_model(xgb_mt, X_0_test_scl, y_mt_test)
+score_model(xgb_smt, X_0_test_scl, y_sev_test)
 
 # COMMAND ----------
 
-# MAGIC %md ### This does basically as well as the logistic regression trained on the same dataset
+# MAGIC %md
+# MAGIC From linear model
 # MAGIC 
 # MAGIC ********************* MechTempAlarm *********************
 # MAGIC 
-# MAGIC 2022/04/29 15:11:15 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID 'cd79e0ed853b447ea2738956902d93b9', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 2022/05/12 22:55:53 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID 'fd41204159dc454587862947fdafad52', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
 # MAGIC 
-# MAGIC Class Positive percent: 3.0%
+# MAGIC Class Positive percent: 4.01%
 # MAGIC 
-# MAGIC Accuracy: 0.706500328299409
+# MAGIC Accuracy: 0.7042151162790697
 # MAGIC 
-# MAGIC Recall: 0.6274509803921569
+# MAGIC Recall: 0.7310924369747899
 # MAGIC 
-# MAGIC Precision: 0.06956521739130435
+# MAGIC Precision: 0.1001150747986191
 # MAGIC 
-# MAGIC F1 score: 0.12524461839530332
+# MAGIC F1 score: 0.17611336032388664
 # MAGIC 
-# MAGIC ROC AUC: 0.7140678282182438
+# MAGIC ROC AUC: 0.7961937528524512
 # MAGIC 
-# MAGIC LogLoss: 0.5377254839592319
+# MAGIC LogLoss: 0.5503499414469856
+# MAGIC 
+# MAGIC 
+# MAGIC ********************* SevereMechTempAlarm *********************
+# MAGIC 
+# MAGIC 2022/05/12 22:56:05 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID '5d17f7569f184ed6ab9fd44640c8ccb6', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
+# MAGIC 
+# MAGIC Class Positive percent: 2.89%
+# MAGIC 
+# MAGIC Accuracy: 0.7023982558139535
+# MAGIC 
+# MAGIC Recall: 0.75
+# MAGIC 
+# MAGIC Precision: 0.07976878612716763
+# MAGIC 
+# MAGIC F1 score: 0.14420062695924765
+# MAGIC 
+# MAGIC ROC AUC: 0.8002022719843086
+# MAGIC 
+# MAGIC LogLoss: 0.5533918253341249
 
 # COMMAND ----------
 
@@ -881,14 +809,16 @@ score_model(xgb_mt, X_0_test_scl, y_mt_test)
 
 #xgb_mt_pol2 = create_xgb_params(X_0_train_process, y_mt_train, **params)
 xgb_mt_pol2 = create_xgb_params(X_0_train_process, y_mt_train, **xgb_mt_param_set)
+xgb_smt_pol2 = create_xgb_params(X_0_train_process, y_sev_train, **xgb_mt_param_set)
 
 # COMMAND ----------
 
-log_loss(y_mt_test,xgb_mt_pol2.predict_proba(X_0_test_process)[:,1],eps=0.0000001)
+log_loss(y_mt_test,xgb_mt_pol2.predict_proba(X_0_test_process)[:,1],eps=0.0000001), log_loss(y_sev_test,xgb_smt_pol2.predict_proba(X_0_test_process)[:,1],eps=0.0000001)
 
 # COMMAND ----------
 
 score_model(xgb_mt_pol2, X_0_test_process, y_mt_test)
+score_model(xgb_smt_pol2, X_0_test_process, y_sev_test)
 
 # COMMAND ----------
 
@@ -897,114 +827,6 @@ try :
 except : 
     paramsout = xgb_mt.get_params()
 paramsout
-
-# COMMAND ----------
-
-# MAGIC %md ## XGB on decoupled data set
-# MAGIC 
-# MAGIC Remove
-
-# COMMAND ----------
-
-"""
-X_train, X_test, y_mech_train, y_mech_test, y_temp_train, y_temp_test, y_mt_train, y_mt_test, y_nmt_train, y_nmt_test = train_test_split(
-    X, *(pat_df[x].values for x in y_variables),
-    test_size=0.2,
-    random_state=990,
-)
-dummy_vars_model = [*model_dummies.columns]
-timefield = 'start_SwitchOnHours'
-
-scl_dict = get_minmax_model(X_train, dummy_vars_model, timefield)
-X_train_scl = transform_minmax_model(X_train, dummy_vars_model, timefield, scl_dict) 
-X_test_scl = transform_minmax_model(X_test, dummy_vars_model, timefield, scl_dict)
-
-X_train_scl.values.min(), X_train_scl.values.max(), X_test_scl.values.min(), X_test_scl.values.max()"""
-
-# COMMAND ----------
-
-"""
-# Run to retrain & hyperparameter optimize
-#xgb_mt_decoup = create_xgb(X_train_scl, y_mt_train)
-
-# or use already found parameter set
-xgb_mt_decoup_param_set = {'objective': 'binary:logistic',
- 'use_label_encoder': False,
- 'base_score': 0.5,
- 'booster': 'gbtree',
- 'callbacks': None,
- 'colsample_bylevel': 1e-06,
- 'colsample_bynode': 0.5,
- 'colsample_bytree': 1.0,
- 'early_stopping_rounds': None,
- 'enable_categorical': False,
- 'eval_metric': 'logloss',
- 'gamma': 0.5,
- 'gpu_id': -1,
- 'grow_policy': 'depthwise',
- 'importance_type': 'weight',
- 'interaction_constraints': '',
- 'learning_rate': 1.0,
- 'max_bin': 256,
- 'max_cat_to_onehot': 4,
- 'max_delta_step': 0,
- 'max_depth': 1,
- 'max_leaves': 0,
- 'min_child_weight': 1,
- 'missing': np.nan,
- 'monotone_constraints': '()',
- 'n_estimators': 50,
- 'n_jobs': -1,
- 'num_parallel_tree': 1,
- 'predictor': 'auto',
- 'random_state': 78,
- 'reg_alpha': 10,
- 'reg_lambda': 10,
- 'sampling_method': 'uniform',
- 'scale_pos_weight': 32.2896174863388,
- 'subsample': 0.1,
- 'tree_method': 'exact',
- 'validate_parameters': 1,
- 'verbosity': None,
- 'seed': 78,
- 'alpha': 10.0,
- 'colsample': 0.5377775076789089,
- 'eta': 1.0,
- 'lambda': 10.0}
-xgb_mt_decoup = create_xgb_params(X_train_scl, y_mt_train, **xgb_mt_decoup_param_set)"""
-
-# COMMAND ----------
-
-#score_model(xgb_mt_decoup, X_test_scl, y_mt_test)
-
-# COMMAND ----------
-
-# MAGIC %md ### This does similar compared to LR on decoupled data set
-# MAGIC ********************* MechTempAlarm *********************
-# MAGIC 
-# MAGIC 2022/04/29 15:54:04 INFO mlflow.utils.autologging_utils: Created MLflow autologging run with ID '8eba236dd52e4e9fa8c608327fdc261a', which will track hyperparameters, performance metrics, model artifacts, and lineage information for the current sklearn workflow
-# MAGIC 
-# MAGIC Class Positive percent: 3.0%
-# MAGIC 
-# MAGIC Accuracy: 0.5305318450426789
-# MAGIC 
-# MAGIC Recall: 0.5686274509803921
-# MAGIC 
-# MAGIC Precision: 0.04016620498614958
-# MAGIC 
-# MAGIC F1 score: 0.07503234152652005
-# MAGIC 
-# MAGIC ROC AUC: 0.5260483269394715
-# MAGIC 
-# MAGIC LogLoss: 0.6931475312821618
-
-# COMMAND ----------
-
-#try : 
-#    paramsoutdecoup = xgb_mt_decoup.best_estimator_.get_params()
-#except AttributeError :
-#    paramsoutdecoup = xgb_mt_decoup.get_params()
-#paramsoutdecoup
 
 # COMMAND ----------
 
@@ -1127,54 +949,6 @@ for x in model_dummies.columns :
 
 # COMMAND ----------
 
-# MAGIC %md ### Next, pricing matrix for disagregated time column
-# MAGIC 
-# MAGIC Remove
-
-# COMMAND ----------
-
-#X
-
-# COMMAND ----------
-
-#time_sample_model = {x : sorted(X[X[x]==1]['start_SwitchOnHours'].sample(50,replace=True)) for i,x in enumerate(model_dummies.columns)}
-
-# COMMAND ----------
-
-"""
-def create_dataframe_1() :
-    df = pd.DataFrame()
-    for k,m in model_feat_dict.items() : 
-        for t in time_sample_model[k] : 
-            for l in length_feat_dict.values() : 
-                df = pd.concat([df, _assemble_inputs_0(m,t,l)])
-                
-    return df
-
-df_1 = create_dataframe_1()
-df_1"""
-
-# COMMAND ----------
-
-"""
-df_1_scl = transform_minmax_model(df_1, dummy_vars_model, timefield, scl_dict)
-df_1['LogReg_proba'] = lr_ests['MechTempAlarm'].predict_proba(df_1_scl)[:,1]
-df_1['XGB_proba'] = xgb_mt_decoup.predict_proba(df_1_scl)[:,1]
-df_1
-"""
-
-# COMMAND ----------
-
-#for x in model_dummies.columns : 
-#    pricing_matrix_plot(df_1, x, 'LogReg_proba')
-
-# COMMAND ----------
-
-#for x in model_dummies.columns : 
-#    pricing_matrix_plot(df_1, x, 'XGB_proba')
-
-# COMMAND ----------
-
 # MAGIC %md # Compare predicted probabilities to frequency
 
 # COMMAND ----------
@@ -1183,7 +957,7 @@ pat_df
 
 # COMMAND ----------
 
-pd.set_option('max_rows',112)
+pd.set_option('max_rows',129)
 gbdf_mean(pat_df, ['model_clean','start_SwitchOnHours_quartile','length_quartile'], ['MechTempAlarm'])
 
 # COMMAND ----------
@@ -1270,16 +1044,24 @@ model_dir = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_models"
 
 # COMMAND ----------
 
+lr_0_ests.keys()
+
+# COMMAND ----------
+
 def save_model(model, model_type, path) : 
     assert model_type in ['xgboost','sklearn']
     if model_type == 'xgboost' : 
         mlflow.xgboost.save_model(model, path)
     else : 
         mlflow.sklearn.save_model(model, path)
-save_model(lr_0_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_no_interaction_may3")
-save_model(lr_int_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_with_interaction_may3")
-save_model(xgb_mt, 'xgboost', model_dir + "/xgboost_no_interaction_may3")
-save_model(xgb_mt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_may3")
+#save_model(lr_0_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_no_interaction_may12")
+#save_model(lr_int_ests['MechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_with_interaction_may12")
+#save_model(xgb_mt, 'xgboost', model_dir + "/xgboost_no_interaction_may12")
+#save_model(xgb_mt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_may12")
+#save_model(lr_0_ests['SevereMechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_no_interaction_severe_codes_may12")
+#save_model(lr_int_ests['SevereMechTempAlarm'], 'sklearn', model_dir + "/logistic_regression_with_interaction_severe_codes_may12")
+#save_model(xgb_smt, 'xgboost', model_dir + "/xgboost_no_interaction_severe_codes_may12")
+#save_model(xgb_smt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_severe_codes_may12")
 
 # COMMAND ----------
 
@@ -1299,12 +1081,21 @@ save_model(xgb_mt_pol2, 'xgboost', model_dir + "/xgboost_with_interaction_may3")
 
 # COMMAND ----------
 
-X_scl_all = np.concatenate([X_0_train_scl, X_0_test_scl])
+# MAGIC %md #### change this to xgboost with interaction
+
+# COMMAND ----------
+
+#X_scl_all = np.concatenate([X_0_train_scl, X_0_test_scl])
+X_scl_all = np.concatenate([X_0_train_process, X_0_test_process])
 X_scl_all.shape,X_0_train_scl.shape,X_0_test_scl.shape
 
-X_all_df = pd.DataFrame(X_scl_all, columns=X_0.columns)
 
-X_all_df['predicted_probability'] = xgb_mt.predict_proba(X_scl_all)[:,1]
+#X_all_df = pd.DataFrame(X_scl_all, columns=X_0.columns)
+X_all_df = pd.DataFrame(X_scl_all, columns=cols_want)
+
+#X_all_df['predicted_probability'] = xgb_mt.predict_proba(X_scl_all)[:,1]
+X_all_df['predicted_probability'] = xgb_mt_pol2.predict_proba(X_scl_all)[:,1]
+
 X_all_df.mean()
 
 # COMMAND ----------
@@ -1319,12 +1110,19 @@ gf, sf = [*model_dummies.columns], ['predicted_probability']
 df_total_agged = pd.DataFrame().from_dict({x : dfagg(x)['predicted_probability'].values for x in gf}, orient='index')
 df_total_agged.columns = ['overall_predicted_prob']
 df_relative = df_agged.merge(df_total_agged, left_index=True, right_index=True)
-df_relative.to_csv(model_dir + "/overall_pricing.csv")
+df_relative.to_csv(model_dir + "/overall_pricing_may12.csv", index=True)
 
 # COMMAND ----------
 
 age_dist = {x : np.percentile(X_all_df[X_all_df[x]==1]['start_SwitchOnHours'], [0,25,50,75,100]) for x in model_dummies.columns}
 age_dist
+
+# COMMAND ----------
+
+save_dict = {k : v * X_0_train['start_SwitchOnHours'].max() for k,v in age_dist.items()}
+import pickle
+with open(model_dir + '/age_dict.pickle', 'wb') as fl : 
+    pickle.dump(save_dict, fl, protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
@@ -1345,11 +1143,15 @@ for m_k, m_v in model_feat_dict.items() :
                 row_df[f'{l_k}_prob'] = pred_proba
             out_matrix = pd.concat([out_matrix,row_df])
 out_matrix
-out_matrix.to_csv(model_dir + '/pricing_matrix_xgb.csv')
+out_matrix.to_csv(model_dir + '/pricing_matrix_xgb_may12.csv', index=False)
 
 # COMMAND ----------
 
-gbdf_mean(pat_df, ['model_clean'], ['MechTempAlarm']).reset_index().to_csv(model_dir + '/actual_rate_by_model.csv')
+out_matrix
+
+# COMMAND ----------
+
+gbdf_mean(pat_df, ['model_clean'], ['MechTempAlarm']).reset_index().to_csv(model_dir + '/actual_rate_by_model_may12.csv', index=False)
 
 # COMMAND ----------
 
@@ -1362,6 +1164,6 @@ def get_file_url_carrier(file) :
     s1 = "files/shared_uploads/pnormile@parsyl.com/carrier_models/" + file
     s2 = "?o=817889694835938"
     return s0 + s1 + s2
-print(get_file_url_carrier('overall_pricing.csv'))
-print(get_file_url_carrier('pricing_matrix_xgb.csv'))
-print(get_file_url_carrier('actual_rate_by_model.csv'))
+print(get_file_url_carrier('overall_pricing_may12.csv'))
+print(get_file_url_carrier('pricing_matrix_xgb_may12.csv'))
+print(get_file_url_carrier('actual_rate_by_model_may12.csv'))

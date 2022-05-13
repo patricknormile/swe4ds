@@ -180,7 +180,7 @@ print(f"Distance df created with {master_nrow} rows & {master_ncol} columns")
 ###########################################################################
 ###########################################################################
 
-dbscan_eps = 6
+dbscan_eps = 2
 dbscan_minpts = 4
 min_shipment_length = '0 days 2:05:00'
 min_storage_length = '0 days 2:05:00'
@@ -188,7 +188,7 @@ min_excursion_pts = 5
 distance_param=3000
 
 split_df = pd.DataFrame()
-asset_ex = '195389R'
+asset_ex = '124815HR'#'195389R'
 asset_df = master[master.AssetName==asset_ex]
 
 asset_df = asset_df[asset_df.SetpointTemp1.notnull()]
@@ -244,48 +244,62 @@ if len(asset_df) > 0 and len(nonoutlier_cluster_labels) > 0 :
     uk_counter = 0
 
     for cn in nonoutlier_cluster_labels :
-
-        subdf = asset_df[asset_df['cluster_label'] == cn]
-        mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
-        max_movement = subdf['distance_from_previous'].max()
-
-        if len(subdf) > min_excursion_pts : 
-
-            if (
-                (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
-                and max_movement > distance_param # find a better way to do this
-            ) : 
-                segtype = 'sh'
-                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
-                subdf['seg_type'] = segtype
-                ship_counter += 1
-
-            elif (
-                (maxtime - mintime) > pd.Timedelta(min_storage_length) 
-                and max_movement <= distance_param
-            ) :
-                segtype = 'st'
-                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
-                subdf['seg_type'] = segtype
-                stor_counter += 1
-
+        dfs = []
+        def split_df_by_setpoint(df) : 
+            global dfs
+            df = df.sort_values('EventDateTimeUTC')
+            sp0 = df['SetpointTemp1'].values[0]
+            dfcand = df[df['SetpointTemp1'] != sp0]
+            if len(dfcand) == 0 : 
+                dfs.append(df)
             else : 
-                segtype = 'uk'
-                subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
-                subdf['seg_type'] = segtype
-                uk_counter += 1
+                lowest_ind = dfcand.index[0]
+                dfs.append(df.loc[:lowest_ind])
+                split_df_by_setpoint(df.loc[lowest_ind:])
+            return dfs
 
-            split_df = pd.concat([split_df, subdf])
+        clust_df = asset_df[asset_df['cluster_label'] == cn].sort_values('EventDateTimeUTC')
+        
+        split_dfs = split_df_by_setpoint(clust_df)
+        
+        for subdf in split_dfs : 
+        
+            mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
+            max_movement = subdf['distance_from_previous'].max()
+
+            if len(subdf) > min_excursion_pts : 
+
+                if (
+                    (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
+                    and max_movement > distance_param # find a better way to do this
+                ) : 
+                    segtype = 'sh'
+                    subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                    subdf['seg_type'] = segtype
+                    ship_counter += 1
+
+                elif (
+                    (maxtime - mintime) > pd.Timedelta(min_storage_length) 
+                    and max_movement <= distance_param
+                ) :
+                    segtype = 'st'
+                    subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                    subdf['seg_type'] = segtype
+                    stor_counter += 1
+
+                else : 
+                    segtype = 'uk'
+                    subdf['seg_id'] = '_'.join([asset_ex, segtype, repr(ship_counter)])
+                    subdf['seg_type'] = segtype
+                    uk_counter += 1
+
+                split_df = pd.concat([split_df, subdf])
             
 print(ship_counter, stor_counter, uk_counter)    
 
 # COMMAND ----------
 
 nonoutlier_cluster_labels
-
-# COMMAND ----------
-
-split_asset_df_kde('195389R', asset_df, 6,2,'0 days 2:05:00','0 days 2:05:00',1,3000)
 
 # COMMAND ----------
 
@@ -374,38 +388,60 @@ def split_asset_df_kde(asset,
             uk_counter = 0
 
             for cn in nonoutlier_cluster_labels :
-
-                subdf = asset_df[asset_df['cluster_label'] == cn]
-                mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
-                max_movement = np.clip(subdf['distance_from_previous'], 0, 9999999).max()
-
-                if len(subdf) > min_excursion_pts : 
-
-                    if (
-                        (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
-                        and max_movement > distance_param 
-                    ) : 
-                        segtype = 'sh'
-                        subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
-                        subdf['seg_type'] = segtype
-                        ship_counter += 1
-
-                    elif (
-                        (maxtime - mintime) > pd.Timedelta(min_storage_length) 
-                        and max_movement <= distance_param
-                    ) :
-                        segtype = 'st'
-                        subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
-                        subdf['seg_type'] = segtype
-                        stor_counter += 1
-
+                # recursive function to split cluster by set point temps
+                dfs = []
+                def split_df_by_setpoint(df) : 
+                    #global dfs
+                    df = df.sort_values('EventDateTimeUTC')
+                    sp0 = df['SetpointTemp1'].values[0]
+                    dfcand = df[df['SetpointTemp1'] != sp0]
+                    if len(dfcand) == 0 : 
+                        dfs.append(df)
                     else : 
-                        segtype = 'uk'
-                        subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
-                        subdf['seg_type'] = segtype
-                        uk_counter += 1
+                        lowest_ind = dfcand.index[0]
+                        dfs.append(df.loc[:lowest_ind])
+                        split_df_by_setpoint(df.loc[lowest_ind:])
+                    return dfs
 
-                    split_df = pd.concat([split_df, subdf])
+                clust_df = asset_df[asset_df['cluster_label'] == cn].sort_values('EventDateTimeUTC')
+
+                split_dfs = split_df_by_setpoint(clust_df)
+
+                for subdf in split_dfs : 
+
+                    #subdf = asset_df[asset_df['cluster_label'] == cn]
+                    mintime, maxtime = np.min(subdf['EventDateTimeUTC']), np.max(subdf['EventDateTimeUTC'])
+                    max_movement = np.clip(subdf['distance_from_previous'], 0, 9999999).max()
+
+                    if len(subdf) > min_excursion_pts : 
+
+                        if (
+                            (maxtime - mintime) > pd.Timedelta(min_shipment_length) 
+                            and max_movement > distance_param 
+                        ) : 
+                            segtype = 'sh'
+                            subdf['seg_id'] = '_'.join([asset, segtype, repr(ship_counter)])
+                            subdf['seg_type'] = segtype
+                            ship_counter += 1
+
+                        elif (
+                            (maxtime - mintime) > pd.Timedelta(min_storage_length) 
+                            and max_movement <= distance_param
+                        ) :
+                            segtype = 'st'
+                            subdf['seg_id'] = '_'.join([asset, segtype, repr(stor_counter)])
+                            subdf['seg_type'] = segtype
+                            stor_counter += 1
+
+                        else : 
+                            segtype = 'uk'
+                            subdf['seg_id'] = '_'.join([asset, segtype, repr(uk_counter)])
+                            subdf['seg_type'] = segtype
+                            uk_counter += 1
+                            
+
+                        split_df = pd.concat([split_df, subdf])
+                del dfs
         else : 
             print(f"{asset} has no splits")
     except : 
@@ -430,11 +466,11 @@ def split_whole_kde_df(df,
     max_gap -- str in format 'D days HH:MM:SS'; maximum gap allowable between readings in a shipment
     min_shipment_length -- str in format 'D days HH:MM:SS'; minimum allowed length of a shipment
     '''
-    master = pd.DataFrame()
+    master = []
     unq_assets = df.AssetName.unique()
     print(len(unq_assets))
     for i,asset in enumerate(unq_assets):
-        if i%20 == 0:
+        if i % 20 == 0 : 
             print(i)
         asset_df = df[df.AssetName == asset]
         shipment_asset_df = split_asset_df_kde(asset 
@@ -445,16 +481,17 @@ def split_whole_kde_df(df,
                                                , min_storage_length
                                                , min_excursion_pts
                                                , distance_param)
-        master = pd.concat([master,shipment_asset_df])
-    return master    
-    
+        master.append(shipment_asset_df)
+        del asset_df
+    master_out = pd.concat(master, axis=0)
+    return master_out
 
 # COMMAND ----------
 
 if recreate_master :     
     #now split all the time series (again, takes about 3 hours)
     master_split = split_whole_kde_df(master
-                                      ,dbscan_eps = 6
+                                      ,dbscan_eps = 4
                                       , dbscan_minpts = 4
                                       , min_shipment_length = '0 days 2:05:00'
                                       , min_storage_length = '0 days 2:05:00'
@@ -463,7 +500,7 @@ if recreate_master :
     
     #save it
     master_split['lag'] = master_split['lag'] / np.timedelta64(1, 's')
-    master_split.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_sh_st_split_parquet')
+    master_split.to_parquet('/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_sh_st_split_parquet_updt')
     
 else : 
     #master = pd.read_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/carrier_split_alarm_ts_distance.p')

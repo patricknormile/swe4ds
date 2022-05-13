@@ -34,7 +34,7 @@ pd.set_option('display.max_columns', None)
 
 # COMMAND ----------
 
-ts_path = 'dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_sh_st_split_parquet'
+ts_path = 'dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_sh_st_split_parquet_updt'
 alarm_cols = ['AlarmCode0','AlarmCode1','AlarmCode2','AlarmCode3','AlarmCode4','AlarmCode5','AlarmCode6','AlarmCode7']
 
 master_split_spark = (
@@ -143,6 +143,11 @@ master_split_agg.count()
 
 # COMMAND ----------
 
+# MAGIC %md 
+# MAGIC ### Need to find a way to add alarm duration on here
+
+# COMMAND ----------
+
 master_split_agg.display()
 
 # COMMAND ----------
@@ -167,8 +172,23 @@ mech_fail_alarms = [
         26109,26110,26217,26218,26300,26500,
         27100,29000,29001,29002,29006
     ]
+severe_mech_fail_alarms = [
+    4,6,15,16,20,30,31,35,51,71,72,100,
+    101,102,204,2003,2004,2005,2006,3000,
+    3002,5006,5008,5009,5010,5024,5025,
+    5026,5027,5028,5030,5031,5032,5033,
+    5034,6000,21100,22100,22103,22400,
+    22403,22500,22503,22800,22803,23100,
+    23101,23800,23803,24100,24103,24200,
+    24203,24300,24303,24400,24403,25100,
+    25200,25300,25400,25500,25503,25600,
+    25603,25800,25803,26100,26105,26106,
+    26109,26110,26217,26218,26300,26500,
+    27100,29000,29001,29002,29006
+]
 
 mech_fail_alarms_array = f.array([lit(x) for x in mech_fail_alarms])
+severe_mech_fail_alarms_aray = f.array([lit(x) for x in severe_mech_fail_alarms])
 
 temp_alarms = [53,62,63]
 
@@ -197,12 +217,16 @@ def is_any_alarm(alarm_cols, alarm_codes) :
 
 master_split_agg = (master_split_agg
                     .withColumn('AlarmCodeMech', is_any_alarm(alarm_code_fields,mech_fail_alarms_array).cast(IntegerType()))
+                    .withColumn('AlarmCodeMechSevere', is_any_alarm(alarm_code_fields, severe_mech_fail_alarms_aray).cast(IntegerType()))
                     .withColumn('AlarmCodeTemp', is_any_alarm(alarm_code_fields,temp_alarms_array).cast(IntegerType()))
                     .withColumn('MechTempAlarm', 
                                 f.when((col('AlarmCodeMech') == 1) & (col('AlarmCodeTemp') == 1), lit(1)).otherwise(lit(0))
                                )
                     .withColumn('NonMechTempAlarm', 
                                 f.when((col('AlarmCodeMech') == 0) & (col('AlarmCodeTemp') == 1), lit(1)).otherwise(lit(0))
+                               )
+                    .withColumn('SevereMechTempAlarm', 
+                                f.when((col('AlarmCodeMechSevere') == 1) & (col('AlarmCodeTemp') == 1), lit(1)).otherwise(lit(0))
                                )
                     .withColumn('FrozenFlag', f.when(col('SetPointTemp1') < 0., lit(1)).otherwise(lit(0)))
                     .withColumn('length_hours', 
@@ -217,5 +241,5 @@ master_split_agg = (master_split_agg
  .format('parquet')
  .option('header','true')
  .mode('overwrite')
- .save('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet')
+ .save('dbfs:/FileStore/shared_uploads/pnormile@parsyl.com/carrier_agged_parquet_updt')
 )
