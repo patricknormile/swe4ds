@@ -1,5 +1,5 @@
 
-name: dbt-update-materialized-models
+name: "DBT: Update materialized models periodically"
 
 on:
   schedule:
