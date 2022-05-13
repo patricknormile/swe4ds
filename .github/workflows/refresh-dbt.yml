@@ -1,0 +1,40 @@
+
+name: dbt-run-on-merge
+
+on:
+  schedule:
+    - cron: '15 6/3 * * MON-FRI' # At minute 15 past every 3rd hour from 6 through 23 on every day-of-week from Monday through Friday.
+
+defaults:
+ run:
+  working-directory: ./dbt
+
+env:
+  DBT_PROFILES_DIR: ./
+
+  DBT_DATABRICKS_HOST_PROD: ${{ secrets.DBT_DATABRICKS_HOST_PROD }}
+  DBT_DATABRICKS_HTTP_PATH_PROD: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_PROD }}
+  DBT_DATABRICKS_TOKEN_PROD: ${{ secrets.DBT_DATABRICKS_TOKEN_PROD }}
+
+jobs:
+  build:
+    name: "Refresh materialized DBT models"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v1
+        with:
+          python-version: "3.7.x"
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-databricks
+          dbt deps --target prod
+
+      - name: Run materialized dbt models
+        run: dbt run --target prod --select config.materialized:table config.materialized:incremental
+
+      - name: Test dbt models
+        run: dbt test --target prod --exclude source:*
