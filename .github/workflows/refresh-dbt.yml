@@ -1,5 +1,5 @@
 
-name: dbt-run-on-merge
+name: dbt-update-materialized-models
 
 on:
   schedule:
