@@ -1,4 +1,4 @@
-name: update-databricks-dev
+name: "Update Databricks Repos: Dev"
 on:
   push:
     branches:

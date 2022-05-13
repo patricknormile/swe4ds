@@ -1,4 +1,4 @@
-name: dbt-pr-check
+name: "PR Check: DBT"
 
 on:
   pull_request:
@@ -36,7 +36,7 @@ jobs:
         run: |
           pip install dbt-databricks
           dbt deps
-      
+
       - name: Run seeds
         run: dbt seed
 

@@ -1,4 +1,4 @@
-name: dbt-run-on-merge
+name: "DBT: Run on merge"
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         run: |
           pip install dbt-databricks
           dbt deps --target prod
-      
+
       - name: Test Sources
         run: dbt test --target prod -s source:prod_bronze source:prod_bronze_billing
 
@@ -99,4 +99,4 @@ jobs:
 
       - name: Upload docs to S3
         run: ./scripts/deploy-docs
-        
+
