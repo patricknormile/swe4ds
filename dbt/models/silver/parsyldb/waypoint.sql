@@ -1,6 +1,6 @@
 select
     * except(__as_of, __until)
 from
-    {{ source(env_schema('bronze'), 'waypoint__history') }}
+    {{ source('prod_bronze', 'waypoint__history') }}
 where
     __until is null

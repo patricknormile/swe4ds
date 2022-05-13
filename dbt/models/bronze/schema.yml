@@ -12,8 +12,7 @@ sources:
 ########################################
 # Base databases.
 
-- &bronze-db
-  name: prod_bronze
+- name: prod_bronze
   tables:
   - name: battery_test_device
     description: |
@@ -1034,14 +1033,10 @@ sources:
       - name: time
         data_type: timestamp
 
-- <<: *bronze-db
-  name: dev_bronze
-
 ########################################
 # Billing databases.
 
-- &bronze-billing-db
-  name: prod_bronze_billing
+- name: prod_bronze_billing
   tables:
   - name: databricks
     description: '{{ doc("table_databricks") }}'
@@ -1766,6 +1761,3 @@ sources:
       data_type: double
     - name: savings_plan_recurring_commitment_for_billing_period
       data_type: double
-
-- <<: *bronze-billing-db
-  name: dev_bronze_billing

@@ -9,14 +9,14 @@ WITH changed_rows AS (
     SELECT
         d.*
     FROM
-        {{ source(env_schema('bronze'), 'device_data') }} AS d
+        {{ source('prod_bronze', 'device_data') }} AS d
         LEFT JOIN {{ref('device_container')}} dc ON d.device_id = dc.device_id
             AND dc.associated_at <= d.event_datetime
             AND (dc.disassociated_at IS NULL OR dc.disassociated_at >= d.event_datetime)
         LEFT JOIN {{ref('shipment_device')}} sd ON d.device_id = sd.device_id
     WHERE
         -- Filter out test devices.
-        d.device_id NOT IN (SELECT device_id FROM {{ source(env_schema('bronze'), 'battery_test_device') }})
+        d.device_id NOT IN (SELECT device_id FROM {{ source('prod_bronze', 'battery_test_device') }})
         -- Filter out devices from test companies.
         AND (dc.device_id IS NOT NULL OR sd.device_id IS NOT NULL)
         -- Filter out bad timestamps.

@@ -6,6 +6,6 @@ select
     created_at,
     updated_at
 from
-    {{ source(env_schema('bronze'), 'action__history') }}
+    {{ source('prod_bronze', 'action__history') }}
 where
     __until is null

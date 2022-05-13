@@ -11,11 +11,11 @@ with le_inner as (
         polarity,
         lumens
     from
-        {{ source(env_schema('bronze'), 'light_excursion__history') }}
+        {{ source('prod_bronze', 'light_excursion__history') }}
     where
         __until is null
         and stop > start
 )
 select
   *
-from le_inner 
+from le_inner

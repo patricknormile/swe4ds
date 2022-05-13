@@ -7,7 +7,7 @@ select
     (properties : make)::string make,
     (properties : model)::string model
 from
-    {{ source(env_schema('bronze'), 'container__history') }}
+    {{ source('prod_bronze', 'container__history') }}
 where
     __until is null
-    and company_id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
+    and company_id not in (select id from {{ source('prod_bronze', 'test_company_id') }})

@@ -52,14 +52,14 @@ with shipment_silver_inner as (
     s.updated_at,
     s.created_at
   from
-    {{ source(env_schema('bronze'), 'shipment__history') }} s
+    {{ source('prod_bronze', 'shipment__history') }} s
     left join {{ ref('company') }} c  on s.company_id = c.id
     left join {{ ref('waypoint') }} o on s.origin_id = o.id
     left join {{ ref('waypoint') }} d on s.destination_id = d.id
     left join {{ ref('shipment__goods_mapping') }} gm on s.goods = gm.source
   where
     s.__until is null
-    and s.company_id not in (select id from {{ source(env_schema('bronze'), 'test_company_id') }})
+    and s.company_id not in (select id from {{ source('prod_bronze', 'test_company_id') }})
     -- Exclude old records.
     and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
     -- Exclude short (or negative) durations.

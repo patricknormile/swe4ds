@@ -1,4 +1,4 @@
-/* 
+/*
  * We enumerate these columns because there are some columns that AWS will include on the Cost and
  * Usage Report if certain things are true about the account, and we can easily end up with a column
  * mismatch between the tables. These columns are confirmed to be the intersection of both tables
@@ -180,7 +180,7 @@ SELECT
     `savings_plan_recurring_commitment_for_billing_period`,
     `year`,
     `month`
-FROM {{ source(env_schema('bronze_billing'), 'aws') }}
+FROM {{ source('prod_bronze_billing', 'aws') }}
 
 UNION ALL
 
@@ -360,4 +360,4 @@ SELECT
     `savings_plan_recurring_commitment_for_billing_period`,
     `year`,
     `month`
-FROM {{ source(env_schema('bronze_billing'), "aws") }}
+FROM {{ source('prod_bronze_billing', "aws") }}

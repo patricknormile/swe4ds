@@ -18,6 +18,7 @@ env:
   DBT_DATABRICKS_HOST_DEV: ${{ secrets.DBT_DATABRICKS_HOST_DEV }}
   DBT_DATABRICKS_HTTP_PATH_DEV: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_DEV }}
   DBT_DATABRICKS_TOKEN_DEV: ${{ secrets.DBT_DATABRICKS_TOKEN_DEV }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
 
 jobs:
   pr_check:
@@ -36,6 +37,13 @@ jobs:
         run: |
           pip install dbt-databricks
           dbt deps
+
+      - name: Ensure Databricks database
+        run: |
+          DATABASE_NAME="$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')"
+          PR_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}"
+          dbt run-operation create_database --args '{"name": "'"$DATABASE_NAME"'","ignore_existing":true,"comment":"Database for GH Pull Request: '"$PR_URL"'"}'
+          echo "DBT_OVERRIDE_SCHEMA=${DATABASE_NAME}" >> $GITHUB_ENV
 
       - name: Run seeds
         run: dbt seed

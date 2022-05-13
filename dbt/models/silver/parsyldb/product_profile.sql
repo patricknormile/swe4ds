@@ -26,7 +26,7 @@ with profiles as (
     profile : thresholds[2].type type_upper,
     profile : thresholds[2].value value_upper
   from
-    {{ source(env_schema('bronze'), 'product_profile__history') }}
+    {{ source('prod_bronze', 'product_profile__history') }}
   where
     __until is null
     and name not like '%Test%'
