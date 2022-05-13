@@ -267,6 +267,7 @@ select
   when goods like '%Produce%' and company_name like '%Restaurant Depot%' then 'Produce'
   when goods like '%frozen%' and company_name like '%Restaurant Depot%' then 'Frozen'
   when goods like '%FROZEN%' and company_name like '%Restaurant Depot%' then 'Frozen'
+  when goods is null and company_name like '%Regal Springs%' then 'Seafood'
   else goods_category
   end goods_category_cleaned
 from
