@@ -7,7 +7,7 @@ VENV_DIR="${DBT_DIR}/dbt-env"
 DBT_PROFILES="${HOME}/.dbt/profiles.yml"
 
 DATABRICKS_HOST="dbc-52ae8aa6-0ea9.cloud.databricks.com"
-DATABRICKS_SCHEMA_DEV="dev"
+DATABRICKS_SCHEMA_DEV="dbt_$(git config user.email | sed 's/@.*//g')"
 DATABRICKS_SCHEMA_PRODUCTION="prod"
 DATABRICKS_SQL_ENDPOINT="cd361d79416eb85d"
 PROFILE_NAME="parsyl"

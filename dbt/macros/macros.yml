@@ -1,22 +1,6 @@
 version: 2
 
 macros:
-  - name: generate_schema_name
-    description: |
-      This macro is invoked internally by dbt and is not intended to be run
-      from within a query.
-
-      Implements the same logic as the builtin `generate_schema_name_for_env`
-      macro, but uses `production` instead of `prod` as the production
-      schema name.
-    arguments:
-      - name: custom_schema_name
-        type: string
-        description: target schema for model or seed
-      - name: node
-        type: dictionary
-        description: information about the current dbt resource
-
   - name: true_bigint_from_unsigned_int
     description: |
       This macro takes a number that was stored in an external system as a `uint32` and

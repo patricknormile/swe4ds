@@ -49,11 +49,8 @@ classification:
   process such as change data capture or be manual uploads. Since these tables
   are not modeled by definition, this directory only contains a [dbt
   properties](https://docs.getdbt.com/reference/configs-and-properties) file and
-  documentation. Tables declared in this directory live within a `prod_bronze`
-  database. We do not current have databases for non-production bronze tables.
-  Instead, we recommend working with intermediate or temporary data in the
-  `default` database and moving it to `prod_bronze` when it is ready to be used
-  in production.
+  documentation. Tables declared in this directory live within an `<env>_bronze`
+  database.
 - `silver`: Filtered and transformed models that are derived from one or more
   bronze tables. Silver tables are typically rendered as views, but if there is
   intensive processing that must be performed, they may be materialized as
@@ -72,10 +69,6 @@ database, so models will end up in the `<env>_<lifecycle>` database by default.
 However, it is acceptable to configure a separate database using the convention
 `<env>_<lifecycle>_<project>` if that helps with organization or if there would
 be naming conflicts otherwise.
-
-The `generate_schema_name` macro is called by dbt to determine the appropriate
-database for any model or reference. This macro, along with the model
-configuration in `dbt_project.yml` is what enforces the database naming conventions.
 
 Several additional files and folders should be noted:
 

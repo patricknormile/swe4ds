@@ -20,9 +20,7 @@ models:
   +incremental_strategy: "merge"
   +file_format: "delta"
   +post-hook:
-    - "ALTER TABLE {{ this }} OWNER TO `data-engineering`"
-    - "GRANT ALL PRIVILEGES ON TABLE {{ this }} TO `data-science`"
-    - "GRANT SELECT, READ_METADATA ON TABLE {{ this }} TO `report-viewers`"
+    - "{{ grant_privileges(this) }}"
   parsyl:
     silver:
       +schema: silver
@@ -36,9 +34,7 @@ models:
 
 seeds:
   +post-hook:
-    - "ALTER TABLE {{ this }} OWNER TO `data-engineering`"
-    - "GRANT ALL PRIVILEGES ON TABLE {{ this }} TO `data-science`"
-    - "GRANT SELECT, READ_METADATA ON TABLE {{ this }} TO `report-viewers`"
+    - "{{ grant_privileges(this) }}"
   parsyl:
     +schema: bronze
     billing:
