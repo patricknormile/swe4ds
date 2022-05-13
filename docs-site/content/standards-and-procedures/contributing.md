@@ -27,9 +27,12 @@ Meredith](mailto:ameredith@parsyl.com) to get set up.
 The following workflow is required for any contributions to this repository,
 and there is automation enforcing this workflow:
 
-1. Make updates on a branch that is based on `dev`.
-2. When you are satisfied with your work, create a PR from your branch into `dev`.
-3. Assign at least 1 reviewer to your PR. It will be eligible to be merged once
+1. Clone the `https://github.com/parsyl/data-team` repo under your personal
+   Databricks repos directory, which is named after your Parsyl email
+   address.
+2. Check out a new branch that is based on `dev`.
+4. When you are satisfied with your work, create a PR from your branch into `dev`.
+5. Assign at least 1 reviewer to your PR. It will be eligible to be merged once
    it is approved and any additional PR checks pass. Please follow the
    [DPR](/standards-and-procedures/definition-of-production-readiness)
    applicable to your change to ensure that the code that is merged meets the
