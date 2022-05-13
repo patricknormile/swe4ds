@@ -11,6 +11,7 @@ on:
 env:
   PR_NUMBER: ${{ github.event.pull_request.number }}
 
+
 jobs:
   create_databricks_database:
     name: "Create Databricks Database for DBT"
