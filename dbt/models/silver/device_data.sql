@@ -1,6 +1,6 @@
 {{
     config(
-        materialized='incremental',
+        materialized=('incremental' if target.name == 'prod' else 'view'),
         partition_by=['year_month'],
         unique_key='pk'
     )
