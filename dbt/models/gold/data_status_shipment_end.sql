@@ -8,7 +8,7 @@ device may offload data multiple times before or within 30 days of that end date
 #}
 {{
     config(
-        materialized='incremental',
+        materialized=('incremental' if target.name == 'prod' else 'view'),
         unique_key='shipment_id'
     )
 }}
