@@ -25,7 +25,7 @@
     {% do run_query(sql_create) %}
     {% do run_query(sql_owner) %}
     {% do run_query(sql_grant) %}
-    {% do log("Database created", info=True) %}
+    {% do log("Database created: " ~ db_name, info=True) %}
 {% else %}
     {% do log("Skipping: database already exists", info=True) %}
 {% endif %}

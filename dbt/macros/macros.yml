@@ -22,7 +22,7 @@ macros:
   - name: create_database
     description: Creates a new database in databricks
     arguments:
-      - name: name
+      - name: db_name
         type: string
         description: The name of the database to create. Should be a valid Databricks SQL identifier.
       - name: owner
@@ -38,7 +38,7 @@ macros:
   - name: drop_database
     description: Drops a database in databricks
     arguments:
-      - name: name
+      - name: db_name
         type: string
         description: The name of the database to drop. Should be a valid Databricks SQL identifier.
       - name: cascade
@@ -49,3 +49,15 @@ macros:
       - name: if_exists
         type: boolean
         description: (optional) Whether to ignore raising an error when the database does not exist. Default=True.
+
+  - name: drop_databases_like
+    description: Drops all databases in databricks matching some pattern
+    arguments:
+      - name: pattern
+        type: string
+        description: |
+          Pattern to match the names of the  databases to drop. See
+          https://docs.databricks.com/sql/language-manual/sql-ref-syntax-aux-show-schemas.html#parameters.
+      - name: cascade
+        type: boolean
+        description: See `caascade` option for operation `drop_database`.

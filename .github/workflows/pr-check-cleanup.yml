@@ -28,5 +28,5 @@ jobs:
 
       - name: Remove database
         run: |
-          DATABASE_NAME="$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')"
-          dbt run-operation drop_database --args '{"name": "'"$DATABASE_NAME"'","cascade":true,"if_exists":true}'
+          DATABASE_PREFIX="$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')"
+          dbt run-operation drop_databases_like --args '{"pattern": "'"$DATABASE_PREFIX"'*","cascade":true}'
