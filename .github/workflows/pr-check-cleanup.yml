@@ -1,0 +1,32 @@
+name: "PR Cleanup: DBT"
+
+on:
+  pull_request:
+    types:
+      - closed
+    paths:
+      - 'dbt/**'
+
+jobs:
+  delete_databricks_branch:
+    name: Delete PR Database from Databricks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v2
+        with:
+          python-version: "3.7.x"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          dbt deps
+
+      - name: Remove database
+        run: |
+          DATABASE_NAME="$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')"
+          dbt run-operation drop_database --args '{"name": "'"$DATABASE_NAME"'","cascade":true,"if_exists":true}'

@@ -27,13 +27,14 @@ jobs:
       - name: Check out
         uses: actions/checkout@master
 
-      - uses: actions/setup-python@v1
+      - uses: actions/setup-python@v2
         with:
           python-version: "3.7.x"
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
-          pip install dbt-databricks
+          pip install -r requirements.txt
           dbt deps --target prod
 
       - name: Test Sources
@@ -54,9 +55,10 @@ jobs:
       - name: Check out
         uses: actions/checkout@master
 
-      - uses: actions/setup-python@v1
+      - uses: actions/setup-python@v2
         with:
           python-version: "3.7.x"
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
@@ -79,9 +81,10 @@ jobs:
       - name: Check out
         uses: actions/checkout@master
 
-      - uses: actions/setup-python@v1
+      - uses: actions/setup-python@v2
         with:
           python-version: "3.7.x"
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
