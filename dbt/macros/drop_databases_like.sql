@@ -1,4 +1,4 @@
-{% macro drop_databases(pattern, cascade=False) %}
+{% macro drop_databases_like(pattern, cascade=False) %}
     {% set sql %}
         show schemas like '{{ pattern }}'
     {% endset %}
