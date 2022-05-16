@@ -1,0 +1,39 @@
+name: Sync LookML Files
+on:
+  push:
+    branches:
+      - dev # Should this be main instead?
+    paths:
+      - 'lookml/**'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    name: Synchronize with LookML repo
+    runs-on: ubuntu-latest
+    # TODO: Do not run when change came from LookML repo.
+    steps:
+      - name: Check out source repo
+        uses: actions/checkout@v3
+        with:
+          path: source
+
+      - name: Checkout target repo
+        uses: actions/checkout@v3
+        with:
+          repository: parsyl/data-lookml
+          token: ${{ secrets.GH_LOOKML_REPO_TOKEN }}
+          path: target
+
+      - name: Sync files
+        run: |
+          rsync -ah --delete --exclude=.github --exclude=.git source/lookml/ target/
+
+      - name: Push changes to target repo
+        working-directory: ./target
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add .
+          git commit -m "Sync LookML from parsyl/data-team"
+          git push
