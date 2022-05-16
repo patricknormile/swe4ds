@@ -11,7 +11,7 @@ technical documentation can be found on this site.
 - [Looker](https://parsyl.cloud.looker.com/)
 - [Databricks](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/)
 - [Data Tools](http://52.23.183.196/)
-- [DBT documentation](https://dbt.data.parsyl.com)
+- [DBT Documentation](https://dbt.data.parsyl.com)
 - [Data Team on GitHub](https://github.com/orgs/parsyl/teams/data)
 - [DATA Jira Project Board](https://parsyl.atlassian.net/jira/software/projects/DATA/boards/7)
 
