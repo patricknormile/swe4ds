@@ -1,0 +1,447 @@
+connection: "databricks_-_main"
+
+include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
+include: "/dashboards/**/*.dashboard.lookml"
+
+# include: "/**/*.view.lkml"                 # include all views in this project
+# include: "my_dashboard.dashboard.lookml"   # include a LookML dashboard called my_dashboard
+
+# # Select the views that should be a part of this model,
+# # and define the joins that connect them together.
+#
+# explore: order_items {
+#   join: orders {
+#     relationship: many_to_one
+#     sql_on: ${orders.id} = ${order_items.order_id} ;;
+#   }
+#
+#   join: users {
+#     relationship: many_to_one
+#     sql_on: ${users.id} = ${orders.user_id} ;;
+#   }
+# }
+
+
+explore: shipment_data_status_company_info {
+  label: "Offload Tracking"
+
+  join: shipment {
+    relationship: one_to_one
+    sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: shipment_device {
+    relationship: one_to_many
+    sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment_device.shipment_id} ;;
+  }
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on: ${shipment_device.device_id} = ${device_container.device_id} ;;
+  }
+
+  join: container {
+    relationship: one_to_many
+    sql_on:  ${device_container.container_id} = ${container.id};;
+  }
+
+  join: container_data_status {
+    relationship: one_to_many
+    sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
+  }
+
+  join: container_group {
+    relationship: one_to_one
+    sql_on: ${container_group.container_id} = ${container.id} ;;
+  }
+}
+
+explore: gateway {}
+
+explore: gavi_dos_devices {
+  label: "GAVI/DOS Reporting Info"
+
+  join: gavi_dos_offload_issues {
+    relationship: one_to_one
+    sql_on: ${gavi_dos_devices.device_id} = ${gavi_dos_offload_issues.device_id} ;;
+  }
+
+  join: gavi_dos_successful_offloads {
+    relationship: one_to_one
+    sql_on: ${gavi_dos_devices.device_id} = ${gavi_dos_successful_offloads.device_id} ;;
+  }
+
+  join: shipment_device {
+    relationship: one_to_one
+    sql_on: ${gavi_dos_devices.device_id} = ${shipment_device.device_id} ;;
+  }
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on:${gavi_dos_devices.device_id} = ${device_container.device_id} ;;
+  }
+
+  join: container_group {
+    relationship: one_to_many
+    sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
+  }
+
+  join: avg_exc_per_dev_cnt {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
+  }
+
+  join: container_data_status {
+    relationship: one_to_one
+    sql_on: ${container_group.container_id} = ${container_data_status.container_id} ;;
+  }
+
+  join: gavi_dos_storage_overall_2_8_time {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${gavi_dos_storage_overall_2_8_time.container_id} ;;
+  }
+
+  join: shipment {
+    relationship: one_to_many
+    sql_on: ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: avg_exc_per_dev {
+    relationship: one_to_many
+    sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id};;
+  }
+
+  join: shipment_data_status_company_info {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${shipment_data_status_company_info.shipment_id} ;;
+  }
+
+  join: gavi_dos_shipment_2_8_time {
+    relationship: one_to_many
+    sql_on: ${shipment.id} = ${gavi_dos_shipment_2_8_time.shipment_id} ;;
+  }
+
+  join: temperature_excursion {
+    relationship: one_to_many
+    sql_on: ${gavi_dos_devices.device_id} = ${temperature_excursion.device_id} ;;
+  }
+
+  join: device_data {
+    relationship: one_to_many
+    sql_on:  ${gavi_dos_devices.device_id} = ${device_data.device_id} ;;
+  }
+
+}
+
+explore: insurance {
+  from: device
+  fields: [
+    insurance.id,
+    shipment.id,
+    shipment.description,
+    shipment.destination,
+    shipment.end_date_time,
+    shipment.end_date_month,
+    shipment.end_date_date,
+    shipment.end_date_quarter,
+    shipment.goods,
+    shipment.goods_category_cleaned,
+    shipment.name,
+    shipment.origin,
+    shipment.shelf_life_lost,
+    shipment.start_date_time,
+    shipment.start_date_date,
+    shipment.start_date_month,
+    shipment.start_date_quarter,
+    shipment.days_shipment_duration,
+    shipment.hours_shipment_duration,
+    shipment.avg_duration,
+    shipment.min_duration,
+    shipment.max_duration,
+    shipment.25_perc_duration,
+    shipment.75_perc_duration,
+    shipment.med_duration,
+    shipment.origin_country,
+    shipment.destination_country,
+    shipment.conveyance_1,
+    shipment.auto_generated,
+    temp_excursion_insurance.avg_elapsed_exc_min,
+    temp_excursion_insurance.avg_elapsed_exc_days,
+    temp_excursion_insurance.exc_id,
+    temp_excursion_insurance.exc_start_date_time,
+    temp_excursion_insurance.exc_start_date_date,
+    temp_excursion_insurance.exc_start_date_month,
+    temp_excursion_insurance.exc_start_date_quarter,
+    temp_excursion_insurance.exc_stop_date_time,
+    temp_excursion_insurance.exc_stop_date_date,
+    temp_excursion_insurance.exc_stop_date_month,
+    temp_excursion_insurance.exc_stop_date_quarter,
+    temp_excursion_insurance.polarity,
+    temp_excursion_insurance.severity,
+    shipment_data_status_company_info.shipment_id,
+    shipment_data_status_company_info.offloaded_devices,
+    shipment_data_status_company_info.ship_devs,
+    avg_exc_per_dev.exc_per_dev,
+    avg_exc_per_dev.shipment_id,
+    avg_exc_per_dev.severity,
+    company.name,
+    company.description,
+    company.shipping_experience,
+    device_data.pk,
+    device_data.datetime_filter,
+    device_data.min_temp,
+    device_data.max_temp,
+    device_data.avg_temp,
+    device_data.med_temp,
+    device_data.25_perc_temp,
+    device_data.75_perc_temp,
+    device_data.temperature,
+    device_data.event_datetime_date,
+    device_data.event_datetime_time,
+    device_data.humidity,
+    device_data.evt_device_mode_to_shipment,
+    device_data.evt_device_mode_to_storage,
+    device_data.evt_mode_switch_to_shipment,
+    device_data.evt_mode_switch_to_storage,
+    container_data_status.container_id,
+    container_data_status.cnt_devs,
+    container_data_status.offloaded_devices,
+    avg_exc_per_dev_cnt.container_id,
+    avg_exc_per_dev_cnt.severity,
+    avg_exc_per_dev_cnt.exc_per_dev,
+    device_upload.gateway_id,
+    device_upload.user_id,
+    device_upload.uploaded_date,
+    device_upload.uploaded_time,
+    device_upload.uploaded_month,
+    device_profile.profile_type,
+    device_profile.profile_id,
+    device_profile.container_id
+  ]
+  symmetric_aggregates: yes
+
+  join: shipment_device {
+    relationship: one_to_one
+    sql_on: ${insurance.id} = ${shipment_device.device_id} ;;
+    view_label: ""
+  }
+
+  join: device_profile {
+    relationship: many_to_one
+    sql_on: ${insurance.id} = ${device_profile.device_id} ;;
+  }
+
+  join: shipment {
+    relationship: one_to_many
+    sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: temp_excursion_insurance {
+    view_label: "Temperature Excursion"
+    relationship: one_to_many
+    sql_on:  ${insurance.id} = ${temp_excursion_insurance.device_id} ;;
+  }
+
+  join: shipment_data_status_company_info {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${shipment_device.shipment_id} = ${shipment_data_status_company_info.shipment_id} ;;
+    view_label: "Shipment Data Status"
+  }
+
+  join: avg_exc_per_dev {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id} ;;
+    view_label: "Average Excursions per Device (Shipments)"
+  }
+
+  join: company {
+    relationship: one_to_many
+    sql_on: ${shipment.company_id} = ${company.id} ;;
+  }
+
+  join: device_data {
+    relationship: one_to_many
+    sql_on:  ${insurance.id} = ${device_data.device_id} ;;
+  }
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on: ${insurance.id} = ${device_container.device_id} ;;
+    view_label: ""
+  }
+
+  join: container_data_status {
+    relationship: many_to_one
+    sql_on: ${device_container.container_id} = ${container_data_status.container_id} ;;
+  }
+
+  join: avg_exc_per_dev_cnt {
+    relationship: many_to_one
+    sql_on: ${device_container.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
+    view_label: "Average Excursions per Device (Storage)"
+  }
+
+  join: device_upload {
+    relationship: many_to_one
+    sql_on: ${insurance.id} = ${device_upload.device_id} ;;
+  }
+}
+
+explore: device {
+  label: "Shipments & Assets"
+
+  join: shipment_device {
+    relationship: one_to_one
+    sql_on: ${device.id} = ${shipment_device.device_id} ;;
+  }
+
+  join: device_upload {
+    relationship: one_to_many
+    sql_on: ${device.id} = ${device_upload.device_id} ;;
+  }
+
+  join: company_device {
+    relationship: one_to_one
+    sql_on: ${device.id} = ${company_device.device_id} ;;
+  }
+
+  join: device_data {
+    relationship: one_to_many
+    sql_on: ${device.id} = ${device_data.device_id};;
+  }
+
+  join: shipment {
+    relationship: many_to_one
+    sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: avg_exc_per_dev {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id};;
+  }
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${shipment.company_id} = ${company.id} ;;
+  }
+
+  join: container_group {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${device_container.container_id}  ;;
+  }
+
+  join: avg_exc_per_dev_cnt {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
+  }
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on:  ${device_container.device_id} = ${device.id} ;;
+  }
+
+  join: light_excursion {
+    relationship: one_to_many
+    sql_on: ${shipment_device.device_id} = ${light_excursion.device_id} ;;
+    sql_where: ${light_excursion.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval ;;
+  }
+
+  join: temperature_excursion {
+    relationship: one_to_many
+    sql_on: ${shipment_device.device_id} = ${temperature_excursion.device_id} ;;
+    sql_where: ${temperature_excursion.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval ;;
+  }
+
+  join: temp_exc_info_shipments {
+    relationship:  one_to_one
+    sql_on:${temperature_excursion.exc_id} = ${temp_exc_info_shipments.exc_id}
+      sql_where: ${temp_exc_info_shipments.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval;;
+  }
+}
+
+explore: action {
+  label: "Actions"
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${action.company_id} = ${company.id} ;;
+  }
+
+  join: user {
+    relationship: many_to_one
+    sql_on: ${action.user_id} = ${user.id} ;;
+  }
+
+  join: container {
+    relationship: many_to_one
+    sql_on: ${action.container_id} = ${container.id} ;;
+  }
+}
+
+explore: device_data {
+  label: "Device Data"
+
+  always_filter: {
+    filters: [datetime_filter: "this month"]
+  }
+
+  join: device {
+    relationship: many_to_one
+    sql_on: ${device_data.device_id} = ${device.id} ;;
+  }
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${device.company_id} = ${company.id} ;;
+  }
+
+  join: shipment_device {
+    relationship: many_to_one
+    sql_on: ${device.id} = ${shipment_device.device_id} ;;
+  }
+
+  join: shipment {
+    relationship: many_to_one
+    sql_on: ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: product_profile {
+    relationship: many_to_one
+    sql_on: ${device_data.profile_id} = ${product_profile.profile_id} ;;
+  }
+}
+
+explore: humidity_excursion {
+  join: device {
+    relationship: many_to_one
+    sql_on: ${humidity_excursion.device_id} = ${device.id} ;;
+  }
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${device.company_id} = ${company.id} ;;
+  }
+
+  join: shipment_device {
+    relationship: many_to_one
+    sql_on: ${device.id} = ${shipment_device.device_id} ;;
+  }
+
+  join: shipment {
+    relationship: many_to_one
+    sql_on: ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+}
+
+explore: consolidated_billing_and_usage  {
+  label: "Billing"
+}
+
+explore: billing_aws  {
+  label: "Billing (AWS)"
+}
+
+explore: billing_databricks  {
+  label: "Billing (Databricks)"
+}

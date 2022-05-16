@@ -1,0 +1,37 @@
+
+# Gavi Dos Docs
+
+### Involved Tables
+* Container Data Status: This is a pre-aggregated table in dbt.
+     * For each unique container ID, this table counts the total number of devices associated with that container, and then counts the number of those devices that have at least one non-null temperature record in the data lake as a proxy for whether or not that device has "offloaded". This table is meant only to capture total device failure, or scenarios where devices never offload data. It is not meant to and will not capture scenarios where devices record several non-null temperature records in the data lake, but then fail later on for other reasons.
+* Container Groupings: This table combines the container table and the group table.
+     * For every individual container ID, this table captures the associated company ID, as well as the names and types of storage entities that are higher up in the tiered structure. Typically, group 1 storage refers to a collection of several individual assets, and is usually called a facility. Groups 2 and 3 vary widely in terms of what they refer to, and depends heavily on the country in question. For some countries, group 2 storage may refer to an aggregation of several facilities into a region. For others, group 2 storage may be an aggregation of several facilities into a district. To eliminate the variation here, group 2 is used instead, and specific details may be gleaned by viewing the group 2 and 3 type and name.
+* Device Data: This table contains all raw temperature readings from all devices, as well as all other granular device-level information previously available in the data lake.
+* Device/Container Associations: This table contains records of which specific devices (identified by their 8 character ID) are assigned to which specific containers.
+* Excursions-Temperature: This table provides information on temperature excursions which are assigned alphanumeric unique identifiers.
+     * It also classifies excursions as above or below spec (polarity) and assigns severity either as an excursion (0), warning (1), or alarm (2), depending on the profile that the company has assigned to that device.
+* GAVI DOS Devices Silver: This table includes GAVI and DOS related devices as assigned by the fulfillment spreadsheets available in the data-science [google drive](https://drive.google.com/drive/folders/1T5J96grmtbSYHTm3QSD_VVuaiWioPIiT?usp=sharing).
+     * Each device is identified by its mid-length, or 8 character device id. Each device also has an associated country/grant column where the first word in the country's name, an underscore, and then a grant abbreviation is used to show the device's affiliation. For example, devices paid for by the Department of State Grant and associated with Burkina Faso are given the designation "burkina_dos" in this table.
+* GAVI DOS Offload Issues Silver: This table tracks devices that have never made a successful non-null temperature offload to the data lake.
+    * It provides the country and grant associated with the failing device, and the 8 character device ID. This table is pre-calculated in dbt, and once a device has made a successful offload to the data lake, it will no longer appear in this offload issues table.
+* GAVI DOS Successful Offloads: This table tracks devices that have made at least one non-null temperature offload to the data lake.
+    * It provides the country and grant associated with the successfully offloading devices, and the 8 character device ID. This table is pre-calculated in dbt. It is important to note that this table will not capture situations where devices are successfully offloading at first but then fail for other reasons. It will count a device as successfully offloaded if there is at least one non-null temperature record in the data lake associated with that device.
+* Shipment Data Status Company Info: This is a pre-aggregated table in dbt.
+    * For each unique shipment ID, this table counts the total number of devices assigned to the shipment, and then counts the number of those devices that have at least one non-null temperature record in the data lake as a proxy for whether or not that devices has "offloaded". This table is meant only to capture total device failure, or scenarios where devices never offload data. It is not meant to and will not capture scenarios where devices record several non-null temperature records in the data lake, but then fail later on for other reasons.
+* Shipments: This table provides context information on monitored shipments, including arrival and departure date, origin and destination information, and goods information.
+* Time in 2-8C Temp Range: Shipments: This is a pre-aggregated table in dbt.
+    * This table calculates the amount of time (on a daily basis) that a given shipment is spending within the typically desirable 2-8C temp range, as well as above and below it.
+    * This "time in range" is calculated using the following method:
+        * Individual, non-null temperature readings from one day are labeled as "in 2-8 range", "below 2C", and "above 8C". This is done on a per-device basis.
+        * The number of temperature readings within each category is counted and then multiplied by 10 (most typical monitoring interval-temps taken every 10 min) to get the time in minutes spent in each temperature range for that day.
+        * The minutes in range are converted to hours and days in range.
+        * The time spent in each temperature range can then be aggregated on a monthly or weekly basis depending on the user's need.
+        * Since this calculation is done on a per-device basis, unless final aggregations are divided by the number of devices recording in the given time frame, many months will show more days spent in some ranges than exist in the month. This is because, for example, two devices may record 24 days in a 30 day month within that 2-8C temperature range. When considering these devices together, they will show a combined 48 days in the 2-8 C range for a 30 day month.
+* Time in 2-8C Temp Range: Storage: This is a pre-aggregated table in dbt.
+    * This table calculates the amount of time (on a daily basis) that a given container is spending within the typically desirable 2-8C temp range, as well as above and below it.
+    * This "time in range" is calculated using the following method:
+        * Individual, non-null temperature readings from one day are labeled as "in 2-8 range", "below 2C", and "above 8C". This is done on a per-device basis.
+        * The number of temperature readings within each category is counted and then multiplied by 10 (most typical monitoring interval) to get the time in minutes spent in each temperature range for that day.
+        * The minutes in range are converted to hours and days in range.
+        * The time spent in each temperature range can then be aggregated on a monthly or weekly basis depending on the user's need.
+        * Since this calculation is done on a per-device basis, unless final aggregations are divided by the number of devices recording in the given time frame, many months will show more days spent in some ranges than exist in the month. This is because, for example, two devices may record 24 days in a 30 day month within that 2-8C temperature range. When considering these devices together, they will show a combined 48 days in the 2-8 C range for a 30 day month.
