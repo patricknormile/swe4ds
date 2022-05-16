@@ -7,6 +7,17 @@ on:
     paths:
       - 'dbt/**'
 
+defaults:
+ run:
+  working-directory: ./dbt
+
+env:
+  DBT_PROFILES_DIR: ./
+
+  DBT_DATABRICKS_HOST_DEV: ${{ secrets.DBT_DATABRICKS_HOST_DEV }}
+  DBT_DATABRICKS_HTTP_PATH_DEV: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_DEV }}
+  DBT_DATABRICKS_TOKEN_DEV: ${{ secrets.DBT_DATABRICKS_TOKEN_DEV }}
+
 jobs:
   delete_databricks_branch:
     name: Delete PR Database from Databricks
