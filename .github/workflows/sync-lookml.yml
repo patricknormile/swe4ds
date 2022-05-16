@@ -35,5 +35,5 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add .
-          git commit -m "Sync LookML from parsyl/data-team"
+          git commit -m "[NOSYNC] Sync LookML from parsyl/data-team"
           git push
