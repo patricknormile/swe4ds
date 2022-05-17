@@ -56,7 +56,7 @@ explore: shipment_data_status_company_info {
   }
 }
 
-explore: gateway {}
+explore: device_profile {}
 
 explore: gavi_dos_devices {
   label: "GAVI/DOS Reporting Info"
