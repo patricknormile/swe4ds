@@ -17,7 +17,7 @@ WITH changed_rows AS (
         AND (
             EXISTS (
                 SELECT 1
-                FROM {{ref('device_container')}} dc
+                FROM {{ref('device_container')}} AS dc
                 WHERE
                     d.device_id = dc.device_id
                     AND dc.associated_at <= d.event_datetime
@@ -26,7 +26,7 @@ WITH changed_rows AS (
             OR
             EXISTS (
                 SELECT 1
-                FROM {{ref('shipment_device')}}
+                FROM {{ref('shipment_device')}} AS sd
                 WHERE
                     d.device_id = sd.device_id
             )
