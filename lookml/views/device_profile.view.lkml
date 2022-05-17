@@ -1,5 +1,5 @@
 view: device_profile {
-  sql_table_name: prod_silver.device_profile ;;
+  sql_table_name: dbt_flierheimer_silver.device_profile ;;
   drill_fields: [id]
   suggestions: yes
 
@@ -13,22 +13,6 @@ view: device_profile {
   dimension: container_id {
     type: string
     sql: ${TABLE}.container_id ;;
-  }
-
-  dimension_group: date {
-    hidden: yes
-    type: time
-    timeframes: [
-      raw,
-      date,
-      week,
-      month,
-      quarter,
-      year
-    ]
-    convert_tz: no
-    datatype: date
-    sql: ${TABLE}.`date` ;;
   }
 
   dimension: device_id {
@@ -46,15 +30,9 @@ view: device_profile {
     sql: ${TABLE}.profile_type ;;
   }
 
-  dimension: shipment_id {
+  dimension: name {
+    label: "Company Name"
     type: string
-    sql: ${TABLE}.shipment_id ;;
+    sql: ${TABLE}.name ;;
   }
-
-  dimension: year_month {
-    hidden: yes
-    type: string
-    sql: ${TABLE}.year_month ;;
-  }
-
 }
