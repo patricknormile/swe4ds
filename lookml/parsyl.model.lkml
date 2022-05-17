@@ -56,7 +56,25 @@ explore: shipment_data_status_company_info {
   }
 }
 
-explore: device_profile {}
+explore: device_profile {
+  label: "Profile-Based Excursions/Temp Data"
+
+  join: device_data {
+    relationship: one_to_many
+    sql_on: ${device_data.device_id} = ${device_profile.device_id} ;;
+  }
+
+  join: temp_excursion_insurance {
+    relationship: one_to_many
+    sql_on: ${temp_excursion_insurance.device_id} = ${device_profile.device_id} ;;
+  }
+
+  join: container_group {
+    relationship: many_to_one
+    sql_on: ${container_group.container_id} = ${device_profile.container_id} ;;
+  }
+
+}
 
 explore: gavi_dos_devices {
   label: "GAVI/DOS Reporting Info"
