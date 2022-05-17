@@ -4,7 +4,7 @@ with profiles as (
      Because there are no tables that reference the original `id` column, we
      use the `profile_id` column from the original table as `id`, and we drop
      the original `id` from the projection.
-    #}
+    #} 
     * except(id, profile_id, profile, __as_of, __until),
     profile_id AS id,
     profile : thresholds[0].id id_lower,
@@ -49,6 +49,31 @@ with profiles as (
     and name not like '%No start%'
     and name not like '%No thresholds%'
     and name not like '%Every 30%'
+    and name not like '%Data%'
+    and name not like '%30 Seconds%'
+    and name not like '%Acclimation%'
+    and name not like '%Delete%'
+    and name not like '%GPS%'
+    and name not like '%Impact%'
+    and name not like '%Fast%'
+    and name not like '%Real Time%'
+    and name not like '%Production%'
+    and name not like '%Temperature (10s)%'
+    and name not like '%Sensitive Machinery%'
+    and name not like '%Power Supply%'
+    and name not like '%White Tale%'
+    and name not like '%General One%'
+    and name not like '%christa%'
+    and name not like '%No Thresholds%'
+    and name not like '%Pro Calibration%'
+    and name not like '%Dock%'
+    and name not like '%Basic%'
+    and name not like '%Terrarium%'
+    and name not like '%Trade%'
+    and name != 'V'
+    and name not like '%Status%'
+    and name not like '%Cream%'
+    and name != 'Fruits and vegetables'
 ),
 final as (
 select
@@ -58,7 +83,6 @@ case
   when name like '%Fresh%' or name like '%fresh%' then 'fresh'
   when name like '%Vacc%' or name like '%vacc%' or name like '%VACC%' then 'vaccine'
   when name like '%Live%' or name like '%live%' then 'live'
-  when name like '%Impact' then 'impact'
   when name like '%Beer%' then 'fresh' --again i'd say it's a safe assumption that beer is always refrigerated.
   when name like '%Coffee%' then 'ambient' --if research serves, coffee is more sensitive to humidity than temp.
   when name like '%Cocoa%' then 'ambient' --i'd say it's pretty reliable that cocoa is stored at ambient temps.
@@ -70,7 +94,9 @@ case
   when name like '%Dry Storage%' then 'ambient'
   when name like '%Room Temp%' then 'ambient'
   when name like '%HPV%' then 'vaccine'
-  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower <= 10 and value_middle <= 10 then 'frozen' --general profile for subzero temps
+  when name like '%Niceland%' then 'fresh'
+  when name like '%Mason%' then 'fresh'
+  when type_lower = 'temperature' and type_middle = 'temperature' and value_lower <= 0 and value_middle <= 0 then 'frozen' --general profile for subzero temps
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower between 0 and 15 and value_middle between 0 and 15 then 'fresh' --general profile for colder things that don't have temp values at ambient.
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 20 and value_middle = 2 then 'fresh' --general 2-20C profile, not quite frozen and not quite ambient.
   when type_upper = 'temperature' and value_upper = 0 then 'fresh' --catches honey smoked salmon at a not-quite-frozen temp.
@@ -87,6 +113,8 @@ case
 else 'no profile recorded'
 end profile_type
 from
-  profiles)
+  profiles
+where
+  id_lower is not null)
 
 select * from final

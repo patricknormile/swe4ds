@@ -5,33 +5,56 @@
         unique_key='id'
     )
 }}
-with base as (
-select
-    dd.device_id,
-    dd.year_month,
-    dd.recorded_at::date as `date`,
-    dd.profile_id
-from
+with storage_devs as (
+  select
+    distinct dd.device_id,
+    dd.profile_id,
+    dd.year_month
+  from
     {{ref('device_data')}} dd
-{%- if is_incremental() %}
-where
-    recorded_at >= (select max(`date`) - interval '5' day from {{ this }})
-    and year_month >= date_format((select max(`date`) - interval '5' day from {{ this }}), 'yyyyMM')
+  where
+    dd.device_id in (
+      select
+        device_id
+      from
+       {{ref('device_container')}}
+    )
+    and profile_id is not null
+    and profile_id != ''
+ {%- if is_incremental() %}
+and
+    recorded_at >= (select max(recorded_at) - interval '5' day from {{ this }})
+    and year_month >= date_format((select max(recorded_at) - interval '5' day from {{ this }}), 'yyyyMM')
 {%- endif %}
-group by
-    `date`,
-    dd.year_month,
-    dd.device_id,
-    dd.profile_id
+   
+),
+devs_profs as (
+  select
+    sd.device_id,
+    sd.profile_id,
+    pp.profile_type
+  from
+    storage_devs sd
+    left join {{ref('product_profile')}} pp on sd.profile_id = pp.id
+  where
+    pp.profile_type is not null
+),
+company_info as (
+  select distinct
+    dp.device_id,
+    dp.profile_type,
+    dp.profile_id,
+    dc.container_id,
+    c.name
+  from
+    devs_profs dp
+    join  {{ref('device_container')}} dc on dp.device_id = dc.device_id
+    join  {{ref('container')}} cnt on dc.container_id = cnt.id
+    join {{ref('company')}} c on cnt.company_id = c.id
 )
 select
-b.*,
-p.profile_type,
-dc.container_id,
-sd.shipment_id,
-xxhash64(b.device_id, b.`date`, b.profile_id, dc.container_id, sd.shipment_id) as id
-from base b
-left join {{ref('device_container')}} dc on dc.device_id = b.device_id
-join {{ref('product_profile')}} p on b.profile_id = p.id
-left join {{ref('shipment_device')}} sd on b.device_id = sd.device_id
+  *,
+  xxhash64(c.device_id, c.profile_id, c.container_id) as id
+from
+  company_info c
 
