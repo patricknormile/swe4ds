@@ -29,10 +29,6 @@ Below is a skeleton of the directory structure that the repository follows:
 │       ├── my_silver_model.sql
 │       └── schema.yml
 ├── scripts
-├── seeds
-│   ├── my_project
-│   |   └── another_table.csv
-│   └── some_table.csv
 ├── tests
 ├── dbt_project.yml
 ├── profiles.yml
@@ -50,8 +46,7 @@ classification:
   are not modeled by definition, this directory only contains a [dbt
   properties](https://docs.getdbt.com/reference/configs-and-properties) file and
   documentation. Tables declared in this directory live within an `<env>_bronze`
-  database. For non-production environments, the only objects that should be
-  written to a bronze table are DBT seeds. Every silver table should select from
+  database. Every silver table should select from
   at least one `prod_bronze` table.
 - `silver`: Filtered and transformed models that are derived from one or more
   bronze tables. Silver tables are typically rendered as views, but if there is

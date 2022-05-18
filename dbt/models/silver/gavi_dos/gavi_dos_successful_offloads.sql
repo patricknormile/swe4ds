@@ -5,7 +5,7 @@ with no_issues as (
         ds.device_id,
         count(dd.temperature) temp_points
     from
-        {{ref('gavi_dos_devices')}} ds
+        {{source('prod_bronze', 'gavi_dos_device')}} ds
        left join {{ref('device_data')}} dd on ds.device_id = dd.device_id
     where
         dd.temperature is not null

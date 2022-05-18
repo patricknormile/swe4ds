@@ -56,7 +56,7 @@ with shipment_silver_inner as (
     left join {{ ref('company') }} c  on s.company_id = c.id
     left join {{ ref('waypoint') }} o on s.origin_id = o.id
     left join {{ ref('waypoint') }} d on s.destination_id = d.id
-    left join {{ ref('shipment__goods_mapping') }} gm on s.goods = gm.source
+    left join {{ source('prod_bronze', 'shipment__goods_mapping') }} gm on s.goods = gm.source
   where
     s.__until is null
     and s.company_id not in (select id from {{ source('prod_bronze', 'test_company_id') }})

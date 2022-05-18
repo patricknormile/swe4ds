@@ -7,9 +7,9 @@ SELECT
     d.sku,
     s.name AS cluster_class,
     s.workload AS `workload`,
-    s.price AS dbu_price_cents,
-    s.price * d.dbus AS cost_cents
+    s.price::int AS dbu_price_cents,
+    s.price::int * d.dbus AS cost_cents
 FROM
     {{ source('prod_bronze_billing', 'databricks') }} AS d
-    INNER JOIN {{ ref('databricks_skus') }} AS s ON d.sku = s.sku
+    INNER JOIN {{ source('prod_bronze_billing', 'databricks_skus') }} AS s ON d.sku = s.sku
     LEFT OUTER JOIN {{ source('prod_bronze', 'databricks_sql_endpoint') }} AS dse ON d.cluster_id = dse.id

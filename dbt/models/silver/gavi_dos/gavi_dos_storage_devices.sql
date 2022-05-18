@@ -1,4 +1,4 @@
---stores storage devices associated with gavi, no shipments. will need to modify once device info comes in for gavi. 
+--stores storage devices associated with gavi, no shipments. will need to modify once device info comes in for gavi.
 select
     distinct dc.device_id,
     dc.container_id,
@@ -6,12 +6,12 @@ select
 from
     {{ref('device_container')}} dc
 join
-    {{ref('gavi_dos_devices')}} gd on dc.device_id = gd.device_id
+    {{source('prod_bronze', 'gavi_dos_device')}} gd on dc.device_id = gd.device_id
 where
     dc.device_id in (
         select
             device_id
         from
-            {{ref('gavi_dos_devices')}}
+            {{source('prod_bronze', 'gavi_dos_device')}}
     )
 

@@ -43,9 +43,6 @@ jobs:
         run: |
           echo "DBT_CI_SCHEMA=$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')" >> $GITHUB_ENV
 
-      - name: Run seeds
-        run: dbt seed
-
       - name: Run dbt models
         run: dbt run
 

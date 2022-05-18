@@ -1,5 +1,5 @@
 view: gavi_dos_devices {
-  sql_table_name: prod_bronze.gavi_dos_devices ;;
+  sql_table_name: prod_bronze.gavi_dos_device ;;
   suggestions: yes
 
   dimension: country_grant {

@@ -7,7 +7,6 @@ profile: 'parsyl'
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
-seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
@@ -32,10 +31,3 @@ models:
       billing:
         +schema: gold_billing
 
-seeds:
-  +post-hook:
-    - "{{ grant_privileges(this) }}"
-  parsyl:
-    +schema: bronze
-    billing:
-      +schema: bronze_billing

@@ -26,12 +26,8 @@ bronze_database = "prod_bronze"
 exclude_tables = []
 root_dir = Path(__file__).parents[1]
 models_dir = root_dir / "models"
-seeds_dir = root_dir / "seeds"
 
 for file in glob.iglob(str(models_dir / "**/*.sql"), recursive=True):
-    exclude_tables.append(Path(file).stem)
-
-for file in glob.iglob(str(seeds_dir / "**/*.csv"), recursive=True):
     exclude_tables.append(Path(file).stem)
 
 conn = sql.connect(**get_connection_details(profile_name))

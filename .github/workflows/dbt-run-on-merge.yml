@@ -40,9 +40,6 @@ jobs:
       - name: Test Sources
         run: dbt test --target prod -s source:prod_bronze source:prod_bronze_billing
 
-      - name: Run seeds
-        run: dbt seed --target prod --full-refresh
-
       - name: Run dbt models
         run: dbt run --target prod
 
