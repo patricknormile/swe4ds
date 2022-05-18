@@ -268,7 +268,7 @@ view: device_data {
       quarter,
       year
     ]
-    sql: now() - min(${event_datetime_date}) ;;
+    sql: max(${event_datetime_date} - min(${event_datetime_date}) ;;
   }
 
   dimension: recorded_at_ms {
