@@ -257,11 +257,15 @@ view: device_data {
     sql: ${TABLE}.recorded_at ;;
   }
 
-  dimension_group: recording_time {
-    type: duration
-    sql_start: min(${recorded_raw}) ;;
-    sql_end: max(${recorded_raw}) ;;
-    intervals: [day, hour, week]
+  dimension: earliest_date {
+    type: date
+    sql:min(${recorded_raw}) ;;
+    convert_tz: no
+  }
+
+  dimension: latest_date {
+    type: date
+    sql: max(${recorded_raw};;
     convert_tz: no
   }
 
