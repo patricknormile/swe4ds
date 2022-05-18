@@ -257,17 +257,8 @@ view: device_data {
     sql: ${TABLE}.recorded_at ;;
   }
 
-  dimension_group: total_recorded_time {
-    type: time
-    timeframes: [
-      raw,
-      time,
-      date,
-      week,
-      month,
-      quarter,
-      year
-    ]
+  measure: total_recorded_time_days {
+    type: number
     sql: max(${event_datetime_date} - min(${event_datetime_date}) ;;
   }
 
