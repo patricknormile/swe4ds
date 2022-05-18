@@ -72,6 +72,7 @@ explore: device_profile {
     device_data.recorded_year,
     device_data.recorded_quarter,
     device_data.humidity,
+    device_data.total_recorded_time,
     temp_excursion_insurance.avg_elapsed_exc_days,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.device_id,

@@ -257,6 +257,11 @@ view: device_data {
     sql: ${TABLE}.recorded_at ;;
   }
 
+  measure: total_recorded_time {
+    type: time
+    sql: now() - min(${event_datetime_date}) ;;
+  }
+
   dimension: recorded_at_ms {
     type: number
     sql: ${TABLE}.recorded_at_ms ;;

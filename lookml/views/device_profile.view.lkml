@@ -1,5 +1,5 @@
 view: device_profile {
-  sql_table_name: dbt_flierheimer_silver.device_profile ;;
+  sql_table_name: prod_silver.device_profile ;;
   drill_fields: [id]
   suggestions: yes
 
