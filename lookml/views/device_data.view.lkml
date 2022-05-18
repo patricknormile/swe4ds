@@ -257,9 +257,22 @@ view: device_data {
     sql: ${TABLE}.recorded_at ;;
   }
 
-  measure: total_recorded_time_days {
-    type: number
-    sql: max(${event_datetime_date} - min(${event_datetime_date}) ;;
+  dimension: earliest_date {
+    type: date
+    sql:min(${recorded_raw}) ;;
+    convert_tz: no
+  }
+
+  dimension: latest_date {
+    type: date
+    sql: max(${recorded_raw} ;;
+  }
+
+  dimension_group: recording_time {
+    type: duration
+    sql_start: ${earliest_date} ;;
+    sql_end: ${latest_date} ;;
+    intervals: [day, hour, week]
   }
 
   dimension: recorded_at_ms {
