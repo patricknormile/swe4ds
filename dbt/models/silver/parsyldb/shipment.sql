@@ -280,6 +280,13 @@ cleaned as (
       when goods like '%frozen%' and company_name like '%Restaurant Depot%' then 'Frozen'
       when goods like '%FROZEN%' and company_name like '%Restaurant Depot%' then 'Frozen'
       when goods is null and company_name like '%Regal Springs%' then 'Seafood'
+      when goods is null and company_name like '%Seattle Fish%' then 'Seafood'
+      when goods is null and company_name like '%Niceland%' then 'Seafood'
+      when goods is null and company_name like '%Seafood Exchange%' then 'Seafood'
+      when goods is null and company_name like '%Sucafina%' then 'Dry Goods'
+      when goods is null and company_name like '%PATH%' then 'Medical Supplies'
+      when goods is null and company_name like '%Action Sociale du S%' then 'Medical Supplies'
+      when goods_category like '%Dry%' then 'Dry Goods'
       else goods_category
     end as goods_category_cleaned
   from
@@ -297,3 +304,4 @@ select
 from
   deduplicated
 where row_num = 1
+

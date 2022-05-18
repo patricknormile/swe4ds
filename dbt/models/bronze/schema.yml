@@ -101,6 +101,8 @@ sources:
     - name: industry_id
       data_type: string
       description: Foreign key to `<env>_bronze.industry (id)`
+  - name: container_commodity_location
+    description: "provides limited commodity and location information for containers by their container id. derived from conversations with Customer Success team in May 2022, should be removed once upstream solution is in place."
   - name: device_data
   - name: databricks_sql_endpoint
     description: |
