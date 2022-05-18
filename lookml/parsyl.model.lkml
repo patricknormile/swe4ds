@@ -58,6 +58,40 @@ explore: shipment_data_status_company_info {
 
 explore: device_profile {
   label: "Profile-Based Excursions/Temp Data"
+  fields:
+  [device_data.pk,
+    device_data.datetime_filter,
+    device_data.min_temp,
+    device_data.max_temp,
+    device_data.avg_temp,
+    device_data.med_temp,
+    device_data.25_perc_temp,
+    device_data.75_perc_temp,
+    device_data.temperature,
+    device_data.event_datetime_date,
+    device_data.event_datetime_time,
+    device_data.humidity,
+    temp_excursion_insurance.avg_elapsed_exc_days,
+    temp_excursion_insurance.avg_elapsed_exc_min,
+    temp_excursion_insurance.device_id,
+    temp_excursion_insurance.exc_id,
+    temp_excursion_insurance.exc_start_date_date,
+    temp_excursion_insurance.exc_start_date_month,
+    temp_excursion_insurance.exc_start_date_quarter,
+    temp_excursion_insurance.exc_start_date_year,
+    temp_excursion_insurance.exc_stop_date_time,
+    temp_excursion_insurance.exc_stop_date_date,
+    temp_excursion_insurance.exc_stop_date_month,
+    temp_excursion_insurance.exc_stop_date_quarter,
+    temp_excursion_insurance.exc_stop_date_year,
+    temp_excursion_insurance.exc_stop_date_time,
+    container_group.container_name,
+    container_group.container_type,
+    container_group.container_id,
+    container_group.group1_type,
+    container_group.group2_type,
+    container_group.group3_type]
+
 
   join: device_data {
     relationship: one_to_many
@@ -430,27 +464,6 @@ explore: device_data {
   }
 }
 
-explore: humidity_excursion {
-  join: device {
-    relationship: many_to_one
-    sql_on: ${humidity_excursion.device_id} = ${device.id} ;;
-  }
-
-  join: company {
-    relationship: many_to_one
-    sql_on: ${device.company_id} = ${company.id} ;;
-  }
-
-  join: shipment_device {
-    relationship: many_to_one
-    sql_on: ${device.id} = ${shipment_device.device_id} ;;
-  }
-
-  join: shipment {
-    relationship: many_to_one
-    sql_on: ${shipment_device.shipment_id} = ${shipment.id} ;;
-  }
-}
 
 explore: consolidated_billing_and_usage  {
   label: "Billing"
