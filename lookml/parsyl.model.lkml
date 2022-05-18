@@ -57,7 +57,6 @@ explore: shipment_data_status_company_info {
 }
 
 explore: device_profile {
-  label: "Profile-Based Excursions/Temp Data"
   fields:
   [device_data.pk,
     device_data.datetime_filter,
@@ -91,9 +90,9 @@ explore: device_profile {
     container_group.group1_type,
     container_group.group2_type,
     container_group.group3_type,
-    profile_type,
-    name,
-    container_id]
+    device_profile.profile_type,
+    device_profile.name,
+    device_profile.container_id]
 
 
   join: device_data {
