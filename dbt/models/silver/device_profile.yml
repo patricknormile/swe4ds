@@ -1,9 +1,17 @@
+version: 2
 models:
-- description: joins the modified product profile table with the device_temp_time to surface a list of devices, their associated containers, and the type of profile being used in that container. this table is intended to be used to create a proxy for container commodities where they do not currently exist.
-  name: device_profile
+- name: device_profile
+  description: |
+    Joins the modified `product_profile`` table with `device_data` to surface a
+    list of devices, their associated containers, and the type of profile being
+    used in that container. this table is intended to be used to create a proxy
+    for container commodities where they do not currently exist.
   columns:
   - name: year_month
-    description: "partitioning column-used for incremental materialization. interval section in 'if_incremental' where clause was introduced as a buffer for late-arriving data."
+    description: |
+      partitioning column-used for incremental materialization. interval section
+      in 'if_incremental' where clause was introduced as a buffer for
+      late-arriving data.
   - name: device_id
     data_type: string
     description: '{{ doc("device_id") }}'
@@ -13,10 +21,12 @@ models:
     data_type: string
     description: Foreign key to `product_profile (id)`
   - name: container_id
-    description: "unique identifier for individual containers monitored by parsyl."
+    description: unique identifier for individual containers monitored by parsyl
   - name: profile_type
-    description: assigns one of 5 potential profile types to the temeprature profile detailed in a unique row.
+    description: |
+      assigns one of 5 potential profile types to the temeprature profile
+      detailed in a unique row.
     tests:
       - accepted_values:
           values: ['ambient','fresh','frozen','live','vaccine', 'no profile recorded']
-version: 2
+

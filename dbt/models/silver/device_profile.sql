@@ -1,7 +1,6 @@
 {{
     config(
         materialized=('incremental' if target.name == 'prod' else 'view'),
-        partition_by=['year_month'],
         unique_key='id'
     )
 }}
@@ -19,14 +18,11 @@ with storage_devs as (
       from
        {{ref('device_container')}}
     )
-    and profile_id is not null
-    and profile_id != ''
- {%- if is_incremental() %}
-and
-    recorded_at >= (select max(recorded_at) - interval '5' day from {{ this }})
-    and year_month >= date_format((select max(recorded_at) - interval '5' day from {{ this }}), 'yyyyMM')
-{%- endif %}
-   
+    and coalesce(profile_id, '') <> ''
+    {%- if is_incremental() %}
+    and recorded_at >= (select max(recorded_at) - interval '5' day from {{ref('device_data')}})
+    and year_month >= date_format((select max(recorded_at) - interval '5' day from {{ref('device_data')}}), 'yyyyMM')
+    {%- endif %}
 ),
 devs_profs as (
   select
@@ -48,8 +44,8 @@ company_info as (
     c.name
   from
     devs_profs dp
-    join  {{ref('device_container')}} dc on dp.device_id = dc.device_id
-    join  {{ref('container')}} cnt on dc.container_id = cnt.id
+    join {{ref('device_container')}} dc on dp.device_id = dc.device_id
+    join {{ref('container')}} cnt on dc.container_id = cnt.id
     join {{ref('company')}} c on cnt.company_id = c.id
 )
 select
