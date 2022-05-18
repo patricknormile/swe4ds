@@ -90,7 +90,10 @@ explore: device_profile {
     container_group.container_id,
     container_group.group1_type,
     container_group.group2_type,
-    container_group.group3_type]
+    container_group.group3_type,
+    profile_type,
+    name,
+    container_id]
 
 
   join: device_data {
