@@ -74,6 +74,7 @@ explore: device_profile {
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.device_id,
     temp_excursion_insurance.exc_id,
+    temp_excursion_insurance.severity,
     temp_excursion_insurance.exc_start_date_date,
     temp_excursion_insurance.exc_start_date_month,
     temp_excursion_insurance.exc_start_date_quarter,
