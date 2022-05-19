@@ -33,6 +33,8 @@ models:
     name: make
   - description: refers to a refrigerator model. may or may not be populated.
     name: model
+  - description: calculates the amount of time an asset has been monitored by parsyl, calculated from its 'created time' to the current date. 
+    name: monitoring_time_months
   description: expands the 'properties' JSON so that each key is its own column. derived
     from bronze contaienrs_expanded table.
   name: container

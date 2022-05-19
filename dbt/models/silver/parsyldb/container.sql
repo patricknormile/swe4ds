@@ -1,3 +1,4 @@
+--since this table uses a nondeterministic function (now()), it should not be materialized as a table.
 select
     ch.* except(properties, __as_of, __until),
     (properties : type)::string type,
@@ -7,7 +8,12 @@ select
     (properties : make)::string make,
     (properties : model)::string model,
     cl.container_commodity,
-    cl.container_location
+    cl.container_location,
+    cl.goods_category,
+    cl.country_state,
+    timestampdiff(MONTH, ch.created_at, now()) monitoring_time_months,
+    timestampdiff(WEEK, ch.created_at, now()) monitoring_time_weeks,
+    timestampdiff(DAY, ch.created_at, now()) monitoring_time_days
 from
     {{ source('prod_bronze', 'container__history') }} ch
 left join
