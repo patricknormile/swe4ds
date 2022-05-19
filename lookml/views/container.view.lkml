@@ -108,7 +108,7 @@ view: container {
   }
 
   measure: monitoring_time_months {
-    type: average_distinct
+    type: sum_distinct
     sql_distinct_key: ${id} ;;
     sql: ${monitoring_time_months_dim} ;;
   }
@@ -120,7 +120,7 @@ view: container {
   }
 
   measure: monitoring_time_weeks {
-    type: average_distinct
+    type: sum_distinct
     sql_distinct_key: ${id} ;;
     sql: ${monitoring_time_weeks_dim} ;;}
 
@@ -131,7 +131,7 @@ view: container {
   }
 
   measure: monitoring_time_days {
-    type: average_distinct
+    type: sum_distinct
     sql_distinct_key: ${id} ;;
     sql: ${monitoring_time_days_dim} ;;}
 
