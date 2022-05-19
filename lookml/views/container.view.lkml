@@ -81,8 +81,13 @@ view: container {
     sql: ${TABLE}.updated_at ;;
   }
 
-  measure: count {
-    type: count
-    drill_fields: [id, name]
+  dimension: container_commodity {
+    type: string
+    sql: ${TABLE}.container_commodity ;;
+  }
+
+  dimension: container_location {
+    type: string
+    sql: ${TABLE}.container_location ;;
   }
 }
