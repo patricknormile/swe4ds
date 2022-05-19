@@ -390,6 +390,11 @@ explore: device {
     sql_on: ${container_group.container_id} = ${device_container.container_id}  ;;
   }
 
+  join: container {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${container_group.container_id} ;;
+  }
+
   join: avg_exc_per_dev_cnt {
     relationship: one_to_many
     sql_on: ${container_group.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
