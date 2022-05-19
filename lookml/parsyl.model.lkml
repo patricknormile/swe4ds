@@ -97,7 +97,12 @@ explore: device_profile {
     container_group.group3_type,
     device_profile.profile_type,
     device_profile.name,
-    device_profile.container_id]
+    device_profile.container_id,
+    container.goods_category,
+    container.country_state,
+    container.monitoring_time_months,
+    container.monitoring_time_weeks,
+    container.monitoring_time_days]
 
 
   join: device_data {
@@ -113,6 +118,11 @@ explore: device_profile {
   join: container_group {
     relationship: many_to_one
     sql_on: ${container_group.container_id} = ${device_profile.container_id} ;;
+  }
+
+  join: container {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${container_group.container_id} ;;
   }
 
 }
