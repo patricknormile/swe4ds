@@ -90,4 +90,49 @@ view: container {
     type: string
     sql: ${TABLE}.container_location ;;
   }
+
+  dimension: goods_category {
+    type: string
+    sql: ${TABLE}.goods_category ;;
+  }
+
+  dimension: country_state {
+    type: string
+    sql: ${TABLE}.country_state ;;
+  }
+
+  dimension: monitoring_time_months_dim {
+    type: number
+    hidden: yes
+    sql: ${TABLE}.monitoring_time_months;;
+  }
+
+  measure: monitoring_time_months {
+    type: average_distinct
+    sql_distinct_key: ${id} ;;
+    sql: ${monitoring_time_months_dim} ;;
+  }
+
+  dimension: monitoring_time_weeks_dim {
+    type: number
+    hidden: yes
+    sql: ${TABLE}.monitoring_time_weeks;;
+  }
+
+  measure: monitoring_time_weeks {
+    type: average_distinct
+    sql_distinct_key: ${id} ;;
+    sql: ${monitoring_time_weeks_dim} ;;}
+
+  dimension: monitoring_time_days_dim {
+    type: number
+    hidden: yes
+    sql: ${TABLE}.monitoring_time_days;;
+  }
+
+  measure: monitoring_time_days {
+    type: average_distinct
+    sql_distinct_key: ${id} ;;
+    sql: ${monitoring_time_days_dim} ;;}
+
 }
