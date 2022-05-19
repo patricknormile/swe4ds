@@ -125,6 +125,11 @@ explore: device_profile {
     sql_on: ${container.id} = ${container_group.container_id} ;;
   }
 
+  join: avg_exc_per_dev_cnt {
+    relationship: many_to_one
+    sql_on: ${avg_exc_per_dev_cnt.container_id} = ${container_group.container_id} ;;
+  }
+
 }
 
 explore: gavi_dos_devices {
