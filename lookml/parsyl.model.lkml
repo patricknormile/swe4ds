@@ -102,7 +102,10 @@ explore: device_profile {
     container.country_state,
     container.monitoring_time_months,
     container.monitoring_time_weeks,
-    container.monitoring_time_days]
+    container.monitoring_time_days,
+    avg_exc_per_dev_cnt.exc_per_dev,
+    avg_exc_per_dev_cnt.exc_start_date_month,
+    avg_exc_per_dev_cnt.container_id]
 
 
   join: device_data {
