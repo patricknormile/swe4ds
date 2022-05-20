@@ -93,9 +93,39 @@ master_split_spark_alarms = (master_split_spark
 
 from pyspark.sql.window import Window
 
+def split_alarms(alarm_field, df) : 
+    w0 = Window().partitionBy('seg_id',).orderBy(alarm_field)
+    w1 = Window().partitionBy('seg_id',).orderBy('EventDateTimeUTC')
+    
+    columns_in = [*df.columns]
+    suffixes = ['_status_group','_excursion_group']
+    extra_columns = [alarm_field + x for x in suffixes]
+    df_transform = (
+        df
+        .sort('seg_id','EventDateTimeUTC')
+        .withColumn('alarm_group', f.dense_rank().over(w0))
+        .withColumn('new_status', f.when(col('alarm_group') != f.lag(col('alarm_group')).over(w1), lit(1)).otherwise(lit(0)))
+        .withColumn(extra_columns[0], f.sum('new_status').over(w1))
+        .withColumn(extra_columns[1], f.concat(col('seg_id'),
+                                               lit('_'+alarm_field+'_'), 
+                                               f.when(col(alarm_field)==1,lit('alarm_')).otherwise(lit('notalarm_')), 
+                                               col(extra_columns[0])))
+    )
+    
+    df_out = df_transform.select(columns_in + extra_columns)
+    return df_out
+master_split_spark_alarms_excurs = split_alarms('AlarmCodeTemp', master_split_spark_alarms)
+master_split_spark_alarms_excurs = split_alarms('MechTempAlarm', master_split_spark_alarms_excurs)
+master_split_spark_alarms_excurs = split_alarms('SevereMechTempAlarm', master_split_spark_alarms_excurs)
 
+# COMMAND ----------
 
-w0 = Window().partitionBy('seg_id','AlarmCodeMech','AlarmCodeTemp').orderBy('MechTempAlarm')
-fltr = (col('seg_id')=='175334R_st_5')
-selflds = ['EventDateTimeUTC','AmbientTemp','SetpointTemp1','ReturnAirTemp1','SupplyAirTemp1','AlarmCode0','AlarmCode1','AlarmCodeMech','AlarmCodeTemp','MechTempAlarm','group']
-master_split_spark_alarms.sort('EventDateTimeUTC').withColumn('group', f.dense_rank().over(w0)).filter(fltr).select(selflds).display()
+# this takes some time to persist all those window functions
+(
+    master_split_spark_alarms_excurs
+    .write
+    .option('header','true')
+    .mode('overwrite')
+    .format('parquet')
+    .save(base_dbfs_path + '/carrier_ts_with_excusion_grouping')
+)

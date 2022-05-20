@@ -452,6 +452,13 @@ hour_ranges = {m : dict(zip(ages,[rel_age_hours[m][i: i+2] for i in range(4)])) 
 
 # COMMAND ----------
 
+import time
+time.localtime().tm_year,time.localtime().tm_mon, time.localtime().tm_mday
+lt = time.localtime()
+sufx = '-'.join((repr(lt.tm_year), repr(lt.tm_mon).zfill(2), repr(lt.tm_mday).zfill(2)))
+
+# COMMAND ----------
+
 exp_surv_dict = surv_KM_df[['model','expected_KM_survival']].set_index('model').to_dict()['expected_KM_survival']
 factor_rate = factors.copy()
 factor_rate['surv_1year_prob'] = factor_rate['model'].replace(exp_surv_dict)
@@ -461,7 +468,8 @@ day_lookup = lambda x, idx : hour_lookup(x, idx) / 24.
 
 factor_rate['min_days'] = factor_rate.apply(lambda x : day_lookup(x,0), axis=1)
 factor_rate['max_days'] = factor_rate.apply(lambda x : day_lookup(x,1), axis=1)
-factor_rate.to_csv(base_dbfs_modelpath + "/factor_rate_KM_surv_may12.csv", index=False)
+
+factor_rate.to_csv(base_dbfs_modelpath + f"/factor_rate_KM_surv_{sufx}.csv", index=False)
 factor_rate
 
 # COMMAND ----------
@@ -471,7 +479,7 @@ def get_file_url_carrier(file) :
     s1 = "files/shared_uploads/pnormile@parsyl.com/carrier_models/" + file
     s2 = "?o=817889694835938"
     return s0 + s1 + s2
-get_file_url_carrier('factor_rate_KM_surv_may12.csv')
+get_file_url_carrier(f'factor_rate_KM_surv_{sufx}.csv')
 
 # COMMAND ----------
 
@@ -583,6 +591,7 @@ def pricing_matrix_dynamic(survival_matrix : pd.DataFrame,
     matrix['Premium Annuity'] = (discount_rates[:-1] * lapse_rates).sum()
     # annual premium
     matrix['Annual Premium'] = matrix['EPV Ben + Exp + Profit'] / matrix['Premium Annuity']   
+    matrix['monthly'] = matrix['Annual Premium'] / 12
     
     
     return matrix
@@ -596,17 +605,74 @@ matrix[(matrix['model']=='Vector 8500') & (matrix['strategy']=='neutral')]
 
 # COMMAND ----------
 
-discount_rate = 0.05
-lapse_rate = 0.0
-powers = np.arange(4)
-disc_factor = (1 + discount_rate) ** -1
-discount_rates = np.power(disc_factor, powers)
-
-lapse_factor = (1- lapse_rate)
-lapse_rates = np.power(lapse_factor, powers - 1)[1:]
-(discount_rates[:-1] * lapse_rates).sum()
+matrix.to_csv(base_dbfs_modelpath + f"/carrier_pricing_matrix_{sufx}.csv", index=False)
+get_file_url_carrier(f"carrier_pricing_matrix_{sufx}.csv")
 
 # COMMAND ----------
 
-matrix.to_csv(base_dbfs_modelpath + "/carrier_pricing_matrix_example.csv", index=False)
-get_file_url_carrier("carrier_pricing_matrix_example.csv")
+# MAGIC %md 
+# MAGIC # Update initial survival probabilities
+
+# COMMAND ----------
+
+(0.025 * 0.2)
+
+# COMMAND ----------
+
+factor_rate_alt = factor_rate.copy()
+# reduce factor slightly , average around 0.03 * 0.35 = 0.0075
+factor_rate_alt['failure_1year_prob'] = np.power(factor_rate['failure_1year_prob']/ (1-year1_surv), 0.75) * (0.025 * 0.20 * 0.25)
+factor_rate_alt['surv_1year_prob'] = 1 - factor_rate_alt['failure_1year_prob']
+
+# COMMAND ----------
+
+matrix_alt = pricing_matrix_dynamic(factor_rate_alt,1,0.009*0.25,0.0095*0.25,0.7,0,0,250000, 200000)
+matrix_alt
+
+# COMMAND ----------
+
+savename = f"/carrier_pricing_matrix_heuristic_example_{sufx}.csv"
+matrix_alt.to_csv(base_dbfs_modelpath + savename, index=False)
+get_file_url_carrier(savename[1:])
+
+# COMMAND ----------
+
+# MAGIC %md 
+# MAGIC 2.5% failure
+
+# COMMAND ----------
+
+def create_based_on_failure(fail) : 
+    cols = ['model', 'relative_age', 'strategy', 'factor', 'surv_1year_prob', 'failure_1year_prob']
+    ex_data = [
+        ('2.5 percent','x','x',1.,1-fail, fail),
+    ]
+    example_df_0= pd.DataFrame(ex_data, columns=cols)
+    return pricing_matrix_dynamic(example_df_0, 1,fail*1.05,fail * 1.1,0.7,0,0,250000, 250000)
+create_based_on_failure(0.025)
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC 2.5% failure, 20 percent are mechanical w/claim
+
+# COMMAND ----------
+
+create_based_on_failure(0.025 * 0.2)
+
+# COMMAND ----------
+
+# MAGIC %md 
+# MAGIC Quarter of those because most alarms are for nonsense
+
+# COMMAND ----------
+
+create_based_on_failure(0.025 * 0.2 * 0.25)
+
+# COMMAND ----------
+
+create_based_on_failure(0.017)
+
+# COMMAND ----------
+
+
