@@ -214,7 +214,8 @@ view: shipment {
 
   measure: duration_days_measure {
     label: "Duration in Days"
-    type: number
+    type: average_distinct
+    sql_distinct_key: ${id} ;;
     sql: ${duration_days} ;;
   }
 
