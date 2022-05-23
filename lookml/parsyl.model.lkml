@@ -230,6 +230,7 @@ explore: insurance {
     shipment.start_date_date,
     shipment.start_date_month,
     shipment.start_date_quarter,
+    shipment.duration_days_measure,
     shipment.days_shipment_duration,
     shipment.hours_shipment_duration,
     shipment.avg_duration,

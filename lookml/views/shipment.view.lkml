@@ -212,6 +212,12 @@ view: shipment {
     sql: ${TABLE}.duration_days ;;
   }
 
+  measure: duration_days_measure {
+    label: "Duration in Days"
+    type: number
+    sql: ${duration_days} ;;
+  }
+
   dimension_group: shipment_duration {
     type: duration
     sql_start: ${start_date_raw} ;;
