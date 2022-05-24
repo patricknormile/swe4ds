@@ -291,10 +291,7 @@ explore: insurance {
     device_upload.user_id,
     device_upload.uploaded_date,
     device_upload.uploaded_time,
-    device_upload.uploaded_month,
-    device_profile.profile_type,
-    device_profile.profile_id,
-    device_profile.container_id
+    device_upload.uploaded_month
   ]
   symmetric_aggregates: yes
 
@@ -302,11 +299,6 @@ explore: insurance {
     relationship: one_to_one
     sql_on: ${insurance.id} = ${shipment_device.device_id} ;;
     view_label: ""
-  }
-
-  join: device_profile {
-    relationship: many_to_one
-    sql_on: ${insurance.id} = ${device_profile.device_id} ;;
   }
 
   join: shipment {
