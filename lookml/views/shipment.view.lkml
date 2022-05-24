@@ -107,18 +107,16 @@ view: shipment {
       week,
       month,
       quarter,
-      year
+      year,
+      time_of_day
     ]
     sql: ${TABLE}.end_date_time ;;
   }
 
-  dimension_group: arrival_time_of_day {
-    label: "Arrival Time of Day"
-    type: time
-    timeframes: [time_of_day]
-    sql: ${TABLE}.end_date_time ;;
+  dimension: time_of_day {
+    type: string
+    sql: case when ${end_date_time_of_day} < 12:00 then "morning" when ${end_date_time_of_day} >= 12:00 and ${end_date_time_of_day} < 18:00 then "afternoon" when ${end_date_time_of_day} >= 18:00 then "evening" else "error" end;;
   }
-
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;
