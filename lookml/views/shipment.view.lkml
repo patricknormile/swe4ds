@@ -112,6 +112,13 @@ view: shipment {
     sql: ${TABLE}.end_date_time ;;
   }
 
+  dimension_group: arrival_time_of_day {
+    label: "Arrival Time of Day"
+    type: time
+    timeframes: [time_of_day]
+    sql: ${TABLE}.end_date_time ;;
+  }
+
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;

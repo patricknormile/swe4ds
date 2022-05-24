@@ -242,6 +242,7 @@ explore: insurance {
     shipment.origin_country,
     shipment.destination_country,
     shipment.conveyance_1,
+    shipment.arrival_time_of_day_time_of_day,
     shipment.auto_generated,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.avg_elapsed_exc_days,
