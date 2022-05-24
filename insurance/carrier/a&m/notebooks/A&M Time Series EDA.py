@@ -13,7 +13,7 @@ import pandas as pd
 import fastparquet
 import numpy as np 
 import os
-import mlflow
+#import mlflow
 from collections import defaultdict
 import geopandas as gpd
 from shapely.geometry import Point
@@ -27,7 +27,7 @@ import warnings
 warnings.filterwarnings("ignore")
 from pyspark.sql import functions as f
 from pyspark.sql.functions import lit, col
-from mlflow import log_metric, log_param, log_artifacts
+#from mlflow import log_metric, log_param, log_artifacts
 pd.set_option('max_rows', 200)
 
 
@@ -183,6 +183,10 @@ interested_fields = ['EventType','DeviceID','TruControlSystemType','PowerStatus'
 if recreate_ts : 
 
     filtered_df = spark_ts.filter(col('EventType').isin(['SingleTempCarrier(Schedule)','MultiTempCarrier(Schedule)']))
+    for c in interested_fields : 
+        get_counts(filtered_df, c)
+else : 
+    filtered_df = spark.createDataFrame(ts).filter(col('EventType').isin(['SingleTempCarrier(Schedule)','MultiTempCarrier(Schedule)']))
     for c in interested_fields : 
         get_counts(filtered_df, c)
 
