@@ -4,7 +4,7 @@ view: shipment {
     select
       *
     from
-     dbt_flierheimer_silver.shipment
+     prod_silver.shipment
     ;;
   }
   drill_fields: [id]
@@ -61,16 +61,6 @@ view: shipment {
       year
     ]
     sql: ${TABLE}.created_at ;;
-  }
-
-  dimension: arrival_hour {
-    type: number
-    sql: ${TABLE}.arrival_hour ;;
-  }
-
-  dimension: departure_hour {
-    type: number
-    sql: ${TABLE}.departure_hour ;;
   }
 
   dimension: departure_month {
