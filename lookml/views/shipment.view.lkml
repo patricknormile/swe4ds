@@ -63,6 +63,16 @@ view: shipment {
     sql: ${TABLE}.created_at ;;
   }
 
+  dimension: arrival_hour {
+    type: number
+    sql: ${TABLE}.arrival_hour ;;
+  }
+
+  dimension: departure_hour {
+    type: number
+    sql: ${TABLE}.departure_hour ;;
+  }
+
   dimension: departure_month {
     hidden: yes
     type: number
