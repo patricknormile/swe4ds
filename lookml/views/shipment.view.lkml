@@ -115,8 +115,15 @@ view: shipment {
 
   dimension: time_of_day {
     type: string
-    sql: case when ${end_date_time_of_day} < 12:00 then "morning" when ${end_date_time_of_day} >= 12:00 and ${end_date_time_of_day} < 18:00 then "afternoon" when ${end_date_time_of_day} >= 18:00 then "evening" else "error" end;;
+    case: {
+      when: {
+        sql: ${end_date_time_of_day} < 12:00 ;;
+        label: "morning"
+      }
+    }
+    sql: ${end_date_time_of_day};;
   }
+
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;
