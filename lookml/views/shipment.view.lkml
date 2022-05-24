@@ -117,9 +117,10 @@ view: shipment {
     type: string
     case: {
       when: {
-        sql: ${end_date_time_of_day} < 12:00 ;;
+        sql: ${TABLE}.end_date_time_of_day < 12:00 ;;
         label: "morning"
       }
+      else: "afternoon"
     }
     sql: ${end_date_time_of_day};;
   }
