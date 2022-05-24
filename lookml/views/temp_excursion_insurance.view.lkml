@@ -72,7 +72,13 @@ view: temp_excursion_insurance {
 
   dimension: polarity {
     type: yesno
+    hidden: yes
     sql: ${TABLE}.polarity ;;
+  }
+
+  dimension: polarity_txt {
+    type: string
+    sql: case when ${polarity} = yes then 'above' when ${polarity} = no then 'below' end  ;;
   }
 
   dimension: severity {
