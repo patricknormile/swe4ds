@@ -113,18 +113,6 @@ view: shipment {
     sql: ${TABLE}.end_date_time ;;
   }
 
-  dimension: time_of_day {
-    type: string
-    case: {
-      when: {
-        sql: ${TABLE}.end_date_time_of_day < 12:00 ;;
-        label: "morning"
-      }
-      else: "afternoon"
-    }
-    sql: ${end_date_time_of_day};;
-  }
-
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;
