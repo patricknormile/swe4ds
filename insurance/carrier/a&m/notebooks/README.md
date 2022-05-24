@@ -6,8 +6,35 @@ This product is designed third party haulers who purchase Carrier reefers to hau
 Cargo Legal Liability (CLL) Insurance, but that coverage typically won't pay claims in the event of perished goods due to equipment malfunction. 
 That puts the hauler at risk of losses to equipment malfunction that is out of their control, so LLG coverage is designed to bridge that gap in coverage.
 
+## Current Solutions (May 24, 2022)
 
-## Current Solutions (May 4, 2022)
+Based on feedback from insurance and the Carrier team, the model has transformed to a survival model predicting the likelihood of certain events happening over a year. There are three models involved
+
+1. A survival model for 1 year failure. This is made by a Kaplan Meier estimator on the whole (445) set of assets. Failure is defined as 
+ - Experiencing at least one mechanical alarm related to the compressor, evap, condensor
+ - Followed by a shutdown alarm (30 or 31)
+ - Excluding instances where there was a low fuel warning leading up to failure (note older models don't have fuel indicators)
+ - A heat alarm while unit is shut-down
+ - At least 12 hours long, ending at the end of the time series or when the power control mode is maintenence or remote
+ - This should naturally be rate and it happens about 5% of the time. We expect many of those shut downs still to be cause by user error or not result in financial loss.
+
+2. A classification model predicting if a segment will have a failure (highly imbalanced). The probabilities predicted from this model are used to change the rate up/down from the base probability given the model & age.
+3. A financial pricing model to extraopolate the failure probabilities to 3 years, and pay claims to a 70% loss ratio where premium is collected up-front.
+
+The classification model doesn't have the additional restriction that events have to be 12 hours or longer, just that the failure happens. This is to make the dataset slightly less imbalanced and capture features "leading up to" failure. 
+
+#### *Improvements*
+-Splitting long segments by change in set point temp (especially helpful for storage)
+-Faster data transformation
+
+#### *Future Improvements*
+-MLFlow & hyperopt
+-Chronological age (manufacture age) as feature
+-Climate
+
+
+
+## Previous Solutions (May 4, 2022)
 
 Using data from ~500 A&M reefers, a predictive model was built to estimate the probability of a **Mechanical Failure Alarm** happening in the same segment as a **Temperature Alarm**.
 
