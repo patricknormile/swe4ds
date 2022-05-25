@@ -41,7 +41,8 @@ company_info as (
     dp.profile_type,
     dp.profile_id,
     dc.container_id,
-    c.name
+    c.name,
+    c.industry
   from
     devs_profs dp
     join {{ref('device_container')}} dc on dp.device_id = dc.device_id
