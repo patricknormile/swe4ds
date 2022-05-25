@@ -137,6 +137,56 @@ survival_df
 
 # COMMAND ----------
 
+def survival_est_time(df, time) : 
+    flds = ['AssetName','min_EventDateTimeUTC','max_EventDateTimeUTC','start_SwitchOnHours','end_SwitchOnHours','length_hours','model_clean','start_SwitchOnHours_quartile',
+           'length_quartile','MechTempAlarm','total_MechTempDuration_hours']
+
+    surv_df = df[flds].set_index(['AssetName','min_EventDateTimeUTC']).sort_index()
+    surv_df['fail_track'] = surv_df.groupby([pd.Grouper(level='AssetName')])['MechTempAlarm'].cumsum()
+    surv_df['mechtempalarm2'] = np.where(np.logical_and(surv_df['total_MechTempDuration_hours'] > time, surv_df['MechTempAlarm']==1),1,0)
+    surv_df['fail_track'] = surv_df.groupby([pd.Grouper(level='AssetName')])['mechtempalarm2'].cumsum()
+    surv_df['exclude'] = np.where((surv_df.groupby(pd.Grouper(level='AssetName'))['fail_track'].shift(1) > 0), 1, 0)
+    surv_df['min_EventDateTimeUTC'] = surv_df.index.get_level_values(1)
+    surv_df = surv_df.droplevel(1)
+    surv_df = surv_df[flds[1:] + ['fail_track', 'exclude', 'mechtempalarm2']]
+    surv_df = surv_df[surv_df['exclude'] == 0]
+    survival_df = surv_df.groupby(pd.Grouper(level='AssetName')).\
+        agg(mindate = pd.NamedAgg(column='min_EventDateTimeUTC', aggfunc='min'),
+            maxdate = pd.NamedAgg(column='max_EventDateTimeUTC', aggfunc='max'),
+            start_mech_age = pd.NamedAgg(column='start_SwitchOnHours', aggfunc='min'),
+            end_mech_age = pd.NamedAgg(column='end_SwitchOnHours', aggfunc='max'),
+            mean_length = pd.NamedAgg(column='length_hours', aggfunc='mean'),
+            model = pd.NamedAgg(column='model_clean', aggfunc=lambda x : x[-1]),
+            segments = pd.NamedAgg(column='min_EventDateTimeUTC', aggfunc='count'),
+            failure = pd.NamedAgg(column='mechtempalarm2', aggfunc='max'),
+           )
+    survival_df['time'] = survival_df['maxdate'] - survival_df['mindate']
+    kmf = KaplanMeierFitter()
+    subdf = survival_df.copy()
+    n = subdf.shape[0]
+    time, failure = subdf['time'].dt.days, subdf['failure']
+    kmf.fit(time, failure)
+    year1_surv = kmf.predict(365)
+    return year1_surv
+def plot_survival_probs(pat_df) : 
+    data = [(x, survival_est_time(pat_df, x)) for x in range(0, 18, 2)]
+    by_time = pd.DataFrame(data, columns=['hours','survival'])
+    by_time['failure'] = 1 - by_time['survival']
+    fig, ax = plt.subplots()
+    by_time.plot('hours','failure', ax=ax)
+    ymax = by_time['failure'].max()*1.1
+    for i,j in zip([*by_time['hours'].values], [*by_time['failure'].values]) :
+        if i % 4 == 0 : 
+            ax.annotate(repr(round(j,2)), xy=(i-0.5,j+0.005))
+    ax.set_ylim((0,ymax))
+    plt.legend(['failure 1year est'])
+    ax.set_ylabel('prob. of event in year')
+    plt.title('Likelihood of Mechanical Failure Event by Time Threshold')
+    plt.show()
+plot_survival_probs(pat_df)
+
+# COMMAND ----------
+
 kmf = KaplanMeierFitter()
 subdf = survival_df[survival_df['model']=='Vector 8500']
 n = subdf.shape[0]

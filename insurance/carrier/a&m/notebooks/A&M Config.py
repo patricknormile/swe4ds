@@ -66,6 +66,14 @@ import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
+
+parsyl_blue = '#29ACF0'
+dark_navy = '#063554'
+charcoal_blue = '#42718D'
+goldenrod = '#FCD873'
+colors = [parsyl_blue,dark_navy,charcoal_blue,goldenrod]
+matplotlib.rcParams['axes.prop_cycle'] = matplotlib.cycler(color=colors) 
+
 import warnings
 warnings.filterwarnings("ignore")
 from pyspark.sql import functions as f
