@@ -113,6 +113,11 @@ view: shipment {
     sql: ${TABLE}.end_date_time ;;
   }
 
+  dimension: time_of_day {
+    type: string
+    sql: concat(if(extract_hours(${shipment.end_date_time})<12, "Morning",""),if(extract_hours(${shipment.end_date_time})>=12 AND extract_hours(${shipment.end_date_time})<18,"Afternoon",""),if(extract_hours(${shipment.end_date_time})>=18,"Evening","")) ;;
+  }
+
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;
