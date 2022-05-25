@@ -113,11 +113,6 @@ view: shipment {
     sql: ${TABLE}.end_date_time ;;
   }
 
-  dimension: time_of_day {
-    type: string
-    sql: concat(if(extract_hours(${shipment.end_date_time})<12, "Morning",""),if(extract_hours(${shipment.end_date_time})>=12 AND extract_hours(${shipment.end_date_time})<18,"Afternoon",""),if(extract_hours(${shipment.end_date_time})>=18,"Evening","")) ;;
-  }
-
   dimension: goods {
     type: string
     sql: ${TABLE}.goods ;;
@@ -180,6 +175,15 @@ view: shipment {
       year
     ]
     sql: ${TABLE}.start_date_time ;;
+  }
+
+  dimension: start_time_of_day {
+    type: string
+    sql: case
+      when extract(hour from to_timestamp(${start}/1000)) < 12 then 'morning'
+      when extract(hour from to_timestamp(${start}/1000)) >= 12 and extract(hour from to_timestamp(${start}/1000)) < 18 then 'afternoon'
+      when extract(hour from to_timestamp(${start}/1000)) >=18 then 'evening'
+    end start_time_of_day ;;
   }
 
   dimension: stop {
