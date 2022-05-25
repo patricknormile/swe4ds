@@ -30,6 +30,11 @@ view: company {
     sql: ${TABLE}.is_insured ;;
   }
 
+  dimension: industry {
+    type: string
+    sql: ${TABLE}.industry ;;
+  }
+
   dimension: name {
     type: string
     sql: ${TABLE}.name ;;
