@@ -1,6 +1,11 @@
 with temps as (
   select
-    te.*
+    te.*,
+    case
+      when te.polarity is true then 'above'
+      when te.polarity is false then 'below'
+    else 'error'
+    end polarity_string
   from
     {{ ref('temperature_excursion')}} te
     left join {{ ref('shipment_device')}} sd on te.device_id = sd.device_id

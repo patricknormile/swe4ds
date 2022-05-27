@@ -24,7 +24,11 @@ with shipment_silver_inner as (
     coalesce(s.auto_generated, false) auto_generated,
     s.identifiers,
     to_timestamp(start / 1000) departed_at,
+    extract(hour from to_timestamp(start/1000)) start_hour_utc,
+    case when extract(hour from to_timestamp(start/1000)) < 5 then (24 - extract(hour from to_timestamp(start/1000))) when extract(hour from to_timestamp(start/1000)) >= 5 then (extract(hour from to_timestamp(start/1000)) - 5) else 'error' end cdt_start_hour,
     to_timestamp(stop / 1000) arrived_at,
+    extract(hour from to_timestamp(stop/1000)) stop_hour_utc,
+    case when extract(hour from to_timestamp(stop/1000)) < 5 then (24 - extract(hour from to_timestamp(stop/1000))) when extract(hour from to_timestamp(stop/1000)) >= 5 then (extract(hour from to_timestamp(stop/1000)) - 5) else 'error' end cdt_stop_hour,
     to_timestamp(start / 1000) start_date_time,
     to_timestamp(stop / 1000) end_date_time,
      extract(
@@ -241,6 +245,24 @@ conveyance as (
   from
     middle
 ),
+cdt_tod_labels as (
+  select
+    *,
+    case
+      when cdt_start_hour < 12 then 'morning'
+      when cdt_start_hour >= 12 or cdt_start_hour < 18 then 'afternoon'
+      when cdt_start_hour >= 18 then 'evening'
+    else 'error'
+    end cdt_start_tod,
+    case
+      when cdt_stop_hour < 12 then 'morning'
+      when cdt_stop_hour >= 12 or cdt_stop_hour < 18 then 'afternoon'
+      when cdt_stop_hour >= 18 then 'evening'
+    else 'error'
+    end cdt_end_tod
+  from
+    conveyance
+),
 cleaned as (
   select
     *,
@@ -290,7 +312,7 @@ cleaned as (
       else goods_category
     end as goods_category_cleaned
   from
-    conveyance
+    cdt_tod_labels
 ), deduplicated as (
   select
     *,
