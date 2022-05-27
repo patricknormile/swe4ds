@@ -294,6 +294,8 @@ explore: insurance {
     device_upload.gateway_id,
     device_upload.user_id,
     device_upload.uploaded_date,
+    device_upload.uploaded_month,
+    device_upload.uploaded_quarter,
     device_upload.uploaded_time,
     device_upload.uploaded_month
   ]

@@ -41,7 +41,7 @@ view: device_upload {
   }
 
   dimension_group: uploaded {
-    hidden: yes
+    hidden: no
     convert_tz: no
     type: time
     timeframes: [
