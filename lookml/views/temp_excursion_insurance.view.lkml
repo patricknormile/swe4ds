@@ -12,6 +12,11 @@ view: temp_excursion_insurance {
     sql: ${TABLE}.device_id ;;
   }
 
+  dimension: polarity_string {
+    type: string
+    sql: ${TABLE}.polarity_string ;;
+  }
+
   dimension: elapsed_exc_days {
     type: number
     sql: ${TABLE}.elapsed_exc_days ;;
