@@ -25,10 +25,10 @@ with shipment_silver_inner as (
     s.identifiers,
     to_timestamp(start / 1000) departed_at,
     extract(hour from to_timestamp(start/1000)) start_hour_utc,
-    case when extract(hour from to_timestamp(start/1000)) < 5 then (24 - extract(hour from to_timestamp(start/1000))) when extract(hour from to_timestamp(start/1000)) >= 5 then (extract(hour from to_timestamp(start/1000)) - 5) else 'error' end cdt_start_hour,
+    extract(hour from to_timestamp(start/1000) - interval '5' hour) cdt_start_hour,
     to_timestamp(stop / 1000) arrived_at,
     extract(hour from to_timestamp(stop/1000)) stop_hour_utc,
-    case when extract(hour from to_timestamp(stop/1000)) < 5 then (24 - extract(hour from to_timestamp(stop/1000))) when extract(hour from to_timestamp(stop/1000)) >= 5 then (extract(hour from to_timestamp(stop/1000)) - 5) else 'error' end cdt_stop_hour,
+    extract(hour from to_timestamp(stop/1000) - interval '5' hour) cdt_stop_hour,
     to_timestamp(start / 1000) start_date_time,
     to_timestamp(stop / 1000) end_date_time,
      extract(

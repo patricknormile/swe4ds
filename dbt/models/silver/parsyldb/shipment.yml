@@ -24,7 +24,27 @@ models:
   - name: has_stopped
     data_type: boolean
     description: flag indicating whether the shipment is complete
-  - name: origin_id
+  - name: cdt_start_tod
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+        - morning
+        - afternoon
+        - evening
+        - error
+    description: indicates a departure time (when converted to central daylight time) as being in the morning, afternoon, or evening.
+  - name: cdt_end_tod
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+        - morning
+        - afternoon
+        - evening
+        - error
+    description: indicates an arrival time (when converted to central daylight time) as being in the morning, afternoon, or evening.
+  - name: origin_ids
     data_type: string
     description: origin. Foreign key to `waypoint (id)`
   - name: destination_id
