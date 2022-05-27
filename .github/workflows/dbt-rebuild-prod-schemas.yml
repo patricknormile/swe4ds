@@ -1,0 +1,47 @@
+
+name: "DBT: Rebuild production schemas from scratch"
+
+on:
+  schedule:
+    - cron: '20 10 * * SAT' # At 10:20 AM UTC (4:20 AM MDT) every Saturday.
+  workflow_dispatch:
+
+defaults:
+ run:
+  working-directory: ./dbt
+
+env:
+  DBT_PROFILES_DIR: ./
+
+  DBT_DATABRICKS_HOST_PROD: ${{ secrets.DBT_DATABRICKS_HOST_PROD }}
+  DBT_DATABRICKS_HTTP_PATH_PROD: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_PROD }}
+  DBT_DATABRICKS_TOKEN_PROD: ${{ secrets.DBT_DATABRICKS_TOKEN_PROD }}
+
+jobs:
+  build:
+    name: "Refresh materialized DBT models"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v2
+        with:
+          python-version: "3.7.x"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-databricks
+          dbt deps --target prod
+
+      - name: Remove prod gold/silver databases
+        run: |
+          dbt run-operation --target prod drop_databases_like --args '{"pattern": "prod_gold*","cascade":true}'
+          dbt run-operation --target prod drop_databases_like --args '{"pattern": "prod_silver*","cascade":true}'
+
+      - name: Repopulate prod tables
+        run: dbt run --target prod
+
+      - name: Test dbt models
+        run: dbt test --target prod --exclude source:*
