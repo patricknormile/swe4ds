@@ -99,6 +99,7 @@ explore: device_profile {
     device_profile.profile_type,
     device_profile.name,
     device_profile.container_id,
+    device_profile.industry,
     container.goods_category,
     container.country_state,
     container.monitoring_time_months,
