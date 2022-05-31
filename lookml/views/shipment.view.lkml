@@ -42,6 +42,16 @@ view: shipment {
     sql: ${TABLE}.auto_generated ;;
   }
 
+  dimension: cdt_start_tod {
+    type: string
+    sql: ${TABLE}.cdt_start_tod ;;
+  }
+
+  dimension: cdt_end_tod {
+    type: string
+    sql: ${TABLE}.cdt_end_tod ;;
+  }
+
   dimension: company_id {
     hidden: yes
     type: string
