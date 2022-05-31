@@ -250,13 +250,13 @@ cdt_tod_labels as (
     *,
     case
       when cdt_start_hour < 12 then 'morning'
-      when cdt_start_hour >= 12 or cdt_start_hour < 18 then 'afternoon'
+      when cdt_start_hour >= 12 and cdt_start_hour < 18 then 'afternoon'
       when cdt_start_hour >= 18 then 'evening'
     else 'error'
     end cdt_start_tod,
     case
       when cdt_stop_hour < 12 then 'morning'
-      when cdt_stop_hour >= 12 or cdt_stop_hour < 18 then 'afternoon'
+      when cdt_stop_hour >= 12 and cdt_stop_hour < 18 then 'afternoon'
       when cdt_stop_hour >= 18 then 'evening'
     else 'error'
     end cdt_end_tod
