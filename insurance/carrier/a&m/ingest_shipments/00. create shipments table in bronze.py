@@ -53,4 +53,9 @@ for fld in shipment_schema.fields :
 # COMMAND ----------
 
 permanent_table_name = "prod_bronze.carrier_agged_shipments"
-shipment_df.write.format("delta").saveAsTable(permanent_table_name)
+shipment_df.write.format("delta").mode('overwrite').saveAsTable(permanent_table_name)
+
+# COMMAND ----------
+
+permanent_ts_name = "prod_bronze.carrier_raw_ts"
+shipment_ts.write.format("delta").mode('overwrite').saveAsTable(permanent_ts_name)
