@@ -11,4 +11,4 @@ rm -rf target/docssite
 mkdir -p target/docssite
 cp target/{index.html,catalog.json,manifest.json} target/docssite/
 aws s3 sync target/docssite s3://dbt.data.parsyl.com
-aws cloudfront create-invalidation --distribution-id E30CNOZTLEA2HU --paths "/*"
+aws cloudfront create-invalidation --distribution-id E2ER6JHBEAEF5 --paths "/*"

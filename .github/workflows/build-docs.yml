@@ -35,5 +35,5 @@ jobs:
           ./init
           hugo
           aws s3 sync public s3://docs.data.parsyl.com
-          aws cloudfront create-invalidation --distribution-id E5P5QG8MGEPA8 --paths "/*"
+          aws cloudfront create-invalidation --distribution-id E1BCJEX0M1GZ36 --paths "/*"
 
