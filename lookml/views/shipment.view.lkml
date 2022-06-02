@@ -47,9 +47,15 @@ view: shipment {
     sql: ${TABLE}.cdt_start_tod ;;
   }
 
-  dimension: cdt_end_tod {
+  dimension: cdt_end_tod_dim {
+    hidden: yes
     type: string
     sql: ${TABLE}.cdt_end_tod ;;
+  }
+
+  dimension: cdt_end_tod {
+    type: string
+    sql: case when ${cdt_end_tod_dim} = "morning" then "before noon" when ${cdt_end_tod_dim} = "afternoon" then "after noon" when ${cdt_end_tod_dim} = "evening" then "after noon" end ;;
   }
 
   dimension: company_id {
@@ -190,15 +196,6 @@ view: shipment {
       year
     ]
     sql: ${TABLE}.start_date_time ;;
-  }
-
-  dimension: start_time_of_day {
-    type: string
-    sql: case
-      when extract(hour from to_timestamp(${start}/1000)) < 12 then 'morning'
-      when extract(hour from to_timestamp(${start}/1000)) >= 12 and extract(hour from to_timestamp(${start}/1000)) < 18 then 'afternoon'
-      when extract(hour from to_timestamp(${start}/1000)) >=18 then 'evening'
-    end start_time_of_day ;;
   }
 
   dimension: stop {
