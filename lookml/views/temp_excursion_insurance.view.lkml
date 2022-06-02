@@ -25,6 +25,7 @@ view: temp_excursion_insurance {
   measure: avg_elapsed_exc_days {
     label: "Elapsed Excursion Days"
     type: average
+    value_format: "0.###"
     sql: ${elapsed_exc_days} ;;
   }
 
@@ -36,6 +37,7 @@ view: temp_excursion_insurance {
   measure: avg_elapsed_exc_min {
     label: "Elapsed Excursion Minutes"
     type: average
+    value_format: "0.###"
     sql: ${elapsed_exc_min} ;;
   }
 
