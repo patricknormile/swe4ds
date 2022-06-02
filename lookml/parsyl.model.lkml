@@ -228,6 +228,7 @@ explore: insurance {
     shipment.goods_category_cleaned,
     shipment.name,
     shipment.origin,
+    shipment.route,
     shipment.shelf_life_lost,
     shipment.start_date_time,
     shipment.start_date_date,

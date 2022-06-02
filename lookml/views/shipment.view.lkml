@@ -101,6 +101,11 @@ view: shipment {
     sql: ${TABLE}.destination ;;
   }
 
+  dimension: route {
+    type: string
+    sql: concat(${origin}, " to ", ${destination}) ;;
+  }
+
   dimension: destination_id {
     hidden: yes
     type: string
