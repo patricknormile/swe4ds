@@ -22,7 +22,6 @@ with shipment_silver_inner as (
     s.company_id,
     coalesce(s.stopped_by_gateway, false) stopped_by_gateway,
     coalesce(s.auto_generated, false) auto_generated,
-    s.identifiers,
     to_timestamp(start / 1000) departed_at,
     extract(hour from to_timestamp(start/1000)) start_hour_utc,
     extract(hour from to_timestamp(start/1000) - interval '5' hour) cdt_start_hour,
@@ -53,6 +52,11 @@ with shipment_silver_inner as (
     ) arrival_year,
     o.name origin,
     d.name destination,
+    s.identifiers : billOfLading as bill_of_lading,
+    s.identifiers : containerNumber as container_number,
+    s.identifiers : purchaseOrder as purchase_order,
+    s.identifiers : airWaybill as air_waybill,
+    s.identifiers : advancedShipNotice as advanced_ship_notice,
     s.updated_at,
     s.created_at
   from
