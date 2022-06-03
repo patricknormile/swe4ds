@@ -237,7 +237,6 @@ explore: insurance {
     shipment.duration_days_measure,
     shipment.days_shipment_duration,
     shipment.hours_shipment_duration,
-    shipment.avg_duration,
     shipment.min_duration,
     shipment.max_duration,
     shipment.25_perc_duration,
@@ -260,7 +259,6 @@ explore: insurance {
     temp_excursion_insurance.exc_stop_date_date,
     temp_excursion_insurance.exc_stop_date_month,
     temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.polarity_txt,
     temp_excursion_insurance.severity,
     temp_excursion_insurance.polarity_string,
     shipment_data_status_company_info.shipment_id,
@@ -301,7 +299,9 @@ explore: insurance {
     device_upload.uploaded_month,
     device_upload.uploaded_quarter,
     device_upload.uploaded_time,
-    device_upload.uploaded_month
+    device_upload.uploaded_month,
+    restaurant_depot_shipments.name,
+    restaurant_depot_shipments.name_cleaned
   ]
   symmetric_aggregates: yes
 
@@ -314,6 +314,11 @@ explore: insurance {
   join: shipment {
     relationship: one_to_many
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: restaurant_depot_shipments {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${restaurant_depot_shipments.id} ;;
   }
 
   join: temp_excursion_insurance {

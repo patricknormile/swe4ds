@@ -233,7 +233,7 @@ view: shipment {
   }
 
   measure: duration_days_measure {
-    label: "Duration in Days"
+    label: "Duration in Days (Avg)"
     type: average_distinct
     value_format: "0.###"
     sql_distinct_key: ${id} ;;
@@ -245,13 +245,6 @@ view: shipment {
     sql_start: ${start_date_raw} ;;
     sql_end: ${end_date_raw} ;;
     intervals: [day, hour, week]
-  }
-
-  measure: avg_duration {
-    type: average_distinct
-    sql_distinct_key: ${id} ;;
-    value_format: "0.###"
-    sql: ${hours_shipment_duration} ;;
   }
 
   measure: min_duration {
