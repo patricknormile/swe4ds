@@ -268,7 +268,7 @@ explore: insurance {
     avg_exc_per_dev.shipment_id,
     avg_exc_per_dev.severity,
     avg_exc_per_dev.alarm_bool,
-    avg_exc_per_dev.alarm_pct,
+    alarm_pct_company.alarm_pct,
     company.name,
     company.description,
     company.shipping_experience,
@@ -345,6 +345,11 @@ explore: insurance {
   join: company {
     relationship: one_to_many
     sql_on: ${shipment.company_id} = ${company.id} ;;
+  }
+
+  join: alarm_pct_company {
+    relationship: one_to_one
+    sql_on: ${company.id} = ${alarm_pct_company.company_id} ;;
   }
 
   join: device_data {
