@@ -58,6 +58,6 @@ view: avg_exc_per_dev {
 
   measure: alarm_pct {
     type: sum
-    sql: ${alarm_bool} ;;
+    sql: sum(${alarm_bool}) ;;
   }
  }
