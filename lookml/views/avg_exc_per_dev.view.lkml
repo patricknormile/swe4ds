@@ -14,7 +14,7 @@ view: avg_exc_per_dev {
     type: string
     hidden: yes
     primary_key: yes
-    sql: concat(${shipment_id}, ${severity} ;;
+    sql: concat(${shipment_id}, ${severity}, ${alarm_bool} ;;
   }
 
   dimension: shipment_id {
