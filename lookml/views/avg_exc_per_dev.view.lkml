@@ -51,13 +51,16 @@ view: avg_exc_per_dev {
     sql: ${TABLE}.exc_per_dev ;;
   }
 
-  dimension: alarm_bool {
+  dimension: alarm_bool_dim {
     type: number
+    hidden: yes
     sql: ${TABLE}.alarm_bool ;;
   }
 
-  measure: alarm_pct {
-    type: sum
-    sql: sum(${alarm_bool}) ;;
+  measure: alarm_bool {
+    type: sum_distinct
+    sql: ${alarm_bool_dim} ;;
+    sql_distinct_key: ${prim_key} ;;
   }
+
  }
