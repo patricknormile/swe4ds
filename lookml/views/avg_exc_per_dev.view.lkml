@@ -55,4 +55,9 @@ view: avg_exc_per_dev {
     type: number
     sql: ${TABLE}.alarm_bool ;;
   }
+
+  measure: alarm_pct {
+    type: sum
+    sql: ${alarm_bool} ;;
+  }
  }
