@@ -4,12 +4,10 @@ view: avg_exc_per_dev {
             shipment_id,
             ship_end_date_time,
             severity,
-            exc_type,
-            count(exc_id)/count(distinct device_id) exc_per_dev,
             case when severity = 2 then 1 else 0 end alarm_bool
          from
            prod_silver.temp_exc_info_shipments
-         group by shipment_id, ship_end_date_time,severity,exc_type;;
+         group by shipment_id, ship_end_date_time,severity;;
   }
 
   dimension: prim_key {
