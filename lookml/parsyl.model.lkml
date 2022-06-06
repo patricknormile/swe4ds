@@ -267,6 +267,7 @@ explore: insurance {
     avg_exc_per_dev.exc_per_dev,
     avg_exc_per_dev.shipment_id,
     avg_exc_per_dev.severity,
+    avg_exc_per_dev.exc_bool,
     company.name,
     company.description,
     company.shipping_experience,
