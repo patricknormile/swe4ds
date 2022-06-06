@@ -6,7 +6,7 @@ view: avg_exc_per_dev {
             severity,
             exc_type,
             count(exc_id)/count(distinct device_id) exc_per_dev,
-            case when count(exc_id)/count(distinct device_id) > 0.5 then 1 else 0 end exc_bool
+            case when severity = 2 then 1 else 0 end alarm_bool
          from
            prod_silver.temp_exc_info_shipments
          group by shipment_id, ship_end_date_time,severity,exc_type;;
@@ -53,7 +53,7 @@ view: avg_exc_per_dev {
     sql: ${TABLE}.exc_per_dev ;;
   }
 
-  dimension: exc_bool {
+  dimension: alarm_bool {
     type: number
     sql: ${TABLE}.exc_bool ;;
   }
