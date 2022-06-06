@@ -51,15 +51,14 @@ view: avg_exc_per_dev {
     sql: ${TABLE}.exc_per_dev ;;
   }
 
-  dimension: alarm_bool_dim {
+  dimension: alarm_bool {
     type: number
-    hidden: yes
     sql: ${TABLE}.alarm_bool ;;
   }
 
-  measure: alarm_bool {
-    type: average
-    sql: ${alarm_bool_dim} ;;
-  }
+  # measure: alarm_bool {
+  #   type: average
+  #   sql: ${alarm_bool_dim} ;;
+  # }
 
  }
