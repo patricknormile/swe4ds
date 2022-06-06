@@ -55,6 +55,6 @@ view: avg_exc_per_dev {
 
   dimension: alarm_bool {
     type: number
-    sql: ${TABLE}.exc_bool ;;
+    sql: ${TABLE}.alarm_bool ;;
   }
  }
