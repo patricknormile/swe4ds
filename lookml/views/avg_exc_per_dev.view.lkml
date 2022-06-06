@@ -58,9 +58,8 @@ view: avg_exc_per_dev {
   }
 
   measure: alarm_bool {
-    type: sum_distinct
+    type: average
     sql: ${alarm_bool_dim} ;;
-    sql_distinct_key: ${prim_key} ;;
   }
 
  }
