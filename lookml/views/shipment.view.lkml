@@ -53,9 +53,9 @@ view: shipment {
     sql: ${TABLE}.cdt_end_tod ;;
   }
 
-  dimension: cdt_end_hour {
+  dimension: cdt_arrival_hour {
     type: number
-    sql: ${TABLE}.cdt_end_hour ;;
+    sql: ${TABLE}.cdt_stop_hour ;;
   }
 
   dimension: cdt_end_tod {
