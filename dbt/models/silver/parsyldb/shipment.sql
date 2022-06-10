@@ -4,7 +4,36 @@
         unique_key='id'
     )
 }}
-with shipment_silver_inner as (
+with placeholder_corrected_stop as (
+    select
+        null::string as shipment_id,
+        null::bigint as corrected_stop
+    where false
+),
+shipment_current as (
+  select
+    * except(__as_of, __until)
+  from
+    {{ source('prod_bronze', 'shipment__history') }}
+  where
+    __until is null
+),
+with_corrected_stop as (
+  select
+    s.* except (stop),
+    coalesce(cs.corrected_stop, s.stop) as stop,
+    cs.shipment_id is not null as stop_correction_attempted,
+    cs.corrected_stop is not null as stop_correction_performed,
+    case
+      when cs.corrected_stop is not null then cs.corrected_stop - s.stop
+      else null
+    end as stop_correction_delta
+
+  from
+    shipment_current s
+    left join placeholder_corrected_stop cs on s.id = cs.shipment_id
+),
+shipment_silver_inner as (
   select
     c.name company_name,
     s.id,
@@ -52,6 +81,9 @@ with shipment_silver_inner as (
     ) arrival_year,
     o.name origin,
     d.name destination,
+    s.stop_correction_attempted,
+    s.stop_correction_performed,
+    s.stop_correction_delta,
     s.identifiers : billOfLading as bill_of_lading,
     s.identifiers : containerNumber as container_number,
     s.identifiers : purchaseOrder as purchase_order,
@@ -60,14 +92,13 @@ with shipment_silver_inner as (
     s.updated_at,
     s.created_at
   from
-    {{ source('prod_bronze', 'shipment__history') }} s
+    with_corrected_stop as s
     left join {{ ref('company') }} c  on s.company_id = c.id
     left join {{ ref('waypoint') }} o on s.origin_id = o.id
     left join {{ ref('waypoint') }} d on s.destination_id = d.id
     left join {{ source('prod_bronze', 'shipment__goods_mapping') }} gm on s.goods = gm.source
   where
-    s.__until is null
-    and s.company_id not in (select id from {{ source('prod_bronze', 'test_company_id') }})
+    s.company_id not in (select id from {{ source('prod_bronze', 'test_company_id') }})
     -- Exclude old records.
     and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
     -- Exclude short (or negative) durations.

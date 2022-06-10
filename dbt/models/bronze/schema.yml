@@ -352,6 +352,8 @@ sources:
       name: label
     - data_type: string
       name: batch_id
+      tests:
+      - not_null
     - data_type: boolean
       name: active
     - data_type: string

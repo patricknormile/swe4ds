@@ -1,8 +1,9 @@
 # Databricks notebook source
 import pandas as pd
 import numpy as np
-import stumpy
 import matplotlib.pyplot as plt
+
+from common import db_silver, curated_shipments_location, curated_ts_location, labeled_sample_shipments_location, labeled_sample_ts_location, get_time_series_data
 
 # COMMAND ----------
 
@@ -11,22 +12,14 @@ import matplotlib.pyplot as plt
 # COMMAND ----------
 
 #load in data
-non_gh_ship_df = spark.sql('''
-    with non_gh_c_ids as (
-    select c.id,c.name
-        from dev_silver.company c
-        where c.id not in (
-            select ghc.id from dev_silver.company_gh ghc
-        )
-        order by c.name desc
-    )
-    select 
+sh_device = spark.sql(f'''
+    select
         s.company_name,
         s.id,
         s.name,
         s.description,
-        s.start_date_time,
-        s.end_date_time,
+        s.departed_at,
+        s.arrived_at,
         s.company_id,
         s.goods,
         s.goods_category_cleaned,
@@ -36,95 +29,27 @@ non_gh_ship_df = spark.sql('''
         s.destination_country,
         s.conveyance_1,
         s.conveyance_2,
-        s.stopped_by_gateway
-    from dev_silver.shipment s
-    right join non_gh_c_ids on non_gh_c_ids.id = s.company_id
-''')
-non_gh_ship_df = non_gh_ship_df.toPandas()
+        coalesce(s.stopped_by_gateway, false) as stopped_by_gateway,
+        d.model as trek_type,
+        d.id as device_id
+    from
+        {db_silver}.shipment s
+        inner join {db_silver}.shipment_device as sd on s.id = sd.shipment_id
+        inner join {db_silver}.device as d on sd.device_id = d.id
+    where
+        d.model ilike '%trek%'
+        and not exists (
+            select 1
+            from {db_silver}.company c
+            where
+                c.id = s.company_id
+                and c.industry = 'Global Health'
+        )
+''').toPandas()
 
 # COMMAND ----------
 
-#some cleanin
-non_gh_ship_df = non_gh_ship_df[non_gh_ship_df.company_id.notnull()]
-
-# COMMAND ----------
-
-non_gh_ship_df['stopped_by_gateway'] = non_gh_ship_df['stopped_by_gateway'].fillna(False)
-
-# COMMAND ----------
-
-non_gh_ship_df['length'] = non_gh_ship_df.end_date_time - non_gh_ship_df.start_date_time
-
-# COMMAND ----------
-
-#get shipment device mapping
-device_mapping = spark.sql('''
-    select 
-        sd.*
-    from dev_silver.shipment_device sd
-''')
-device_mapping = device_mapping.toPandas()
-
-# COMMAND ----------
-
-sh_device = pd.merge(non_gh_ship_df,device_mapping,left_on='id',right_on='shipment_id')
-
-# COMMAND ----------
-
-#code to translate from device ID to device type
-#we really should put this in the data stack
-def manuf_and_rev_to_trek_type(manuf, hw_rev):
-    if manuf is 1 and hw_rev is 0:
-        return 'Trek Pro 1.0'
-    elif manuf is 2 and hw_rev is 1:
-        return 'Trek Pro 1.1'
-    elif manuf is 0 and hw_rev is 1:
-        return 'Trek Mini'
-    elif manuf is 2 and hw_rev is 2:
-        return 'Trek Pro 1.1'
-    elif manuf is 0 and hw_rev is 3:
-        return 'Trek Mini'
-    elif manuf is 0 and hw_rev is 4:
-        return 'Trek Mini'
-    elif manuf is 0 and hw_rev is 5:
-        return 'Trek Tab (sticker prototype)'
-    elif manuf is 2 and hw_rev is 3:
-        return 'Trek Mini'
-    elif manuf is 3 and hw_rev is 0:
-        return 'Trek Tab (prototype)'
-    elif manuf is 0 and hw_rev is 6:
-        return 'Trek Tab (engineering prototype)'
-    elif manuf is 3 and hw_rev is 1:
-        return 'Trek Tab'
-    elif manuf is 3 and hw_rev is 2:
-        return 'Trek Tab'
-    elif manuf is 3 and hw_rev is 3:
-        return 'Trek Pro 1.2'
-    elif manuf is 0 and hw_rev is 7:
-        return 'Trek Tab (Made in USA)'
-    else:
-        return 'Trek Unknown'
-
-def trek_id_to_type(trek_id):
-    try:
-        id_int = int(trek_id, 16)
-    except TypeError:
-        id_int = trek_id
-
-    id_int_copy = id_int
-    unique = id_int & 0x7FFFF   # 19 bits
-    id_int >>= 19
-    batch = id_int & 0x1F       # 5 bits
-    id_int >>= 5
-    hw_rev = id_int & 0x1F      # 5 bits
-    id_int >>= 5
-    manuf = id_int & 0x7        # 3 bits
-    return(manuf_and_rev_to_trek_type(manuf, hw_rev))
-
-# COMMAND ----------
-
-#get our device types
-sh_device['trek_type'] = sh_device.device_id.apply(trek_id_to_type)
+sh_device['length'] = sh_device.arrived_at - sh_device.departed_at
 
 # COMMAND ----------
 
@@ -145,8 +70,6 @@ tab_by_ship = tab_sh_df.groupby('id',as_index=False).agg({
     'device_id':'count',
     'stopped_flag':lambda x:x.astype('int').mean()
 })
-tab_by_ship.stopped_flag.value_counts()
-#all good
 
 # COMMAND ----------
 
@@ -171,16 +94,7 @@ for cmp in tab_by_ship[tab_by_ship.stopped_flag == 1]['company_name'].value_coun
 
 # COMMAND ----------
 
-test_ts= spark.sql(f'''
-    select 
-        dtt.device_id,
-        dtt.date_time,
-        dtt.temperature
-    from dev_silver.device_temp_time dtt
-    where dtt.device_id in ({str(all_device_ids)[1:-1]})
-    and dtt.temperature is not null
-''')
-test_ts = test_ts.toPandas()
+test_ts = get_time_series_data(spark, all_device_ids)
 
 # COMMAND ----------
 
@@ -203,16 +117,16 @@ for cmp in tab_by_ship[tab_by_ship.stopped_flag == 1]['company_name'].value_coun
         print('n devices:',len(device_ids))
         for d_id in device_ids:
             curr_ts = test_ts[test_ts.device_id == d_id]
-            curr_ts = curr_ts.set_index('date_time')
+            curr_ts = curr_ts.set_index('recorded_at')
 
             fig, ax = plt.subplots(figsize=(8,4))
             curr_ts.temperature.plot()
-            plt.axvline(x=shipment_df.start_date_time.values[0],
+            plt.axvline(x=shipment_df.departed_at.values[0],
                         color='g')
-            plt.axvline(x=shipment_df.end_date_time.values[0],
+            plt.axvline(x=shipment_df.arrived_at.values[0],
                         color='g')
             plt.show()
-        
+
 
 # COMMAND ----------
 
@@ -223,16 +137,7 @@ for cmp in tab_by_ship[tab_by_ship.stopped_flag == 1]['company_name'].value_coun
     cmp_device_ids = list(cmp_shipments[cmp_shipments.id.isin(cmp_shipments.id.unique()[:10])].device_id.unique())
     all_device_ids += cmp_device_ids
 
-test_ts= spark.sql(f'''
-    select 
-        dtt.device_id,
-        dtt.date_time,
-        dtt.temperature
-    from dev_silver.device_temp_time dtt
-    where dtt.device_id in ({str(all_device_ids)[1:-1]})
-    and dtt.temperature is not null
-''')
-test_ts = test_ts.toPandas()
+test_ts = get_time_series_data(spark, all_device_ids)
 
 # COMMAND ----------
 
@@ -246,18 +151,18 @@ for cmp in tab_by_ship[tab_by_ship.stopped_flag == 1]['company_name'].value_coun
         device_ids = shipment_df.device_id.unique()
         print('shipment_id:',shipment_id)
         print('n devices:',len(device_ids))
-        print('start:',shipment_df.start_date_time.values[0])
-        print('stop:',shipment_df.end_date_time.values[0])
+        print('start:',shipment_df.departed_at.values[0])
+        print('stop:',shipment_df.arrived_at.values[0])
         for d_id in device_ids:
             print(d_id)
             curr_ts = test_ts[test_ts.device_id == d_id]
-            curr_ts = curr_ts.set_index('date_time')
+            curr_ts = curr_ts.set_index('recorded_at')
 
             fig, ax = plt.subplots(figsize=(8,4))
             curr_ts.temperature.plot()
-            plt.axvline(x=shipment_df.start_date_time.values[0],
+            plt.axvline(x=shipment_df.departed_at.values[0],
                         color='g')
-            plt.axvline(x=shipment_df.end_date_time.values[0],
+            plt.axvline(x=shipment_df.arrived_at.values[0],
                         color='g')
             plt.show()
 
@@ -266,9 +171,8 @@ for cmp in tab_by_ship[tab_by_ship.stopped_flag == 1]['company_name'].value_coun
 #subset on our good companies
 good_cmp_names = ['Restaurant Depot','ULTCO','Niceland','Asian Pacific','Samherji hf.','Acme Smoked Fish']
 good_shipments = tab_sh_df[tab_sh_df.company_name.isin(good_cmp_names)]
-good_shipments = good_shipments[(good_shipments.start_date_time.notnull()) & (good_shipments.end_date_time.notnull())]
-good_shipments = good_shipments[['company_name','id','start_date_time','end_date_time','length','device_id']]
-
+good_shipments = good_shipments[(good_shipments.departed_at.notnull()) & (good_shipments.arrived_at.notnull())]
+good_shipments = good_shipments[['company_name','id','departed_at','arrived_at','length','device_id']]
 
 # COMMAND ----------
 
@@ -282,25 +186,16 @@ good_shipments = pd.merge(good_shipments,cmp_avg,on='company_name')
 # COMMAND ----------
 
 #load the relevant time series
-label_ts = spark.sql(f'''
-    select 
-        dtt.device_id,
-        dtt.date_time,
-        dtt.temperature
-    from dev_silver.device_temp_time dtt
-    where dtt.device_id in ({str(list(good_shipments.device_id.unique()))[1:-1]})
-    and dtt.temperature is not null
-''')
-label_ts = label_ts.toPandas()
+label_ts = get_time_series_data(spark, list(good_shipments.device_id.unique()))
 
 # COMMAND ----------
 
 #subset on devices that actually have pretty complete time series data
 merged = pd.merge(label_ts,good_shipments,on='device_id')
-merged = merged[(merged.date_time >= merged.start_date_time) & (merged.date_time <= merged.end_date_time)]
+merged = merged[(merged.recorded_at >= merged.departed_at) & (merged.recorded_at <= merged.arrived_at)]
 merged['length'] = merged['length'].apply(lambda x:x.total_seconds()/(60*10))
-agged = merged.groupby('device_id',as_index=False).agg({'date_time':'count','length':lambda x:x.values[0]})
-good_device_id = agged[agged.date_time >= .9*agged.length].device_id.unique()
+agged = merged.groupby('device_id',as_index=False).agg({'recorded_at':'count','length':lambda x:x.values[0]})
+good_device_id = agged[agged.recorded_at >= .9*agged.length].device_id.unique()
 
 # COMMAND ----------
 
@@ -317,24 +212,24 @@ good_shipments.reset_index(drop=True,inplace=True)
 # COMMAND ----------
 
 def plot_shipment(row):
-    
+
     print(row)
     curr_ts = label_ts[label_ts.device_id == row.device_id]
-    curr_ts = curr_ts[(curr_ts.date_time <= (row.start_date_time + pd.Timedelta(10*3*int(row.cmp_avg_length),'min')))]
-    curr_ts = curr_ts.sort_values('date_time').set_index('date_time')
+    curr_ts = curr_ts[(curr_ts.recorded_at <= (row.departed_at + pd.Timedelta(10*3*int(row.cmp_avg_length),'min')))]
+    curr_ts = curr_ts.sort_values('recorded_at').set_index('recorded_at')
 
     fig, ax = plt.subplots(figsize=(8,4))
     curr_ts.temperature.plot()
-    plt.axvline(x=row.start_date_time,
+    plt.axvline(x=row.departed_at,
                 color='g')
-    plt.axvline(x=row.end_date_time,
+    plt.axvline(x=row.arrived_at,
                 color='g')
     plt.show()
 
 # COMMAND ----------
 
 # MAGIC %md We used the plots below to go through our sample dataset.
-# MAGIC 
+# MAGIC
 # MAGIC If the current stop time was visible fine, it was labeled 'good' and not changed.
 # MAGIC If it was after the end of the time series but appear that it should not be, it was labeled 'max' and given the last pointin the ts.
 # MAGIC If it was obviously some other time, that time was entered.
@@ -394,27 +289,22 @@ corrected_end_time_labels = corrected_end_time_labels0+corrected_end_time_labels
 corrected_end_times = []
 for n,label in enumerate(corrected_end_time_labels):
     if label == 'good':
-        corrected_end_times.append(sampled.iloc[n].end_date_time)
+        corrected_end_times.append(sampled.iloc[n].arrived_at)
     elif label == 'max':
         curr_ts = label_ts[label_ts.device_id == sampled.iloc[n].device_id]
-        curr_ts = curr_ts[(curr_ts.date_time <= (sampled.iloc[n].start_date_time + pd.Timedelta(10*3*int(sampled.iloc[n].cmp_avg_length),'min')))]
-        curr_ts = curr_ts.sort_values('date_time')
-        corrected_end_times.append(curr_ts.date_time.values[-1])
+        curr_ts = curr_ts[(curr_ts.recorded_at <= (sampled.iloc[n].departed_at + pd.Timedelta(10*3*int(sampled.iloc[n].cmp_avg_length),'min')))]
+        curr_ts = curr_ts.sort_values('recorded_at')
+        corrected_end_times.append(curr_ts.recorded_at.values[-1])
     elif label == 'false':
         corrected_end_times.append('false')
     else:
         corrected_end_times.append(pd.to_datetime(label,yearfirst=True))
-        
-sampled['corrected_end_date_time'] = corrected_end_times
+
+sampled['corrected_arrived_at'] = corrected_end_times
 
 # COMMAND ----------
 
-sampled = sampled[sampled.corrected_end_date_time != 'false']
-
-# COMMAND ----------
-
-# don't run so as not to overwrite
-# sampled.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/shipments/non-gh/labeled_sample_shipments.p')
+sampled = sampled[sampled.corrected_arrived_at != 'false']
 
 # COMMAND ----------
 
@@ -422,52 +312,42 @@ sampled = sampled[sampled.corrected_end_date_time != 'false']
 
 # COMMAND ----------
 
-hand_curated_shipments = spark.sql('''
-    with non_gh_c_ids as (
-    select c.id,c.name
-        from dev_silver.company c
-        where c.id not in (
-            select ghc.id from dev_silver.company_gh ghc
-        )
-        order by c.name desc
-    )
-    select 
+hand_curated_shipments = spark.sql(f'''
+    select
         s.company_name,
         s.id,
-        s.name,
-        s.description,
-        s.start_date_time,
-        s.end_date_time,
-        s.company_id,
-        s.goods,
-        s.goods_category_cleaned,
-        s.origin,
-        s.origin_country,
-        s.destination,
-        s.destination_country,
-        s.conveyance_1,
-        s.conveyance_2,
-        s.stopped_by_gateway
-    from dev_silver.shipment s
-    right join non_gh_c_ids on non_gh_c_ids.id = s.company_id
-    left join dev_silver.shipment_history shh on s.id = shh.shipment_id 
-    where s.auto_generated = true 
-    and s.stopped_by_gateway = false
-    and (shh.user_id = '5761ec18-cbbf-11ec-873d-1f5433cba20e' or shh.user_id = 'd740d1e6-282e-11eb-b5d1-efa9199ac114')
-''')
-hand_curated_shipments = hand_curated_shipments.toPandas()
+        s.departed_at,
+        s.arrived_at,
+        sd.device_id
+    from
+        {db_silver}.shipment s
+        inner join {db_silver}.shipment_device as sd on s.id = sd.shipment_id
+    where
+        s.auto_generated
+        and not s.stopped_by_gateway
+        and s.departed_at is not null
+        and s.arrived_at is not null
+        and exists (
+            select 1
+            from
+                {db_silver}.shipment_history shh
+            where
+                s.id = shh.shipment_id
+                and shh.user_id in ('5761ec18-cbbf-11ec-873d-1f5433cba20e', 'd740d1e6-282e-11eb-b5d1-efa9199ac114')
+        )
+        and not exists (
+            select 1
+            from
+                {db_silver}.company c
+            where
+                c.id = s.company_id
+                and c.industry = 'Global Health'
+        )
+''').toPandas()
 
 # COMMAND ----------
 
-hand_curated_shipments = hand_curated_shipments.drop_duplicates()
-hand_curated_shipments = pd.merge(hand_curated_shipments,device_mapping,left_on='id',right_on='shipment_id')
-
-
-# COMMAND ----------
-
-hand_curated_shipments['length'] = hand_curated_shipments.end_date_time - hand_curated_shipments.start_date_time
-hand_curated_shipments = hand_curated_shipments[(hand_curated_shipments.start_date_time.notnull()) & (hand_curated_shipments.end_date_time.notnull())]
-hand_curated_shipments = hand_curated_shipments[['company_name','id','start_date_time','end_date_time','length','device_id']]
+hand_curated_shipments['length'] = hand_curated_shipments.arrived_at - hand_curated_shipments.departed_at
 
 # COMMAND ----------
 
@@ -475,16 +355,7 @@ hand_curated_shipments.company_name.value_counts()
 
 # COMMAND ----------
 
-hand_curated_ts = spark.sql(f'''
-    select 
-        dtt.device_id,
-        dtt.date_time,
-        dtt.temperature
-    from dev_silver.device_temp_time dtt
-    where dtt.device_id in ({str(list(hand_curated_shipments.device_id.unique()))[1:-1]})
-    and dtt.temperature is not null
-''')
-hand_curated_ts = hand_curated_ts.toPandas()
+hand_curated_ts = get_time_series_data(spark, list(hand_curated_shipments.device_id.unique()))
 
 # COMMAND ----------
 
@@ -494,9 +365,9 @@ hand_curated_ts = hand_curated_ts.toPandas()
 
 naive_end_times = []
 for _,row in hand_curated_shipments.iterrows():
-    sub_ts = hand_curated_ts[hand_curated_ts.device_id == row.device_id].sort_values('date_time')
+    sub_ts = hand_curated_ts[hand_curated_ts.device_id == row.device_id].sort_values('recorded_at')
     if len(sub_ts) > 0:
-        naive_end_times.append(sub_ts.date_time.values[-1])
+        naive_end_times.append(sub_ts.recorded_at.values[-1])
     else:
         naive_end_times.append(None)
 
@@ -507,21 +378,11 @@ hand_curated_shipments = hand_curated_shipments[hand_curated_shipments.naive_end
 
 # COMMAND ----------
 
-hand_curated_shipments['naive_miss_hours'] = (hand_curated_shipments.end_date_time - hand_curated_shipments.naive_end_time).apply(lambda x:x.total_seconds()/(60*10*6))
+hand_curated_shipments['naive_miss_hours'] = (hand_curated_shipments.arrived_at - hand_curated_shipments.naive_end_time).apply(lambda x:x.total_seconds()/(60*10*6))
 
 # COMMAND ----------
 
-hand_curated_shipments['length'] = hand_curated_shipments.end_date_time - hand_curated_shipments.start_date_time
-
-# COMMAND ----------
-
-print(hand_curated_shipments.shape)
-
-# COMMAND ----------
-
-print(hand_curated_shipments[hand_curated_shipments.naive_miss_hours.apply(lambda x:np.abs(x)) <= hand_curated_shipments.length.apply(lambda x:np.sqrt(x.total_seconds()/(60*10*6)))].shape)
-
-print(hand_curated_shipments[hand_curated_shipments.naive_miss_hours.apply(lambda x:np.abs(x)) <= 4].shape)
+hand_curated_shipments['length'] = hand_curated_shipments.arrived_at - hand_curated_shipments.departed_at
 
 # COMMAND ----------
 
@@ -534,16 +395,21 @@ hand_curated_shipments = pd.merge(hand_curated_shipments,hc_cmp_avg,on='company_
 # COMMAND ----------
 
 hc_merged = pd.merge(hand_curated_ts,hand_curated_shipments,on='device_id')
-hc_merged = hc_merged[(hc_merged.date_time >= hc_merged.start_date_time) & (hc_merged.date_time <= hc_merged.end_date_time)]
+hc_merged = hc_merged[(hc_merged.recorded_at >= hc_merged.departed_at) & (hc_merged.recorded_at <= hc_merged.arrived_at)]
 hc_merged['length'] = hc_merged['length'].apply(lambda x:x.total_seconds()/(60*10))
-hc_agged = hc_merged.groupby('device_id',as_index=False).agg({'date_time':'count','length':lambda x:x.values[0]})
-hc_good_device_id = hc_agged[hc_agged.date_time >= .9*hc_agged.length].device_id.unique()
+hc_agged = hc_merged.groupby('device_id',as_index=False).agg({'recorded_at':'count','length':lambda x:x.values[0]})
+hc_good_device_id = hc_agged[hc_agged.recorded_at >= .9*hc_agged.length].device_id.unique()
 trimmed_hand_curated_shipments = hand_curated_shipments[hand_curated_shipments.device_id.isin(hc_good_device_id)]
 
 # COMMAND ----------
 
-# hand_curated_shipments.to_pickle('/dbfs/FileStore/shared_uploads/mmollerus@parsyl.com/shipments/non-gh/be_sz_labeled_shipments.p')
+mm_labeled_ts = get_time_series_data(spark, list(sampled.device_id.unique()))
+hand_curated_ts = get_time_series_data(spark, list(hand_curated_shipments.device_id.unique()))
 
 # COMMAND ----------
 
+sampled.to_pickle(labeled_sample_shipments_location)
+mm_labeled_ts.to_pickle(labeled_sample_ts_location)
 
+hand_curated_shipments.to_pickle(curated_shipments_location)
+hand_curated_ts.to_pickle(curated_ts_location)

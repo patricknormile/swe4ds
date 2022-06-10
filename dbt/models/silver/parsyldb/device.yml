@@ -1,41 +1,113 @@
+version: 2
 models:
-- columns:
-  - description: additional context on device designation.
-    name: label
-  - description: device batch identifier
-    name: batch_id
-  - description: boolean, used for device lifecycle management. device is designated
-      'active' once it is assigned to a company.
-    name: active
-  - description: string, describes device usage lifecycle
-    name: lifecycle
-  - description: any additional context on device designation. string
-    name: notes
-  - description: unique identifier for a company, matched to a company name in the
-      company table.
-    name: company_id
-  - description: timestamp referring to record creation date
-    name: created_at
-  - description: timestamp referring to record's most recent update
-    name: updated_at
-  - description: timestamp referring to when device was associated with a country.
-    name: associated_at
-  - description: 'Timestamp referring to last ping device received. '
-    name: last_pinged_at
+- name: device
+  description: |
+    revises bronze device table and labels the device ids logically as detailed
+    below. Parsyl devices have 3 ids associated with them, this table
+    standardizes that.
+
+    This table additionally joins in the batch information from the
+    `device_batch` table.
+  columns:
   - description: '{{ doc("device_id") }}'
     name: id
-  - description: refers to the long device id
-    name: device_id_long
+
+  - name: label
+    data_type: string
+    description: additional context on device designation.
+
+  - name: active
+    data_type: boolean
+    description: used for device lifecycle management. device is designated
+      'active' once it is assigned to a company.
+
+  - name: lifecycle
+    data_type: string
+    description: device usage lifecycle stage
+    tests:
+    - accepted_values:
+        values:
+        - factory
+        - inventory
+        - in-use
+        - end-of-life
+
+  - name: notes
+    data_type: string
+    description: any additional context on device designation.
+
+  - name: company_id
+    description: foreign key to `company.id`
+
+  - name: associated_at
+    data_type: timestamp
+    description: when device was associated with a country
+
+  - name: last_pinged_at
+    data_type: timestamp
+    description: last ping device received
+
+  - name: device_id_long
+    data_type: string
+    description: refers to the long device id
     tests:
     - unique
     - not_null
-  - description: '{{ doc("device_id") }}'
-    name: device_id_med
-  - description: refers to the short length device id-often referred to as the 'nice_id'
-      and can be found on the web app.
-    name: device_id_short
-  description: revises bronze device table and labels the device ids logically as
-    detailed below. Parsyl devices have 3 ids associated with them, this table standardizes
-    that.
-  name: device
-version: 2
+
+  - name: device_id_med
+    data_type: string
+    description: '{{ doc("device_id") }}'
+
+  - name: device_id_short
+    data_type: string
+    description: refers to the short length device id-often referred to as the 'nice_id' and can be found on the web app.
+
+  - name: batch_id
+    data_type: string
+    description: foreign key to `device_batch.id`
+    tests:
+    - not_null
+
+  - name: batch
+    data_type: int
+    description: batch number
+
+  - name: hardware_revision
+    data_type: int
+    description: revision of hardware on device
+
+  - name: description
+    data_type: string
+    description: describes device batch further
+
+  - name: manufacturer
+    data_type: string
+    description: name of device manufacturer
+
+  - name: version
+    data_type: string
+    description: (currently unused) device version
+
+  - name: model
+    data_type: string
+    description: device model (trek tab or pro)
+
+  - name: make
+    data_type: string
+    description: who made device (parsyl, frigga, etc)
+
+  - name: type
+    data_type: string
+    description: broad categorization of device type
+    tests:
+    - accepted_values:
+        values:
+        - sensor
+        - gateway
+
+  - name: created_at
+    data_type: timestamp
+    description: '{{ doc("created_at") }}'
+  - name: updated_at
+    data_type: timestamp
+    description: '{{ doc("updated_at") }}'
