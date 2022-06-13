@@ -251,6 +251,7 @@ explore: insurance {
     shipment.cdt_arrival_hour,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.avg_elapsed_exc_days,
+    temp_excursion_insurance.sum_elapsed_exc_min,
     temp_excursion_insurance.exc_id,
     temp_excursion_insurance.exc_start_date_time,
     temp_excursion_insurance.exc_start_date_date,

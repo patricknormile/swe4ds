@@ -126,6 +126,7 @@ view: shipment {
   dimension_group: end_date {
     label: "Arrival"
     type: time
+    convert_tz: no
     timeframes: [
       raw,
       time,
@@ -191,6 +192,7 @@ view: shipment {
   dimension_group: start_date {
     label: "Departure"
     type: time
+    convert_tz: no
     timeframes: [
       raw,
       time,
