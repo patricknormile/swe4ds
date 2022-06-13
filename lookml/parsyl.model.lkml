@@ -263,6 +263,7 @@ explore: insurance {
     temp_excursion_insurance.exc_stop_date_quarter,
     temp_excursion_insurance.severity,
     temp_excursion_insurance.polarity_string,
+    temp_excursion_insurance.elapsed_exc_min,
     shipment_data_status_company_info.shipment_id,
     shipment_data_status_company_info.offloaded_devices,
     shipment_data_status_company_info.ship_devs,
