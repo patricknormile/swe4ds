@@ -36,7 +36,8 @@ geo_lookup('nominatim.openstreetmap.org', 32.80097, -97.43888)
 
 # COMMAND ----------
 
-geo_lookup_udf = udf(lambda x,y : geo_lookup('nominatim.openstreetmap.org', x, y), StringType()) #should this be a string?
+from pyspark.sql.types import MapType
+geo_lookup_udf = udf(lambda x,y : geo_lookup('nominatim.openstreetmap.org', x, y), MapType(StringType(),StringType())) 
 sample.withColumn('address_data', geo_lookup_udf( sample['first_Latitude'], sample['first_Longitude'])).display()
 
 # COMMAND ----------
