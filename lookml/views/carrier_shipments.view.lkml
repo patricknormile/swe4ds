@@ -36,6 +36,12 @@ view: carrier_shipments {
     sql: ${TABLE}.end_longitude ;;
   }
 
+  dimension: end_location {
+    type: location
+    sql_latitude: ${end_latitude} ;;
+    sql_longitude: ${end_longitude} ;;
+  }
+
   dimension: has_temp_alarm {
     type: number
     sql: ${TABLE}.has_temp_alarm ;;
