@@ -38,6 +38,6 @@ view: device_profile {
 
   dimension: industry {
     type: string
-    sql: ${TABLE}.name ;;
+    sql: ${TABLE}.industry ;;
   }
 }
