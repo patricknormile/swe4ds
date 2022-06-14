@@ -101,6 +101,12 @@ view: carrier_shipments {
     sql: ${TABLE}.start_longitude ;;
   }
 
+  dimension: start_location {
+    type: location
+    sql_latitude: ${start_latitude} ;;
+    sql_longitude: ${start_longitude} ;;
+  }
+
   dimension: temp_alarm_duration {
     type: number
     sql: ${TABLE}.temp_alarm_duration ;;
