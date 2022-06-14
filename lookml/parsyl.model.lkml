@@ -523,3 +523,15 @@ explore: billing_aws  {
 explore: billing_databricks  {
   label: "Billing (Databricks)"
 }
+
+explore: carrier_shipments {
+  label: "Carrier Shipments"
+}
+
+explore: carrier_storage {
+  label: "Carrier Storage"
+}
+
+explore: skycell_shipment {
+  label: "Skycell Shipments"
+}
