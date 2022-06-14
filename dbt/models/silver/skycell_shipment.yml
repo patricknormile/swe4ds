@@ -1,0 +1,51 @@
+models:
+- name: skycell_shipment
+  description: all skycell shipments 
+  columns:
+  - name: CT_number
+    data_type: string
+    description: container number
+  - name: Serial_Number
+    data_type: string
+    description: proxy for shipment id
+  - name: Type
+    data_type: string
+    description: type of jet
+  - name: conveyance
+    data_type: string
+  - name: Origin
+    data_type: string
+  - name: IATA_Origin
+    data_type: string
+  - name: IATA_Destination
+    data_type: string
+  - name: AirLine_Name
+    data_type: string
+  - name: MAWB_No
+    data_type: string
+    description: air waybil 
+  - name: Pharma_Company
+    data_type: string
+  - name: Customer
+    data_type: string
+  - name: start_time
+    data_type: timestamp
+  - name: end_time
+    data_type: timestamp
+  - name: temp_range_low
+    data_type: float
+  - name: temp_range_high
+    data_type: float
+  - name: Measurement_Timestamp_Count
+    data_type: int
+    description: count of temperature readings
+  - name: pct_internal_below_range
+    data_type: float
+  - name: pct_internal_within_range
+    data_type: float
+  - name: pct_internal_above_range
+    data_type: float
+  tests:
+    - unique:
+        column_name: "(CT_number || '-' || Serial_Number)"
+version: 2

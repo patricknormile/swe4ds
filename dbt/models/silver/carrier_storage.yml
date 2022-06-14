@@ -1,0 +1,42 @@
+models:
+- name: carrier_storage
+  description: all carrier storage A and M
+  columns:
+  - name: seg_id
+    description: segment id derived from AssetName, shipment/storage (always shipment -st- in this case), and an integer 
+      representing which storage segment it is in the dataset (chronological). It is a proxy for shipment id and is equivalent 
+      in derivation to seg_id in the shipment table. 
+    data_type: string
+    tests:
+      - unique
+  - name: seg_type
+    data_type: string
+  - name: max_set_temp
+    data_type: double
+    description: maximum temperature threshold set for storage segment
+  - name: start_date_time
+    data_type: timestamp
+  - name: end_date_time
+    data_type: timestamp
+  - name: latitude
+    data_type: double
+  - name: longitude
+    data_type: double
+  - name: address
+    description: reverse geocoded address from nomanatim api
+    data_type: string
+  - name: length_hours
+    data_type: double
+    description: amount of time elapsed in storage segment
+  - name: has_temp_alarm
+    data_type: int
+    description: indicator if temperature alarm code (53,62,63) present at any point in storage segment
+  - name: model
+    data_type: string
+  - name: temp_alarm_duration
+    data_type: double
+    description: cummulative time passed where temperature alarm (53,62,63) is present
+  - name: temperature_abuse_percentage
+    data_type: double
+    description: percent of storage time where temperature alarm is present
+version: 2

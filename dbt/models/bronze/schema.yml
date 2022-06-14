@@ -23,6 +23,486 @@ sources:
       data_type: string
     - name: target
       data_type: string
+  - name: carrier_agged_shipment_with_location
+    description: Carrier shipments from A&M
+    columns: 
+    - data_type: string
+      name: seg_id
+    - data_type: string
+      name: seg_type
+    - data_type: timestamp
+      name: min_EventDateTimeUTC
+    - data_type: timestamp
+      name: max_EventDateTimeUTC
+    - data_type: string
+      name: TRUModelNumber
+    - data_type: string
+      name: TruSerialNumber
+    - data_type: string
+      name: DeviceID
+    - data_type: string
+      name: AssetName
+    - data_type: string
+      name: ControlMode
+    - data_type: int
+      name: start_SwitchOnHours
+    - data_type: int
+      name: end_SwitchOnHours
+    - data_type: int
+      name: start_EngineRunHours
+    - data_type: int
+      name: end_EngineRunHours
+    - data_type: int
+      name: start_StandbyHours
+    - data_type: int
+      name: end_StandbyHours
+    - data_type: double
+      name: SetpointTemp1
+    - data_type: double
+      name: avg_AmbientTemp
+    - data_type: double
+      name: min_AmbientTemp
+    - data_type: double
+      name: max_AmbientTemp
+    - data_type: double
+      name: avg_ReturnAirTemp1
+    - data_type: double
+      name: min_ReturnAirTemp1
+    - data_type: double
+      name: max_ReturnAirTemp1
+    - data_type: double
+      name: avg_SupplyAirTemp1
+    - data_type: double
+      name: min_SupplyAirTemp1
+    - data_type: double
+      name: max_SupplyAirTemp1
+    - data_type: double
+      name: avg_FuelLevel
+    - data_type: int
+      name: min_FuelLevel
+    - data_type: int
+      name: max_FuelLevel
+    - data_type: double
+      name: first_Latitude
+    - data_type: double
+      name: last_Latitude
+    - data_type: double
+      name: first_Longitude
+    - data_type: double
+      name: last_Longitude
+    - data_type: int
+      name: FrozenFlag
+    - data_type: bigint
+      name: count_ReadID
+    - data_type: int
+      name: MechTempAlarm
+    - data_type: double
+      name: total_MechTempDuration_hours
+    - data_type: double
+      name: avg_MechTempDuration_hours
+    - data_type: array<int>
+      name: all_alarms
+    - data_type: double
+      name: length_hours
+    - data_type: int
+      name: LeadMechAlarm
+    - data_type: int
+      name: NotLeadMechAlarm
+    - data_type: int
+      name: ShutDownAlarm
+    - data_type: int
+      name: TempAlarm
+    - data_type: string
+      name: start_address
+    - data_type: string
+      name: end_address
+  - columns:
+    - data_type: string
+      name: seg_id
+    - data_type: string
+      name: seg_type
+    - data_type: timestamp
+      name: min_EventDateTimeUTC
+    - data_type: timestamp
+      name: max_EventDateTimeUTC
+    - data_type: string
+      name: TRUModelNumber
+    - data_type: string
+      name: TruSerialNumber
+    - data_type: string
+      name: DeviceID
+    - data_type: string
+      name: AssetName
+    - data_type: string
+      name: ControlMode
+    - data_type: int
+      name: start_SwitchOnHours
+    - data_type: int
+      name: end_SwitchOnHours
+    - data_type: int
+      name: start_EngineRunHours
+    - data_type: int
+      name: end_EngineRunHours
+    - data_type: int
+      name: start_StandbyHours
+    - data_type: int
+      name: end_StandbyHours
+    - data_type: double
+      name: SetpointTemp1
+    - data_type: double
+      name: avg_AmbientTemp
+    - data_type: double
+      name: min_AmbientTemp
+    - data_type: double
+      name: max_AmbientTemp
+    - data_type: double
+      name: avg_ReturnAirTemp1
+    - data_type: double
+      name: min_ReturnAirTemp1
+    - data_type: double
+      name: max_ReturnAirTemp1
+    - data_type: double
+      name: avg_SupplyAirTemp1
+    - data_type: double
+      name: min_SupplyAirTemp1
+    - data_type: double
+      name: max_SupplyAirTemp1
+    - data_type: double
+      name: avg_FuelLevel
+    - data_type: int
+      name: min_FuelLevel
+    - data_type: int
+      name: max_FuelLevel
+    - data_type: double
+      name: first_Latitude
+    - data_type: double
+      name: last_Latitude
+    - data_type: double
+      name: first_Longitude
+    - data_type: double
+      name: last_Longitude
+    - data_type: int
+      name: FrozenFlag
+    - data_type: bigint
+      name: count_ReadID
+    - data_type: int
+      name: MechTempAlarm
+    - data_type: double
+      name: total_MechTempDuration_hours
+    - data_type: double
+      name: avg_MechTempDuration_hours
+    - data_type: array<int>
+      name: all_alarms
+    - data_type: double
+      name: length_hours
+    - data_type: int
+      name: LeadMechAlarm
+    - data_type: int
+      name: NotLeadMechAlarm
+    - data_type: int
+      name: ShutDownAlarm
+    - data_type: int
+      name: TempAlarm
+    name: carrier_agged_shipments      
+  - name: carrier_agged_storage_with_location
+    description: Carrier shipments from A&M
+    columns: 
+    - data_type: string
+      name: seg_id
+    - data_type: string
+      name: seg_type
+    - data_type: timestamp
+      name: min_EventDateTimeUTC
+    - data_type: timestamp
+      name: max_EventDateTimeUTC
+    - data_type: string
+      name: TRUModelNumber
+    - data_type: string
+      name: TruSerialNumber
+    - data_type: string
+      name: DeviceID
+    - data_type: string
+      name: AssetName
+    - data_type: string
+      name: ControlMode
+    - data_type: int
+      name: start_SwitchOnHours
+    - data_type: int
+      name: end_SwitchOnHours
+    - data_type: int
+      name: start_EngineRunHours
+    - data_type: int
+      name: end_EngineRunHours
+    - data_type: int
+      name: start_StandbyHours
+    - data_type: int
+      name: end_StandbyHours
+    - data_type: double
+      name: SetpointTemp1
+    - data_type: double
+      name: avg_AmbientTemp
+    - data_type: double
+      name: min_AmbientTemp
+    - data_type: double
+      name: max_AmbientTemp
+    - data_type: double
+      name: avg_ReturnAirTemp1
+    - data_type: double
+      name: min_ReturnAirTemp1
+    - data_type: double
+      name: max_ReturnAirTemp1
+    - data_type: double
+      name: avg_SupplyAirTemp1
+    - data_type: double
+      name: min_SupplyAirTemp1
+    - data_type: double
+      name: max_SupplyAirTemp1
+    - data_type: double
+      name: avg_FuelLevel
+    - data_type: int
+      name: min_FuelLevel
+    - data_type: int
+      name: max_FuelLevel
+    - data_type: double
+      name: first_Latitude
+    - data_type: double
+      name: last_Latitude
+    - data_type: double
+      name: first_Longitude
+    - data_type: double
+      name: last_Longitude
+    - data_type: int
+      name: FrozenFlag
+    - data_type: bigint
+      name: count_ReadID
+    - data_type: int
+      name: MechTempAlarm
+    - data_type: double
+      name: total_MechTempDuration_hours
+    - data_type: double
+      name: avg_MechTempDuration_hours
+    - data_type: array<int>
+      name: all_alarms
+    - data_type: double
+      name: length_hours
+    - data_type: int
+      name: LeadMechAlarm
+    - data_type: int
+      name: NotLeadMechAlarm
+    - data_type: int
+      name: ShutDownAlarm
+    - data_type: int
+      name: TempAlarm
+    - data_type: string
+      name: address
+  - name: carrier_model_info
+    description: only contains the model name & TRUModelNumber lookup (column index)
+    columns:
+    - name: index
+      data_type: string
+    - name: model
+      data_type: string
+  - name: carrier_raw_ts
+    description: raw time series data from carrier with some manipulations in pyspark
+    columns:
+    - data_type: bigint
+      name: ReadID
+    - data_type: string
+      name: AssetName
+    - data_type: int
+      name: AssetID
+    - data_type: int
+      name: CompanyID
+    - data_type: string
+      name: EventType
+    - data_type: timestamp
+      name: EventDateTimeUTC
+    - data_type: string
+      name: TRUSerialNumber
+    - data_type: string
+      name: TRUModelNumber
+    - data_type: string
+      name: DeviceID
+    - data_type: string
+      name: DeviceFirmwareVersion
+    - data_type: string
+      name: TruControlSystemType
+    - data_type: string
+      name: PowerStatus
+    - data_type: string
+      name: PowerSource
+    - data_type: string
+      name: ControlMode
+    - data_type: string
+      name: Comp1OperatingMode
+    - data_type: string
+      name: Comp2OperatingMode
+    - data_type: string
+      name: Comp3OperatingMode
+    - data_type: boolean
+      name: DoorOpen
+    - data_type: int
+      name: RemoteSwitch1Open
+    - data_type: int
+      name: RemoteSwitch2Open
+    - data_type: int
+      name: SwitchOnHours
+    - data_type: int
+      name: EngineRunHours
+    - data_type: int
+      name: StandbyHours
+    - data_type: double
+      name: DeviceBatteryVoltage
+    - data_type: string
+      name: EngineSpeed
+    - data_type: double
+      name: AmbientTemp
+    - data_type: double
+      name: SetpointTemp1
+    - data_type: double
+      name: SetpointTemp2
+    - data_type: double
+      name: SetpointTemp3
+    - data_type: double
+      name: ReturnAirTemp1
+    - data_type: double
+      name: ReturnAirTemp2
+    - data_type: double
+      name: ReturnAirTemp3
+    - data_type: double
+      name: SupplyAirTemp1
+    - data_type: double
+      name: SupplyAirTemp2
+    - data_type: double
+      name: SupplyAirTemp3
+    - data_type: string
+      name: AlarmCodes
+    - data_type: boolean
+      name: AlarmShutdown
+    - data_type: int
+      name: FuelLevel
+    - data_type: string
+      name: ActiveIntellisetName
+    - data_type: double
+      name: Distance
+    - data_type: string
+      name: UnitStatus
+    - data_type: string
+      name: CommunicationMode
+    - data_type: string
+      name: TruSoftwareVersion
+    - data_type: double
+      name: BatteryVoltage
+    - data_type: string
+      name: PowerControlMode
+    - data_type: double
+      name: Latitude
+    - data_type: double
+      name: Longitude
+    - data_type: string
+      name: AlarmNumber0
+    - data_type: int
+      name: AlarmCode0
+    - data_type: string
+      name: AlarmActive0
+    - data_type: string
+      name: AlarmChangedTime0
+    - data_type: string
+      name: AlarmNumber1
+    - data_type: int
+      name: AlarmCode1
+    - data_type: string
+      name: AlarmActive1
+    - data_type: string
+      name: AlarmChangedTime1
+    - data_type: string
+      name: AlarmNumber2
+    - data_type: int
+      name: AlarmCode2
+    - data_type: string
+      name: AlarmActive2
+    - data_type: string
+      name: AlarmChangedTime2
+    - data_type: string
+      name: AlarmNumber3
+    - data_type: int
+      name: AlarmCode3
+    - data_type: string
+      name: AlarmActive3
+    - data_type: string
+      name: AlarmChangedTime3
+    - data_type: string
+      name: AlarmNumber4
+    - data_type: int
+      name: AlarmCode4
+    - data_type: string
+      name: AlarmActive4
+    - data_type: string
+      name: AlarmChangedTime4
+    - data_type: string
+      name: AlarmNumber5
+    - data_type: int
+      name: AlarmCode5
+    - data_type: string
+      name: AlarmActive5
+    - data_type: string
+      name: AlarmChangedTime5
+    - data_type: string
+      name: AlarmNumber6
+    - data_type: int
+      name: AlarmCode6
+    - data_type: string
+      name: AlarmActive6
+    - data_type: string
+      name: AlarmChangedTime6
+    - data_type: string
+      name: AlarmNumber7
+    - data_type: int
+      name: AlarmCode7
+    - data_type: string
+      name: AlarmActive7
+    - data_type: string
+      name: AlarmChangedTime7
+    - data_type: double
+      name: distance_from_previous
+    - data_type: double
+      name: hours_since
+    - data_type: bigint
+      name: cluster_label
+    - data_type: double
+      name: lag
+    - data_type: string
+      name: seg_id
+    - data_type: string
+      name: seg_type
+    - data_type: bigint
+      name: __index_level_0__
+    - data_type: int
+      name: PowerCtrlMaint
+    - data_type: int
+      name: AlarmCodeLead
+    - data_type: int
+      name: AlarmCodeCannotLead
+    - data_type: int
+      name: AlarmCodeShutdown
+    - data_type: int
+      name: AlarmCodeTemp
+    - data_type: int
+      name: FrozenFlag
+    - data_type: int
+      name: AlarmCodeLead_uptoNow
+    - data_type: int
+      name: AlarmCodeCannotLead_uptoNow
+    - data_type: int
+      name: AlarmCodeShutdown_uptoNow
+    - data_type: int
+      name: AlarmCodeTemp_uptoNow
+    - data_type: int
+      name: PowerCtrlMaint_uptoNow
+    - data_type: int
+      name: MechTempAlarm
+    - data_type: double
+      name: MechTempDuration_hours
 
   - name: gavi_dos_device
     description: All devices covered by the GAVI and DOS 2022 grants
@@ -1059,6 +1539,184 @@ sources:
         data_type: string
       - name: time
         data_type: timestamp
+  - name: skycell_shipment_details
+    description: This is the detailed TTR table for skycell
+    columns:
+      - name: Index
+        data_type: bigint
+      - name: CT-Number
+        data_type: string
+      - name: Serial_Number
+        data_type: string
+      - name: Type
+        data_type: string
+      - name : Handover_Date
+        data_type : timestamp
+      - name : Lease_End_Date
+        data_type : timestamp
+      - name : Rows_Received
+        data_type : bigint
+      - name : Temperature_Range
+        data_type : string
+      - name: Measurement_Timestamp
+        data_type: timestamp
+      - name: Ambient_Temperature
+        data_type: float
+      - name: Internal_Temperature
+        data_type: float
+      - name: N-Tile
+        data_type: int
+  - name : skycell_shipment_summary
+    description : summary of skycell shipments
+    columns : 
+      - name: index
+        data_type: int
+      - name: CT-Number
+        data_type: string
+      - name: Serial_Number
+        data_type: string
+      - name: Type
+        data_type: string
+      - name: Handover_Date
+        data_type: timestamp
+      - name: Lease_End_Date
+        data_type: timestamp
+      - name: Rows_Received
+        data_type: int
+      - name: Error
+        data_type: string
+      - name: Measurement_Timestamp_Count
+        data_type: int
+      - name: Ambient_Temperature_Count
+        data_type: int
+      - name: Internal_Temperature_Count
+        data_type: int
+      - name: abs_internal_within_range
+        data_type: int
+      - name: abs_internal_below_range
+        data_type: int
+      - name: abs_internal_above_range
+        data_type: int
+      - name: Ambient_Temperature_pct_not_null
+        data_type: double
+      - name: Internal_Temperature_pct_not_null
+        data_type: double
+      - name: pct_internal_below_range
+        data_type: double
+      - name: pct_internal_within_range
+        data_type: double
+      - name: pct_internal_above_range
+        data_type: double
+      - name: abs_internal_below_range_tile_01
+        data_type: int
+      - name: abs_internal_below_range_tile_02
+        data_type: int
+      - name: abs_internal_below_range_tile_03
+        data_type: int
+      - name: abs_internal_below_range_tile_04
+        data_type: int
+      - name: abs_internal_below_range_tile_05
+        data_type: int
+      - name: abs_internal_below_range_tile_06
+        data_type: int
+      - name: abs_internal_below_range_tile_07
+        data_type: int
+      - name: abs_internal_below_range_tile_08
+        data_type: int
+      - name: abs_internal_below_range_tile_09
+        data_type: int
+      - name: abs_internal_below_range_tile_10
+        data_type: int
+      - name: abs_internal_above_range_tile_01
+        data_type: int
+      - name: abs_internal_above_range_tile_02
+        data_type: int
+      - name: abs_internal_above_range_tile_03
+        data_type: int
+      - name: abs_internal_above_range_tile_04
+        data_type: int
+      - name: abs_internal_above_range_tile_05
+        data_type: int
+      - name: abs_internal_above_range_tile_06
+        data_type: int
+      - name: abs_internal_above_range_tile_07
+        data_type: int
+      - name: abs_internal_above_range_tile_08
+        data_type: int
+      - name: abs_internal_above_range_tile_09
+        data_type: int
+      - name: abs_internal_above_range_tile_10
+        data_type: int
+      - name: pct_internal_below_range_tile_01
+        data_type: double
+      - name: pct_internal_below_range_tile_02
+        data_type: double
+      - name: pct_internal_below_range_tile_03
+        data_type: double
+      - name: pct_internal_below_range_tile_04
+        data_type: double
+      - name: pct_internal_below_range_tile_05
+        data_type: double
+      - name: pct_internal_below_range_tile_06
+        data_type: double
+      - name: pct_internal_below_range_tile_07
+        data_type: int
+      - name: pct_internal_below_range_tile_08
+        data_type: double
+      - name: pct_internal_below_range_tile_09
+        data_type: double
+      - name: pct_internal_below_range_tile_10
+        data_type: double
+      - name: pct_internal_above_range_tile_01
+        data_type: double
+      - name: pct_internal_above_range_tile_02
+        data_type: double
+      - name: pct_internal_above_range_tile_03
+        data_type: double
+      - name: pct_internal_above_range_tile_04
+        data_type: double
+      - name: pct_internal_above_range_tile_05
+        data_type: double
+      - name: pct_internal_above_range_tile_06
+        data_type: double
+      - name: pct_internal_above_range_tile_07
+        data_type: double
+      - name: pct_internal_above_range_tile_08
+        data_type: double
+      - name: pct_internal_above_range_tile_09
+        data_type: double
+      - name: pct_internal_above_range_tile_10
+        data_type: double
+      - name: addtl_info
+        data_type: string
+  - columns:
+    - data_type: string
+      name: CT-Number
+    - data_type: string
+      name: Serial_Number
+    - data_type: string
+      name: Type
+    - data_type: timestamp
+      name: Handover_Date
+    - data_type: timestamp
+      name: Lease_End_Date
+    - data_type: string
+      name: MAWB_No
+    - data_type: string
+      name: Origin
+    - data_type: string
+      name: IATA_Origin
+    - data_type: string
+      name: IATA_Destination
+    - data_type: string
+      name: AirLine_Name
+    - data_type: string
+      name: Pharma_Company
+    - data_type: string
+      name: Customer
+    - data_type: timestamp
+      name: container_creation_date
+    name: skycell_shipment_additionalinfo
 
 ########################################
 # Billing databases.

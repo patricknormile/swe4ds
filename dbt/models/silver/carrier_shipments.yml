@@ -1,0 +1,55 @@
+models:
+- name: carrier_shipments
+  description: all carrier shipments A and M
+  columns:
+  - name: seg_id
+    description: segment id derived from AssetName, shipment/storage (always shipment -sh- in this case), and an integer 
+      representing which shipment it is in the dataset (chronological). It is a proxy for shipment id and is equivalent 
+      in derivation to seg_id in the storage table. 
+    data_type: string
+    tests:
+      - unique
+  - name: conveyance
+    description: always truck for carrier shipments
+    data_type: string
+  - name: seg_type
+    data_type: string
+  - name: max_set_temp
+    description: upper limit temperature threshold set for shipment
+    data_type: double
+  - name: start_date_time
+    data_type: timestamp
+  - name: end_date_time
+    data_type: timestamp
+  - name: start_latitude
+    data_type: double
+  - name: start_longitude
+    data_type: double
+  - name: end_latitude
+    data_type: double
+  - name: end_longitude
+    data_type: double
+  - name: start_address
+    data_type: string
+    description: Reverse geocoded address from nomanatim api using lat/long
+  - name: end_address
+    data_type: string
+    description: Reverse geocoded address from nomanatim api using lat/long
+  - name: length_hours
+    data_type: double
+    description: Length of shipment in hours
+  - name: has_temp_alarm
+    description: does the shipment have a temperature alarm (53, 62,63) present at any time in shipment
+    data_type: int
+  - name: conveyance
+    data_type: string
+  - name: model
+    data_type: string
+    description: model of reefer (ex. Vector 8500, Vector 8100 Standby, X4 7300, etc.)
+  - name: temp_alarm_duration
+    data_type: double
+    description: How many hours is a temperature alarm (53,62,63) present on shipment
+  - name: temperature_abuse_percentage
+    data_type: double
+    description: percentage of time that shipment has temperature alarm present (temp_alarm_duration/length_hours)
+version: 2
