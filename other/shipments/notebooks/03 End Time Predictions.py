@@ -203,10 +203,10 @@ def predict_for_shipments(ship_ids,
 
 # MAGIC %md
 # MAGIC For each run, we want to get the shipments that meet several criteria:
-# MAGIC 
+# MAGIC
 # MAGIC 1. We have not already run a prediction against this shipment.
 # MAGIC 2. The shipment is not for a Global Health company.
-# MAGIC 3. The shipment has an end_date that is at least 1 week in the past, so we are confident that 
+# MAGIC 3. The shipment has an departure time that is at least 3 months in the past, so we are confident that we will not stop the shipment prematurely. Note that we are including shipments with a null arrival time.
 
 # COMMAND ----------
 
@@ -217,8 +217,7 @@ from
     {db_silver}.shipment
 where
     not stop_correction_attempted
-    and arrived_at is not null
-    and arrived_at < now() - interval '1' week
+    and departed_at < now() - interval '3' month
     and not exists (
         select 1
         from {db_silver}.company c
