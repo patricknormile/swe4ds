@@ -411,7 +411,7 @@ explore: insurance {
 }
 
 explore: device {
-  label: "Shipments & Assets"
+  label: "Shipments"
 
   join: shipment_device {
     relationship: one_to_one
@@ -453,16 +453,6 @@ explore: device {
     sql_on: ${container_group.container_id} = ${device_container.container_id}  ;;
   }
 
-  join: container {
-    relationship: one_to_one
-    sql_on: ${container.id} = ${container_group.container_id} ;;
-  }
-
-  join: avg_exc_per_dev_cnt {
-    relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
-  }
-
   join: device_container {
     relationship: one_to_one
     sql_on:  ${device_container.device_id} = ${device.id} ;;
@@ -478,12 +468,6 @@ explore: device {
     relationship: one_to_many
     sql_on: ${shipment_device.device_id} = ${temperature_excursion.device_id} ;;
     sql_where: ${temperature_excursion.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval ;;
-  }
-
-  join: temp_exc_info_shipments {
-    relationship:  one_to_one
-    sql_on:${temperature_excursion.exc_id} = ${temp_exc_info_shipments.exc_id}
-      sql_where: ${temp_exc_info_shipments.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval;;
   }
 }
 
