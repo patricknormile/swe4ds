@@ -21,6 +21,29 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
+explore: storage {
+  from: device
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on: ${device_container.device_id} = ${storage.id} ;;
+  }
+
+  join: container_group {
+    relationship: one_to_one
+    sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
+  }
+
+  join: temperature_excursion {
+    relationship: one_to_many
+    sql_on: ${device_container.device_id} = ${temperature_excursion.device_id} ;;
+  }
+
+  join: company {
+    relationship: one_to_many
+    sql_on: ${company.id} = ${container_group.company_id} ;;
+  }
+}
 
 explore: shipment_data_status_company_info {
   label: "Offload Tracking"
