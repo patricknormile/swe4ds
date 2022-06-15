@@ -43,6 +43,11 @@ explore: storage {
     relationship: one_to_many
     sql_on: ${company.id} = ${container_group.company_id} ;;
   }
+
+  join: device_data {
+    relationship: one_to_many
+    sql_on: ${storage.id} = ${device_data.device_id} ;;
+  }
 }
 
 explore: shipment_data_status_company_info {
