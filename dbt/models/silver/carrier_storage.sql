@@ -12,6 +12,17 @@ with t1 as (
         ,s1.first_Latitude as latitude
         ,s1.first_Longitude as longitude
         ,s1.`address`
+        ,s1.address['country'] as country
+        ,s1.address['country_code'] as country_code
+        ,s1.address['state'] as state_full
+        ,s1.address['ISO3166-2-lvl4'] as state_iso3166
+        ,s1.address['county'] as county
+        ,s1.address['city'] as city
+        ,s1.address['post_code'] as post_code
+        ,s1.address['road'] as street
+        ,s1.address['house_number'] as house_number
+        ,s1.address['town'] as town
+        ,s1.address['neighbourhood'] as neighbourhood        
         ,s1.length_hours
         ,s1.TempAlarm as has_temp_alarm
         --,'truck' as conveyance

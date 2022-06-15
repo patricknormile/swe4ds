@@ -112,9 +112,9 @@ sources:
       name: ShutDownAlarm
     - data_type: int
       name: TempAlarm
-    - data_type: string
+    - data_type: map<string,string>
       name: start_address
-    - data_type: string
+    - data_type: map<string,string>
       name: end_address
   - columns:
     - data_type: string
@@ -293,7 +293,7 @@ sources:
       name: ShutDownAlarm
     - data_type: int
       name: TempAlarm
-    - data_type: string
+    - data_type: map<string,string>
       name: address
   - name: carrier_model_info
     description: only contains the model name & TRUModelNumber lookup (column index)

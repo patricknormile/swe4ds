@@ -47,7 +47,29 @@ with t1 as (
         ,s1.last_Latitude as end_latitude
         ,s1.last_Longitude as end_longitude
         ,s1.start_address
+        ,s1.start_address['country'] as start_country
+        ,s1.start_address['country_code'] as start_country_code
+        ,s1.start_address['state'] as start_state_full
+        ,s1.start_address['ISO3166-2-lvl4'] as start_state_iso3166
+        ,s1.start_address['county'] as start_county
+        ,s1.start_address['city'] as start_city
+        ,s1.start_address['post_code'] as start_post_code
+        ,s1.start_address['road'] as start_street
+        ,s1.start_address['house_number'] as start_house_number
+        ,s1.start_address['town'] as start_town
+        ,s1.start_address['neighbourhood'] as start_neighbourhood
         ,s1.end_address
+        ,s1.end_address['country'] as end_country
+        ,s1.end_address['country_code'] as end_country_code
+        ,s1.end_address['state'] as end_state_full
+        ,s1.end_address['ISO3166-2-lvl4'] as end_state_iso3166
+        ,s1.end_address['county'] as end_county
+        ,s1.end_address['city'] as end_city
+        ,s1.end_address['post_code'] as end_post_code
+        ,s1.end_address['road'] as end_street
+        ,s1.end_address['house_number'] as end_house_number
+        ,s1.end_address['town'] as end_town
+        ,s1.end_address['neighbourhood'] as end_neighbourhood
         ,s1.length_hours
         ,s1.TempAlarm as has_temp_alarm
         ,'truck' as conveyance
