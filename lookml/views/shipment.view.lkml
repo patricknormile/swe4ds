@@ -14,7 +14,7 @@ view: shipment {
   dimension: id {
     primary_key: yes
     type: string
-    html: <p></p>  ;;
+    html: <p>n</p> ;;
     sql: ${TABLE}.id ;;
   }
 
