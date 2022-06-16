@@ -34,7 +34,7 @@ def export_url(project_name: str, *path: 'list[str]') :
     Note it may require user id added to end of url (format ?o=###############)
     see https://towardsdatascience.com/databricks-how-to-save-files-in-csv-on-your-local-computer-3d0c70e6a9ab
     """
-    url_end = '/'.join(list(path)).replace(' ','%20')
+    url_end = '/'.join(list(path)).replace(' ','+') 
     return f"{workspace_url}/files/projects/{environment}/{project_name}/{url_end}"
     
 
