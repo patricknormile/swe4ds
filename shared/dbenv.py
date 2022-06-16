@@ -27,6 +27,17 @@ def public_dir(project_name: str) -> str:
 
     return f"/dbfs/FileStore/projects/{environment}/{project_name}"
 
+def export_url(project_name: str, *path: 'list[str]') :
+    """
+    This creates a url that can be entered in your browser to download a file from dbfs
+    Designed to locate files made in 'public_dir' space 
+    Note it may require user id added to end of url (format ?o=###############)
+    see https://towardsdatascience.com/databricks-how-to-save-files-in-csv-on-your-local-computer-3d0c70e6a9ab
+    """
+    url_end = '/'.join(list(path)).replace(' ','%20')
+    return f"{workspace_url}/files/projects/{environment}/{project_name}/{url_end}"
+    
+
 
 def public_src(project_name: str, *path: 'list[str]'):
     """The source for some public asset belonging to a particular project.
