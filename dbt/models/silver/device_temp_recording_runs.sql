@@ -21,6 +21,9 @@ with with_lag_time as (
     {{ref('device_data')}}
   where
     has_temperature
+    {%- if is_incremental() %}
+    and year_month >= date_format((select max(stopped_at) - interval '30' day from {{ this }}), 'yyyyMM')
+    {%- endif %}
   order by
     recorded_at asc
 ),
