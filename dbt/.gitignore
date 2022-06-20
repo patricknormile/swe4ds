@@ -1,6 +1,7 @@
 !lib/
 target/
 dbt_modules/
+dbt_packages/
 logs/
 dbt-env/
 __pycache__

@@ -1,0 +1,37 @@
+version: 2
+models:
+- name: device_temp_recording_runs
+  description: |
+    This table contains the consecutive runs of temperature data recorded by
+    each device. A run is defined as two or more consecutive readings that are
+    separated by an interval "sufficiently close" to the configured product
+    profile's temperature interval.
+
+    For example, if a device had a profile with a 10-minute recording interval,
+    the following readings would constitute two runs - one from 1:00 to 1:30 and
+    the other from 2:00 to 2:20.
+
+    ```
+    2022-01-01 01:00:00 -- Start run 1
+    2022-01-01 01:10:00
+    2022-01-01 01:20:01
+    2022-01-01 01:30:00 -- End run 1
+    2022-01-01 01:45:00 -- Not a run
+    2022-01-01 02:00:00 -- Start run 2
+    2022-01-01 02:10:00
+    2022-01-01 02:20:00 -- End run 2
+    ```
+
+    Note that we use the _currently-assigned_ product profile to determine the
+    correct recording frequency for each device. **If the device had a different
+    profile** at the time, the calculated intervals will be incorrect.
+  columns:
+  - name: device_id
+    data_type: string
+    description: Foreign key to `device.id`
+  - name: started_at
+    data_type: timestamp
+    description: Timestamp of first reading in run
+  - name: stopped_at
+    data_type: timestamp
+    description: Timestamp of last reading in run
