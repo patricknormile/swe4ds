@@ -1,30 +1,77 @@
-models:
-- columns:
-  - name: id
-    description: The unique 8-digit lower-case hexadecimal ID of the product profile
-  - description: 'If "true", the product profile is available to be used by any company, if "false", only the company it was created under.'
-    name: global
-  - description: 'describes version of profile'
-    name: version
-  - description: 'Determines what an unauthenticated mobile users when interact with Trek from the mobile app.'
-    name: scan_ux
-  - description: 'The name of the product profile, this shows in the mobile app and the web app.'
-    name: name
-  - description: 'unique id for company associated with the given profile.'
-    name: company_id
-  - description: 'first threshold id listed--often lower temperature bound'
-    name: id_lower
-  - description: 'time needed to trigger exit from threshold, for first threshold listed'
-    name: duration_lower
-  - description: 'true or false, describes whether going above or below the threshold will trigger an alarm.'
-    name: polarity_lower
-  - description: 'for first threshold listed, describes whether the temp value is a going to trigger a count timer to begin an alarm/warning/excursion'
-    name: trigger_lower
-  - description: 'for first threshold listed-the actual value at which timers around the threshold get triggered to start counting time out of spec The actual value (eg "2" for 2°C) -- this value is in metric'
-    name: type_lower
-  - description: assigns one of 5 potential profile types to the temeprature profile detailed in a unique row. potential types are ambient, fresh, frozen, live, and vaccine. these are assigned based on either the profile name (as some names explicitly say fresh/frozen/vaccine, etc), or temperature. Profiles are assigned the label ambient when all profile values with the type temperature are at or above 15. Profiles are assigned the label fresh when the highest profile value with the type temperature is 25 degrees, and the lowest is 2 degrees. Profiles are assigned the label frozen when all profile values with the type temperature are less than 10.
-    name: profile_type
-  description: 'links company ids to details about their product profiles (temperature/humidity
-    requirements, etc). repeated information that refers to the second and third profiles listed in the thresholds are not listed in the documentation given that their definitions are the same.'
-  name: product_profile
 version: 2
+
+models:
+  - name: product_profile
+    description: |
+      links company ids to details about their product profiles
+      (temperature/humidity requirements, etc). repeated information that refers
+      to the second and third profiles listed in the thresholds are not listed
+      in the documentation given that their definitions are the same.
+    columns:
+      - name: id
+        description: The unique 8-digit lower-case hexadecimal ID of the product profile
+
+      - name: name
+        data_type: string
+        description: The name of the product profile, this shows in the mobile app and the web app.
+
+      - name: humidity_interval
+        data_type: bigint
+        description: Interval in milliseconds between humidity readings
+
+      - name: light_interval
+        data_type: bigint
+        description: Interval in milliseconds between light readings
+
+      - name: temperature_interval
+        data_type: bigint
+        description: Interval in milliseconds between temperature readings
+
+      - name: global
+        data_type: boolean
+        description: 'If "true", the product profile is available to be used by any company, if "false", only the company it was created under.'
+
+      - name: version
+        data_type: smallint
+        description: Version of profile
+
+      - name: scan_ux
+        data_type: string
+        description: "Determines what an unauthenticated mobile users when interact with Trek from the mobile app."
+
+      - name: company_id
+        data_type: string
+        description: Foreign key to `company.id`
+
+      - name: id_lower
+        data_type: string
+        description: "first threshold id listed--often lower temperature bound"
+
+      - name: duration_lower
+        data_type: int
+        description: Time in milliseconds needed to trigger exit from threshold, for first threshold listed.
+
+      - name: polarity_lower
+        description: Whether going above (true) or below (false) the threshold will trigger an alarm
+        data_type: boolean
+
+      - name: trigger_lower
+        data_type: boolean
+        description: for first threshold listed, describes whether the temp value is a going to trigger a count timer to begin an alarm/warning/excursion"
+
+      - name: type_lower
+        data_type: string
+        description: type of reading that this threshold applies to
+        tests:
+          - accepted_values:
+              values:
+                - temperature
+                - light
+                - humidity
+
+      - name: value_lower
+        data_type:
+        description: 'for first threshold listed-the actual value at which timers around the threshold get triggered to start counting time out of spec The actual value (eg "2" for 2°C) -- this value is in metric'
+
+      - name: profile_type
+        description: assigns one of 5 potential profile types to the temperature profile detailed in a unique row. potential types are ambient, fresh, frozen, live, and vaccine. these are assigned based on either the profile name (as some names explicitly say fresh/frozen/vaccine, etc), or temperature. Profiles are assigned the label ambient when all profile values with the type temperature are at or above 15. Profiles are assigned the label fresh when the highest profile value with the type temperature is 25 degrees, and the lowest is 2 degrees. Profiles are assigned the label frozen when all profile values with the type temperature are less than 10.

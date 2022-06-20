@@ -1,30 +1,48 @@
 with profiles as (
   select
-    {#
+    {#/*
      Because there are no tables that reference the original `id` column, we
      use the `profile_id` column from the original table as `id`, and we drop
      the original `id` from the projection.
-    #} 
+    */#}
     * except(id, profile_id, profile, __as_of, __until),
     profile_id AS id,
+    profile : humidityInterval humidity_interval,
+    profile : lightInterval light_interval,
+    profile : temperatureInterval temperature_interval,
+
     profile : thresholds[0].id id_lower,
-    profile : thresholds[0].duration duration_lower,
-    profile : thresholds[0].polarity polarity_lower,
-    profile : thresholds[0].trigger trigger_lower,
+    (profile : thresholds[0].duration)::int duration_lower,
+    case (profile : thresholds[0].duration_type)::smallint
+      when 0 then 'Cumulative'
+      else 'Continuous'
+    end duration_type_lower,
+    (profile : thresholds[0].polarity)::boolean polarity_lower,
+    (profile : thresholds[0].trigger)::boolean trigger_lower,
     profile : thresholds[0].type type_lower,
-    profile : thresholds[0].value value_lower,
+    (profile : thresholds[0].value)::float value_lower,
+
     profile : thresholds[1].id id_middle,
-    profile : thresholds[1].duration duration_middle,
-    profile : thresholds[1].polarity polarity_middle,
-    profile : thresholds[1].trigger trigger_middle,
+    (profile : thresholds[1].duration)::int duration_middle,
+    case (profile : thresholds[1].duration_type)::smallint
+      when 0 then 'Cumulative'
+      else 'Continuous'
+    end duration_type_middle,
+    (profile : thresholds[1].polarity)::boolean polarity_middle,
+    (profile : thresholds[1].trigger)::boolean trigger_middle,
     profile : thresholds[1].type type_middle,
-    profile : thresholds[1].value value_middle,
+    (profile : thresholds[1].value)::float value_middle,
+
     profile : thresholds[2].id id_upper,
-    profile : thresholds[2].duration duration_upper,
-    profile : thresholds[2].polarity polarity_upper,
-    profile : thresholds[2].trigger trigger_upper,
+    (profile : thresholds[2].duration)::int duration_upper,
+    case (profile : thresholds[2].duration_type)::smallint
+      when 0 then 'Cumulative'
+      else 'Continuous'
+    end duration_type_upper,
+    (profile : thresholds[2].polarity)::boolean polarity_upper,
+    (profile : thresholds[2].trigger)::boolean trigger_upper,
     profile : thresholds[2].type type_upper,
-    profile : thresholds[2].value value_upper
+    (profile : thresholds[2].value)::float value_upper
   from
     {{ source('prod_bronze', 'product_profile__history') }}
   where
