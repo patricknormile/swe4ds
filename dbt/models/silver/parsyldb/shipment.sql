@@ -4,13 +4,7 @@
         unique_key='id'
     )
 }}
-with placeholder_corrected_stop as (
-    select
-        null::string as shipment_id,
-        null::bigint as corrected_stop
-    where false
-),
-shipment_current as (
+with shipment_current as (
   select
     * except(__as_of, __until)
   from
@@ -31,7 +25,7 @@ with_corrected_stop as (
 
   from
     shipment_current s
-    left join placeholder_corrected_stop cs on s.id = cs.shipment_id
+    left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
 ),
 shipment_silver_inner as (
   select

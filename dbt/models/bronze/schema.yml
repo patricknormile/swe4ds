@@ -14,6 +14,17 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: shipment_corrected_stop
+    description: |
+      This table is created by the [End Time Predictions Notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/3677781703480996/command/3677781703481019)
+      with more accurate inferred shipment end times.
+    columns:
+    - name: shipment_id
+      data_type: string
+      description: Foreign key to `shipment.id`
+    - name: corrected_stop
+      data_type: bigint
+      description: Inferred shipment stop time as Unix timestamp, millisecond granularity
   - name: shipment__goods_mapping
     description: |
       This table is managed within the datatools application (TODO: Add link).
@@ -25,7 +36,7 @@ sources:
       data_type: string
   - name: carrier_agged_shipment_with_location
     description: Carrier shipments from A&M
-    columns: 
+    columns:
     - data_type: string
       name: seg_id
     - data_type: string
@@ -203,10 +214,10 @@ sources:
       name: ShutDownAlarm
     - data_type: int
       name: TempAlarm
-    name: carrier_agged_shipments      
+    name: carrier_agged_shipments
   - name: carrier_agged_storage_with_location
     description: Carrier shipments from A&M
-    columns: 
+    columns:
     - data_type: string
       name: seg_id
     - data_type: string
@@ -1568,7 +1579,7 @@ sources:
         data_type: int
   - name : skycell_shipment_summary
     description : summary of skycell shipments
-    columns : 
+    columns :
       - name: index
         data_type: int
       - name: CT-Number
