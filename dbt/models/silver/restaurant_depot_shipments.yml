@@ -1,0 +1,103 @@
+version: 2
+models:
+- name: restaurant_depot_shipments
+  description: identical to shipment table, but filtered for restaurant depot shipments only to allow easier processing of their shipment names. 
+  columns:
+  - name: id
+    data_type: string
+    description: '{{ doc("shipment_id") }}'
+    tests:
+    - not_null
+    - unique
+  - name: name
+    data_type: string
+    description: short name
+  - name: name_cleaned
+    data_type: string
+    description: processed, cleaned name of restaurant depot shipments to aggregate against trailer names more easily. 
+  - name: description
+    data_type: string
+    description: long description, not always populated.
+  - name: start
+    data_type: bigint
+    description: departure time as Unix timestamp, millisecond granularity
+  - name: stop
+    data_type: bigint
+    description: arrival time as Unix timestamp, millisecond granularity
+  - name: has_stopped
+    data_type: boolean
+    description: flag indicating whether the shipment is complete
+  - name: cdt_start_tod
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+        - morning
+        - afternoon
+        - evening
+        - error
+    description: indicates a departure time (when converted to central daylight time) as being in the morning, afternoon, or evening.
+  - name: cdt_end_tod
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+        - morning
+        - afternoon
+        - evening
+        - error
+    description: indicates an arrival time (when converted to central daylight time) as being in the morning, afternoon, or evening.
+  - name: origin_ids
+    data_type: string
+    description: origin. Foreign key to `waypoint (id)`
+  - name: destination_id
+    data_type: string
+    description: destination. Foreign key to `waypoint (id)`
+  - name: insured_value_id
+    data_type: string
+    description: foreign key to `insured_value (id)`. `NULL` if shipment is not insured.
+  - name: goods
+    data_type: string
+    description: goods on shipment
+  - name: goods_category
+    data_type: string
+    description: one of 10 possible broad goods categories assigned by a seed for better reporting.
+  - name: company_id
+    data_type: string
+    description: parsyl company identifier. foreign key to `company (id)`
+  - description: flag describing whether devices on shipment were automatically stopped by a gateway and offloaded via gateway.
+    data_type: boolean
+    name: stopped_by_gateway
+  - name: identifiers
+    data_type: string
+    description: further shipment context info
+  - name: departed_at
+    data_type: timestamp
+    description: departure time
+  - name: arrived_at
+    data_type: timestamp
+    description: arrival time
+  - name: start_date_time
+    data_type: timestamp
+    description: (deprecated) alias of `departed_at`
+  - name: end_date_time
+    data_type: timestamp
+    description: (deprecated) alias of `arrived_at`
+  - name: origin
+    data_type: string
+    description: name of shipment origin
+  - name: destination
+    data_type: string
+    description: name of shipment destination
+  - name: conveyance_1
+    data_type: string
+    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet.
+  - name: conveyance_2
+    data_type: string
+    description: Chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet.
+  - name: created_at
+    data_type: timestamp
+    description: '{{ doc("created_at") }}'
+  - name: updated_at
+    data_type: timestamp
+    description: '{{ doc("updated_at") }}'
