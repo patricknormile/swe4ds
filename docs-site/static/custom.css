@@ -17,3 +17,20 @@
     overflow: visible;
     white-space: normal;
 }
+
+.person {
+    display: flex;
+}
+
+.person .profile-image {
+    display: flex;
+    justify-content: center;
+}
+
+.person .profile-image > img {
+    max-width: 300px;
+}
+
+.person .profile-details {
+    padding-left: 12px;
+}

@@ -1,0 +1,26 @@
+{{ $person := getJSON (print "assets/people/"  (.Get 0) ".json") }}
+
+<div class="person">
+    {{ if os.FileExists (print "/static/images/" (.Get 0) ".jpg") }}
+    <div class="profile-image">
+        <img src="/images/{{ (.Get 0) }}.jpg" />
+    </div>
+    {{ end }}
+    <div class="profile-details">
+        <dl>
+          <dt>Name</dt>
+          <dd>{{ $person.name }}</dd>
+
+          <dt>Title</dt>
+          <dd>{{ $person.title }}</dd>
+
+          <dt>Email</dt>
+          <dd><a href="mailto:{{ $person.email }}">{{ $person.email }}</a></dd>
+
+          {{ if $person.hours }}
+          <dt>Typical Work Hours</dt>
+          <dd>{{ $person.hours }}</a></dd>
+          {{ end }}
+        </dl>
+    </div>
+</table>

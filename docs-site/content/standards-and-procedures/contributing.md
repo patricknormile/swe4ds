@@ -9,8 +9,8 @@ This document acts as a guide for contributing to the Parsyl Data Team's
 ## Getting Access
 
 You will need to be added to Parsyl's GitHub organization as well as the Data
-team within this organization. Please contact [Andrew
-Meredith](mailto:ameredith@parsyl.com) to get set up.
+team within this organization. Please contact [Andrew](/people/andrew-meredith)
+to get set up.
 
 ## Initialization
 

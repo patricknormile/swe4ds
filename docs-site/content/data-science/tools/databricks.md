@@ -11,47 +11,26 @@ science and engineering workloads.
 
 ### DBFS
 
-When storing/loading data on DBFS, we tend to use the following naming convention:
+When storing/loading data on DBFS, we tend to use the following naming
+convention for data:
 
 ```
-dbfs:/FileStore/tables/<source>/<project:optional>/<table>
+dbfs:/models/<environment>/<project>/<path>
 ```
 
-- `source`: The owner of this data. This is typically `parsyl`, but it can also
-  be the name of a vendor who supplies the data. If this is a vendor, then the
-  `project` segment is usually omitted.
+- `environment`: `Dev`, `Production`, or your Parsyl email username if running
+  a per-user checked out repo.
 - `project`: An identifier for the project that consumes this data.
-- `table`: An identifier for this collection of data.
+- `path`: Filename or path to file. Avoid nesting files too deeply.
 
-{{< hint info >}}
-**Note**\
-This naming convention applies only to projects that are shared with others.
-During development, feel free to work with data anywhere under your personal
-directory at `dbfs:/FileStore/shared_uploads/<email-address>`.
-{{< /hint >}}
-
-#### Examples
+However, for assets that you would like to make public, we use the following
+pattern instead:
 
 ```
-dbfs:/FileStore/tables/parsyl/hf-location/true-locations.csv
+dbfs:/FileStore/projects/<environment>/<project>/<path>
 ```
 
-A CSV table containing true location information for the `hf-location` model that is
-developed in-house.
-
----
-
-```
-dbfs:/FileStore/tables/parsyl/device-anomaly-analysis
-```
-
-A delta or parquet table containing results of some anomaly detection analysis
-that is shared between projects.
-
----
-
-```
-dbfs:/FileStore/tables/carrier/sample_inventory_202204121647.csv
-```
-
-A CSV table containing inventory information received from Carrier.
+There are utilities in
+[shared/dbenv.py](https://github.com/parsyl/data-team/blob/dev/shared/dbenv.py)
+that will generate environment-appropriate paths. This utility also allows for
+environment-appropriate database names and URLs to public assets.
