@@ -1,0 +1,14 @@
+models:
+- columns:
+  - description: '{{ doc("shipment_id") }}'
+    name: shipment_id
+    tests:
+    - not_null
+    - unique
+  - description: Most severe excursion type experienced by shipment.
+    name: main_severity
+
+  description: 'For each individual shipment id, checks for and records the most severe excursion type the shipment experienced.'
+    
+  name: shipment_scoring
+version: 2
