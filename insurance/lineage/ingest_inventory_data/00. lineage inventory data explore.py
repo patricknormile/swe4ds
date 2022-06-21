@@ -12,7 +12,7 @@ in_files
 
 # COMMAND ----------
 
-first_time = True 
+first_time = False 
 if first_time : 
     dfs = [pd.read_csv(x.replace('dbfs:','/dbfs')) for x in in_files]
     big_df = pd.concat(dfs)

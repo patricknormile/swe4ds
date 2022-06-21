@@ -4,9 +4,10 @@
 # MAGIC 
 # MAGIC 
 # MAGIC Path variables created in 
-# MAGIC - base_dbfs_in_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/shared_data"
-# MAGIC - base_dbfs_save_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/arm_data/saved_data"
-# MAGIC - base_dbfs_model_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/arm_data/models"
+# MAGIC  - base_dbfs_in_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/shared_data"
+# MAGIC  - base_dbfs_save_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/saved_data"
+# MAGIC  - base_dbfs_model_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/models"
+# MAGIC  - tables_dbfs_path = "/dbfs/FileStore/tables/lineage"
 
 # COMMAND ----------
 
@@ -30,6 +31,16 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
 
+from pathlib import Path
+import sys
+import os
+import re
+sys.path.append(os.path.abspath('../../../shared'))
+from dbenv import db_name, project_dir, public_dir
+lineage_project_dir = public_dir('lineage')
+
+
+
 parsyl_blue = '#29ACF0'
 dark_navy = '#063554'
 charcoal_blue = '#42718D'
@@ -49,6 +60,7 @@ pd.set_option('display.max_columns', None)
 base_dbfs_in_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/shared_data"
 base_dbfs_save_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/saved_data"
 base_dbfs_model_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/lineage/models"
+tables_dbfs_path = "/dbfs/FileStore/tables/lineage"
 
 def files_under(fp) : 
     """
