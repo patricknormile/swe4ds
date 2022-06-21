@@ -245,6 +245,7 @@ explore: insurance {
   fields: [
     insurance.id,
     shipment_scoring.main_severity,
+    shipment_scoring.main_severity_measure,
     shipment.id,
     shipment.description,
     shipment.destination,

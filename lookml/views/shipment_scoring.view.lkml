@@ -13,6 +13,11 @@ view: shipment_scoring {
     sql: ${TABLE}.shipment_id ;;
   }
 
+  measure: main_severity_measure {
+    type: average_distinct
+    sql_distinct_key: ${shipment_id} ;;
+  }
+
   measure: count {
     type: count
     drill_fields: []
