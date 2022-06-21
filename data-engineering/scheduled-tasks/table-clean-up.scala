@@ -1,13 +1,13 @@
 // Databricks notebook source
 // MAGIC %md
 // MAGIC # Table Clean-Up
-// MAGIC 
+// MAGIC
 // MAGIC This notebook runs a `VACUUM` and/or `OPTIMIZE` command on the tables that receive updates/deleted at least somewhat frequently.
-// MAGIC 
+// MAGIC
 // MAGIC ---
-// MAGIC 
+// MAGIC
 // MAGIC **NOTE:**
-// MAGIC 
+// MAGIC
 // MAGIC _Vacuuming a delta table entails losing the ability to execute time travel queries that go back further than the retention period allows._
 
 // COMMAND ----------
@@ -19,9 +19,9 @@ case class Optimize (
 
 case object Optimize {
   def apply(): Optimize = Optimize(true, None)
-  
+
   def apply(enabled: Boolean): Optimize = Optimize(enabled, None)
-  
+
   def apply(zorder: String): Optimize = Optimize(true, Some(zorder))
 }
 
@@ -32,9 +32,9 @@ case class Vacuum (
 
 case object Vacuum {
   def apply(): Vacuum = Vacuum(true, None)
-  
+
   def apply(enabled: Boolean): Vacuum = Vacuum(enabled, None)
-  
+
   def apply(retainHours: Integer): Vacuum = Vacuum(true, Some(retainHours))
 }
 
@@ -58,7 +58,6 @@ val cleanUpSteps = List(
   Cleanup("prod_bronze", "company__history", Optimize(), noVacuum),
   Cleanup("prod_bronze", "company_stakeholder__history", Optimize(), noVacuum),
   Cleanup("prod_bronze", "company_user__history", Optimize(), noVacuum),
-  Cleanup("prod_bronze", "company_waypoint__history", Optimize(), noVacuum),
   Cleanup("prod_bronze", "container__history", Optimize(), noVacuum),
   Cleanup("prod_bronze", "device__history", Optimize(), noVacuum),
   Cleanup("prod_bronze", "device_batch__history", Optimize(), noVacuum),
@@ -110,7 +109,7 @@ for (step <- cleanUpSteps) {
       spark.sql(s"optimize ${step.schema}.${step.table}")
     case _ => {}
   }
-  
+
   step.vacuum match {
     case Vacuum(true, Some(hours)) =>
       spark.sql(s"vacuum ${step.schema}.${step.table} retain $hours hours")

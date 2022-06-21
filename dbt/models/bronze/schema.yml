@@ -756,16 +756,6 @@ sources:
     name: company_user__history
   - columns:
     - data_type: string
-      name: company_id
-    - data_type: string
-      name: waypoint_id
-    - data_type: timestamp
-      name: as_of
-    - data_type: timestamp
-      name: until
-    name: company_waypoint__history
-  - columns:
-    - data_type: string
       name: id
     - data_type: string
       name: name
