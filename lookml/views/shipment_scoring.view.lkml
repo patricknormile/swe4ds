@@ -16,6 +16,7 @@ view: shipment_scoring {
   measure: main_severity_measure {
     type: average_distinct
     sql_distinct_key: ${shipment_id} ;;
+    sql: ${TABLE}.main_severity ;;
   }
 
   measure: count {
