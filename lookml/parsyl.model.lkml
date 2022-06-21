@@ -244,6 +244,7 @@ explore: insurance {
   from: device
   fields: [
     insurance.id,
+    shipment_scoring.main_severity,
     shipment.id,
     shipment.description,
     shipment.destination,
@@ -344,8 +345,13 @@ explore: insurance {
   }
 
   join: shipment {
-    relationship: one_to_many
+    relationship: many_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: shipment_scoring {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${shipment_scoring.shipment_id} ;;
   }
 
   join: restaurant_depot_shipments {
