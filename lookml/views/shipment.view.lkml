@@ -60,7 +60,7 @@ view: shipment {
 
   dimension: cdt_end_tod {
     type: string
-    sql: case when ${cdt_end_tod_dim} = "morning" then "before noon" when ${cdt_end_tod_dim} = "afternoon" then "after noon" when ${cdt_end_tod_dim} = "evening" then "after noon" end ;;
+    sql: case when ${cdt_end_tod_dim} = "morning" then "before noon" when ${cdt_end_tod_dim} = "afternoon" then "after noon" when ${cdt_end_tod_dim} = "evening" then "after noon" else "error" end ;;
   }
 
   dimension: company_id {

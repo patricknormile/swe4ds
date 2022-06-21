@@ -1,5 +1,5 @@
 view: restaurant_depot_shipments {
-  sql_table_name: dbt_flierheimer_silver.restaurant_depot_shipments ;;
+  sql_table_name: prod_silver.restaurant_depot_shipments ;;
   drill_fields: [id]
   suggestions: no
 

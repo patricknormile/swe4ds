@@ -35,7 +35,7 @@ view: temp_excursion_insurance {
   }
 
   measure: avg_elapsed_exc_min {
-    label: "Average Elapsed Excursion Minutes"
+    label: "Elapsed Excursion Minutes"
     type: average
     value_format: "0.###"
     sql: ${elapsed_exc_min} ;;
@@ -43,6 +43,7 @@ view: temp_excursion_insurance {
 
   measure: sum_elapsed_exc_min {
     label: "Total Elapsed Excursion Minutes"
+    hidden: yes
     type: sum_distinct
     value_format: "0.###"
     sql_distinct_key: ${device_id} ;;
