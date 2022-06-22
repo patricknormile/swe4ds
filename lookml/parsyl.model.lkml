@@ -21,7 +21,6 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
-explore: device_temp_recording_runs {}
 
 explore: storage {
   from: device
@@ -29,6 +28,11 @@ explore: storage {
   join: device_container {
     relationship: one_to_one
     sql_on: ${device_container.device_id} = ${storage.id} ;;
+  }
+
+  join: device_temp_recording_runs_storage {
+    relationship: one_to_many
+    sql_on: ${device_container.device_id} = ${device_temp_recording_runs_storage.device_id} ;;
   }
 
   join: container_group {

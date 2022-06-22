@@ -1,21 +1,13 @@
-view: device_temp_recording_runs {
-  derived_table: {
-    sql:
-    select
-      *
-    from
-     prod_silver.device_temp_recording_runs
-    where
-      stopped_at > started_at
-    ;;
-  }
-  drill_fields: [id]
+view: device_temp_recording_runs_storage {
+  sql_table_name: dbt_flierheimer_silver.device_temp_recording_runs_storage ;;
   suggestions: no
 
-  dimension: id {
-    primary_key: yes
+
+  dimension: prim_key {
     type: string
-    sql: ${TABLE}.id ;;
+    hidden: yes
+    primary_key: yes
+    sql: concat(${device_id}, ${started_raw}, ${stopped_raw} ;;
   }
 
   dimension: device_id {
@@ -51,13 +43,15 @@ view: device_temp_recording_runs {
     sql: ${TABLE}.stopped_at ;;
   }
 
-  measure: elapsed_time {
-    type: sum
-    sql: ${stopped_raw} - ${started_raw} ;;
+  dimension_group: recording_time {
+    type: duration
+    intervals: [minute,hour,day,week,month,quarter,year]
+    sql_start: ${TABLE}.started_at ;;
+    sql_end: ${TABLE}.stopped_at ;;
   }
 
   measure: count {
     type: count
-    drill_fields: [id]
+    drill_fields: []
   }
 }
