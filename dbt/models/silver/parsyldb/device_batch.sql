@@ -1,5 +1,5 @@
 select
-    * except(__as_of, __until),
+    {{dbt_utils.star(from=source('prod_bronze', 'device_batch__history'), except=["__as_of", "__until"])}},
     (metadata : battery : capacity)::int as battery_capacity,
     (metadata : battery : voltage)::int as battery_voltage,
     (metadata : battery : description)::string as battery_description,

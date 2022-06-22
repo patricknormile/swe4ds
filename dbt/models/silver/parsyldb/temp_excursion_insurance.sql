@@ -2,9 +2,9 @@ with temps as (
   select
     te.*,
     case
-      when te.polarity is true then 'above'
-      when te.polarity is false then 'below'
-    else 'error'
+      when te.polarity = true then 'above'
+      when te.polarity = false then 'below'
+      else 'error'
     end polarity_string
   from
     {{ ref('temperature_excursion')}} te
@@ -14,12 +14,12 @@ with temps as (
   where
     s.id is null
     or (
-  (
-    te.exc_start_date_time > (s.start_date_time + interval '1 hour')
-    or te.exc_stop_date_time > (s.start_date_time + interval '1 hour')
-  )
-  and te.exc_stop_date_time < (s.end_date_time + interval '30 days')
-)
+      (
+        te.exc_start_date_time > (s.start_date_time + interval '1 hour')
+        or te.exc_stop_date_time > (s.start_date_time + interval '1 hour')
+      )
+      and te.exc_stop_date_time < (s.end_date_time + interval '30 days')
+    )
 )
 
 select distinct * from temps

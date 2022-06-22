@@ -1,13 +1,13 @@
 with rd as (select
-    *   
+    *
 from
     {{ ref('shipment') }}
 where
     company_name like '%Restaurant Depot%'),
 
---make all shipment names lowercase, and remove any spaces from names to get them all standardized, then look for matches. 
+--make all shipment names lowercase, and remove any spaces from names to get them all standardized, then look for matches.
 no_space as (
-select 
+select
     *,
     replace(name, " ", "") name_no_space
 from rd),
@@ -28,7 +28,7 @@ from
 --remove marten prefix from some longer names
 no_marten as (
 select
-    * except(lower_name, name_no_space, no_dash),
+    *,
     case
         when no_dash like '%marten%' and no_dash not like '%trek%' then right(no_dash, 13)
     else no_dash
@@ -38,8 +38,8 @@ from
 --remove extraneous parenthesis & other special chars from names
 special_chars as (
 select
-    * except(name_cleaned),
-    case 
+    {{dbt_utils.star(from=ref('shipment'))}},
+    case
         when name_cleaned like '%)' then replace(name_cleaned, ')', '')
         when name_cleaned like '%(%' then replace(name_cleaned, '(', '')
         when name_cleaned like '(trailer%' then replace(name_cleaned, '(trailer', 'trailer')
@@ -52,7 +52,7 @@ select
         when name_cleaned like '%12457trl%' then replace(name_cleaned, '12457trl','trailer')
         when name_cleaned like '%marten712/457%' then replace(name_cleaned, 'marten712/457', '')
         when name_cleaned like '%/marten%' then replace(name_cleaned, 'pd(', '')
-    else name_cleaned
+        else name_cleaned
     end name_cleaned
 from no_marten)
 select * from special_chars

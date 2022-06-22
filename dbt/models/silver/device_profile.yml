@@ -2,7 +2,7 @@ version: 2
 models:
 - name: device_profile
   description: |
-    Joins the modified `product_profile`` table with `device_data` to surface a
+    Joins the modified `product_profile` table with `device_data` to surface a
     list of devices, their associated containers, and the type of profile being
     used in that container. this table is intended to be used to create a proxy
     for container commodities where they do not currently exist.
@@ -13,7 +13,7 @@ models:
       in 'if_incremental' where clause was introduced as a buffer for
       late-arriving data.
   - name: industry
-    description: tags individual rows as being global health or risk management entities. 
+    description: tags individual rows as being global health or risk management entities.
   - name: device_id
     data_type: string
     description: '{{ doc("device_id") }}'
@@ -23,10 +23,12 @@ models:
     data_type: string
     description: Foreign key to `product_profile (id)`
   - name: container_id
-    description: unique identifier for individual containers monitored by parsyl
+    data_type: string
+    description: unique identifier for individual containers monitored by Parsyl
   - name: profile_type
+    data_type: string
     description: |
-      assigns one of 5 potential profile types to the temeprature profile
+      assigns one of 5 potential profile types to the temperature profile
       detailed in a unique row.
     tests:
       - accepted_values:

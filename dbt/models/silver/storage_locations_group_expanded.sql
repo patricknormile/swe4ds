@@ -3,7 +3,7 @@ I really don't like the name group--it's not descriptive and not helpful as to w
 I've renamed it 'storage_locations_group_expanded', because that at least refers to the storage hierarchy information it
 contains, and the state hierarchy info it contains.*/
 select
-    * except(properties, __as_of, __until),
+    {{dbt_utils.star(from=source('prod_bronze', 'group__history'), except=["properties", "__as_of", "__until"])}},
     properties:type::string type
 from
     {{ source('prod_bronze', 'group__history') }}

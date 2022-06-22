@@ -6,7 +6,7 @@
 }}
 with shipment_current as (
   select
-    * except(__as_of, __until)
+    {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["__as_of", "__until"])}}
   from
     {{ source('prod_bronze', 'shipment__history') }}
   where
@@ -14,7 +14,7 @@ with shipment_current as (
 ),
 with_corrected_stop as (
   select
-    s.* except (stop),
+    {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["stop", "__as_of", "__until"])}},
     coalesce(cs.corrected_stop, s.stop) as stop,
     cs.shipment_id is not null as stop_correction_attempted,
     cs.corrected_stop is not null as stop_correction_performed,
@@ -22,7 +22,6 @@ with_corrected_stop as (
       when cs.corrected_stop is not null then cs.corrected_stop - s.stop
       else null
     end as stop_correction_delta
-
   from
     shipment_current s
     left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
@@ -46,31 +45,27 @@ shipment_silver_inner as (
     coalesce(s.stopped_by_gateway, false) stopped_by_gateway,
     coalesce(s.auto_generated, false) auto_generated,
     to_timestamp(start / 1000) departed_at,
-    extract(hour from to_timestamp(start/1000)) start_hour_utc,
-    extract(hour from to_timestamp(start/1000) - interval '5' hour) cdt_start_hour,
+    date_part('hour', to_timestamp(start/1000)) start_hour_utc,
+    date_part('hour', to_timestamp(start/1000) - interval '5' hour) cdt_start_hour,
     to_timestamp(stop / 1000) arrived_at,
-    extract(hour from to_timestamp(stop/1000)) stop_hour_utc,
-    extract(hour from to_timestamp(stop/1000) - interval '5' hour) cdt_stop_hour,
+    date_part('hour', to_timestamp(stop/1000)) stop_hour_utc,
+    date_part('hour', to_timestamp(stop/1000) - interval '5' hour) cdt_stop_hour,
     to_timestamp(start / 1000) start_date_time,
     to_timestamp(stop / 1000) end_date_time,
-     extract(
-      month
-      from
+     date_part(
+      'month',
         to_timestamp(start / 1000)
     ) departure_month,
-    extract(
-      year
-      from
+    date_part(
+      'year',
         to_timestamp(start / 1000)
     ) departure_year,
-    extract(
-      month
-      from
+    date_part(
+      'month',
         to_timestamp(stop / 1000)
     ) arrival_month,
-    extract(
-      year
-      from
+    date_part(
+      'year',
         to_timestamp(stop / 1000)
     ) arrival_year,
     o.name origin,
@@ -349,9 +344,54 @@ cleaned as (
   from
     cleaned
 )
-
 select
-  * except (row_num)
+  `id`,
+  `company_name`,
+  `name`,
+  `description`,
+  `start`,
+  `stop`,
+  `has_stopped`,
+  `duration_days`,
+  `origin_id`,
+  `destination_id`,
+  `insured_value_id`,
+  `goods`,
+  `goods_category`,
+  `company_id`,
+  `stopped_by_gateway`,
+  `auto_generated`,
+  `departed_at`,
+  `start_hour_utc`,
+  `cdt_start_hour`,
+  `arrived_at`,
+  `stop_hour_utc`,
+  `cdt_stop_hour`,
+  `start_date_time`,
+  `end_date_time`,
+  `departure_month`,
+  `departure_year`,
+  `arrival_month`,
+  `arrival_year`,
+  `origin`,
+  `destination`,
+  `stop_correction_attempted`,
+  `stop_correction_performed`,
+  `stop_correction_delta`,
+  `bill_of_lading`,
+  `container_number`,
+  `purchase_order`,
+  `air_waybill`,
+  `advanced_ship_notice`,
+  `origin_country`,
+  `destination_country`,
+  `conveyance_1`,
+  `cdt_start_tod`,
+  `goods_category_cleaned`,
+  `conveyance_2`,
+  `cdt_end_tod`,
+  `created_at`,
+  `updated_at`
 from
   deduplicated
 where row_num = 1

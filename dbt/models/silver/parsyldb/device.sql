@@ -1,5 +1,9 @@
  select
-    d.* except(d.id, d.device_id, d.nice_id, d.__as_of, d.__until),
+    {{dbt_utils.star(
+        from=source('prod_bronze', 'device__history'),
+        relation_alias="d",
+        except=["id", "device_id", "nice_id", "__as_of", "__until"]
+    )}},
     d.device_id as id,
     d.id as device_id_long,
     d.device_id as device_id_med,

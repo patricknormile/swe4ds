@@ -5,7 +5,10 @@ with profiles as (
      use the `profile_id` column from the original table as `id`, and we drop
      the original `id` from the projection.
     */#}
-    * except(id, profile_id, profile, __as_of, __until),
+    {{dbt_utils.star(
+      from=source('prod_bronze', 'product_profile__history'),
+      except=["id", "profile_id", "__as_of", "__until"]
+    )}},
     profile_id AS id,
     profile : humidityInterval humidity_interval,
     profile : lightInterval light_interval,

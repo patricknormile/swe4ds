@@ -38,8 +38,8 @@ with_run_ids as (
     dd.recorded_at,
     sum(
       case
-        when dd.lag_time between coalesce(pp.temperature_interval, 600) - 2
-        and coalesce(pp.temperature_interval, 600) + 2 then 0
+        when dd.lag_time between (coalesce(pp.temperature_interval, 600) - 2)
+        and (coalesce(pp.temperature_interval, 600) + 2) then 0
         else 1
       end
     ) over (

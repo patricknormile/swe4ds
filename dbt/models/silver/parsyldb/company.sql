@@ -1,5 +1,5 @@
 select
-    c.* except(settings, __as_of, __until),
+    {{dbt_utils.star(from=source('prod_bronze', 'company__history'), relation_alias="c", except=["settings", "__as_of", "__until"])}},
     i.name AS industry,
     (c.settings : isInsured)::boolean AS is_insured,
     (c.settings : canDownloadCsv)::boolean AS can_download_csv,

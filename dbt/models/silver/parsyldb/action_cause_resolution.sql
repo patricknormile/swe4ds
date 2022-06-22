@@ -1,14 +1,14 @@
 -- join action to action_action_cause and then both to the action_cause table to get the actual context info and explode action/cause/resolution info.
-select 
+select
     a.id,
     a.company_id,
     a.container_id,
     a.user_id,
     a.updated_at,
     aac.action_cause_id,
-    ac.cause:`en-US`::string cause_description,
+    ac.cause:['en-US']::string cause_description,
     aar.action_resolution_id,
-    ar.resolution:`en-US`::string resolution_description
+    ar.resolution:['en-US']::string resolution_description
 
 from
     {{ref('action')}} a

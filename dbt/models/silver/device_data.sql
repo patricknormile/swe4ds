@@ -78,7 +78,7 @@ SELECT
     -- profile_id is stored as a signed integer, but it should be interpreted as
     -- an unsigned integer whose 8-digit hex representation matches some hex
     -- profile_id.
-    lower(substr(conv(profile_id::string, 10, 16) from 9 for 8)) AS profile_id,
+    lower(substr(conv(profile_id::string, 10, 16), 9, 8)) AS profile_id,
     upload_time,
     upload_time-(time/1000)::int AS upload_delay,
     temperature,
@@ -147,11 +147,11 @@ SELECT
     END AS shipment_reset_succeeded,
     concat_ws(
         '-',
-        decode(substr(shipment_reset_user FROM 1 FOR 8), 'UTF-8'),
-        decode(substr(shipment_reset_user FROM 9 FOR 4), 'UTF-8'),
-        decode(substr(shipment_reset_user FROM 13 FOR 4), 'UTF-8'),
-        decode(substr(shipment_reset_user FROM 17 FOR 4), 'UTF-8'),
-        decode(substr(shipment_reset_user FROM 21 FOR 12), 'UTF-8')
+        decode(substr(shipment_reset_user, 1, 8), 'UTF-8'),
+        decode(substr(shipment_reset_user, 9, 4), 'UTF-8'),
+        decode(substr(shipment_reset_user, 13, 4), 'UTF-8'),
+        decode(substr(shipment_reset_user, 17, 4), 'UTF-8'),
+        decode(substr(shipment_reset_user, 21, 12), 'UTF-8')
     ) AS shipment_reset_user_id,
     shipment_switch AS shipment_ended_via_switch,
     decode(tag, 'UTF-8') AS tag,

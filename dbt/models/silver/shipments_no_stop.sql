@@ -2,13 +2,13 @@
 
 with shipment_silver_inner as (
      select
-          * except(status),
+          {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["status"])}},
           to_timestamp(start/1000)::date start_date,
           to_timestamp(start/1000) start_date_time,
           to_timestamp(stop/1000)::date end_date,
           to_timestamp(stop/1000) end_date_time,
-          extract(month from to_timestamp(start/1000)) departure_month,
-          extract(year from to_timestamp(start/1000)) departure_year
+          date_part('month', to_timestamp(start/1000)) departure_month,
+          date_part('year', to_timestamp(start/1000)) departure_year
      from
           {{ source('prod_bronze', 'shipment__history') }}
      where

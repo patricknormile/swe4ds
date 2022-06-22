@@ -1,6 +1,6 @@
 --since this table uses a nondeterministic function (now()), it should not be materialized as a table.
 select
-    ch.* except(properties, __as_of, __until),
+    {{dbt_utils.star(from=source('prod_bronze', 'container__history'), relation_alias="ch", except=["properties", "__as_of", "__until"])}},
     (properties : type)::string type,
     lower((properties : type)::string) type_normalized,
     (properties : serial)::string serial,
