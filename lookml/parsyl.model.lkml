@@ -36,8 +36,13 @@ explore: storage {
   }
 
   join: container_group {
-    relationship: one_to_one
+    relationship: many_to_one
     sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
+  }
+
+  join: storage_scoring {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${storage_scoring.container_id} ;;
   }
 
   join: temperature_excursion {

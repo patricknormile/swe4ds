@@ -1,0 +1,46 @@
+view: storage_scoring {
+  sql_table_name: dbt_flierheimer_gold.storage_scoring ;;
+  suggestions: no
+
+  dimension: prim_key {
+    type: string
+    hidden: yes
+    sql: concat(${container_id},${recorded_raw}) ;;
+  }
+
+  dimension: container_id {
+    type: string
+    sql: ${TABLE}.container_id ;;
+  }
+
+  dimension: main_severity {
+    type: number
+    sql: ${TABLE}.main_severity ;;
+  }
+
+  measure: main_severity_measure {
+    type: average_distinct
+    sql_distinct_key: ${prim_key} ;;
+    sql: ${TABLE}.main_severity ;;
+  }
+
+  dimension_group: recorded {
+    type: time
+    timeframes: [
+      raw,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    convert_tz: no
+    datatype: date
+    sql: ${TABLE}.recorded_date ;;
+  }
+
+  measure: count {
+    type: count
+    drill_fields: []
+  }
+}
