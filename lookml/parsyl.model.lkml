@@ -21,6 +21,8 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
+explore: device_temp_recording_runs {}
+
 explore: storage {
   from: device
 
