@@ -22,7 +22,10 @@ include: "/dashboards/**/*.dashboard.lookml"
 # }
 
 explore: waypoint {
-
+  join: gateway {
+    relationship: one_to_many
+    sql_on:  ${waypoint.id} = ${gateway.waypoint_id} ;;
+  }
 }
 
 explore: storage {
