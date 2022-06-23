@@ -21,6 +21,9 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
+explore: gateway {
+
+}
 
 explore: storage {
   from: device
