@@ -21,7 +21,7 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
-explore: gateway {
+explore: waypoint {
 
 }
 
