@@ -21,13 +21,6 @@ include: "/dashboards/**/*.dashboard.lookml"
 #   }
 # }
 
-explore: waypoint {
-  join: gateway {
-    relationship: one_to_many
-    sql_on:  ${waypoint.id} = ${gateway.waypoint_id} ;;
-  }
-}
-
 explore: storage {
   from: device
 
@@ -261,6 +254,10 @@ explore: insurance {
   from: device
   fields: [
     insurance.id,
+    shipment_segment_work.shipment_id,
+    shipment_segment_work.device_id,
+    shipment_segment_work.severity,
+    shipment_segment_work.excursion_timing,
     shipment_scoring.main_severity,
     shipment_scoring.main_severity_measure,
     shipment.id,
@@ -365,6 +362,11 @@ explore: insurance {
   join: shipment {
     relationship: many_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: shipment_segment_work {
+    relationship: one_to_many
+    sql_on: ${insurance.id} = ${shipment_segment_work.device_id} ;;
   }
 
   join: shipment_scoring {
