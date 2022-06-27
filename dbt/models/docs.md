@@ -3,7 +3,11 @@ refers to the medium length, 8 digit device id
 {% enddocs %}
 
 {% docs shipment_id %}
-unique shipment record
+unique shipment record, foreign key to shipment table
+{% enddocs %}
+
+{% docs container_id %}
+unique storage asset record, foreign key to container and container group table.
 {% enddocs %}
 
 {% docs created_at %}

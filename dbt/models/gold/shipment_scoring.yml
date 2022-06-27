@@ -1,16 +1,21 @@
+version: 2
 models:
-- columns:
-  - description: '{{ doc("shipment_id") }}'
-    name: shipment_id
+- name: shipment_scoring
+  description: 'For each individual shipment id, checks for and records the most severe excursion type the shipment experienced.'
+  columns:
+  - name: shipment_id
+    description: '{{ doc("shipment_id") }}'
     tests:
     - not_null
     - unique
-  - description: Most severe excursion type experienced by shipment.
-    name: main_severity
-  - description: shipment arrival date
-    name: arrival_date
+  - name: main_severity
+    description: Most severe excursion type experienced by shipment.
+    tests:
+      - not_null
+  - name: arrival_date
+    description: date shipment arrived in port.
 
-  description: 'For each individual shipment id, checks for and records the most severe excursion type the shipment experienced.'
+  
     
-  name: shipment_scoring
-version: 2
+  
+

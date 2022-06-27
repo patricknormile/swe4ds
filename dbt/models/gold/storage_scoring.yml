@@ -1,0 +1,22 @@
+version: 2
+models:
+- name: storage_scoring
+  description: 'For each individual container id and date, checks for and records the most severe excursion type the storage asset experienced.'
+  columns:
+  - name: container_id
+    description: '{{ doc("container_id") }}'
+    tests:
+      - not_null
+  - name: device_id
+    description: '{{ doc("device_id") }}'
+    tests:
+      - not_null
+  - name: recorded date 
+    description: date temperature was recorded. 
+  - name: exc_start_date
+    description: date excursion was recorded, if there was an excursion on the given date. 
+  - name: main_severity   
+    description: Most severe excursion type experienced by container on recorded date.
+    tests:
+      - not_null
+     

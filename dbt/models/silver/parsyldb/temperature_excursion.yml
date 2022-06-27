@@ -24,6 +24,10 @@ models:
       (designated 0), warning (designated 1), or alarm (designated 2) relative to
       the company's individual profile. Not all companies use all 3 designations,
       some may only use 0 and 2.
+    tests:
+      - accepted_values: 
+          values: [0, 1, 2]
+          quote: false
     name: severity
   - description: calculated field, (stop-start), describes number of minutes spent
       out of spec by the device in question.

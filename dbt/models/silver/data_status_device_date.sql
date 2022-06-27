@@ -38,4 +38,4 @@ group by
     `date`,
     year_month
 order by
-    device_id
+    device_id,  `date`
