@@ -1,0 +1,30 @@
+version: 2
+models:
+- name: shipment_segment_alarms
+  description: divides shipments up into 3 equal segments with a stop time for each segment, then uses those segment dates to label excursions from devices on those shipments as happening either in the first third, second third, or final third of the shipment they are associated with. this is then aggregated against in Looker.
+  columns:
+  - name: shipment_id
+    data_type: string
+    description: '{{ doc("shipment_id") }}'
+  - name: device_id
+    data_type: string
+    description: '{{ doc("device_id") }}'
+    tests:
+      - not_null
+  - name: severity
+    data_type: integer
+    description: 0, 1, or 2. Indicates if excursion was an excursion, warning, or alarm, respectively. 
+    tests:
+      - accepted_values:
+          values: [0, 1, 2]
+          quote: false
+  - name: exc_start_date_time
+    data_type: timestamp
+    description: timestamp that describes when excursion began.
+  - name: excursion_timing
+    description: classifies excursion as happening in the first, second, or final third of a shipment. This column will read 'error' if the excursion happens outside of the time frame of a shipment, or if it does not otherwise meet the timing criteria.
+    tests:
+      - accepted_values:
+          values: ['first third', 'second third', 'third third', 'error']
+
+    
