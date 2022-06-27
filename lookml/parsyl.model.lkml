@@ -1,7 +1,7 @@
 connection: "databricks_-_main"
 
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
-include: "/dashboards/**/*.dashboard.lookml"
+# include: "/dashboards/**/*.dashboard.lookml"
 
 # include: "/**/*.view.lkml"                 # include all views in this project
 # include: "my_dashboard.dashboard.lookml"   # include a LookML dashboard called my_dashboard
@@ -60,39 +60,39 @@ explore: storage {
   }
 }
 
-explore: shipment_data_status_company_info {
-  label: "Offload Tracking"
+# explore: shipment_data_status_company_info {
+#   label: "Offload Tracking"
 
-  join: shipment {
-    relationship: one_to_one
-    sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment.id} ;;
-  }
+#   join: shipment {
+#     relationship: one_to_one
+#     sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment.id} ;;
+#   }
 
-  join: shipment_device {
-    relationship: one_to_many
-    sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment_device.shipment_id} ;;
-  }
+#   join: shipment_device {
+#     relationship: one_to_many
+#     sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment_device.shipment_id} ;;
+#   }
 
-  join: device_container {
-    relationship: one_to_one
-    sql_on: ${shipment_device.device_id} = ${device_container.device_id} ;;
-  }
+#   join: device_container {
+#     relationship: one_to_one
+#     sql_on: ${shipment_device.device_id} = ${device_container.device_id} ;;
+#   }
 
-  join: container {
-    relationship: one_to_many
-    sql_on:  ${device_container.container_id} = ${container.id};;
-  }
+#   join: container {
+#     relationship: one_to_many
+#     sql_on:  ${device_container.container_id} = ${container.id};;
+#   }
 
-  join: container_data_status {
-    relationship: one_to_many
-    sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
-  }
+#   join: container_data_status {
+#     relationship: one_to_many
+#     sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
+#   }
 
-  join: container_group {
-    relationship: one_to_one
-    sql_on: ${container_group.container_id} = ${container.id} ;;
-  }
-}
+#   join: container_group {
+#     relationship: one_to_one
+#     sql_on: ${container_group.container_id} = ${container.id} ;;
+#   }
+# }
 
 explore: device_profile {
   fields:
@@ -228,9 +228,9 @@ explore: gavi_dos_devices {
     sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id};;
   }
 
-  join: shipment_data_status_company_info {
+  join: shipment_data_status_company_info_revised {
     relationship: one_to_one
-    sql_on: ${shipment.id} = ${shipment_data_status_company_info.shipment_id} ;;
+    sql_on: ${shipment.id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
   }
 
   join: gavi_dos_shipment_2_8_time {
@@ -308,9 +308,6 @@ explore: insurance {
     temp_excursion_insurance.severity,
     temp_excursion_insurance.polarity_string,
     temp_excursion_insurance.elapsed_exc_min,
-    shipment_data_status_company_info.shipment_id,
-    shipment_data_status_company_info.offloaded_devices,
-    shipment_data_status_company_info.ship_devs,
     avg_exc_per_dev.exc_per_dev,
     avg_exc_per_dev.shipment_id,
     avg_exc_per_dev.severity,
@@ -335,9 +332,6 @@ explore: insurance {
     device_data.evt_device_mode_to_storage,
     device_data.evt_mode_switch_to_shipment,
     device_data.evt_mode_switch_to_storage,
-    container_data_status.container_id,
-    container_data_status.cnt_devs,
-    container_data_status.offloaded_devices,
     avg_exc_per_dev_cnt.container_id,
     avg_exc_per_dev_cnt.severity,
     avg_exc_per_dev_cnt.exc_per_dev,
@@ -385,12 +379,12 @@ explore: insurance {
     sql_on:  ${insurance.id} = ${temp_excursion_insurance.device_id} ;;
   }
 
-  join: shipment_data_status_company_info {
-    type: left_outer
-    relationship: one_to_one
-    sql_on: ${shipment_device.shipment_id} = ${shipment_data_status_company_info.shipment_id} ;;
-    view_label: "Shipment Data Status"
-  }
+  # join: shipment_data_status_company_info {
+  #   type: left_outer
+  #   relationship: one_to_one
+  #   sql_on: ${shipment_device.shipment_id} = ${shipment_data_status_company_info.shipment_id} ;;
+  #   view_label: "Shipment Data Status"
+  # }
 
   join: avg_exc_per_dev {
     relationship: one_to_one
@@ -419,10 +413,10 @@ explore: insurance {
     view_label: ""
   }
 
-  join: container_data_status {
-    relationship: many_to_one
-    sql_on: ${device_container.container_id} = ${container_data_status.container_id} ;;
-  }
+  # join: container_data_status {
+  #   relationship: many_to_one
+  #   sql_on: ${device_container.container_id} = ${container_data_status.container_id} ;;
+  # }
 
   join: avg_exc_per_dev_cnt {
     relationship: many_to_one
