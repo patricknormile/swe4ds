@@ -2,64 +2,85 @@
 routes with warnings but no alarms get assigned 'yellow', and routes with no temp abuse are green.
 During review, ask Andrew about data delay for restaurant depot and others.  */
 
-/*Grab shipment IDs, all associated device ids, and severities. Make sure it's only shipmetns w/available data,
-hence pulling from 'shipment_data_status_company_info'*/
+/*
+Need to retrieve all device ids,
+shipment ids, and shipment arrival dates
+where devices have data within the shipment
+date range. 
 
-with shipments_excursions as (
-    select
-        s.id shipment_id,
-        te.device_id,
-        te.exc_id,
-        te.severity
-    from
-        {{ref('shipment_device')}} sd
-    left join 
-        {{ref('shipment')}} s on sd.shipment_id = s.id
-    left join --left join so devices without any excursions are included. 
-        {{ref('temp_excursion_insurance')}} te on sd.device_id = te.device_id
-    where s.origin is not null and s.destination is not null ),
+then grab te_formatted data with device ids,
+excursion severities, excursion start dates. 
 
-    /*Count number of excursions in each severity level, return one row per severity per shipment*/
+then join those tables on device id, with 
+a where clause that populates excursion
+information for excursion dates that 
+are in between the shipment start and end date. 
 
-exc_counts as (
-    select
-        shipment_id,
-        severity,
-        count(distinct exc_id) exc_count
-    from
-        shipments_excursions
-    group by
-        shipment_id,
-        severity
-    order by
-        shipment_id, severity),
 
-/*Select & return the maximum severity per shipment. 
-If a shipment has had ANY alarms, it will be scored 'red'. 
-If it has had ANY warnings or excursions, but NO alarms, it will be scored 'yellow'. 
-If it has had NO TEMPERATURE ABUSE, it will be scored 'green.' */
-
-grouped_shipments as (
-    select
-        shipment_id,
-        max(severity) main_severity
-    from
-        exc_counts
-    group by
-        shipment_id
-    order by main_severity)
+*/
+--format dates
+with shipment_dates_formatted as (
+  select
+    id shipment_id,
+    arrived_at :: date arrival_date,
+    departed_at :: date departure_date
+  from
+    {{ref('shipment')}}
+),
+non_null_temps as (
+  select
+    s.shipment_id,
+    dsd.device_id,
+    dsd.data_offload,
+    --double checks to make sure there was at least one offload in the shipment date range.
+    s.arrival_date,
+    s.departure_date
+  from
+    {{ref('data_status_device_date')}} dsd
+    join {{ref('shipment_device')}} sd on dsd.device_id = sd.device_id
+    join shipment_dates_formatted s on sd.shipment_id = s.shipment_id
+  where
+    dsd.temperature is not null
+    and dsd.`date` between s.departure_date
+    and s.arrival_date
+),
+te_formatted as (
+  select
+    device_id,
+    exc_id,
+    exc_start_date_time :: date exc_start_date,
+    severity
+  from
+    {{ref('temperature_excursion')}}
+),
+devices_excursions as (
+  select
+    n.shipment_id,
+    n.arrival_date,
+    max(te.severity) main_severity
+  from
+    non_null_temps n
+    left join te_formatted te on n.device_id = te.device_id
+  where
+    te.exc_start_date between n.departure_date
+    and n.arrival_date
+  group by
+    n.shipment_id,
+    n.arrival_date
+)
 
 /*Looker gets mad at nulls so handling them here.*/
 
 select
     shipment_id,
+    arrival_date,
     case
         when main_severity is null then 1
         when main_severity = 0 or main_severity = 1 then 2
         when main_severity = 2 then 3
     end main_severity 
 from
-    grouped_shipments
+    devices_excursions
 
 
 /*This table should then get joined with the normal shipments table to score routes in the same way. */

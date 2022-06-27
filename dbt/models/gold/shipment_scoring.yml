@@ -7,6 +7,8 @@ models:
     - unique
   - description: Most severe excursion type experienced by shipment.
     name: main_severity
+  - description: shipment arrival date
+    name: arrival_date
 
   description: 'For each individual shipment id, checks for and records the most severe excursion type the shipment experienced.'
     
