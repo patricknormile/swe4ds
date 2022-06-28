@@ -31,7 +31,6 @@ view: storage_volatility {
 
   dimension: daily_rating_dim {
     type: number
-    hidden: yes
     sql: ${TABLE}.daily_rating ;;
   }
 
