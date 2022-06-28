@@ -29,9 +29,16 @@ view: storage_volatility {
     sql: ${TABLE}.daily_perc_change_min_temp ;;
   }
 
-  dimension: daily_rating {
+  dimension: daily_rating_dim {
     type: number
+    hidden: yes
     sql: ${TABLE}.daily_rating ;;
+  }
+
+  measure: average_daily_rating {
+    type: average_distinct
+    sql: ${daily_rating_dim}  ;;
+    sql_distinct_key: ${id} ;;
   }
 
   dimension_group: recorded {
