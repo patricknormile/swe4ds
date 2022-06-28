@@ -2,7 +2,14 @@ view: storage_scoring {
   sql_table_name: dbt_flierheimer_gold.storage_scoring ;;
   suggestions: no
 
-  dimension: container_id {
+  dimension: prim_key {
+    type: string
+    hidden: yes
+    sql: concat(${container_id},${device_id},${exc_start_date}) ;;
+
+  }
+
+ dimension: container_id {
     type: string
     sql: ${TABLE}.container_id ;;
   }

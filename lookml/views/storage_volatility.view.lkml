@@ -36,9 +36,8 @@ view: storage_volatility {
   }
 
   measure: average_daily_rating {
-    type: average_distinct
+    type: average
     sql: ${daily_rating_dim}  ;;
-    sql_distinct_key: ${id} ;;
   }
 
   dimension_group: recorded {
