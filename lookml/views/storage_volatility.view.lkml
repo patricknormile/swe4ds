@@ -5,7 +5,6 @@ view: storage_volatility {
 
   dimension: id {
     primary_key: yes
-    hidden: yes
     type: number
     sql: ${TABLE}.id ;;
   }
@@ -31,7 +30,7 @@ view: storage_volatility {
   }
 
   dimension: daily_rating {
-    type: string
+    type: number
     sql: ${TABLE}.daily_rating ;;
   }
 
