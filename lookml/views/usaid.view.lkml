@@ -81,7 +81,7 @@ view: usaid {
   }
 
   dimension: line_item_values {
-    type: string
+    type: number
     sql: ${TABLE}.line_item_values ;;
   }
 
@@ -101,7 +101,7 @@ view: usaid {
   }
 
   dimension: pack_price {
-    type: string
+    type: number
     sql: ${TABLE}.pack_price ;;
   }
 
@@ -186,7 +186,7 @@ view: usaid {
   }
 
   dimension: unit_price {
-    type: string
+    type: number
     sql: ${TABLE}.unit_price ;;
   }
 
@@ -201,7 +201,7 @@ view: usaid {
   }
 
   dimension: weight_kilograms {
-    type: string
+    type: number
     sql: ${TABLE}.weight_kilograms ;;
   }
 
