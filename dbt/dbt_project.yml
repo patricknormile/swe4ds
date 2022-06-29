@@ -25,7 +25,8 @@ models:
         +schema: silver_billing
 name: parsyl
 on-run-end:
-- '{{ grant_default_schema_permissions(schemas) }}'
+- '{% if target.name == ''prod'' %}{{ grant_default_schema_permissions(schemas) }}{% else %}{{ grant_default_schema_permissions(schemas, keep_owner=True) }}{%
+  endif %}'
 profile: parsyl
 snapshot-paths:
 - snapshots
