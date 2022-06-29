@@ -21,6 +21,8 @@ include: "/views/**/*.view.lkml"                # include all views in the views
 #   }
 # }
 
+explore: usaid {}
+
 explore: storage {
   from: device
 
