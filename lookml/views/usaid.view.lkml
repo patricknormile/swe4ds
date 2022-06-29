@@ -40,6 +40,7 @@ view: usaid {
     sql: ${TABLE}.delivered_to_client_date ;;
   }
 
+
   dimension: dosage {
     type: string
     sql: ${TABLE}.dosage ;;
@@ -56,7 +57,7 @@ view: usaid {
   }
 
   dimension: freight_included_in_commodity_cost {
-    type: string
+    type: number
     sql: ${TABLE}.freight_included_in_commodity_cost ;;
   }
 
@@ -71,12 +72,12 @@ view: usaid {
   }
 
   dimension: line_item_insurance_usd {
-    type: string
+    type: number
     sql: ${TABLE}.line_item_insurance_usd ;;
   }
 
   dimension: line_item_quantity {
-    type: string
+    type: number
     sql: ${TABLE}.line_item_quantity ;;
   }
 
