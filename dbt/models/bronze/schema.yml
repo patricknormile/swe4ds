@@ -14,6 +14,92 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: lineage_facility
+    description: Facility information pulled from the Ndustrial GQL API.
+    columns:
+    - name: id
+      data_type: bigint
+      tests:
+      - not_null
+      - unique
+    - name: name
+      data_type: string
+      description: Human-friendly facility name
+    - name: slug
+      data_type: string
+      description: Machine-friendly facility name
+    - name: state
+      data_type: string
+      description: U.S. state
+    - name: city
+      data_type: string
+      description: U.S. city
+    - name: zip
+      data_type: string
+      description: U.S. postal code
+    - name: address
+      data_type: string
+      description: Street portion of address
+    - name: latitude
+      data_type: double
+    - name: longitude
+      data_type: double
+    - name: timezoneName
+      data_type: string
+      description: "[tz database](https://en.wikipedia.org/wiki/Tz_database) name"
+    - name: commodity
+      data_type: string
+      description: Semicolon-separated list of commodities stored at this location
+    - name: nSightActive
+      data_type: boolean
+    - name: nSight2Active
+      data_type: boolean
+      description: "Enabled in ndustrial's nsight"
+    - name: type
+      data_type: string
+    - name: wms
+      data_type: string
+      description: Warehouse Management System in use
+  - name: lineage_device_data
+    description: |
+      Temperature data from Monnit devices managed in Lineage facilities.
+      Ndustrial provided us with access to their GQL API that has sensor
+      readings as well as a list of ids for temperature monitoring devices. This
+      table was created by [this
+      notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/2006231285118384/command/2006231285118385),
+      which pulled API data for each device.
+    columns:
+    - name: facility_name
+      data_type: string
+      description: |
+        Human-readable name of facility or city in which facility resides.
+        **Note:** This does not necessarily correspond to a single `name` or
+        `city` in the
+        [lineage_facility](/#!/model/sources.parsyl.lineage_facility)
+        bronze table.
+    - name: source_id
+      data_type: string
+      description: Identifier for an IoT device connected to the Ndustrial platform
+    - name: label
+      data_type: string
+      description: |
+        A time series identifier that is unique to each `source_id`. For this
+        table, all labels represent a temperature time series.
+  - name: facility_locations
+    description: |
+      Facility locations predicted from the [HF Location
+      Model](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#job/404780818224326/tasks)
+      on a weekly basis.
+    columns:
+    - name: facility_id
+      data_type: string
+      description: Foreign key to [group](/#!/model/model.parsyl.group).id
+    - name: lon
+      data_type: string
+      description: Longitude
+    - name: lat
+      data_type: string
+      description: Latitude
   - name: shipment_corrected_stop
     description: |
       This table is created by the [End Time Predictions Notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/3677781703480996/command/3677781703481019)
