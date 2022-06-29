@@ -11,7 +11,6 @@ view: usaid {
 
   dimension: asn_dn_117 {
     type: string
-    hidden: yes
     sql: ${TABLE}.asn_dn_117 ;;
   }
 
@@ -26,23 +25,8 @@ view: usaid {
     sql: ${TABLE}.country ;;
   }
 
-  dimension_group: delivered_to_client_date {
+  dimension_group: delivered_to_client {
     type: time
-    convert_tz: no
-    timeframes: [
-        raw,
-        date,
-        week,
-        month,
-        quarter,
-        year
-      ]
-    sql: ${TABLE}.delivered_to_client_date ;;
-  }
-
-  dimension_group: delivery_recorded_date {
-    type: time
-    convert_tz: no
     timeframes: [
       raw,
       date,
@@ -51,7 +35,9 @@ view: usaid {
       quarter,
       year
     ]
-    sql: ${TABLE}.delivery_recorded_date ;;
+    convert_tz: no
+    datatype: date
+    sql: ${TABLE}.delivered_to_client_date ;;
   }
 
   dimension: dosage {
@@ -119,9 +105,8 @@ view: usaid {
     sql: ${TABLE}.pack_price ;;
   }
 
-  dimension_group: po_sent_to_vendor_date {
+  dimension_group: po_sent_to_vendor {
     type: time
-    convert_tz: no
     timeframes: [
       raw,
       date,
@@ -130,6 +115,8 @@ view: usaid {
       quarter,
       year
     ]
+    convert_tz: no
+    datatype: date
     sql: ${TABLE}.po_sent_to_vendor_date ;;
   }
 
@@ -138,9 +125,8 @@ view: usaid {
     sql: ${TABLE}.po_so_num ;;
   }
 
-  dimension_group: pq_first_sent_to_client_date {
+  dimension_group: pq_first_sent_to_client {
     type: time
-    convert_tz: no
     timeframes: [
       raw,
       date,
@@ -149,6 +135,8 @@ view: usaid {
       quarter,
       year
     ]
+    convert_tz: no
+    datatype: date
     sql: ${TABLE}.pq_first_sent_to_client_date ;;
   }
 
@@ -167,9 +155,8 @@ view: usaid {
     sql: ${TABLE}.project_code ;;
   }
 
-  dimension_group: scheduled_delivery_date {
+  dimension_group: scheduled_delivery {
     type: time
-    convert_tz: no
     timeframes: [
       raw,
       date,
@@ -178,6 +165,8 @@ view: usaid {
       quarter,
       year
     ]
+    convert_tz: no
+    datatype: date
     sql: ${TABLE}.scheduled_delivery_date ;;
   }
 
