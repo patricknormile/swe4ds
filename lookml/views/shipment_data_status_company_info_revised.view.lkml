@@ -24,6 +24,7 @@ view: shipment_data_status_company_info_revised {
 
   dimension: shipment_id {
     type: string
+    primary_key: yes
     sql: ${TABLE}.shipment_id ;;
   }
 
