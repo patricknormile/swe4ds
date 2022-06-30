@@ -12,14 +12,24 @@ view: shipment_data_status_company_info_revised {
     sql: ${TABLE}.company_name ;;
   }
 
-  dimension: no_data_devices_count {
+  dimension: no_data_devices_count_dim {
     type: number
     sql: ${TABLE}.no_data_devices_count ;;
   }
 
-  dimension: shipment_devices_count {
+  measure: no_data_devices_count {
+    type: sum
+    sql: ${no_data_devices_count_dim} ;;
+  }
+
+  dimension: shipment_devices_count_dim {
     type: number
     sql: ${TABLE}.shipment_devices_count ;;
+  }
+
+  measure: shipment_devices_count {
+    type: sum
+    sql: ${shipment_devices_count_dim} ;;
   }
 
   dimension: shipment_id {
