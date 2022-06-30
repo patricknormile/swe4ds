@@ -69,14 +69,9 @@ sources:
       notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/2006231285118384/command/2006231285118385),
       which pulled API data for each device.
     columns:
-    - name: facility_name
+    - name: facility_id
       data_type: string
-      description: |
-        Human-readable name of facility or city in which facility resides.
-        **Note:** This does not necessarily correspond to a single `name` or
-        `city` in the
-        [lineage_facility](/#!/model/sources.parsyl.lineage_facility)
-        bronze table.
+      description: Foreign key to [lineage_facility](/#!/model/sources.parsyl.lineage_facility).id
     - name: source_id
       data_type: string
       description: Identifier for an IoT device connected to the Ndustrial platform
@@ -85,6 +80,11 @@ sources:
       description: |
         A time series identifier that is unique to each `source_id`. For this
         table, all labels represent a temperature time series.
+    - name: recorded_at
+      data_type: timestamp
+    - name: metadata
+      data_type: string
+      description: JSON string containing additional information about the reading
   - name: facility_locations
     description: |
       Facility locations predicted from the [HF Location
