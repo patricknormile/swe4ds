@@ -18,7 +18,8 @@ view: shipment_data_status_company_info_revised {
   }
 
   measure: no_data_devices_count {
-    type: sum
+    type: sum_distinct
+    sql_distinct_key: ${shipment_id} ;;
     sql: ${no_data_devices_count_dim} ;;
   }
 
@@ -28,7 +29,8 @@ view: shipment_data_status_company_info_revised {
   }
 
   measure: shipment_devices_count {
-    type: sum
+    type: sum_distinct
+    sql_distinct_key: ${shipment_id} ;;
     sql: ${shipment_devices_count_dim} ;;
   }
 
