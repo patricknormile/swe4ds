@@ -185,16 +185,6 @@ explore: device_profile {
 explore: gavi_dos_devices {
   label: "GAVI/DOS Reporting Info"
 
-  join: gavi_dos_offload_issues {
-    relationship: one_to_one
-    sql_on: ${gavi_dos_devices.device_id} = ${gavi_dos_offload_issues.device_id} ;;
-  }
-
-  join: gavi_dos_successful_offloads {
-    relationship: one_to_one
-    sql_on: ${gavi_dos_devices.device_id} = ${gavi_dos_successful_offloads.device_id} ;;
-  }
-
   join: shipment_device {
     relationship: one_to_one
     sql_on: ${gavi_dos_devices.device_id} = ${shipment_device.device_id} ;;
@@ -226,7 +216,7 @@ explore: gavi_dos_devices {
   }
 
   join: shipment {
-    relationship: one_to_many
+    relationship: one_to_one
     sql_on: ${shipment_device.shipment_id} = ${shipment.id} ;;
   }
 
