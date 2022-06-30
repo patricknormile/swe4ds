@@ -4,8 +4,9 @@ view: storage_scoring {
 
   dimension: prim_key {
     type: string
+    primary_key: yes
     hidden: yes
-    sql: concat(${container_id},${device_id},${exc_start_date}) ;;
+    sql: concat(${container_id},${device_id},${recorded_date}) ;;
 
   }
 
