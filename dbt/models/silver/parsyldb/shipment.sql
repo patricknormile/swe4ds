@@ -91,7 +91,7 @@ shipment_silver_inner as (
     -- Exclude old records.
     and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
     -- Exclude short (or negative) durations.
-    and (stop is null or stop - start >= 3600*1000)
+    -- and (stop is null or stop - start >= 3600*1000)
     {%- if is_incremental() %}
     and s.updated_at > (SELECT max(updated_at) FROM {{ this }})
     {%- endif %}
