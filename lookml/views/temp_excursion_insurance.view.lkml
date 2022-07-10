@@ -45,7 +45,7 @@ view: temp_excursion_insurance {
     label: "Total Elapsed Excursion Minutes"
     type: sum_distinct
     value_format: "0.###"
-    sql_distinct_key: ${device_id} ;;
+    sql_distinct_key: ${exc_id} ;;
     sql: ${elapsed_exc_min} ;;
   }
 
