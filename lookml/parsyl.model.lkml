@@ -67,39 +67,39 @@ explore: storage {
   }
 }
 
-# explore: shipment_data_status_company_info {
-#   label: "Offload Tracking"
+explore: shipment_data_status_company_info_revised {
+  label: "Offload Tracking"
 
-#   join: shipment {
-#     relationship: one_to_one
-#     sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment.id} ;;
-#   }
+  join: shipment {
+    relationship: one_to_one
+    sql_on: ${shipment_data_status_company_info_revised.shipment_id} = ${shipment.id} ;;
+  }
 
-#   join: shipment_device {
-#     relationship: one_to_many
-#     sql_on: ${shipment_data_status_company_info.shipment_id} = ${shipment_device.shipment_id} ;;
-#   }
+  join: shipment_device {
+    relationship: one_to_many
+    sql_on: ${shipment_data_status_company_info_revised.shipment_id} = ${shipment_device.shipment_id} ;;
+  }
 
-#   join: device_container {
-#     relationship: one_to_one
-#     sql_on: ${shipment_device.device_id} = ${device_container.device_id} ;;
-#   }
+  join: device_container {
+    relationship: one_to_one
+    sql_on: ${shipment_device.device_id} = ${device_container.device_id} ;;
+  }
 
-#   join: container {
-#     relationship: one_to_many
-#     sql_on:  ${device_container.container_id} = ${container.id};;
-#   }
+  join: container {
+    relationship: one_to_many
+    sql_on:  ${device_container.container_id} = ${container.id};;
+  }
 
-#   join: container_data_status {
-#     relationship: one_to_many
-#     sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
-#   }
+  join: container_data_status {
+    relationship: one_to_many
+    sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
+  }
 
-#   join: container_group {
-#     relationship: one_to_one
-#     sql_on: ${container_group.container_id} = ${container.id} ;;
-#   }
-# }
+  join: container_group {
+    relationship: one_to_one
+    sql_on: ${container_group.container_id} = ${container.id} ;;
+  }
+}
 
 explore: device_profile {
   fields:
