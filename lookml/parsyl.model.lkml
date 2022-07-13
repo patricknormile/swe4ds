@@ -75,6 +75,11 @@ explore: shipment_data_status_company_info_revised {
     sql_on: ${shipment_data_status_company_info_revised.shipment_id} = ${shipment.id} ;;
   }
 
+  join: company {
+    relationship: many_to_one
+    sql_on: ${shipment.company_id} = ${company.id} ;;
+  }
+
   join: shipment_device {
     relationship: one_to_many
     sql_on: ${shipment_data_status_company_info_revised.shipment_id} = ${shipment_device.shipment_id} ;;
