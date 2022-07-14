@@ -15,11 +15,11 @@ with shipment_current as (
 with_corrected_stop as (
   select
     {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["stop", "__as_of", "__until"])}},
-    coalesce(cs.corrected_stop, s.stop) as stop,
+    coalesce(cs.corrected_stop*1000, s.stop) as stop,
     cs.shipment_id is not null as stop_correction_attempted,
     cs.corrected_stop is not null as stop_correction_performed,
     case
-      when cs.corrected_stop is not null then cs.corrected_stop - s.stop
+      when cs.corrected_stop is not null then cs.corrected_stop*1000 - s.stop
       else null
     end as stop_correction_delta
   from
