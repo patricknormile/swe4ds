@@ -256,6 +256,13 @@ explore: insurance {
   from: device
   fields: [
     insurance.id,
+    device_temp_recording_runs.device_id,
+    device_temp_recording_runs.started_raw,
+    device_temp_recording_runs.started_time,
+    device_temp_recording_runs.started_date,
+    device_temp_recording_runs.stopped_raw,
+    device_temp_recording_runs.stopped_time,
+    device_temp_recording_runs.stopped_date,
     shipment_segment_work.shipment_id,
     shipment_segment_work.device_id,
     shipment_segment_work.severity,
@@ -348,6 +355,11 @@ explore: insurance {
     restaurant_depot_shipments.name_cleaned
   ]
   symmetric_aggregates: yes
+
+  join: device_temp_recording_runs {
+    relationship: one_to_many
+    sql_on: ${insurance.device_id_med} = ${device_temp_recording_runs.device_id} ;;
+  }
 
   join: shipment_device {
     relationship: one_to_one
