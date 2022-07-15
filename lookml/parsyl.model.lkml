@@ -263,6 +263,8 @@ explore: insurance {
     device_temp_recording_runs.stopped_raw,
     device_temp_recording_runs.stopped_time,
     device_temp_recording_runs.stopped_date,
+    device_temp_recording_runs.hours_duration,
+    device_temp_recording_runs.minutes_duration,
     shipment_segment_work.shipment_id,
     shipment_segment_work.device_id,
     shipment_segment_work.severity,
