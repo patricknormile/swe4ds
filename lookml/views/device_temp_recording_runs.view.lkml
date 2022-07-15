@@ -45,7 +45,7 @@ view: device_temp_recording_runs {
   dimension_group: duration {
     type: duration
     sql_start: ${started_raw} ;;
-    sql_end: ${started_raw} ;;
+    sql_end: ${stopped_raw} ;;
     intervals: [hour, minute]
   }
 
