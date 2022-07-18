@@ -286,11 +286,13 @@ view: shipment {
 
   dimension: origin_country {
     type: string
+    map_layer_name: countries
     sql: ${TABLE}.origin_country ;;
   }
 
   dimension: destination_country {
     type: string
+    map_layer_name: countries
     sql: ${TABLE}.destination_country ;;
   }
 
