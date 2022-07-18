@@ -1,5 +1,9 @@
 # Databricks notebook source
+# MAGIC %pip install geopy
 
+# COMMAND ----------
+
+# MAGIC %pip install modAL
 
 # COMMAND ----------
 
@@ -66,6 +70,15 @@ import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
+
+from pathlib import Path
+import sys
+import os
+import re
+sys.path.append(os.path.abspath('../../shared'))
+from dbenv import db_name, project_dir, public_dir
+tables_dir = public_dir('arm/tables')
+asset_path = public_dir('arm/assets')
 
 parsyl_blue = '#29ACF0'
 dark_navy = '#063554'

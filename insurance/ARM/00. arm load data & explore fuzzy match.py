@@ -8,7 +8,7 @@ in_files
 
 # COMMAND ----------
 
-clms_in = pd.read_excel(in_files[-1].replace('dbfs:','/dbfs')).loc[:,:'$'].rename(mapper={'$':'STATUS'},axis=1)
+clms_in = pd.read_excel(in_files[-2].replace('dbfs:','/dbfs')).loc[:,:'$'].rename(mapper={'$':'STATUS'},axis=1)
 clms_in.columns = [x.rstrip() for x in clms_in.columns]
 clms_in
 
@@ -18,8 +18,8 @@ clms_in.isna().sum()
 
 # COMMAND ----------
 
-arm_shipments = pd.read_csv(in_files[1].replace('dbfs:','/dbfs'))
-arm_shipments
+arm_shipments = pd.read_csv(in_files[-1].replace('dbfs:','/dbfs'), encoding='UTF-8')
+#arm_shipments[~arm_shipments['Unnamed: 27'].isna()]
 
 # COMMAND ----------
 
@@ -30,7 +30,7 @@ arm_shipments
 
 # COMMAND ----------
 
-arm_shipments.groupby('Sem').agg({'POL':'count','Emb':np.sum}).plot()
+arm_shipments.groupby('WEEK').agg({'POL':'count','Emb':np.sum}).plot()
 plt.show()
 
 # COMMAND ----------
@@ -42,7 +42,17 @@ plt.show()
 # COMMAND ----------
 
 weektodate = lambda x : '2021-'+str(x)+'-0'
-arm_shipments['date_week'] = pd.to_datetime(arm_shipments['Sem'].apply(weektodate),format='%Y-%U-%w',)
+arm_shipments['date_week'] = pd.to_datetime(arm_shipments['WEEK'].apply(weektodate),format='%Y-%U-%w',)
+
+# COMMAND ----------
+
+arm_shipments['POL_ETD'] = pd.to_datetime(arm_shipments.POL_ETD,format='%m/%d/%y')
+arm_shipments['POL_ETA'] = pd.to_datetime(arm_shipments.POD_ETA, format='%m/%d/%y %H:%M') #replace 0000-00-00 00:00:00
+arm_shipments['POL_ETA']
+
+# COMMAND ----------
+
+
 
 # COMMAND ----------
 
