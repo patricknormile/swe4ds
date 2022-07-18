@@ -42,6 +42,7 @@
     when {{ column_name }} like '%Industrias Martec%' then 'Costa Rica'
     when {{ column_name }} like '%India%' then 'India'
     when {{ column_name }} like '%Ivoire%' then 'Ivory Coast'
+    when {{ column_name }} like '%Antenne R%' then 'Ivory Coast'
     when {{ column_name }} like '%Australie%' then 'Ivory Coast'
     when {{ column_name }} like '%Antenne R%' then 'Ivory Coast'
     when {{ column_name }} like '%Antenne INHP%' then 'Ivory Coast'
