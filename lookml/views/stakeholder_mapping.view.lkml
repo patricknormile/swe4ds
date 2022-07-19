@@ -1,7 +1,7 @@
 view: stakeholder_mapping {
   sql_table_name: dbt_flierheimer_silver.stakeholder_mapping ;;
   drill_fields: [id]
-  suggestions: no
+  suggestions: yes
 
   dimension: id {
     primary_key: yes
