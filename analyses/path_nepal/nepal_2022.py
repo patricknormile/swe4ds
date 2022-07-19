@@ -180,8 +180,9 @@ for device in path_temps_f['device_id'].unique():
     for reading in current_device['lux']:
         if reading > 10:
             lux_lines.append(current_device.loc[current_device['lux']==reading,'recorded_at'].iloc[0])
-    sns.lineplot(data = current_device, x = 'recorded_at', y = 'temperature', color = '#FCD873')
-    plt.vlines(x = lux_lines, color = 'r', ymin = -20, ymax = 20)
+    sns.lineplot(data = current_device, x = 'recorded_at', y = 'temperature', color = '#42718D', linewidth = 2.5)
+    plt.vlines(x = lux_lines, color = 'r', ymin = -25, ymax = 20, linewidth = 0.5)
+    plt.hlines(y =[-15, -25], xmin = current_device.recorded_at.min(), xmax = current_device.recorded_at.max(), color = 'g')
 
 # COMMAND ----------
 
