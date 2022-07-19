@@ -61,22 +61,16 @@ devices_excursions as (
   from
     non_null_temps n
     left join te_formatted te on n.device_id = te.device_id
-  where
-    te.exc_start_date between n.departure_date
-    and n.arrival_date
   group by
     n.shipment_id,
     n.arrival_date
 )
-
-/*Looker gets mad at nulls so handling them here.*/
-
 select
     shipment_id,
     arrival_date,
     case
-        when main_severity is null then 1
-        when main_severity = 0 or main_severity = 1 then 2
+        when main_severity is null or main_severity = 0 then 1
+        when main_severity = 1 then 2
         when main_severity = 2 then 3
     end main_severity 
 from

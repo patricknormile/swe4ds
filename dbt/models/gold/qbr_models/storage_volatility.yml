@@ -1,0 +1,23 @@
+version: 2
+models:
+- name: storage_volatility
+  description: 'assigns a daily volatility rating to individual storage assets based on arbitrary criteria. 
+  red assets have a day over day % change of 10x, 
+  yellow assets have a day over day % change of 2-10x, and green assets have a day over day % change of less than 2x. ' 
+  columns:
+  - name: id
+    description: derived primary key
+    tests:
+      - not_null
+  - name: container_id
+    description: '{{ doc("container_id") }}'
+    tests:
+      - not_null
+  - name: recorded_date
+    description: single recorded date used to aggregate min/max/avg temps. 
+  - name: daily_perc_change_avg_temp
+    description: calculates the percent change in average temperature from the current date to the date one day prior.
+  - name: daily_perc_change_max_temp
+    description: calculates the percent change in max temperature from the current date to the date one day prior.
+  - name: daily_perc_change_min_temp
+    description: calculates the percent change in min temperature from the current date to the date one day prior.
