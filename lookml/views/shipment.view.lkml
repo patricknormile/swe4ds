@@ -311,11 +311,16 @@ view: shipment {
   measure: avg_shipment_days {
     type: average
     sql: ${days_shipment_duration} ;;
-    drill_fields: [company.name, count, avg_shipment_days]
+    drill_fields: [company.name,avg_shipment_days]
   }
 
-  measure: count {
-    type: count
-    drill_fields: [id, name, departure_month_name, arrival_month_name]
+ dimension: stop_correction_attempted {
+    type: yesno
+    sql: ${TABLE}.stop_correction_attempted ;;
+ }
+
+  dimension: stop_correction_delta {
+    type: number
+    sql: ${TABLE}.stop_correction_delta ;;
   }
 }
