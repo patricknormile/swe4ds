@@ -492,7 +492,7 @@ explore: device {
 
   join: stakeholder_mapping {
     relationship: one_to_many
-    sql_on: ${company.id} = ${stakeholder_mapping.company_id} ;;
+    sql_on: ${shipment.id} = ${stakeholder_mapping.shipment_id} ;;
   }
 
   join: container_group {
