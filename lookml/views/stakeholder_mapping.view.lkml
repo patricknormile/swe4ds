@@ -1,0 +1,31 @@
+view: stakeholder_mapping {
+  sql_table_name: dbt_flierheimer_silver.stakeholder_mapping ;;
+  drill_fields: [id]
+  suggestions: no
+
+  dimension: id {
+    primary_key: yes
+    type: string
+    sql: ${TABLE}.id ;;
+  }
+
+  dimension: company_id {
+    type: string
+    sql: ${TABLE}.company_id ;;
+  }
+
+  dimension: relationship_type {
+    type: string
+    sql: ${TABLE}.relationship_type ;;
+  }
+
+  dimension: shipment_id {
+    type: string
+    sql: ${TABLE}.shipment_id ;;
+  }
+
+  measure: count {
+    type: count
+    drill_fields: [id]
+  }
+}
