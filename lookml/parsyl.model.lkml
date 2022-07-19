@@ -354,8 +354,7 @@ explore: insurance {
     device_upload.uploaded_time,
     device_upload.uploaded_month,
     restaurant_depot_shipments.name,
-    restaurant_depot_shipments.name_cleaned,
-    stakeholder_mapping.relationship_type
+    restaurant_depot_shipments.name_cleaned
   ]
   symmetric_aggregates: yes
 
@@ -414,10 +413,10 @@ explore: insurance {
     sql_on: ${shipment.company_id} = ${company.id} ;;
   }
 
-  join: stakeholder_mapping {
-    relationship: one_to_many
-    sql_on: ${company.id} = ${stakeholder_mapping.company_id} ;;
-  }
+  # join: stakeholder_mapping {
+  #   relationship: one_to_many
+  #   sql_on: ${company.id} = ${stakeholder_mapping.company_id} ;;
+  # }
 
   join: alarm_pct_company {
     relationship: one_to_one
@@ -490,10 +489,10 @@ explore: device {
     sql_on: ${shipment.company_id} = ${company.id} ;;
   }
 
-  join: stakeholder_mapping {
-    relationship: one_to_many
-    sql_on: ${shipment.id} = ${stakeholder_mapping.shipment_id} ;;
-  }
+  # join: stakeholder_mapping {
+  #   relationship: one_to_many
+  #   sql_on: ${shipment.id} = ${stakeholder_mapping.shipment_id} ;;
+  # }
 
   join: container_group {
     relationship: one_to_many
