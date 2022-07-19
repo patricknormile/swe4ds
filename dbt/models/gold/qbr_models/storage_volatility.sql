@@ -27,6 +27,7 @@ with single_device_data as (
 grouped_device_data as (
   select
     device_id,
+    year_month,
     recorded_date,
     min(temperature) min_temp,
     max(temperature) max_temp,
@@ -35,11 +36,13 @@ grouped_device_data as (
     single_device_data
   group by
     recorded_date,
-    device_id
+    device_id,
+    year_month
 ),
 devices_containers_temps as (
   select
     dc.container_id,
+    gd.year_month,
     gd.device_id,
     gd.recorded_date,
     gd.min_temp,
@@ -55,6 +58,7 @@ devices_containers_temps as (
 weekly_perc_changes as (
   select
     dt1.container_id,
+    dt1.year_month,
     dt1.recorded_date,
     round(
       ((first(dt2.min_temp)- first(dt1.min_temp) /(first(dt1.min_temp)))) * 100,
@@ -75,10 +79,12 @@ weekly_perc_changes as (
     dt1.recorded_date = (dt2.recorded_date + interval '7 day')
   group by
     dt1.container_id,
-    dt1.recorded_date
+    dt1.recorded_date,
+    dt1.year_month
 )
 select
   xxhash64(container_id, recorded_date) as id,
+  year_month,
   container_id,
   recorded_date,
   weekly_perc_change_avg_temp,
