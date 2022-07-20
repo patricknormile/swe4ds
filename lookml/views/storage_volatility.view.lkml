@@ -1,5 +1,5 @@
 view: storage_volatility {
-  sql_table_name: dbt_flierheimer_gold.storage_volatility ;;
+  sql_table_name: prod_gold.storage_volatility ;;
   drill_fields: [id]
   suggestions: yes
 
@@ -45,7 +45,7 @@ view: storage_volatility {
   }
 
   dimension: weekly_rating {
-    type: string
+    type: number
     sql: ${TABLE}.weekly_rating ;;
   }
 
