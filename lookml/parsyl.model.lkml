@@ -26,6 +26,11 @@ explore: gateway {
     relationship: many_to_one
     sql_on: ${gateway.company_id} = ${company.id} ;;
   }
+
+  join: container_group {
+    relationship: one_to_many
+    sql_on: ${company.id} = ${container_group.company_id} ;;
+  }
 }
 
 explore: usaid {}
