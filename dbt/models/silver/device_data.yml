@@ -205,4 +205,12 @@ models:
   - name: time_in_silent_mode
     data_type: bigint
     description: Time in seconds that the device spent in silent mode before exiting. The value is `0` when silent mode is entered.
+  - name: vendor_name
+    data_type: string
+    description: Name of the vendor of the device that captured this reading
+    tests:
+    - accepted_values:
+        values:
+        - parsyl
+        - frigga
 

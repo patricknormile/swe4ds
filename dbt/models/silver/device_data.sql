@@ -45,7 +45,7 @@ WITH changed_rows AS (
 SELECT
     year_month,
     pk,
-    device_id,
+    dd.device_id,
     `time` AS recorded_at_ms,
     event_datetime AS recorded_at,
     ingested_at,
@@ -75,10 +75,20 @@ SELECT
     `type` IN (0, 15, 34, 35) AS has_temperature,
     `type` IN (1, 34, 35) AS has_humidity,
     `type` IN (4, 34) AS has_light,
-    -- profile_id is stored as a signed integer, but it should be interpreted as
-    -- an unsigned integer whose 8-digit hex representation matches some hex
-    -- profile_id.
-    lower(substr(conv(profile_id::string, 10, 16), 9, 8)) AS profile_id,
+    case
+        when decode(tag, 'UTF-8') = 'frigga' then
+            tp_profiles.profile_id
+        when dd.profile_id is null then
+            null
+        else
+        -- profile_id is stored as a signed integer, but it should be interpreted as
+        -- an unsigned integer whose 8-digit hex representation matches some hex
+        -- profile_id.
+            lower(case
+                when dd.profile_id < 0 then substr(conv(dd.profile_id::string, 10, 16), 9, 8)
+                else lpad(conv(dd.profile_id::string, 10, 16), 8, '0')
+            end)
+    end as profile_id,
     upload_time,
     upload_time-(time/1000)::int AS upload_delay,
     temperature,
@@ -169,6 +179,11 @@ SELECT
         WHEN time_in_silent_mode IS NULL THEN NULL
         WHEN time_in_silent_mode = -100 THEN 0
         ELSE {{ true_bigint_from_unsigned_int('time_in_silent_mode') }}
-    END AS time_in_silent_mode
+    END AS time_in_silent_mode,
+    case
+        when decode(tag, 'UTF-8') = 'frigga' then 'frigga'
+        else 'parsyl'
+    end as vendor_name
 FROM
-    changed_rows
+    changed_rows as dd
+    left outer join {{ ref('thirdparty_device') }} tp_profiles ON dd.device_id = tp_profiles.device_id
