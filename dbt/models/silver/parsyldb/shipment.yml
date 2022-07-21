@@ -52,7 +52,7 @@ models:
         - error
     description: indicates an arrival time (when converted to central daylight time) as being in the morning, afternoon, or evening.
 
-  - name: origin_ids
+  - name: origin_id
     data_type: string
     description: origin. Foreign key to `waypoint (id)`
 
@@ -115,15 +115,15 @@ models:
   - name: conveyance_2
     data_type: string
     description: Chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet.
-  
+
   - name: stop_correction_attempted
     data_type: boolean
     description: True when this shipment was given to the stop time algorithm
-  
+
   - name: stop_correction_performed
     data_type: boolean
     description: True when this shipment had a stop time set by the stop time algorithm
-  
+
   - name: stop_correction_delta
     data_type: bigint
     description: |
