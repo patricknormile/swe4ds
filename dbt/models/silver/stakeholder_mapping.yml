@@ -1,0 +1,23 @@
+version: 2
+models:
+- name: stakeholder_mapping
+  description: documents all companies associated with each individual shipment as well as the role of that company in the shipment. 
+  columns:
+  - name: shipment_id
+    data_type: string
+    description: '{{ doc("shipment_id") }}'
+  - name: company_id
+    data_type: string
+    description: unique identifier for company associated with shipment--may be stakeholder, supplier, or receiver
+  - name: company_name
+    data_type: string
+    description: name corresponding to unique company id. 
+  - name: relationship_type
+    data_type: string
+    description: describes whether company id associated with shipment is a 'stakeholder', 'receiver', or 'supplier'. see stakeholder_mapping.md for details.
+    tests:
+      - accepted_values:
+          values: ['supplier', 'receiver', 'stakeholder', 'owner']
+  - name: id
+    data_type: string
+    description: primary key 
