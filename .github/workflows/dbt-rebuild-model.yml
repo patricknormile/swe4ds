@@ -1,7 +1,7 @@
 name: "DBT: Rebuild production models"
 
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       selector:
         description: 'The selector of the DBT model or models to rebuild. This can be just a model name. See https://docs.getdbt.com/reference/node-selection/syntax for details.'
