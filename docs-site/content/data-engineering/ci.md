@@ -21,6 +21,14 @@ TODO:
 currently reading whenever files under `docs-site` change. The site is built
 using Hugo, deployed to S3, and has CloudFront distribution cache cleared.
 
+### DBT: Rebuild Prod Model
+
+**Source:** [.github/workflows/dbt-rebuild-model.yml](https://github.com/parsyl/data-team/blob/dev/.github/workflows/dbt-rebuild-model.yml)
+
+**Description:** This workflow is manually triggered and allows the user to
+rebuild one or more DBT models in production be specifying a selector. This is
+most often used to rebuild an incremental model whose definition has changed.
+
 ### DBT: Rebuild Prod Schemas
 
 **Source:** [.github/workflows/dbt-rebuild-prod-schemas.yml](https://github.com/parsyl/data-team/blob/dev/.github/workflows/dbt-rebuild-prod-schemas.yml)

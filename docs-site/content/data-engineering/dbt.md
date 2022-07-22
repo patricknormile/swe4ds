@@ -26,3 +26,14 @@ purpose of testing your model and perform a `dbt run`. If developing an
 `incremental` model, please run `dbt run` twice so that you are able to verify
 the behaviour of your model under both the initial build and the incremental
 build.
+
+### Operations
+
+#### Manually Rebuilding Production Models
+
+There is a GitHub Actions Workflow that can be used to trigger a full refresh of
+a production model
+[here](https://github.com/parsyl/data-team/actions/workflows/dbt-rebuild-model.yml).
+This action is useful because it does not require everyone to have production
+credentials installed locally.
+
