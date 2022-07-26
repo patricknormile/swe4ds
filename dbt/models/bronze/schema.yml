@@ -14,6 +14,14 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: gh_shipments_real
+    description: output of gh shipment cleanup algorithm, marks shipments as valid or not & assigns corrected stop time if they are valid. 
+    columns: 
+    - name: id
+      data_type: string
+      tests:
+      - unique 
+      - not_null
   - name: lineage_facility
     description: Facility information pulled from the Ndustrial GQL API.
     columns:
