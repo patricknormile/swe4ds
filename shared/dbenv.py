@@ -37,7 +37,7 @@ def public_src(project_name: str, *path: 'list[str]'):
     """
 
     segments = ['files', 'projects', environment, project_name] + list(path)
-    return '/'.join([quote_plus(segment) for segment in segments])
+    return '/'.join([quote_plus(segment, safe='/') for segment in segments])
 
 
 def public_url(project_name: str, *path: 'list[str]'):
