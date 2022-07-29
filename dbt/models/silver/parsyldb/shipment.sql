@@ -1,3 +1,4 @@
+
 {{
     config(
         materialized=('incremental' if target.name == 'prod' else 'view'),
