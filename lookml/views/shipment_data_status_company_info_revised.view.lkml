@@ -25,6 +25,17 @@ view: shipment_data_status_company_info_revised {
     sql: ${shipment_devices_count_dim} ;;
   }
 
+  dimension: offload_rate_dim {
+    type: number
+    sql: ${TABLE}.offload_rate ;;
+  }
+
+  measure: offload_rate {
+    type: sum_distinct
+    sql_distinct_key: ${shipment_id} ;;
+    sql: ${offload_rate_dim} ;;
+  }
+
   dimension: shipment_id {
     type: string
     primary_key: yes
