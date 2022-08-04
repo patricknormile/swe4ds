@@ -410,12 +410,11 @@ explore: insurance {
     sql_on:  ${insurance.id} = ${temp_excursion_insurance.device_id} ;;
   }
 
-  # join: shipment_data_status_company_info {
-  #   type: left_outer
-  #   relationship: one_to_one
-  #   sql_on: ${shipment_device.shipment_id} = ${shipment_data_status_company_info.shipment_id} ;;
-  #   view_label: "Shipment Data Status"
-  # }
+  join: shipment_data_status_company_info_revised {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
+    view_label: "Shipment Data Status"
+  }
 
   join: avg_exc_per_dev {
     relationship: one_to_one
