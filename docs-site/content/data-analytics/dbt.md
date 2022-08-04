@@ -202,7 +202,16 @@ After this, you will be able to run `dbt`.
       "Schema" field.
    4. Test the connection to ensure that your configuration is valid, and
       continue if the test is successful.
-   5. In the next step, select "Github" as your repository provider. Please sign in to GitHub when prompted.
+   5. In the next step, select "Github" as your repository provider. Please sign
+      in to GitHub if prompted.
+   6. Select the `parsyl/data-team` repository.
+   7. From the main nav, select "Account Settings", and click the tile for the
+      project you just set up. From here, click the "Edit" button and enter
+      `dbt` under the "DBT Project Subdirectory" field. Click "Save".
+   8. Still within the project settings, click the link to the GitHub
+      repository. Here you will find a "Deploy Key" value. Copy this and Slack
+      it to [Andrew](/people/andrew-meredith). Once this is added to GitHub, you
+      will be able to push changes to the repository directly from DBT Cloud.
 
 <a id="databricks-connection-info"></a>
 
