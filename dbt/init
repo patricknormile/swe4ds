@@ -9,7 +9,7 @@ DBT_PROFILES="${HOME}/.dbt/profiles.yml"
 DATABRICKS_HOST="dbc-52ae8aa6-0ea9.cloud.databricks.com"
 DATABRICKS_SCHEMA_DEV="dbt_$(git config user.email | sed 's/@.*//g')"
 DATABRICKS_SCHEMA_PRODUCTION="prod"
-DATABRICKS_SQL_ENDPOINT="cd361d79416eb85d"
+DATABRICKS_SQL_ENDPOINT="4a5d4bb7a9d34d9a"
 PROFILE_NAME="parsyl"
 
 if hash "python3"; then
@@ -57,14 +57,14 @@ ${PROFILE_NAME}:
       host: "${DATABRICKS_HOST}"
       http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
       schema: "$DATABRICKS_SCHEMA_DEV"
-      threads: 1
+      threads: 4
       token: ${databricks_token}
       type: databricks
     prod:
       host: "${DATABRICKS_HOST}"
       http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
       schema: "$DATABRICKS_SCHEMA_PRODUCTION"
-      threads: 1
+      threads: 4
       token: ${databricks_token}
       type: databricks
   target: dev

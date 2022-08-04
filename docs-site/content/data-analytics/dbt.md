@@ -82,7 +82,7 @@ Several additional files and folders should be noted:
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scripts`          | Bash and python scripts for common tasks and automation. Each script should contain a comment at or near the top of the file with a description of its purpose and usage. |
 | `scripts/lib`      | Common code that is shared between Python scripts.                                                                                                                        |
-| `dbt_project.yml`     | DBT profiles file used in CI. This is not typically used locally.                                                                                                         |
+| `dbt_project.yml`  | DBT profiles file used in CI. This is not typically used locally.                                                                                                         |
 | `profiles.yml`     | DBT profiles file used in CI. This is not typically used locally.                                                                                                         |
 | `packages.yml`     | DBT package definitions. These will be installed locally and in CI.                                                                                                       |
 | `requirements.txt` | Requirements file for the packages that should be installed into the Python virtualenv.                                                                                   |
@@ -189,4 +189,29 @@ After this, you will be able to run `dbt`.
 
 ## DBT Cloud Setup
 
-TODO
+1. Generate a [Databricks personal access
+   token](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/sql/personal_access_tokens?o=817889694835938),
+   and copy the value to use later.
+2. Go to the [DBT Cloud](https://www.getdbt.com) website, and sign up for a free
+   account.
+3. When you log in, you will be prompted to set up a project.
+   1. Select "Databricks" as the Database Connection
+   2. Choose a name for the connection, and fill in the connection details using [the values below](#databricks-connection-info).
+   3. In the _Development Credentials_ section, paste the token you created in
+      Step 1 into the "Token" field, and enter `dbt_<parsyl_username>` into the
+      "Schema" field.
+   4. Test the connection to ensure that your configuration is valid, and
+      continue if the test is successful.
+   5. In the next step, select "Github" as your repository provider. Please sign in to GitHub when prompted.
+
+<a id="databricks-connection-info"></a>
+
+| Property     | Value                                    |
+| ------------ | ---------------------------------------- |
+| Method       | `ODBC`                                   |
+| Hostname     | `dbc-52ae8aa6-0ea9.cloud.databricks.com` |
+| Port         | `443`                                    |
+| Organization | _empty_                                  |
+| Cluster      | _empty_                                  |
+| Endpoint     | `4a5d4bb7a9d34d9a`                       |
+| user         | `token`                                  |
