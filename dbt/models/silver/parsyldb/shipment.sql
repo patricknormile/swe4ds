@@ -11,6 +11,7 @@ with shipment_current as (
   from
     {{ source('prod_bronze', 'shipment__history') }}
   where
+  
     __until is null
 ),
 with_corrected_stop as (
