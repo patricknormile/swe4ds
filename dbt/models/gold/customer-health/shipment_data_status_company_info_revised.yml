@@ -1,0 +1,20 @@
+version: 2
+models:
+- name: shipment_data_status_company_info_revised
+  description: for each individual shipment id, tracks the number of devices assigned to the shipment, the number of devices with no offloads to the data lake, and the shipment's offload rate.
+  columns:
+  - name: shipment_id
+    data_type: string
+    description: '{{ doc("shipment_id") }}'
+    tests:
+    - not_null
+    - unique
+  - name: no_data_devices_count
+    data_type: integer
+    description: represents the number of devices associated with the shipment that do not have any records in the data lake.
+  - name: shipment_devices_count
+    data_type: integer
+    description: represents the number of devices associated with the shipment. 
+  - name: offload_rate
+    data_type: float
+    description: calculates offload rate by dividing the number of successful devices offloading by the total number of devices associated with the shipment.
