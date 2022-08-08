@@ -33,6 +33,8 @@ explore: gateway {
   }
 }
 
+explore: data_density_shipment_counts {}
+
 explore: usaid {}
 
 explore: storage {
