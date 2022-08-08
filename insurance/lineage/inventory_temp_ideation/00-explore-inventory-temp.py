@@ -196,7 +196,7 @@ inventory_customer_count = (
                     lit(1.)
                 ).otherwise(lit(0.))
                )
-    .withColumn('temp_column', f.coalesce('average_temperature','middle_temperature','front_temperature','back_temperature'))
+    .withColumn('temp_column', f.coalesce('middle_temperature','front_temperature','back_temperature','average_temperature')) # AVERAGE TEMPERATURE IS 👎 this should be switched
     .filter(col('at_least_one_not_null') > 0)
     .groupBy('warehouse_customer_name','facility_id','facility_name','product_code','product_description')
     .agg(*(v[0](v[1]).alias(k) for k,v in aggdict.items()))
@@ -220,12 +220,13 @@ facility.join(inv_count, facility['id'] == inv_count['facility_id'], 'inner').di
 # COMMAND ----------
 
 df = facility.join(inv_count, facility['id'] == inv_count['facility_id'], 'inner').toPandas()
-Path(lineage_project_dir).mkdir(parents=True,exist_ok=True)
-df.to_csv(os.path.join(lineage_project_dir,'inv_location_data.csv'),index=False)
+#Path(lineage_project_dir).mkdir(parents=True,exist_ok=True)
+#df.to_csv(os.path.join(lineage_project_dir,'inv_location_data.csv'),index=False)
 
 # COMMAND ----------
 
 # for map https://www.google.com/maps/d/edit?mid=1FN_qc_9grC-_bPSViJsr78ti7_0e8O0&ll=35.79506596323475%2C-99.2995795&z=5
+# Victoria's map https://www.google.com/maps/d/u/0/viewer?mid=10mfh-UqkJES8ItojS7yIAPS2fTgBauE&ll=33.04269685728641%2C-97.21331359684694&z=5
 from dbenv import public_url
 public_url('lineage/inv_location_data.csv')
 
@@ -340,7 +341,7 @@ inv_not_null = (
                     lit(1.)
                 ).otherwise(lit(0.))
                )
-    .withColumn('temp_column', f.coalesce('average_temperature','middle_temperature','front_temperature','back_temperature'))
+    .withColumn('temp_column', f.coalesce('middle_temperature','front_temperature','back_temperature','average_temperature'))
     .filter(col('at_least_one_not_null') > 0)
 )
 
@@ -378,6 +379,8 @@ mira_loma_tubs.groupby(['product_description'])['dwell_days'].agg(['mean','std',
 # COMMAND ----------
 
 # MAGIC %md ## IS SOME OF THIS IN FAHRENHEIT AND CELSIUS?!
+# MAGIC 
+# MAGIC I believe it is all in Fahrenheit, but ice cream temps should be really cold (-20 to -15 F in transit, no more than 0 F)
 
 # COMMAND ----------
 

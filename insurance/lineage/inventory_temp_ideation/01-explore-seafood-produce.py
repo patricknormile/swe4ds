@@ -18,11 +18,6 @@
 
 # COMMAND ----------
 
-#%sh
-#pip install "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.2.0/en_core_web_lg-3.2.0.tar.gz"
-
-# COMMAND ----------
-
 #nlp = spacy.load('en_core_web_lg')
 
 with open(os.path.join(lineage_project_dir, 'customer_comparison_stats.pkl'), 'rb') as file : 
@@ -133,9 +128,6 @@ for k,v in wiki_summary.items() :
             seafood.append(k)
         else : 
             not_seafood.append(k)
-
-# COMMAND ----------
-
 seafood, not_seafood
 
 # COMMAND ----------
@@ -150,9 +142,6 @@ df = (customer_facility_metrics
 df = df[df['warehouse_customer_name'].isin(not_seafood)]
 not_seafood_fac_map = dict(zip(df['warehouse_customer_name'].values, df['facility_id'].values))
 not_seafood_fac = [int(not_seafood_fac_map[x]) for x in not_seafood]
-
-# COMMAND ----------
-
 [*map(len,[not_seafood_fac,not_seafood])]
 
 # COMMAND ----------
@@ -189,8 +178,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 from sklearn.pipeline import Pipeline
 import mlflow
+import time
+model_name_sfx = ''.join(time.ctime().split()[1:3])
 
-model_path = os.path.join(lineage_project_dir,'naive_bayes_model_with_countvec')
+model_path = os.path.join(lineage_project_dir,'naive_bayes_model_with_countvec' + '_'+ model_name_sfx)
 model_again = False 
 
 if model_again : 
@@ -772,7 +763,7 @@ plt.plot(ks, scores)
 
 # COMMAND ----------
 
-km = KMeans(5, random_state=546421) 
+km = KMeans(6, random_state=546421) 
 km.fit(X_pca)
 X_df['label'] = km.labels_
 
@@ -794,7 +785,7 @@ dfs = get_top_features_cluster(X.toarray(), X_df['label'], 30)
 
 # COMMAND ----------
 
-for i in range(5) : 
+for i in range(6) : 
     plt.figure(figsize=(8,6))
     sns.barplot(x = 'score' , y = 'features', orient = 'h' , data = dfs[i][:30])
     size = (X_df['label']==i).sum()
@@ -851,7 +842,11 @@ descriptions_data[descriptions_data['warehouse_customer_name']=='Lactalis Americ
 
 # COMMAND ----------
 
-dairy_companies = [*company_piv[company_piv['winning_cluster']==3].index]
+dairy_companies
+
+# COMMAND ----------
+
+dairy_companies = [*company_piv[company_piv['winning_cluster']==2].index]
 df_dairy = df[df['warehouse_customer_name'].isin(dairy_companies)]
 def plot_dairy_at_fac(facility) : 
     """
@@ -1016,12 +1011,9 @@ compare_dists(['Cargill Food Distribution'],27,'dwell_time')
 
 # COMMAND ----------
 
-# MAGIC %md Seafood - most are very frozen & running through Seattle
-# MAGIC 
-# MAGIC Orca bay is by far highest volume & has longer dwell times & higher temps
+#Seafood - most are very frozen & running through Seattle
 
-# COMMAND ----------
-
+#Orca bay is by far highest volume & has longer dwell times & higher temps
 facility = 94
 compare_custs = [*df_seafood[df_seafood['facility_id']==facility]['warehouse_customer_name'].values]
 compare_custs = ['Orca Bay Foods, LLC', 'Da Yang Seafood', 'Arctic Seafoods',
@@ -1040,10 +1032,7 @@ fig_temp.show()
 
 # COMMAND ----------
 
-# MAGIC %md companies with fresh at henderson
-
-# COMMAND ----------
-
+# companies with fresh at henderson
 fac = 12
 compare_custs = [*df_fresh[df_fresh['facility_id']==fac]['warehouse_customer_name'].values]
 #plot_location_info(fac) 
@@ -1060,10 +1049,7 @@ fig_temp.show()
 
 # COMMAND ----------
 
-# MAGIC %md Georgia fresh companies
-
-# COMMAND ----------
-
+# Georgia fresh companies
 fac = 46
 compare_custs = [*df_fresh[df_fresh['facility_id']==fac]['warehouse_customer_name'].values]
 dwell_dists = get_subset_dists(compare_custs, fac, 'dwell_time')
@@ -1078,10 +1064,7 @@ fig_temp.show()
 
 # COMMAND ----------
 
-# MAGIC %md by goods
-
-# COMMAND ----------
-
+# BY GOODS
 #idea - dwell time vs probe temp - color by good/company - who has high probe temps (fresh-ish) & long dwell times? 
 
 # look at other probe temps besides just average/middle - variation of probe temps
