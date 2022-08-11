@@ -15,12 +15,12 @@ sources:
 - name: prod_bronze
   tables:
   - name: gh_shipments_real
-    description: output of gh shipment cleanup algorithm, marks shipments as valid or not & assigns corrected stop time if they are valid. 
-    columns: 
+    description: output of gh shipment cleanup algorithm, marks shipments as valid or not & assigns corrected stop time if they are valid.
+    columns:
     - name: id
       data_type: string
       tests:
-      - unique 
+      - unique
       - not_null
   - name: lineage_facility
     description: Facility information pulled from the Ndustrial GQL API.
@@ -121,7 +121,7 @@ sources:
       description: Inferred shipment stop time as Unix timestamp, millisecond granularity
   - name: shipment__goods_mapping
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed [within the datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/shipment__goods_mapping/data).
       Maps a `goods` value to a more general `goods_category` in the silver shipment table.
     columns:
     - name: source
@@ -635,7 +635,7 @@ sources:
       description: Name of the configuration used for the test
   - name: product
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/product/data).
       It contains products that may be assigned to a company via the company_product table.
     columns:
     - name: id
@@ -646,7 +646,7 @@ sources:
       description: Product name
   - name: company_product
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/company_product/data).
       Many-to-many link table between company and product.
     columns:
     - name: company_id
@@ -658,7 +658,7 @@ sources:
 
   - name: test_company_id
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/test_company_id/data).
       It contains the set of IDs for companies that are used for testing.
     columns:
     - name: id
@@ -666,7 +666,7 @@ sources:
       description: Id of company to filter from downstream tables.
   - name: industry
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/industry/data).
       It contains industries that may be assigned to a company via the company_industry table.
     columns:
     - name: id
@@ -677,7 +677,7 @@ sources:
       description: Industry name
   - name: company_industry
     description: |
-      This table is managed within the datatools application (TODO: Add link).
+      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/company_industry/data).
       It maps a company to its industry.
     columns:
     - name: company_id
