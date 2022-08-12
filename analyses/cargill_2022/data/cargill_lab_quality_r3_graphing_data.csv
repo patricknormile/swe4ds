@@ -1,0 +1,41 @@
+measures,values,treatment
+Mold Change,5,Treatment
+Mold Change,3.67,Treatment
+Mold Change,1.67,Treatment
+Mold Change,-0.34,Treatment
+Mold Change,-2.33,Treatment
+Mold Change,15.34,Control
+Mold Change,1.33,Control
+Mold Change,1,Control
+Mold Change,1,Control
+Mold Change,10.67,Control
+Insect Damage Change,-0.33,Treatment
+Insect Damage Change,0,Treatment
+Insect Damage Change,0,Treatment
+Insect Damage Change,0,Treatment
+Insect Damage Change,-0.33,Treatment
+Insect Damage Change,-0.67,Control
+Insect Damage Change,0.33,Control
+Insect Damage Change,0.33,Control
+Insect Damage Change,-1,Control
+Insect Damage Change,1,Control
+Moisture Change,0.28,Treatment
+Moisture Change,0.45,Treatment
+Moisture Change,0.19,Treatment
+Moisture Change,0.26,Treatment
+Moisture Change,0.34,Treatment
+Moisture Change,0.36,Control
+Moisture Change,0.28,Control
+Moisture Change,0.08,Control
+Moisture Change,0.20,Control
+Moisture Change,0.25,Control
+FFA Change,0.29,Treatment
+FFA Change,0.6,Treatment
+FFA Change,-0.02,Treatment
+FFA Change,0.04,Treatment
+FFA Change,0.22,Treatment
+FFA Change,1.76,Control
+FFA Change,0.76,Control
+FFA Change,0.32,Control
+FFA Change,1.64,Control
+FFA Change,0.34,Control

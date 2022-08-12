@@ -1,0 +1,136 @@
+measure,value,treatment,study
+FFA Change,1.1,Control,One
+FFA Change,0.31,Control,One
+FFA Change,0.02,Control,One
+FFA Change,0.13,Control,One
+FFA Change,0.14,Control,One
+FFA Change,0.54,Control,One
+FFA Change,0.27,Control,One
+FFA Change,0.89,Control,One
+FFA Change,0.76,Control,One
+FFA Change,0.18,Control,One
+FFA Change,0.41,Control,One
+FFA Change,0.7,Control,One
+FFA Change,0.59,Control,One
+FFA Change,0.36,Control,One
+FFA Change,-0.28,Control,One
+Moisture Change,0.66,Control,One
+Moisture Change,0.4,Control,One
+Moisture Change,0.49,Control,One
+Moisture Change,0.91,Control,One
+Moisture Change,0.61,Control,One
+Moisture Change,0.24,Control,One
+Moisture Change,0.05,Control,One
+Moisture Change,1.52,Control,One
+Moisture Change,-0.12,Control,One
+Moisture Change,0.22,Control,One
+Moisture Change,-0.19,Control,One
+Moisture Change,-0.13,Control,One
+Moisture Change,0.26,Control,One
+Moisture Change,-0.15,Control,One
+Moisture Change,0.19,Control,One
+Mold Change,3,Control,One
+Mold Change,-4,Control,One
+Mold Change,5,Control,One
+Mold Change,3,Control,One
+Mold Change,1,Control,One
+Mold Change,0,Control,One
+Mold Change,2,Control,One
+Mold Change,4,Control,One
+Mold Change,3,Control,One
+Mold Change,2,Control,One
+Mold Change,-1,Control,One
+Mold Change,1,Control,One
+Mold Change,1,Control,One
+Mold Change,0,Control,One
+Mold Change,4,Control,One
+FFA Change,0.24,Experiment,One
+FFA Change,0.66,Experiment,One
+FFA Change,0.3,Experiment,One
+FFA Change,0.59,Experiment,One
+FFA Change,0.6,Experiment,One
+FFA Change,-0.07,Experiment,One
+FFA Change,0.23,Experiment,One
+FFA Change,1.84,Experiment,One
+FFA Change,0.86,Experiment,One
+FFA Change,-0.07,Experiment,One
+Moisture Change,0.56,Experiment,One
+Moisture Change,0.01,Experiment,One
+Moisture Change,0.58,Experiment,One
+Moisture Change,0.98,Experiment,One
+Moisture Change,0.59,Experiment,One
+Moisture Change,0.51,Experiment,One
+Moisture Change,0.74,Experiment,One
+Moisture Change,1.23,Experiment,One
+Moisture Change,0.43,Experiment,One
+Moisture Change,0.8,Experiment,One
+Mold Change,0,Experiment,One
+Mold Change,3,Experiment,One
+Mold Change,1,Experiment,One
+Mold Change,3,Experiment,One
+Mold Change,-1,Experiment,One
+Mold Change,-1,Experiment,One
+Mold Change,0,Experiment,One
+Mold Change,0,Experiment,One
+Mold Change,-1,Experiment,One
+Mold Change,-1,Experiment,One
+Mold Change,-1.33,Control,Two
+Mold Change,1.33,Control,Two
+Mold Change,7.67,Control,Two
+Mold Change,-0.07,Experiment,Two
+Mold Change,-0.39,Experiment,Two
+Insect Damage Change,4.33,Control,Two
+Insect Damage Change,2.34,Control,Two
+Insect Damage Change,-0.34,Control,Two
+Insect Damage Change,1.59,Experiment,Two
+Insect Damage Change,0.61,Experiment,Two
+Moisture Change,0.04,Control,Two
+Moisture Change,-0.45,Control,Two
+Moisture Change,0.16,Control,Two
+Moisture Change,-0.16,Experiment,Two
+Moisture Change,-0.33,Experiment,Two
+FFA Change,0.37,Control,Two
+FFA Change,0.75,Control,Two
+FFA Change,0.12,Control,Two
+FFA Change,0.03,Experiment,Two
+FFA Change,0.77,Experiment,Two
+Mold Change,5,Experiment,Three
+Mold Change,3.67,Experiment,Three
+Mold Change,1.67,Experiment,Three
+Mold Change,-0.34,Experiment,Three
+Mold Change,-2.33,Experiment,Three
+Mold Change,15.34,Control,Three
+Mold Change,1.33,Control,Three
+Mold Change,1,Control,Three
+Mold Change,1,Control,Three
+Mold Change,10.67,Control,Three
+Insect Damage Change,-0.33,Experiment,Three
+Insect Damage Change,0,Experiment,Three
+Insect Damage Change,0,Experiment,Three
+Insect Damage Change,0,Experiment,Three
+Insect Damage Change,-0.33,Experiment,Three
+Insect Damage Change,-0.67,Control,Three
+Insect Damage Change,0.33,Control,Three
+Insect Damage Change,0.33,Control,Three
+Insect Damage Change,-1,Control,Three
+Insect Damage Change,1,Control,Three
+Moisture Change,0.28,Experiment,Three
+Moisture Change,0.45,Experiment,Three
+Moisture Change,0.19,Experiment,Three
+Moisture Change,0.26,Experiment,Three
+Moisture Change,0.34,Experiment,Three
+Moisture Change,0.36,Control,Three
+Moisture Change,0.28,Control,Three
+Moisture Change,0.08,Control,Three
+Moisture Change,0.2,Control,Three
+Moisture Change,0.25,Control,Three
+FFA Change,0.29,Experiment,Three
+FFA Change,0.6,Experiment,Three
+FFA Change,-0.02,Experiment,Three
+FFA Change,0.04,Experiment,Three
+FFA Change,0.22,Experiment,Three
+FFA Change,1.76,Control,Three
+FFA Change,0.76,Control,Three
+FFA Change,0.32,Control,Three
+FFA Change,1.64,Control,Three
+FFA Change,0.34,Control,Three
