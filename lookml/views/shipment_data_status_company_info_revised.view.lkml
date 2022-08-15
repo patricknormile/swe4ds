@@ -1,5 +1,5 @@
 view: shipment_data_status_company_info_revised {
-  sql_table_name: dbt_flierheimer_gold.shipment_data_status_company_info_revised ;;
+  sql_table_name: prod_gold.shipment_data_status_company_info_revised ;;
   suggestions: no
 
 
