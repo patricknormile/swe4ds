@@ -55,6 +55,11 @@ explore: storage {
     sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
   }
 
+  join: container {
+    relationship: one_to_one
+    sql_on: ${container_group.container_id} = ${container.id} ;;
+  }
+
   join: storage_volatility {
     relationship: one_to_many
     sql_on: ${container_group.container_id} = ${storage_volatility.container_id} ;;

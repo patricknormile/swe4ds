@@ -157,7 +157,7 @@ view: shipment {
   }
 
   dimension: insured_value_id {
-    hidden: yes
+    hidden: no
     type: string
     sql: ${TABLE}.insured_value_id ;;
   }
