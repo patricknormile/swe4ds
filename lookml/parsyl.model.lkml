@@ -500,6 +500,11 @@ explore: device {
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
   }
 
+  join: shipment_has_excursion {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${shipment_has_excursion.shipment_id} ;;
+  }
+
   join: avg_exc_per_dev {
     relationship: one_to_one
     sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id};;
