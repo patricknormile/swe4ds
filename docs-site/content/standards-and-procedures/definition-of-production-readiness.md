@@ -13,7 +13,18 @@ Functional area-specific guidelines are given below:
 
 ## Data Science
 
-<!-- TODO -->
+- [ ] Scope meeting held with internal stakeholders prior to beginning work.
+- [ ] Any input datasets should be ingested into prod-bronze prior to model training.
+- [ ] Any notebooks or code should be done in a new folder on a new branch of the repo.
+- [ ] A master run notebook should be created for any code that is intended to run more than once. The notebook should be fully reproducible, facilitated by any input data being called from prod-bronze and any intermediate data stored in the running user's public dbfs directory.
+- [ ] For code that is too computatinally expensive to be run more than once or code that depends on time dependent data, the code should be referenced in the run notebook but not included as active code.
+- [ ] Project level README created and monorepo master README updated before the PR is merged.
+- [ ] PR is reviewed by at least one relevant data team member before it is merged.
+- [ ] Data site documentation page created following the template before a peer review.
+- [ ] Dbt documentation is completed for any input tables and output tables created in dbt.
+- [ ] Any final output tables created as part of a project are elevated to prod-silver and dbt documentation is completed.
+- [ ] Technical peer review is held with relevant data team members. All prior steps are evaluated for completeness.
+
 
 ## Analytics
 
