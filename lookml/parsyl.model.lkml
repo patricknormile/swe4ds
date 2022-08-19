@@ -181,7 +181,8 @@ explore: device_profile {
     container.monitoring_time_days,
     avg_exc_per_dev_cnt.exc_per_dev,
     avg_exc_per_dev_cnt.exc_start_date_month,
-    avg_exc_per_dev_cnt.container_id]
+    avg_exc_per_dev_cnt.container_id,
+    company.name]
 
 
   join: device_data {
@@ -207,6 +208,11 @@ explore: device_profile {
   join: avg_exc_per_dev_cnt {
     relationship: many_to_one
     sql_on: ${avg_exc_per_dev_cnt.container_id} = ${container_group.container_id} ;;
+  }
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${container.company_id} = ${company.id} ;;
   }
 
 }
