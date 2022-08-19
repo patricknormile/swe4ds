@@ -301,9 +301,14 @@ cleaned as (
       when goods like '%Frozen%' and company_name like '%Slade%' then 'Frozen Seafood'
       when goods_category like '%Unknown%' and company_name like '%ULTCO%' then 'Seafood'
       when goods is null and company_name like '%Acme Smoked Fish%' then 'Seafood'
+      when goods is null and company_name like '%Seafood%' then 'Seafood'
       when goods is null and company_name like '%Dalian Changyu%' then 'Frozen Seafood'
-      when goods like '%Frozen%' and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
       when goods is null and company_name like '%PT Prima Sari%' then 'Frozen Seafood'
+      when goods is null and company_name like '%Fortune Fish%' then 'Seafood'
+      when goods is null and company_name like '%FIT Uganda%' then 'Medical Supplies'
+      when goods is null and company_name like '%Cargill%' then 'Dry Goods'
+      when goods is null and company_name like '%PEV-MINSANTE Cameroun%' then 'Vaccines'
+      when goods is null and company_name like '%Wellfleet Shellfish Company%' then 'Seafood'
       when goods is null and company_name like '%Samherji%' then 'Fresh Seafood'
       when goods like '%Fresh%' and company_name like '%Samherji%' then 'Fresh Seafood'
       when goods is null and company_name like '%Cozy Harbor%' then 'Seafood'
@@ -359,7 +364,7 @@ select
   `destination_id`,
   `insured_value_id`,
   `goods`,
-  `goods_category`,
+  `goods_category_cleaned` goods_category,
   `company_id`,
   `stopped_by_gateway`,
   `auto_generated`,
@@ -389,7 +394,6 @@ select
   `destination_country`,
   `conveyance_1`,
   `cdt_start_tod`,
-  `goods_category_cleaned`,
   `conveyance_2`,
   `cdt_end_tod`,
   `created_at`,
