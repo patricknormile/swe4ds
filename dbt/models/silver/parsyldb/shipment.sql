@@ -364,7 +364,7 @@ select
   `destination_id`,
   `insured_value_id`,
   `goods`,
-  `goods_category_cleaned` goods_category,
+  `goods_category_cleaned`,
   `company_id`,
   `stopped_by_gateway`,
   `auto_generated`,

@@ -25,7 +25,7 @@ select
     s.start_date_time ship_start_date_time,
     s.end_date_time ship_end_date_time,
     s.goods,
-    s.goods_category,
+    s.goods_category_cleaned,
     s.origin,
     s.destination,
     s.origin_country,
