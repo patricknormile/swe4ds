@@ -172,6 +172,8 @@ explore: device_profile {
     container.company_id,
     container.make,
     container.model,
+    container.created_date,
+    container.created_month,
     container.goods_category,
     container.country_state,
     container.monitoring_time_months,
