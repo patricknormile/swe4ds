@@ -15,10 +15,20 @@ view: company {
     sql: ${TABLE}.can_download_csv ;;
   }
 
-  dimension: created_at {
-    type: string
+  dimension_group: created {
+    type: time
+    convert_tz: no
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
     sql: ${TABLE}.created_at ;;
-  }
+}
 
   dimension: description {
     type: string
