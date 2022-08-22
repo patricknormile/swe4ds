@@ -14,6 +14,256 @@ sources:
 
 - name: prod_bronze
   tables:
+  - columns:
+    - data_type: bigint
+      name: index
+    - data_type: string
+      name: Nombre_archivo
+    - data_type: string
+      name: Subido_por_
+    - data_type: string
+      name: Fecha
+    - data_type: string
+      name: Hora
+    - data_type: string
+      name: link
+    - data_type: bigint
+      name: section
+    - data_type: string
+      name: section_name
+    - data_type: string
+      name: client_name
+    - data_type: string
+      name: client
+    - data_type: string
+      name: claim
+    - data_type: string
+      name: save_path
+    - data_type: string
+      name: Monto
+    - data_type: string
+      name: extension
+    - data_type: string
+      name: file_temp
+    - data_type: bigint
+      name: counter
+    - data_type: bigint
+      name: file_repeat
+    - data_type: string
+      name: file_final
+    - data_type: string
+      name: path_to_save
+    name: arm_claims_document_links_raw
+    description: ARM claim metadata with links to files & where they are stored (in pnormile's dbfs). All files are stored in prod_bronze under /tables/prod_bronze/parsyl/prod_bronze/arm/web_portal/ with same structure.
+  - columns:
+    - data_type: string
+      name: index
+    - data_type: string
+      name: Abogado_Lider_
+    - data_type: string
+      name: Ayudante_
+    - data_type: string
+      name: Visita_
+    - data_type: string
+      name: Cliente_
+    - data_type: string
+      name: B_L___AWD_
+    - data_type: string
+      name: Contenedor_
+    - data_type: string
+      name: "Fecha_de_Prescripci\xF3n_"
+    - data_type: string
+      name: POL_
+    - data_type: string
+      name: POD_
+    - data_type: string
+      name: "Naviera_Aerol\xEDnea_"
+    - data_type: string
+      name: "Motonave_Avi\xF3n_"
+    - data_type: string
+      name: Causa_Probable_
+    - data_type: string
+      name: Aseguradora_
+    - data_type: string
+      name: "N\xB0_de_P\xF3liza_"
+    - data_type: string
+      name: Referencia_Cliente_
+    - data_type: string
+      name: Referencia_Aseguradora_
+    - data_type: string
+      name: Inspector_
+    - data_type: string
+      name: Recibidor_
+    - data_type: string
+      name: Tipo_de_Transporte_
+    - data_type: string
+      name: ETA_POD_
+    - data_type: string
+      name: Fecha_de_Cierre_
+    - data_type: string
+      name: Fruta_
+    - data_type: string
+      name: Variedad_
+    - data_type: string
+      name: Cajas_
+    - data_type: string
+      name: Kilos_
+    - data_type: string
+      name: Monto_Siniestro_
+    - data_type: string
+      name: Monto_Recupero_Cliente_
+    - data_type: string
+      name: Monto_Recupero_Operador_
+    - data_type: string
+      name: "Costo_Inspeci\xF3n_"
+    - data_type: string
+      name: Monto_Operador_
+    - data_type: string
+      name: Monto_Aseguradora_
+    - data_type: string
+      name: Costo_Judicial_
+    - data_type: string
+      name: Espera_documento_
+    - data_type: string
+      name: "Fecha_de_Creaci\xF3n_"
+    - data_type: string
+      name: Fecha_de_Recupero_
+    - data_type: string
+      name: Fecha_de_Judicial_
+    - data_type: string
+      name: "Autorizaci\xF3n_de_Oferta_"
+    - data_type: string
+      name: "Fecha_de_T\xE9rmino_"
+    name: arm_claims_web_adtl_raw
+    description: ARM detailed claims pulled from links on basic tables. Contains more in depth information on claim & type based on html table within claim page. 
+  - columns:
+    - data_type: string
+      name: ID_ARM
+    - data_type: string
+      name: ESTADO
+    - data_type: string
+      name: "FECHA_CREACI\xD3N"
+    - data_type: string
+      name: CLIENTE
+    - data_type: string
+      name: REFERENCIA_CLIENTE
+    - data_type: string
+      name: "PA\xCDS"
+    - data_type: string
+      name: REF._ASEGURADORA
+    - data_type: string
+      name: NAVE
+    - data_type: string
+      name: OPERADOR
+    - data_type: string
+      name: MONTO_RECLAMADO
+    - data_type: string
+      name: MONTO_RECUPERADO
+    - data_type: string
+      name: ACCIONES
+    - data_type: string
+      name: source
+    - data_type: string
+      name: full_link
+    name: arm_claims_web_basic_raw
+    description: ARM claims pulled from web portal (main page & historicos). High level information displayed in html table with links to more detailed information.
+  - columns:
+    - data_type: string
+      name: NOMBRE
+    - data_type: string
+      name: RUT
+    - data_type: string
+      name: EMAIL
+    - data_type: string
+      name: "PA\xCDS"
+    - data_type: string
+      name: TIPO_DE_CLIENTE
+    - data_type: string
+      name: NUMERO_DE_CASOS
+    - data_type: string
+      name: MIEMBRO
+    - data_type: string
+      name: SUCURSAL
+    - data_type: string
+      name: ACCIONES
+    name: arm_clients_raw
+    description: Client info pulled directly from ARM web portal, unprocessed and uncleaned. html table.  
+  - columns:
+    - data_type: string
+      name: Operator
+    - data_type: string
+      name: COUNTRY
+    - data_type: string
+      name: B_L___AWD
+    - data_type: string
+      name: CONTAINER
+    - data_type: string
+      name: POL
+    - data_type: string
+      name: POD
+    - data_type: string
+      name: VESSEL_NAME
+    - data_type: string
+      name: POSSIBLE_CAUSE
+    - data_type: string
+      name: TYPE_OF_TRANSPORT
+    - data_type: string
+      name: ETA_POD
+    - data_type: string
+      name: FRUIT
+    - data_type: string
+      name: STATUS
+    name: arm_claims_excel_source
+    description: Claims shared by ARM that correspond to their web portal, but not pulled from the web portal. These come from an excel file.
+  - columns:
+    - data_type: bigint
+      name: YEAR
+    - data_type: bigint
+      name: WEEK
+    - data_type: string
+      name: Naviera
+    - data_type: string
+      name: VESSEL
+    - data_type: string
+      name: Viaje
+    - data_type: string
+      name: POL
+    - data_type: string
+      name: Transbordo
+    - data_type: string
+      name: Transbordo_It
+    - data_type: string
+      name: POL_ETD
+    - data_type: string
+      name: POD
+    - data_type: string
+      name: POD_ETA
+    - data_type: string
+      name: Destino_final
+    - data_type: string
+      name: Region_POD
+    - data_type: bigint
+      name: Emb
+    - data_type: string
+      name: Productos
+    - data_type: string
+      name: Equipo
+    - data_type: string
+      name: Atmosfera
+    - data_type: string
+      name: Temp
+    - data_type: bigint
+      name: Vent
+    - data_type: bigint
+      name: Vent_CBM
+    - data_type: bigint
+      name: CO2
+    - data_type: bigint
+      name: O2
+    - data_type: string
+      name: "Pa\xEDs"
+    name: arm_shipments_excel_source  
+    description: ARM shipments from UCC clients for the year 2021. Raw data. 
   - name: lineage_facility
     description: Facility information pulled from the Ndustrial GQL API.
     columns:
