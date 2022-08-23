@@ -37,6 +37,8 @@ explore: data_density_shipment_counts {}
 
 explore: data_density_container_counts {}
 
+explore: data_density_container_counts_non_gh  {}
+
 explore: usaid {}
 
 explore: storage {
