@@ -4,7 +4,7 @@ view: shipment {
     select
       *
     from
-     prod_silver.shipment
+     dbt_flierheimer_silver.shipment
     ;;
   }
   drill_fields: [id]
@@ -112,6 +112,13 @@ view: shipment {
     sql: ${TABLE}.destination ;;
   }
 
+  dimension: destination_lat_long {
+    label: "Destination Lat/Long"
+    type: location
+    sql_latitude: ${TABLE}.destination_lat;;
+    sql_longitude: ${TABLE}.destination_long ;;
+  }
+
   dimension: route {
     type: string
     sql: concat(${origin}, " to ", ${destination}) ;;
@@ -170,6 +177,13 @@ view: shipment {
   dimension: origin {
     type: string
     sql: ${TABLE}.origin ;;
+  }
+
+  dimension: origin_lat_long {
+    label: "Origin Lat/Long"
+    type: location
+    sql_latitude: ${TABLE}.origin_lat;;
+    sql_longitude: ${TABLE}.origin_long ;;
   }
 
   dimension: origin_id {
