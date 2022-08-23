@@ -59,6 +59,11 @@ explore: storage {
     sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
   }
 
+  join: location {
+    relationship: many_to_one
+    sql_on: ${container_group.location_id} = ${location.id} ;;
+  }
+
   join: container {
     relationship: one_to_one
     sql_on: ${container_group.container_id} = ${container.id} ;;
@@ -513,6 +518,17 @@ explore: device {
   join: shipment {
     relationship: many_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: storage_locations_group_expanded {
+    relationship: many_to_one
+    view_label: ""
+    sql_on: ${shipment.origin_id} = ${storage_locations_group_expanded.id} ;;
+  }
+
+  join: location {
+    relationship: one_to_one
+    sql_on: ${storage_locations_group_expanded.location_id} = ${location.id} ;;
   }
 
   join: shipment_has_excursion {

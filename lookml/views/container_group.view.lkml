@@ -1,5 +1,5 @@
 view: container_group {
-  sql_table_name: prod_silver.container_group ;;
+  sql_table_name: dbt_flierheimer_silver.container_group ;;
   suggestions: yes
   label: "Container Groupings"
 
@@ -17,6 +17,11 @@ view: container_group {
     type: string
     primary_key: yes
     sql: ${TABLE}.container_id ;;
+  }
+
+  dimension: location_id {
+    type: string
+    sql: ${TABLE}.location_id ;;
   }
 
   dimension: container_name {
