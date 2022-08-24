@@ -191,7 +191,9 @@ explore: device_profile {
     avg_exc_per_dev_cnt.exc_per_dev,
     avg_exc_per_dev_cnt.exc_start_date_month,
     avg_exc_per_dev_cnt.container_id,
-    company.name]
+    company.name,
+    storage_scoring.main_severity,
+    storage_scoring.recorded_date]
 
 
   join: device_data {
@@ -212,6 +214,11 @@ explore: device_profile {
   join: container {
     relationship: one_to_one
     sql_on: ${container.id} = ${container_group.container_id} ;;
+  }
+
+  join: storage_scoring {
+    relationship: one_to_many
+    sql_on: ${storage_scoring.container_id} = ${container.id} ;;
   }
 
   join: avg_exc_per_dev_cnt {
