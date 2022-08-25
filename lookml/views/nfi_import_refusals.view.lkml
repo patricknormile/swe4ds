@@ -4,6 +4,7 @@ view: nfi_import_refusals {
 
   dimension: manufacturer_country {
     type: string
+    map_layer_name: countries
     sql: ${TABLE}.manufacturer_country ;;
   }
 
@@ -49,6 +50,7 @@ view: nfi_import_refusals {
 
   dimension: refusing_country {
     type: string
+    map_layer_name: countries
     sql: ${TABLE}.refusing_country ;;
   }
 
