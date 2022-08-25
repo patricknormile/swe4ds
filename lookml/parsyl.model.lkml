@@ -41,6 +41,8 @@ explore: data_density_container_counts_non_gh  {}
 
 explore: usaid {}
 
+explore: nfi_import_refusals {}
+
 explore: storage {
   from: device
 
