@@ -3,13 +3,22 @@
 
 # COMMAND ----------
 
+# MAGIC %run "./93-weighted-median"
+
+# COMMAND ----------
+
+# MAGIC %run "./94-weighted-median-table"
+
+# COMMAND ----------
+
 # MAGIC %md # Prep tables based on previous workbook
 
 # COMMAND ----------
 
 customers = ['General Mills, Inc.','Nestle','B&G Foods, INC.', 'Cargill','Hormel Foods Corporation','Conagra Brands','Kroger Co.',"Albertson's Companies, Inc",
-            'Jasper Wyman & Son']
-
+            'Jasper Wyman & Son',]
+jsf = 'John Soules Foods, Inc.'
+customers.append(jsf)
 cleaned_inventory = ( # this table has records with at least one temp reading and excludes readings outside (-100,100)
     spark
     .read
@@ -63,73 +72,52 @@ inventory = (cleaned_inventory
              .filter(col('facility_id').isin(facilities_list))
             )
 
-
-facility_inbound_metrics = (inventory
-                            .groupBy('facility_id','name','state')
-                            .agg(
-                                f.mean('front_temperature').alias('avg_front_temp'),
-                                f.mean('middle_temperature').alias('avg_middle_temp'),
-                                f.mean('back_temperature').alias('avg_back_temp'),
-                                f.expr('percentile(front_temperature, 0.5)').alias('med_front_temp'),
-                                f.expr('percentile(middle_temperature, 0.5)').alias('med_middle_temp'),
-                                f.expr('percentile(back_temperature, 0.5)').alias('med_back_temp'),
-                                f.sum('quantity').alias('quantity'),
-                                f.count('product_description').alias('row_count')
-                            )
+fib_agg_norm = {
+    'avg_front_temp':[f.mean, 'front_temperature'],
+    'avg_middle_temp':[f.mean,'middle_temperature'],
+    'avg_back_temp':[f.mean,'back_temperature'],
+    'med_front_temp':[lambda x : f.expr(f'percentile({x}, 0.5)'),'front_temperature'],
+    'med_middle_temp':[lambda x : f.expr(f'percentile({x}, 0.5)'),'middle_temperature'],
+    'med_back_temp':[lambda x : f.expr(f'percentile({x}, 0.5)'),'back_temperature'],
+    'quantity':[f.sum,'quantity'],
+    'row_count':[f.count,'product_description'],
+}
+fib_agg_weight = [['quantity']*3, ['front_temperature','middle_temperature','back_temperature']]
+fib_agg = {'normal':fib_agg_norm, 'weighted':fib_agg_weight}
+facility_inbound_metrics = (df_agg_weighted_median(inventory, fib_agg, ['facility_id','name','state'])
                             .withColumn('facility_storage_class',
-                                        f.when(col('med_middle_temp') < lit(0), lit('ultra cold'))
-                                        .when(col('med_middle_temp') < lit(32), lit('frozen'))
-                                        .when(col('med_middle_temp') < lit(40), lit('fresh'))
-                                        .when(col('med_middle_temp') >= lit(40), lit('not refrigerated'))
+                                        f.when(col('weighted_median_middle_temperature') < lit(0), lit('ultra cold'))
+                                        .when(col('weighted_median_middle_temperature') < lit(32), lit('frozen'))
+                                        .when(col('weighted_median_middle_temperature') < lit(40), lit('fresh'))
+                                        .when(col('weighted_median_middle_temperature') >= lit(40), lit('not refrigerated'))
                                         .otherwise(lit('unknown'))
                                        )
                             .sort(col('quantity').desc())
                            )
 
-cust_goods_metrics = (inventory
-                                .groupBy('warehouse_customer_name','product_description')
-                                .agg(
-                                    f.mean('front_temperature').alias('avg_front_temp'),
-                                    f.mean('middle_temperature').alias('avg_middle_temp'),
-                                    f.mean('back_temperature').alias('avg_back_temp'),
-                                    f.expr('percentile(front_temperature, 0.5)').alias('med_front_temp'),
-                                    f.expr('percentile(middle_temperature, 0.5)').alias('med_middle_temp'),
-                                    f.expr('percentile(back_temperature, 0.5)').alias('med_back_temp'),
-                                    f.sum('quantity').alias('quantity'),
-                                    f.count('product_description').alias('row_count')
-                                )
-                                .withColumn('facility_storage_class',
-                                            f.when(col('med_middle_temp') < lit(0), lit('ultra cold'))
-                                            .when(col('med_middle_temp') < lit(32), lit('frozen'))
-                                            .when(col('med_middle_temp') < lit(40), lit('fresh'))
-                                            .when(col('med_middle_temp') >= lit(40), lit('not refrigerated'))
-                                            .otherwise(lit('unknown'))
-                                           )
-                                .sort(col('warehouse_customer_name'),col('quantity').desc())
-                               )
-cust_goods_pd = cust_goods_metrics.toPandas()
+cg_agg = fib_agg
+cust_goods_metrics = (df_agg_weighted_median(inventory, cg_agg, ['warehouse_customer_name', 'product_description'])
+                      .withColumn('facility_storage_class',
+                                  f.when(col('weighted_median_middle_temperature') < lit(0), lit('ultra cold'))
+                                  .when(col('weighted_median_middle_temperature') < lit(32), lit('frozen'))
+                                  .when(col('weighted_median_middle_temperature') < lit(40), lit('fresh'))
+                                  .when(col('weighted_median_middle_temperature') >= lit(40), lit('not refrigerated'))
+                                  .otherwise(lit('unknown'))
+                                 )
+                      .sort(col('warehouse_customer_name'),col('quantity').desc())
+                     )
 
-cg_metrics_all = (cleaned_inventory
-                    .groupBy('warehouse_customer_name','product_description')
-                    .agg(
-                        f.mean('front_temperature').alias('avg_front_temp'),
-                        f.mean('middle_temperature').alias('avg_middle_temp'),
-                        f.mean('back_temperature').alias('avg_back_temp'),
-                        f.expr('percentile(front_temperature, 0.5)').alias('med_front_temp'),
-                        f.expr('percentile(middle_temperature, 0.5)').alias('med_middle_temp'),
-                        f.expr('percentile(back_temperature, 0.5)').alias('med_back_temp'),
-                        f.sum('quantity').alias('quantity'),
-                        f.count('product_description').alias('row_count')
-                    )
-                    .withColumn('facility_storage_class',
-                                f.when(col('med_middle_temp') < lit(0), lit('ultra cold'))
-                                .when(col('med_middle_temp') < lit(32), lit('frozen'))
-                                .when(col('med_middle_temp') < lit(40), lit('fresh'))
-                                .when(col('med_middle_temp') >= lit(40), lit('not refrigerated'))
-                                .otherwise(lit('unknown'))
-                               )
-                    .sort(col('warehouse_customer_name'),col('quantity').desc())
-                   )
+cg_metrics_all = (df_agg_weighted_median(cleaned_inventory, cg_agg, ['warehouse_customer_name', 'product_description'])
+                      .withColumn('facility_storage_class',
+                                  f.when(col('weighted_median_middle_temperature') < lit(0), lit('ultra cold'))
+                                  .when(col('weighted_median_middle_temperature') < lit(32), lit('frozen'))
+                                  .when(col('weighted_median_middle_temperature') < lit(40), lit('fresh'))
+                                  .when(col('weighted_median_middle_temperature') >= lit(40), lit('not refrigerated'))
+                                  .otherwise(lit('unknown'))
+                                 )
+                      .sort(col('warehouse_customer_name'),col('quantity').desc())
+                     )
+
 
 lcm_hurricane = [47, 201, 46, 363, ] #13, 26 mcallen
 lcm_states =  ['AK','CA','HI','OR','WA','MS','AR','MO','TN','KY','IN','IL']
@@ -147,7 +135,6 @@ inventory_bucket = (inventory
                     .withColumn('dwell_more_than_60_days', f.when(col('dwell_time') > lit(60), lit(1.)).otherwise(lit(0.)))
                     .withColumn('dwell_more_than_90_days', f.when(col('dwell_time') > lit(90), lit(1.)).otherwise(lit(0.)))
                    )
-
 inventory_bucket_all = (cleaned_inventory
                         .join(cg_all_merge, ['product_description','warehouse_customer_name'],'inner')
                         .withColumn('cat_zone',
@@ -160,27 +147,23 @@ inventory_bucket_all = (cleaned_inventory
                         .withColumn('dwell_more_than_90_days', f.when(col('dwell_time') > lit(90), lit(1.)).otherwise(lit(0.)))
                        )
 
-customer_stats = (inventory_bucket
-                  .groupBy('focus_customer','cat_zone','facility_storage_class')
-                  .agg(
-                      f.expr('percentile(dwell_time, 0.5)').alias('median_dwell_time'),
-                      f.expr('percentile(dwell_time, 0.9)').alias('pctl90_dwell_time'),
-                      f.mean('dwell_time').alias('avg_dwell_time'),
-                      f.expr('percentile(front_temperature, 0.5)').alias('median_front_temperature'),
-                      f.expr('percentile(middle_temperature, 0.5)').alias('median_middle_temperature'),
-                      f.expr('percentile(back_temperature, 0.5)').alias('median_back_temperature'),
-                      f.sum('quantity').alias('quantity'),
-                      f.count('product_code').alias('row_count'),
-                      (f.sum(col('dwell_more_than_14_days') * col('quantity')) / f.sum('quantity'))
-                      .alias('quantity_more_than_14_days'),
-                      (f.sum(col('dwell_more_than_30_days') * col('quantity')) / f.sum('quantity'))
-                      .alias('quantity_more_than_30_days'),
-                      (f.sum(col('dwell_more_than_60_days') * col('quantity')) / f.sum('quantity'))
-                      .alias('quantity_more_than_60_days'),
-                      (f.sum(col('dwell_more_than_90_days') * col('quantity')) / f.sum('quantity'))
-                      .alias('quantity_more_than_90_days')
-                  )
-                 )
+cust_stats_norm = {
+    'unweight_median_dwell_time':[lambda x : f.expr(f'percentile({x}, 0.5)'),'dwell_time'],
+    'unweight_pctl90_dwell_time':[lambda x : f.expr(f'percentile({x}, 0.9)'),'dwell_time'],
+    'unweight_avg_dwell_time':[f.mean,'dwell_time'],
+    'weighted_avg_dwell_time':[lambda x : f.sum(col(x) * col('quantity'))/f.sum('quantity'), 'dwell_time'],
+    'quantity':[f.sum,'quantity'],
+    'row_count':[f.count,'product_code'],
+    'quantity_more_than_14_days':[lambda x : f.sum(col(x) * col('quantity'))/f.sum('quantity'),'dwell_more_than_14_days'],
+    'quantity_more_than_30_days':[lambda x : f.sum(col(x) * col('quantity'))/f.sum('quantity'),'dwell_more_than_30_days'],
+    'quantity_more_than_60_days':[lambda x : f.sum(col(x) * col('quantity'))/f.sum('quantity'),'dwell_more_than_60_days'],
+    'quantity_more_than_90_days':[lambda x : f.sum(col(x) * col('quantity'))/f.sum('quantity'),'dwell_more_than_90_days']
+}
+cust_stats_weight = [['quantity']*4,['front_temperature','middle_temperature','back_temperature','dwell_time']]
+cust_stats_agg = {'normal':cust_stats_norm, 'weighted':cust_stats_weight}
+
+customer_stats = (df_agg_weighted_median(inventory_bucket, cust_stats_agg, ['focus_customer','cat_zone','facility_storage_class']))
+
 customer_stats_pd = customer_stats.toPandas().set_index(['focus_customer','cat_zone','facility_storage_class'])
 customer_stats_pd = customer_stats_pd.sort_index()
 def get_customer_stats(customer) : 
@@ -197,7 +180,7 @@ def get_customer_stats(customer) :
 
 # Stats for difference in median
 
-from scipy.stats import kruskal, mannwhitneyu
+from scipy.stats import kruskal, mannwhitneyu, chisquare
 from itertools import product
 
 buckets = ['fresh','frozen','not refrigerated','ultra cold','unknown']
@@ -269,6 +252,25 @@ if stats_again :
 else : 
     with open(os.path.join(lineage_project_dir,'stats_dict.pkl'), 'rb') as file : 
         stat_dict = pickle.load(file)
+        
+temp_classes = ['ultra cold','frozen','fresh','not refrigerated','unknown']
+def retrieve_stat(series, value) : 
+    try : 
+        out = series.loc[value]
+    except KeyError : 
+        out = 0
+    return out
+def compare_arrays(customer, other, temps = temp_classes) : 
+    """
+    make arrays with same index on comparison fields to compare statistics & dist
+    """
+    l_cust, l_other = [], []
+    for tc in temp_classes :
+        add_c = retrieve_stat(customer, tc)
+        add_o = retrieve_stat(other, tc)
+        l_cust.append(add_c)
+        l_other.append(add_o)
+    return np.array(l_cust), np.array(l_other)
 
 # COMMAND ----------
 
@@ -351,7 +353,55 @@ class CustomerReport() :
         for s in stats : 
             dfs.append(self.show_compare_stats_top(s, top))
         return pd.concat(dfs, axis=0)
+      
+    def compare_fresh_frozen_dist(self, cat=None, temps = temp_classes) : 
+        """
+        compare distribution vs all other customers
+        either cat/non-cat or all (cat==None)
+        """
+        assert cat in [0,1,None]
+        all_stats = self.stats.loc['quantity']
+        customer_stats = all_stats.loc[self.customer]
+        other_stats = all_stats.loc['other']
+        if cat in [0,1] :
+            customer_stats = customer_stats.loc[cat]
+            other_stats = other_stats.loc[cat]
+        else : 
+            customer_stats = customer_stats.groupby(pd.Grouper(level='facility_storage_class')).sum()
+            other_stats = other_stats.groupby(pd.Grouper(level='facility_storage_class')).sum()
+        self.temp_classes = temps
+        self.customer_quantity, self.other_quantity = compare_arrays(customer_stats, other_stats, temps)
+        return self.customer_quantity, self.other_quantity
+    
+    def show_fresh_frozen_dist(self, cat=None, temps=temp_classes) : 
+        """ get stats and compare """
+        _, _ = self.compare_fresh_frozen_dist(cat, temps)
+        compare_df = pd.DataFrame(zip(self.temp_classes, self.customer_quantity, self.other_quantity),
+                                 columns = ['temperature','customer_quantity','other_quantity'])
+        obs = self.customer_quantity
+        exp = self.customer_quantity.sum() * (self.other_quantity / self.other_quantity.sum())
+        chi2_stat, p_value = chisquare(obs, exp)
+        compare_scale = compare_df.copy() 
+        compare_scale['customer_quantity'] = compare_scale['customer_quantity']/compare_scale['customer_quantity'].sum()
+        compare_scale['other_quantity'] = compare_scale['other_quantity']/compare_scale['other_quantity'].sum()
+        if cat == 0 : 
+            top_message = "Non-CAT Only"
+        elif cat == 1 : 
+            top_message = "CAT Only"
+        else : 
+            top_message = "All Exposures (CAT & Non-CAT)"
+        print(top_message)
+        print( compare_df)
+        print("="*80)
+        print("Chi^2 test")
+        print(f"Statistic : {chi2_stat}, p-value : {p_value}")
+        print("="*80)
+        print('Frequencies')
+        print(compare_scale)
+        
 default_stats = ['median_dwell_time','median_middle_temperature','median_front_temperature','median_back_temperature']
+default_stats = ['weighted_median_dwell_time','weighted_median_middle_temperature',
+                'weighted_median_front_temperature','weighted_median_back_temperature']
 interested_stats = default_stats + ['quantity_more_than_60_days'] 
 
 # COMMAND ----------
@@ -368,14 +418,40 @@ w = Window().partitionBy('warehouse_customer_name')
 (inventory_bucket
  .filter(col('warehouse_customer_name')==gm)
  .withColumn('total_quantity',f.sum('quantity').over(w))
- .groupBy('facility_id','name','state')
+ .withColumn('name',f.when(col('name').isin(['McDonough (CC: 100143)','Lincoln (CC: 100174)']),lit('other')).otherwise(col('name')))
+ .groupBy('name')#,'state',)#'facility_storage_class')
  .agg(
      f.sum('quantity').alias('quantity'),
      f.first('total_quantity').alias('total_quantity'),
-     f.expr('percentile(dwell_time, 0.5) AS median_dwell')
+     f.expr('percentile(dwell_time, 0.5) AS median_dwell'),
+#     median_spark(median_array('dwell_time','quantity')).alias('quantity_weighted_median')
+     
  )
  .withColumn('pct_quantity', col('quantity')/col('total_quantity'))
+ .sort(col('pct_quantity').desc())
 ).display()
+
+
+#use df_agg_weighted_median here
+aggdict = {
+    'normal':{
+        'quantity':[f.sum,'quantity'],
+        'total_quantity':[f.first,'total_quantity'],
+        'unweighted_median_dwell':[lambda x : f.expr(f"percentile({x}, 0.5)"), 'dwell_time']
+    },
+    'weighted':[['quantity'],['dwell_time']]
+}
+w = Window().partitionBy('warehouse_customer_name')
+tbl = (inventory_bucket
+       .filter(col('warehouse_customer_name')==gm)
+       .withColumn('total_quantity',f.sum('quantity').over(w))
+       .withColumn('name',f.when(col('name').isin(['McDonough (CC: 100143)','Lincoln (CC: 100174)']),lit('other')).otherwise(col('name')))
+      )
+(df_agg_weighted_median(tbl,aggdict, ['name'])
+ .withColumn('pct_quantity', col('quantity')/col('total_quantity'))
+ .sort(col('pct_quantity').desc())
+).display()
+
 
 # COMMAND ----------
 
@@ -386,6 +462,15 @@ inventory_bucket.filter(col('warehouse_customer_name')==gm).groupBy('facility_na
 x0 = CustomerReport(gm)
 x0.show_temp_dist_cat()
 x0.show_mult_compare_stats_top(stats=interested_stats).display()
+
+# COMMAND ----------
+
+x0.show_fresh_frozen_dist(cat=None, temps=['ultra cold','frozen','fresh'])
+
+# COMMAND ----------
+
+_ = pd.DataFrame(zip(x0.temp_classes,x0.customer_quantity,x0.other_quantity))
+_.sum(axis=0)
 
 # COMMAND ----------
 
@@ -520,7 +605,85 @@ x8.show_mult_compare_stats_top(stats=interested_stats,top=4).display()
 
 # COMMAND ----------
 
+x8.show_fresh_frozen_dist(cat=0, temps=['ultra cold','frozen'])
+
+# COMMAND ----------
+
 inventory_bucket.filter(col('warehouse_customer_name')==jws).select('cat_zone','facility_name').distinct().show()
+
+# COMMAND ----------
+
+(inventory_bucket
+ .filter((col('focus_customer').isin([jws,'other']))&(col('facility_id')==47))
+ .groupBy('focus_customer','name','facility_storage_class')
+ .agg(
+     f.expr('percentile(dwell_time,0.5)').alias('med_dwell'),
+     f.mean('dwell_time').alias('mean_dwell')
+ )
+ .display())
+
+# COMMAND ----------
+
+# MAGIC %md #John Soules Foods,
+
+# COMMAND ----------
+
+
+x9 = CustomerReport(jsf)
+x9.show_temp_dist_cat()
+x9.show_mult_compare_stats_top(stats=interested_stats,top=4).display()
+
+# COMMAND ----------
+
+x9.show_fresh_frozen_dist(cat=0, temps=['ultra cold','frozen'])
+
+# COMMAND ----------
+
+(inventory_bucket
+ .filter((col('focus_customer').isin([jsf,'other']))&(col('facility_id')==47))
+ .groupBy('focus_customer','name','facility_storage_class')
+ .agg(
+     f.expr('percentile(dwell_time,0.5)').alias('med_dwell'),
+     f.mean('dwell_time').alias('mean_dwell')
+ )
+ .display())
+
+# COMMAND ----------
+
+other_list = ['McDonough (CC: 100143)','Lincoln (CC: 100174)','Attalla (CC: 100101)','Jackson (CC: 100170)','Allentown (CC: 100181)']
+w = Window().partitionBy('warehouse_customer_name')
+(inventory_bucket
+ .filter(col('warehouse_customer_name')==jsf)
+ .withColumn('total_quantity',f.sum('quantity').over(w))
+ .withColumn('name',f.when(col('name').isin(other_list),lit('other')).otherwise(col('name')))
+ .groupBy('name')#,'state',)#'facility_storage_class')
+ .agg(
+     f.sum('quantity').alias('quantity'),
+     f.first('total_quantity').alias('total_quantity'),
+     f.expr('percentile(dwell_time, 0.5) AS median_dwell')
+ )
+ .withColumn('pct_quantity', col('quantity')/col('total_quantity'))
+ .sort(col('pct_quantity').desc())
+).display()
+#use df_agg_weighted_median here
+aggdict = {
+    'normal':{
+        'quantity':[f.sum,'quantity'],
+        'total_quantity':[f.first,'total_quantity'],
+        'unweighted_median_dwell':[lambda x : f.expr(f"percentile({x}, 0.5)"), 'dwell_time']
+    },
+    'weighted':[['quantity'],['dwell_time']]
+}
+w = Window().partitionBy('warehouse_customer_name')
+tbl = (inventory_bucket
+       .filter(col('warehouse_customer_name')==jsf)
+       .withColumn('total_quantity',f.sum('quantity').over(w))
+       .withColumn('name',f.when(col('name').isin(other_list),lit('other')).otherwise(col('name')))
+      )
+(df_agg_weighted_median(tbl,aggdict, ['name'])
+ .withColumn('pct_quantity', col('quantity')/col('total_quantity'))
+ .sort(col('pct_quantity').desc())
+).display()
 
 # COMMAND ----------
 
@@ -757,3 +920,110 @@ dairy_companies = ['Aurora Dairy Frozen','Aurora Organic Dairy','DFA Dairy Brand
  'Scott Bros. Dairy, Inc.','Sommer Maid Creamery Inc','The Icelandic Milk and Skyr Corporation',
  'Turkey Hill Dairy']
 profile(dairy_companies, 'dairy',aggdict).display()
+
+# COMMAND ----------
+
+# MAGIC %md # Non-CAT discount based on Frozen Goods
+
+# COMMAND ----------
+
+cat_pct = 0.6
+non_cat_pct = 1-cat_pct
+
+inventory_bucket_all.display()
+
+# COMMAND ----------
+
+customer_dist = (inventory_bucket_all
+                 .filter(col('warehouse_customer_name')!='nan')
+                 .groupBy('warehouse_customer_name','cat_zone','facility_storage_class')
+                 .agg(
+                     f.sum('quantity').alias('quantity')
+                 ).toPandas()
+                )
+customer_dist_piv = pd.pivot_table(customer_dist,
+                                   index='warehouse_customer_name',
+                                   columns=['cat_zone','facility_storage_class'],
+                                   margins=True,
+                                   aggfunc=np.sum,
+                                   fill_value=0
+                                  )
+customer_dist_piv['non_cat_volume'] = customer_dist_piv.loc[:,('quantity',0)].sum(axis=1) / customer_dist_piv.loc[:,('quantity','All')]
+customer_dist_piv['cat_volume'] = customer_dist_piv.loc[:,('quantity',1)].sum(axis=1) / customer_dist_piv.loc[:,('quantity','All')]
+customer_dist_piv.sort_values(('quantity','All',''),ascending=False,inplace=True)
+customer_dist_piv['ultra_cold_not_cat'] = (customer_dist_piv.loc[:,('quantity',0,'ultra cold')]/
+                                           customer_dist_piv.loc[:,('quantity',0)].sum(axis=1))
+customer_dist_piv['frozen_not_cat'] = (customer_dist_piv.loc[:,('quantity',0,'frozen')]/
+                                       customer_dist_piv.loc[:,('quantity',0)].sum(axis=1))
+customer_dist_piv['fresh_not_cat'] = (customer_dist_piv.loc[:,('quantity',0,'fresh')]/
+                                      customer_dist_piv.loc[:,('quantity',0)].sum(axis=1))
+customer_dist_piv['not_refrigerated_not_cat'] = (customer_dist_piv.loc[:,('quantity',0,'not refrigerated')]/
+                                                 customer_dist_piv.loc[:,('quantity',0)].sum(axis=1))
+customer_dist_piv['unknown_not_cat'] = (customer_dist_piv.loc[:,('quantity',0,'unknown')]/
+                                        customer_dist_piv.loc[:,('quantity',0)].sum(axis=1))
+customer_dist_piv['ultra_cold_all'] = (customer_dist_piv.loc[:,('quantity',0,'ultra cold')] + 
+                                      customer_dist_piv.loc[:,('quantity',1,'ultra cold')])/customer_dist_piv[('quantity','All')]
+customer_dist_piv['frozen_all'] = (customer_dist_piv.loc[:,('quantity',0,'frozen')] + 
+                                      customer_dist_piv.loc[:,('quantity',1,'frozen')])/customer_dist_piv[('quantity','All')]
+customer_dist_piv['fresh_all'] = (customer_dist_piv.loc[:,('quantity',0,'fresh')] + 
+                                      customer_dist_piv.loc[:,('quantity',1,'fresh')])/customer_dist_piv[('quantity','All')]
+customer_dist_piv['not_refrigerated_all'] = (customer_dist_piv.loc[:,('quantity',0,'not refrigerated')] + 
+                                      customer_dist_piv.loc[:,('quantity',1,'not refrigerated')])/customer_dist_piv[('quantity','All')]
+customer_dist_piv['unknown_all'] = (customer_dist_piv.loc[:,('quantity',0,'unknown')] + 
+                                      customer_dist_piv.loc[:,('quantity',1,'unknown')])/customer_dist_piv[('quantity','All')]
+customer_dist_piv = customer_dist_piv.iloc[1:201,:]
+customer_dist_piv
+
+# COMMAND ----------
+
+flt = (customer_dist_piv['non_cat_volume']>0) & (customer_dist_piv['ultra_cold_not_cat']>0) & (customer_dist_piv['frozen_not_cat']>0)
+flt2 = (customer_dist_piv['ultra_cold_not_cat']>0.01) | (customer_dist_piv['frozen_not_cat']>0.01)
+(
+    np.median(customer_dist_piv['ultra_cold_all'] + customer_dist_piv['frozen_all']),
+    np.median(customer_dist_piv['ultra_cold_all']),
+    np.median(customer_dist_piv['frozen_all']),
+    np.median(customer_dist_piv[customer_dist_piv['non_cat_volume']>0]['ultra_cold_not_cat']),
+    np.median(customer_dist_piv[customer_dist_piv['non_cat_volume']>0]['frozen_not_cat']),
+    np.median(customer_dist_piv[flt]['ultra_cold_not_cat']),
+    np.median(customer_dist_piv[flt]['frozen_not_cat']),
+    np.median(customer_dist_piv[flt2]['ultra_cold_not_cat']),
+    np.median(customer_dist_piv[flt2]['frozen_not_cat'])    
+)
+
+# COMMAND ----------
+
+customer_dist_piv['ultra_cold_all'] + customer_dist_piv['frozen_all']
+
+# COMMAND ----------
+
+filt = ((customer_dist_piv['ultra_cold_all'] + customer_dist_piv['frozen_all']) > 0)
+vf = customer_dist_piv[filt]['ultra_cold_all']
+ff = customer_dist_piv[filt]['frozen_all']
+(vf / (vf+ff)).hist()
+
+# COMMAND ----------
+
+np.median(vf / (vf+ff)), vf / (vf+ff)
+
+# COMMAND ----------
+
+med = np.median(vf / (vf+ff))
+
+# COMMAND ----------
+
+def non_cat_premium_reduction(pct, median, pct_frozen, high) : 
+    """
+    how much lower is the non-cat premium based on super frozen pct
+    linear interpolated
+    """
+    if pct < median : 
+        return 0.
+    else : 
+        reduction = (pct - median) / (1 - median)
+        return high * reduction * pct_frozen
+    
+non_cat_premium_reduction(0.8, 0.3, 0.9, 0.005)
+
+# COMMAND ----------
+
+(vf / (vf+ff)).apply(lambda x : non_cat_premium_reduction(x, med, 1, 0.005)).mean()
