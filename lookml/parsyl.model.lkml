@@ -13,6 +13,11 @@ explore: gateway {
     relationship: one_to_many
     sql_on: ${company.id} = ${container_group.company_id} ;;
   }
+
+  join: device_upload {
+    relationship: one_to_many
+    sql_on: ${gateway.id} = ${device_upload.gateway_id} ;;
+  }
 }
 
 explore: data_density_shipment_counts {}
