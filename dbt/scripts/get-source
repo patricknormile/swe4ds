@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+table_name="$1"
+if [[ -z "$table_name" ]] ; then
+  echo "Usage: $0 <table-name> [out-file]"
+  exit 1
+fi
+
+outfile="${DT_ROOT_DIR}/dbt/models/bronze/${table_name}.yml"
+if [[ ! -z "${2:-}" ]] ; then
+    outfile="$2"
+fi
+
+tmpfile="$(mktemp)"
+echo 'version: 2' > "$tmpfile"
+dbt run-operation generate_source --args '{
+    "schema_name": "prod_bronze",
+    "database_name": "prod_bronze",
+    "generate_columns": true,
+    "include_descriptions": true,
+    "table_names":["'"$table_name"'"]
+}' | awk '/sources/{p=1}p' >> $tmpfile
+
+mv "$tmpfile" "$outfile"
+
+echo "Created source schema file: $outfile"
+echo "Please fill in descriptions and column data types before committing this file."
+
+if command -v code ; then
+	code "$outfile"
+fi
