@@ -1,25 +1,7 @@
 connection: "databricks_-_main"
 
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
-# include: "/dashboards/**/*.dashboard.lookml"
 
-# include: "/**/*.view.lkml"                 # include all views in this project
-# include: "my_dashboard.dashboard.lookml"   # include a LookML dashboard called my_dashboard
-
-# # Select the views that should be a part of this model,
-# # and define the joins that connect them together.
-#
-# explore: order_items {
-#   join: orders {
-#     relationship: many_to_one
-#     sql_on: ${orders.id} = ${order_items.order_id} ;;
-#   }
-#
-#   join: users {
-#     relationship: many_to_one
-#     sql_on: ${users.id} = ${orders.user_id} ;;
-#   }
-# }
 
 explore: gateway {
   join: company {
@@ -39,9 +21,13 @@ explore: data_density_container_counts {}
 
 explore: data_density_container_counts_non_gh  {}
 
-explore: usaid {}
+explore: usaid {
+  label: "USAID"
+}
 
-explore: nfi_import_refusals {}
+explore: nfi_import_refusals {
+  label: "NFI Import Refusals"
+}
 
 explore: storage {
   from: device
@@ -527,6 +513,11 @@ explore: device {
   join: shipment {
     relationship: many_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: shipment_history {
+    relationship: one_to_many
+    sql_on: ${shipment.id} = ${shipment_history.shipment_id} ;;
   }
 
   join: storage_locations_group_expanded {

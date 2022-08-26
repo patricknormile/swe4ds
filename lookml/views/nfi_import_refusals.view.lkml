@@ -1,6 +1,13 @@
 view: nfi_import_refusals {
+  view_label: "NFI Import Refusals"
   sql_table_name: dbt_flierheimer_silver.nfi_import_refusals ;;
   suggestions: no
+
+  dimension: pk {
+    label: "Primary Key"
+    type: string
+    primary_key: yes
+  }
 
   dimension: manufacturer_country {
     type: string
