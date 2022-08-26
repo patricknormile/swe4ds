@@ -209,6 +209,11 @@ explore: device_profile {
     sql_on: ${container.id} = ${container_group.container_id} ;;
   }
 
+  join: location {
+    relationship: one_to_one
+    sql_on: ${container_group.location_id} = ${location.id} ;;
+  }
+
   join: storage_scoring {
     relationship: one_to_many
     sql_on: ${storage_scoring.container_id} = ${container.id} ;;
