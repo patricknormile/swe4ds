@@ -186,7 +186,8 @@ explore: device_profile {
     avg_exc_per_dev_cnt.container_id,
     company.name,
     storage_scoring.main_severity,
-    storage_scoring.recorded_date]
+    storage_scoring.recorded_date,
+    location.address_id]
 
 
   join: device_data {
