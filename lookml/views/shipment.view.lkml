@@ -130,6 +130,36 @@ view: shipment {
     sql: ${TABLE}.destination_id ;;
   }
 
+  dimension: destination_street_address {
+    map_layer_name: us_counties_fips
+    type: string
+    sql: ${TABLE}.destination_street_address ;;
+  }
+
+  dimension: destination_locality {
+    map_layer_name: us_counties_fips
+    type: string
+    sql: ${TABLE}.destination_locality ;;
+  }
+
+  dimension: destination_region {
+    map_layer_name: us_states
+    type: string
+    sql: ${TABLE}.destination_region ;;
+  }
+
+  dimension: destination_postal_code {
+    map_layer_name: us_zipcode_tabulation_areas
+    type: string
+    sql: ${TABLE}.destination_postal_code ;;
+  }
+
+  dimension: destination_country_abbrev {
+    map_layer_name: countries
+    type: string
+    sql: ${TABLE}.destination_country_abbrev ;;
+  }
+
   dimension_group: end_date {
     label: "Arrival"
     type: time
@@ -190,6 +220,36 @@ view: shipment {
     hidden: yes
     type: string
     sql: ${TABLE}.origin_id ;;
+  }
+
+  dimension: origin_street_address {
+    map_layer_name: us_counties_fips
+    type: string
+    sql: ${TABLE}.origin_street_address ;;
+  }
+
+  dimension: origin_locality {
+    map_layer_name: us_counties_fips
+    type: string
+    sql: ${TABLE}.origin_locality ;;
+  }
+
+  dimension: origin_region {
+    map_layer_name: us_states
+    type: string
+    sql: ${TABLE}.origin_region ;;
+  }
+
+  dimension: origin_postal_code {
+    map_layer_name: us_zipcode_tabulation_areas
+    type: string
+    sql: ${TABLE}.origin_postal_code ;;
+  }
+
+  dimension: origin_country_abbrev {
+    map_layer_name: countries
+    type: string
+    sql: ${TABLE}.origin_country_abbrev ;;
   }
 
   dimension: shelf_life_lost {
