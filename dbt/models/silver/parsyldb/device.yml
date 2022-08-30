@@ -24,13 +24,6 @@ models:
   - name: lifecycle
     data_type: string
     description: device usage lifecycle stage
-    tests:
-    - accepted_values:
-        values:
-        - factory
-        - inventory
-        - in-use
-        - end-of-life
 
   - name: notes
     data_type: string

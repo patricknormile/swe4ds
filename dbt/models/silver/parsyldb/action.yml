@@ -3,7 +3,6 @@ models:
   - description: refers to the individual action id.
     name: id
     tests:
-    - unique
     - not_null
   - description: unique identifier for a company, matched to a company name in the
       company_silver table.

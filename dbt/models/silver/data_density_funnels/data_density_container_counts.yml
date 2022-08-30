@@ -1,0 +1,13 @@
+version: 2
+models:
+- name: data_density_container_counts
+  description: creates graphable funnel to quantify the number of containers (storage assets) that have all required context data, as detailed in "qual_level" column.
+  columns:
+  - name: qual_level
+    data_type: string
+    description: indicates how much context data a given number of storage containers has. qual_levels move from fully qualified and progressively remove fields, and shipment_count increases as fewer qualifications are enforced.
+    tests:
+    - not_null
+  - name: container_count
+    data_type: integer
+    description: counts number of unique containers (storage assets) that meet the indicated qualification level. 

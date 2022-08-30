@@ -9,3 +9,5 @@ from
     {{ source('prod_bronze', 'action__history') }}
 where
     __until is null
+order by
+    id

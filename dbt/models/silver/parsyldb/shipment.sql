@@ -344,12 +344,41 @@ cleaned as (
     end as goods_category_cleaned
   from
     cdt_tod_labels
-), deduplicated as (
+), 
+locations as (
+  select
+    c.*,
+    ol.latitude origin_lat,
+    ol.longitude origin_long,
+    oa.street_address origin_street_address,
+    oa.locality origin_locality,
+    oa.region origin_region,
+    oa.postal_code origin_postal_code,
+    oa.country origin_country_abbrev,
+    dl.latitude destination_lat,
+    dl.longitude destination_long,
+    da.street_address destination_street_address,
+    da.locality destination_locality,
+    da.region destination_region,
+    da.postal_code destination_postal_code,
+    da.country destination_country_abbrev
+  from
+    cleaned c
+    --origin join of locations first 
+  left join {{ref('place')}} og on c.origin_id = og.id
+  left join {{ref('location')}} ol on og.location_id = ol.id
+  left join {{ref('address')}} oa on ol.address_id = oa.id
+  --now destination join of locations
+  left join {{ref('place')}} dg on c.destination_id = dg.id
+  left join {{ref('location')}} dl on dg.location_id = dl.id
+  left join {{ref('address')}} da on dl.address_id = da.id
+),
+deduplicated as (
   select
     *,
     row_number() over (partition by origin_id, destination_id, start, stop, company_id order by updated_at asc) as row_num
   from
-    cleaned
+    locations
 )
 select
   `id`,
@@ -361,7 +390,21 @@ select
   `has_stopped`,
   `duration_days`,
   `origin_id`,
+  `origin_lat`,
+  `origin_long`,
+  `origin_street_address`,
+  `origin_locality`,
+  `origin_region`,
+  `origin_postal_code`,
+  `origin_country_abbrev`,
   `destination_id`,
+  `destination_lat`,
+  `destination_long`,
+  `destination_street_address`,
+  `destination_locality`,
+  `destination_region`,
+  `destination_postal_code`,
+  `destination_country_abbrev`,
   `insured_value_id`,
   `goods`,
   `goods_category_cleaned`,

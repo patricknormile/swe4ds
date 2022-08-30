@@ -12,9 +12,10 @@ with group1 as
         g.name group1_name,
         g.type group1_type,
         g.description group1_description,
+        g.location_id,
         g.parent_id group2_id  
     from
-        {{ref('storage_locations_group_expanded')}} g
+        {{ref('place')}} g
         left join {{ref('container')}} cnt on g.id = cnt.group_id),
 group2 as (
     select
@@ -28,6 +29,7 @@ group2 as (
         gr.group1_name,
         gr.group1_type,
         gr.group1_description,
+        gr.location_id,
         gr.group2_id,
         g.name group2_name,
         g.type group2_type,
@@ -35,7 +37,7 @@ group2 as (
         g.parent_id group3_id
     from
         group1 gr
-       left join {{ref('storage_locations_group_expanded')}} g on gr.group2_id = g.id
+       left join {{ref('place')}} g on gr.group2_id = g.id
 )
 select
     gr.company_id,
@@ -48,6 +50,7 @@ select
     gr.group1_name,
     gr.group1_type,
     gr.group1_description,
+    gr.location_id,
     gr.group2_id,
     gr.group2_name,
     gr.group2_type,
@@ -58,5 +61,7 @@ select
     g.description group3_description
 from
     group2 gr
-    left join {{ref('storage_locations_group_expanded')}} g on gr.group3_id = g.id
+    left join {{ref('place')}} g on gr.group3_id = g.id
+
+
 

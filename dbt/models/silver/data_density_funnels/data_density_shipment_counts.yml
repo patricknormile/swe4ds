@@ -1,0 +1,13 @@
+version: 2
+models:
+- name: data_density_shipment_counts
+  description: creates graphable funnel to quantify the number of shipments that have all required context data, as detailed in "qual_level" column.
+  columns:
+  - name: qual_level
+    data_type: string
+    description: indicates how much context data a given number of shipments has. qual_levels move from fully qualified and progressively remove fields, and shipment_count increases as fewer qualifications are enforced.
+    tests:
+    - not_null
+  - name: shipment_count
+    data_type: integer
+    description: counts number of unique shipments that meet the indicated qualification level. 

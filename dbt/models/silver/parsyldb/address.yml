@@ -1,0 +1,30 @@
+version: 2
+models:
+- name: address
+  description: contains physical addresses both in complete and broken-out formats, corresponding to facilities in use for either shipment or storage. 
+  columns:
+  - name: id
+    data_type: string
+    description: primary key, foreign key to location table (location table has address_id)
+    tests:
+      - unique
+      - not_null
+  - name: street_address
+    data_type: string
+    description: street number and name only. 
+  - name: locality
+    data_type: string
+    description: most often 'city' portion of address, or organization level one step below a region.
+  - name: region
+    data_type: string
+    description: region name, ex in the US, corresponds to 'state'
+  - name: postal_code
+    data_type: bigint
+    description: postcode, 5 digits for the US. 
+  - name: updated_at
+    data_type: timestamp
+  - name: created_at
+    data_type: timestamp
+  - name: display
+    data_type: string
+    description: full address. 

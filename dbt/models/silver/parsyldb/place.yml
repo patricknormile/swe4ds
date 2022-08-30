@@ -14,10 +14,19 @@ models:
     name: parent_id
   - description: unique identifier for storage group detailed in this record.
     name: id
+    tests:
+     - not_null
+     - unique
   - description: describes storage group, ex facility, district, etc.
     name: type
+  - description: boolean, describes whether individual entity is a storage location or not.
+    name: storage
+  - description: boolean, describes whether individual entity is a shipping origin.
+    name: shippingOrigin
+  - description: boolean, describes whether individual entity is a shipping destination.
+    name: shippingDestination
   description: stores info on storage facilities, lets you know which are regional,
     district level, etc. also stores info on some locations, i.e. Colorado is stored
     as a state here.
-  name: storage_locations_group_expanded
+  name: place
 version: 2

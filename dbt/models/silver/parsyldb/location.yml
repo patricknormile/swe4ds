@@ -1,0 +1,46 @@
+version: 2
+models:
+- name: location
+  description: stores physical location information, frequently referenced by the group (now place) table
+  columns:
+  - name: id
+    data_type: string
+    description: primary key
+    tests:
+     - not_null
+  - name: time
+    data_type: timestamp
+    description: time of location addition? ask craig
+  - name: source
+    data_type: string
+    description: describes the method by which the location was added. 
+  - name: method
+    data_type: string
+    description: describes location setting method.
+  - name: horizontal_accuracy
+    data_type: float
+    description: describes accuracy of latitude
+  - name: address_id
+    data_type: string
+    description: foreign key to address table
+  - name: updated_at
+    data_type: timestamp
+  - name: created_at
+    data_type: timestamp
+  - name: latitude
+    data_type: float
+  - name: longitude
+    data_type: float
+  - name: location_type
+    data_type: string
+    description: describes how location was encoded?? ask craig. 
+  - name: course
+    data_type: float
+    description: describes direction of travel?? ask craig. and for units.
+  - name: elevation
+    data_type: float
+  - name: heading
+    data_type: float
+    description: describes direction of travel?? ask craig, and for units. 
+  - name: speed
+    data_type: float
