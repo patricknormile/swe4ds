@@ -1,5 +1,5 @@
 view: data_density_container_counts_non_gh {
-  sql_table_name: dbt_flierheimer_silver.data_density_container_counts_non_gh ;;
+  sql_table_name: prod_silver.data_density_container_counts_non_gh ;;
   suggestions: yes
 
   dimension: asset_count {

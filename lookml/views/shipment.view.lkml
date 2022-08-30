@@ -4,7 +4,7 @@ view: shipment {
     select
       *
     from
-     dbt_flierheimer_silver.shipment
+     prod_silver.shipment
     ;;
   }
   drill_fields: [id]
