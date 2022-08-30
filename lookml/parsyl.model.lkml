@@ -506,6 +506,11 @@ explore: device {
     sql_on: ${device.id} = ${shipment_device.device_id} ;;
   }
 
+  join: gateway {
+    relationship: one_to_one
+    sql_on: ${device.id} = ${gateway.id} ;;
+  }
+
   join: device_upload {
     relationship: one_to_many
     sql_on: ${device.id} = ${device_upload.device_id} ;;
@@ -531,15 +536,15 @@ explore: device {
     sql_on: ${shipment.id} = ${shipment_history.shipment_id} ;;
   }
 
-  join: storage_locations_group_expanded {
+  join: place {
     relationship: many_to_one
-    view_label: ""
-    sql_on: ${shipment.origin_id} = ${storage_locations_group_expanded.id} ;;
+    view_label: "Place"
+    sql_on: ${shipment.origin_id} = ${place.id} ;;
   }
 
   join: location {
     relationship: one_to_one
-    sql_on: ${storage_locations_group_expanded.location_id} = ${location.id} ;;
+    sql_on: ${place.location_id} = ${location.id} ;;
   }
 
   join: shipment_has_excursion {
@@ -560,16 +565,6 @@ explore: device {
   join: stakeholder_mapping {
     relationship: one_to_many
     sql_on: ${shipment.id} = ${stakeholder_mapping.shipment_id} ;;
-  }
-
-  join: container_group {
-    relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${device_container.container_id}  ;;
-  }
-
-  join: device_container {
-    relationship: one_to_one
-    sql_on:  ${device_container.device_id} = ${device.id} ;;
   }
 
   join: light_excursion {

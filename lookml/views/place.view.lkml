@@ -1,7 +1,7 @@
-view: storage_locations_group_expanded {
-  sql_table_name: prod_silver.storage_locations_group_expanded ;;
+view: place {
+  sql_table_name: dbt_flierheimer_silver.place ;;
   drill_fields: [id]
-  suggestions: no
+  suggestions: yes
 
   dimension: id {
     primary_key: yes
@@ -28,6 +28,20 @@ view: storage_locations_group_expanded {
     sql: ${TABLE}.created_at ;;
   }
 
+  dimension_group: deleted {
+    type: time
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.deleted_at ;;
+  }
+
   dimension: description {
     type: string
     sql: ${TABLE}.description ;;
@@ -46,6 +60,21 @@ view: storage_locations_group_expanded {
   dimension: parent_id {
     type: string
     sql: ${TABLE}.parent_id ;;
+  }
+
+  dimension: shipping_destination {
+    type: yesno
+    sql: ${TABLE}.shippingDestination ;;
+  }
+
+  dimension: shipping_origin {
+    type: yesno
+    sql: ${TABLE}.shippingOrigin ;;
+  }
+
+  dimension: storage {
+    type: yesno
+    sql: ${TABLE}.storage ;;
   }
 
   dimension: type {

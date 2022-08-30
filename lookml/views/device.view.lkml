@@ -108,6 +108,41 @@ view: device {
     sql: ${TABLE}.updated_at ;;
   }
 
+  dimension: group_id {
+    type: string
+    sql: ${TABLE}.group_id ;;
+  }
+
+  dimension: description {
+    type: string
+    sql: ${TABLE}.description ;;
+  }
+
+  dimension: manufacturer {
+    type: string
+    sql: ${TABLE}.manufacturer ;;
+  }
+
+  dimension: version {
+    type: number
+    sql: ${TABLE}.version ;;
+  }
+
+  dimension: model {
+    type: string
+    sql: ${TABLE}.model ;;
+  }
+
+  dimension: make {
+    type: string
+    sql: ${TABLE}.make ;;
+  }
+
+  dimension: type {
+    type: string
+    sql: ${TABLE}.type ;;
+  }
+
   measure: count {
     type: count
     drill_fields: [id]
