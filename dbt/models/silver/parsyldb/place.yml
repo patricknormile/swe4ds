@@ -63,6 +63,7 @@ models:
         - facility
   - name: storage
     description: Flag indicating entity is a storage location or not.
+    data_type: boolean
   - name: shipping_origin
     description: Flag indicating entity is a shipping origin.
     data_type: boolean
@@ -70,8 +71,8 @@ models:
     description: Flag indicating entity is a shipping destination.
     data_type: boolean
   - name: created_at
-    data_type: timestamp
     description: '{{ doc("created_at") }}'
-  - name: updated_at
     data_type: timestamp
+  - name: updated_at
     description: '{{ doc("updated_at") }}'
+    data_type: timestamp
