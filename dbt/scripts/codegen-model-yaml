@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function usage {
+    cat <<EOT
+Usage: $0 <model> [-f|--filename <name>]?[-s|--stage <silver|gold>]?
+
+  Arguments:
+    model - The name of the model for which to generate schema docs.
+
+  Options:
+    -h, --help      Print this message and exit.
+    -f, --filename  The name of the file relative to its stage directory.
+                    Default: <model>.yml.
+    -s, --stage     The model stage. This controls the subdirectory of "models'
+                    in which the file is created. Valid values: silver, gold.
+                    Default: silver.
+
+  Examples:
+
+    Generate a model schema for the \`foo\` model in models/silver/foo.yml:
+      $0 foo
+
+    Generate a model schema for the \`foo\` model in models/gold/my_proj/bar_agg.yml:
+      $0 foo --filename my_proj/bar_agg.yml --stage gold
+EOT
+}
+
+positional=()
+stage="silver"
+filename=""
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        -f|--filename)
+            filename="$2"
+            shift
+            ;;
+        -s|--stage)
+            stage="$2"
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            positional+=("$1")
+            ;;
+    esac
+    shift
+done
+set -- "${positional[@]:-}"
+
+if [[ "$#" -ne "1" ]] ; then
+    usage
+    exit 1
+fi
+
+model="${1:-}"
+
+if [[ -z "$filename" ]] ; then
+  filename="${model}.yml"
+fi
+
+outfile="${DT_ROOT_DIR}/dbt/models/${stage}/${filename}"
+if [[ ! -z "${2:-}" ]] ; then
+    outfile="$2"
+fi
+
+tmpfile="$(mktemp)"
+printf 'version: 2\n\n' > "$tmpfile"
+dbt run-operation generate_model_yaml --args '{
+    "model_name": "'"$model"'",
+    "upstream_descriptions": true
+}' | awk '/models/{p=1}p' >> $tmpfile
+
+mkdir -p "$(dirname $outfile)"
+mv "$tmpfile" "$outfile"
+
+echo "Created model YAML file: $outfile"
+echo "Please fill in descriptions and column data types before committing this file."
+
+if command -v code ; then
+	code "$outfile"
+fi

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function usage {
+    cat <<EOT
+Generate model SQL.
+
+Usage: $0 <model> <table> [-d|--dir <dir>]?[-s|--stage <silver|gold>]?
+                          [--from-silver <model>]?
+
+  Arguments:
+    model - The name of the model to generate.
+    table - The name of the source table for which to generate a model.
+
+  Options:
+    -h, --help     Print this message and exit.
+    -d, --dir      The name of the file relative to its stage directory. If none
+                   is supplied, the model will live directly under its stage
+                   directory.
+    -s, --stage    The model stage. This controls the subdirectory of "models'
+                   in which the file is created. Valid values: silver, gold.
+                   Default: silver.
+    --source       Use this source as the base from which to find the table
+                   that this model is based on.
+                   Default: prod_bronze
+
+  Examples:
+
+    Generate a \`foo\` model for the \`foo__history\` source in models/silver/foo.sql:
+      $0 foo foo__history
+
+    Generate a `bar_agg` model from the `bar` table in the `prod_bronze_sub` source in models/gold/my_proj/bar_agg.sql:
+      $0 bar_agg bar --source prod_bronze_sub -d my_proj --stage gold
+EOT
+}
+
+positional=()
+stage="silver"
+source="prod_bronze"
+dir=""
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        -d|--dir)
+            dir="$2"
+            shift
+            ;;
+        -s|--stage)
+            stage="$2"
+            shift
+            ;;
+        --source)
+            source="$2"
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            positional+=("$1")
+            ;;
+    esac
+    shift
+done
+set -- "${positional[@]:-}"
+
+if [[ "$#" -ne "2" ]] ; then
+    usage
+    exit 1
+fi
+
+model="${1:-}"
+table="${2:-}"
+
+outdir="${DT_ROOT_DIR}/dbt/models/${stage}/${dir}"
+mkdir -p "$outdir"
+outfile="$(cd "$outdir" && pwd)/${model}.sql"
+
+tmpfile="$(mktemp)"
+dbt run-operation generate_base_model --args '{
+    "source_name": "'"$source"'",
+    "table_name": "'"$table"'"
+}' | awk '/with source/{p=1}p' >> $tmpfile
+
+mkdir -p "$(dirname $outfile)"
+mv "$tmpfile" "$outfile"
+
+echo "Created model '$model': $outfile"
+
+if command -v code ; then
+	code "$outfile"
+fi

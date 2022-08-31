@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-table_name="$1"
+table_name="${1:-}"
 if [[ -z "$table_name" ]] ; then
   echo "Usage: $0 <table-name> [out-file]"
   exit 1
