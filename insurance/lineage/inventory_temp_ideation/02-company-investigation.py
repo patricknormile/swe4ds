@@ -204,6 +204,7 @@ customer_totals = (
                 .when(col('warehouse_customer_name').like('Cargill%'), lit('Cargill'))
                 .otherwise(col('warehouse_customer_name'))
                )
+
     .withColumn('frozen', f.when(col('temp_column') < 32, lit(1.)).otherwise(lit(0.)))
     .groupBy('warehouse_customer_name')
     .agg(
@@ -219,6 +220,7 @@ customer_totals.display()
 
 biggest = ['Nestle - Finished Goods', 'General Mills, Inc.','B&G Foods, INC.','Ajinomoto Foods North America, Inc.','Leprino Foods Company','Michael Foods, Inc.']
 biggest_all_frozen = [0,1,1,1,1,0]
+
 
 # COMMAND ----------
 

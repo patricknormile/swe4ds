@@ -779,7 +779,7 @@ df.desc.value_counts()
 goods = (spark
          .read
          .format('delta')
-         .load(os.path.join(lineage_project_dir_spark,'commodity_df'))
+         .load(os.path.join('dbfs:/FileStore/projects/users/pnormile/lineage/','commodity_df'))
          .withColumnRenamed('commodity','sim_commodity')
         )
 
@@ -915,7 +915,7 @@ compare_dists([psg],44, 'dwell_time')
 
 # COMMAND ----------
 
-save_again = False
+save_again = True
 
 if save_again : 
     with open(os.path.join(lineage_project_dir, 'customer_comparison_stats.pkl'), 'wb') as file : 
@@ -939,3 +939,7 @@ if save_again :
         .mode('overwrite')
         .save(os.path.join(lineage_project_dir_spark, 'customer_by_facility_metrics'))
     )
+
+# COMMAND ----------
+
+
