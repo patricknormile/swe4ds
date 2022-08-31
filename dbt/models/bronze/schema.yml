@@ -14,6 +14,270 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: arm_match_df_consolidated
+    description: "Results of fuzzy matching based SVM,LR,DT models + ensemble average trained via active learning"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product
+            - pol_clean
+            - shipper_clean
+            - vessel_clean
+            - destino_final
+            - pod_eta
+            - model
+    columns:
+    - name: product
+      description: "product from shipment data source"
+      data_type: string
+    - name: pol_clean
+      description: "Port of Lading, from shipment data source"
+      data_type: string
+    - name: shipper_clean
+      description: "Name of shipper/operator, from shipment data source"
+      data_type: string
+    - name: vessel_clean
+      description: "Name of vessel, from shipment data source"
+      data_type: string
+    - name: destino_final
+      description: "Final destination port, Port of Destination, from shipment source"
+      data_type: string
+    - name: pod_eta
+      description: "Expected arrival time at destination, from shipment source"
+      data_type: timestamp
+    - name: emb
+      description: "Embarques (shipments)"
+      data_type: integer
+    - name: ship_line_count
+      description: |
+        "How many shipments are associated with this record (have identical identifying fields)
+        identifiers - product, pol_clean,shipper_clean, vessel_clean, destino_final, pod_eta"
+      data_type: integer
+    - name: shipments_included
+      description: "shipment index corresponding to prod_bronze.arm_shipments_excel_source"
+      data_type: array<int>
+    - name: claims_included
+      description: "predicted claim index corresponding to prod_bronze.arm_claims_web_basic_raw"
+      data_type: array<int>
+    - name: cajas_finalizado
+      description: "how many boxes predicted from claims with finalized status"
+      data_type: float
+    - name: cajas_judicial
+      description: "how many boxes predicted from claims with judicial status"
+      data_type: float
+    - name: cajas_pagado
+      description: "how many boxes predicted from claims with paid status"
+      data_type: float
+    - name: cajas_recupero
+      description: "how many boxes predicted from claims with recuperation status"
+      data_type: float
+    - name: cajas_siniestro
+      description: "how many boxes predicted from claims with claim status"
+      data_type: float
+    - name: cajas_all
+      description: "how many boxes predicted from claims with any status"
+      data_type: float
+    - name: costo_inspeción_finalizado
+      description: "total inspection cost predicted with finalized status"
+      data_type: float
+    - name: costo_inspeción_judicial
+      description: "total inspection cost predicted with judicial status"
+      data_type: float
+    - name: costo_inspeción_pagado
+      description: "total inspection cost predicted with paid status"
+      data_type: float
+    - name: costo_inspeción_recupero
+      description: "total inspection cost predicted with recupero status"
+      data_type: float
+    - name: costo_inspeción_siniestro
+      description: "total inspection cost predicted with claim status"
+      data_type: float
+    - name: costo_inspeción_all
+      description: "total inspection cost predicted with any status"
+      data_type: float
+    - name: costo_judicial_finalizado
+      description: "total judicial cost predicted with finalized status"
+      data_type: float
+    - name: costo_judicial_judicial
+      description: "total judicial cost predicted with judicial status"
+      data_type: float
+    - name: costo_judicial_pagado
+      description: "total judicial cost predicted with paid status"
+      data_type: float
+    - name: costo_judicial_recupero
+      description: "total judicial cost predicted with recupero status"
+      data_type: float
+    - name: costo_judicial_siniestro
+      description: "total judicial cost predicted with claim status"
+      data_type: float
+    - name: costo_judicial_all
+      description: "total judicial cost predicted with any status"
+      data_type: float
+    - name: kilos_finalizado
+      description: "total kilos on claim predicted with finalized status"
+      data_type: float
+    - name: kilos_judicial
+      description: "total kilos on claim predicted with judicial status"
+      data_type: float
+    - name: kilos_pagado
+      description: "total kilos on claim predicted with paid status"
+      data_type: float
+    - name: kilos_recupero
+      description: "total kilos on claim predicted with recuperation status"
+      data_type: float
+    - name: kilos_siniestro
+      description: "total kilos on claim predicted with claim status"
+      data_type: float
+    - name: kilos_all
+      description: "total kilos on claim predicted with any status"
+      data_type: float
+    - name: monto_reclamado_finalizado
+      description: "reclamation amount predicted with finalized status"
+      data_type: float
+    - name: monto_reclamado_judicial
+      description: "reclamation amount predicted with judicial status"
+      data_type: float
+    - name: monto_reclamado_pagado
+      description: "reclamation amount predicted with paid status"
+      data_type: float
+    - name: monto_reclamado_recupero
+      description: "reclamation amount predicted with recuperation status"
+      data_type: float
+    - name: monto_reclamado_siniestro
+      description: "reclamation amount predicted with claim status"
+      data_type: float
+    - name: monto_reclamado_all
+      description: "reclamation amount predicted with any status"
+      data_type: float
+    - name: monto_recuperado_finalizado
+      description: "recuperation amount predicted with finalized status"
+      data_type: float
+    - name: monto_recuperado_judicial
+      description: "recuperation amount predicted with judicial status"
+      data_type: float
+    - name: monto_recuperado_pagado
+      description: "recuperation amount predicted with paid status"
+      data_type: float
+    - name: monto_recuperado_recupero
+      description: "recuperation amount predicted with recuperation status"
+      data_type: float
+    - name: monto_recuperado_siniestro
+      description: "recuperation amount predicted with claim status"
+      data_type: float
+    - name: monto_recuperado_all
+      description: "recuperation amount predicted with any status"
+      data_type: float
+    - name: monto_aseguradora_finalizado
+      description: "amount insurer predicted with finalized status"
+      data_type: float
+    - name: monto_aseguradora_judicial
+      description: "amount insurer predicted with judicial status"
+      data_type: float
+    - name: monto_aseguradora_pagado
+      description: "amount insurer predicted with paid status"
+      data_type: float
+    - name: monto_aseguradora_recupero
+      description: "amount insurer predicted with recuperation status"
+      data_type: float
+    - name: monto_aseguradora_siniestro
+      description: "amount insurer predicted with claim status"
+      data_type: float
+    - name: monto_aseguradora_all
+      description: "amount insurer predicted with any status"
+      data_type: float
+    - name: monto_operador_finalizado
+      description: "amount operator predicted with finalized status"
+      data_type: float
+    - name: monto_operador_judicial
+      description: "amount operator predicted with judicial status"
+      data_type: float
+    - name: monto_operador_pagado
+      description: "amount operator predicted with paid status"
+      data_type: float
+    - name: monto_operador_recupero
+      description: "amount operator predicted with recuperation status"
+      data_type: float
+    - name: monto_operador_siniestro
+      description: "amount operator predicted with claim status"
+      data_type: float
+    - name: monto_operador_all
+      description: "amount operator predicted with any status"
+      data_type: float
+    - name: monto_recupero_cliente_finalizado
+      description: "amount recuperated client predicted with finalized status"
+      data_type: float
+    - name: monto_recupero_cliente_judicial
+      description: "amount recuperated client predicted with judicial status"
+      data_type: float
+    - name: monto_recupero_cliente_pagado
+      description: "amount recuperated client predicted with paid status"
+      data_type: float
+    - name: monto_recupero_cliente_recupero
+      description: "amount recuperated client predicted with recuperation status"
+      data_type: float
+    - name: monto_recupero_cliente_siniestro
+      description: "amount recuperated client predicted with claim status"
+      data_type: float
+    - name: monto_recupero_cliente_all
+      description: "amount recuperated client predicted with any status"
+      data_type: float
+    - name: monto_recupero_operador_finalizado
+      description: "amount recuperated operator predicted with finalized status"
+      data_type: float
+    - name: monto_recupero_operador_judicial
+      description: "amount recuperated operator predicted with judicial status"
+      data_type: float
+    - name: monto_recupero_operador_pagado
+      description: "amount recuperated operator predicted with paid status"
+      data_type: float
+    - name: monto_recupero_operador_recupero
+      description: "amount recuperated operator predicted with recuperation status"
+      data_type: float
+    - name: monto_recupero_operador_siniestro
+      description: "amount recuperated operator predicted with claim status"
+      data_type: float
+    - name: monto_recupero_operador_all
+      description: "amount recuperated operator predicted with any status"
+      data_type: float
+    - name: monto_siniestro_finalizado
+      description: "amount claimed predicted with finalized status"
+      data_type: float
+    - name: monto_siniestro_judicial
+      description: "amount claimed predicted with judicial status"
+      data_type: float
+    - name: monto_siniestro_pagado
+      description: "amount claimed predicted with paid status"
+      data_type: float
+    - name: monto_siniestro_recupero
+      description: "amount claimed predicted with recuperation status"
+      data_type: float
+    - name: monto_siniestro_siniestro
+      description: "amount claimed predicted with claim status"
+      data_type: float
+    - name: monto_siniestro_all
+      description: "amount claimed predicted with any status"
+      data_type: float
+    - name: clm_line_counter_finalizado
+      description: "count of claim lines predicted with finalized status"
+      data_type: float
+    - name: clm_line_counter_judicial
+      description: "count of claim lines predicted with judicial status"
+      data_type: float
+    - name: clm_line_counter_pagado
+      description: "count of claim lines predicted with paid status"
+      data_type: float
+    - name: clm_line_counter_recupero
+      description: "count of claim lines predicted with recuperation status"
+      data_type: float
+    - name: clm_line_counter_siniestro
+      description: "count of claim lines predicted with claim status"
+      data_type: float
+    - name: clm_line_counter_all
+      description: "count of claim lines predicted with any status"
+      data_type: float
+    - name: model
+      description: "which model was used to make these predictions (svm, dt, lr, ensemble, etc.)"
+      data_type: string
   - columns:
     - data_type: timestamp
       name: as_of
@@ -52,8 +316,10 @@ sources:
       name: Hora
     - data_type: string
       name: link
+      description: "ARM specific link to retrieve file"
     - data_type: bigint
       name: section
+      description: "Which section of the webpage this link/file was found"
     - data_type: string
       name: section_name
     - data_type: string
@@ -78,11 +344,13 @@ sources:
       name: file_final
     - data_type: string
       name: path_to_save
+      description: "Local save path on Parsyl dbfs"
     name: arm_claims_document_links_raw
     description: ARM claim metadata with links to files & where they are stored (in pnormile's dbfs). All files are stored in prod_bronze under /tables/prod_bronze/parsyl/prod_bronze/arm/web_portal/ with same structure.
   - columns:
     - data_type: string
       name: index
+      description: URL where HTML table exists. Joins to prod_bronze.arm_claims_web_basic_raw on full_link
     - data_type: string
       name: Abogado_Lider_
     - data_type: string
@@ -186,10 +454,13 @@ sources:
       name: MONTO_RECUPERADO
     - data_type: string
       name: ACCIONES
+      description: "Contains relative link to more detailed information"
     - data_type: string
       name: source
+      description: "Tells which page the record was pulled from (main page or historicos page)"
     - data_type: string
       name: full_link
+      description: "URL for more detailed information corresponding to claim, joins to prod_bronze.arm_claims_web_adtl_raw"
     name: arm_claims_web_basic_raw
     description: ARM claims pulled from web portal (main page & historicos). High level information displayed in html table with links to more detailed information.
   - columns:
@@ -207,6 +478,7 @@ sources:
       name: NUMERO_DE_CASOS
     - data_type: string
       name: MIEMBRO
+      description: "Terrcero, Socio UCC, Cliente UCC. Useful for determining if claim can correspond to UCC shipment"
     - data_type: string
       name: SUCURSAL
     - data_type: string
@@ -243,50 +515,72 @@ sources:
   - columns:
     - data_type: bigint
       name: YEAR
+      description: "always 2021"
     - data_type: bigint
       name: WEEK
+      description: "week of year 2021"
     - data_type: string
       name: Naviera
+      description: "Shipper"
     - data_type: string
       name: VESSEL
+      description: "name of vessel"
     - data_type: string
       name: Viaje
+      description: "journey or shipment, does not correspond to BOL"
     - data_type: string
       name: POL
+      description: "Port of Lading"
     - data_type: string
       name: Transbordo
+      description: "If there is a stop along the way or if it is direct"
     - data_type: string
       name: Transbordo_It
     - data_type: string
       name: POL_ETD
+      description: "Expected departure date of shipment from port of lading"
     - data_type: string
       name: POD
+      description: Port of destination - not as high quality as destino_final
     - data_type: string
       name: POD_ETA
+      description: expected arrival date at POD
     - data_type: string
       name: Destino_final
+      description: Final destination of shipment
     - data_type: string
       name: Region_POD
+      description: Region of globe where destination resides
     - data_type: bigint
       name: Emb
+      description: Embarques - no. shipments/loads
     - data_type: string
       name: Productos
+      description: Product description (en español)
     - data_type: string
       name: Equipo
+      description: type of container
     - data_type: string
       name: Atmosfera
+      description: atmosphere settings in container (if any)
     - data_type: string
       name: Temp
+      description: Setpoint temperature of container
     - data_type: bigint
       name: Vent
+      description: Vent means ventilation and is the percentage of ventilation in the vessel
     - data_type: bigint
       name: Vent_CBM
+      description: Same thing as Vent but in Cubic Meters
     - data_type: bigint
       name: CO2
+      description: CO2 control
     - data_type: bigint
       name: O2
+      description: Oxygen control
     - data_type: string
       name: "Pa\xEDs"
+      description: Country of origin (País)
     name: arm_shipments_excel_source  
     description: ARM shipments from UCC clients for the year 2021. Raw data. 
   - name: lineage_facility
