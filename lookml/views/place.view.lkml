@@ -64,12 +64,12 @@ view: place {
 
   dimension: shipping_destination {
     type: yesno
-    sql: ${TABLE}.shippingDestination ;;
+    sql: ${TABLE}.shipping_destination ;;
   }
 
   dimension: shipping_origin {
     type: yesno
-    sql: ${TABLE}.shippingOrigin ;;
+    sql: ${TABLE}.shipping_origin ;;
   }
 
   dimension: storage {
