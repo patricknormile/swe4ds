@@ -23,6 +23,7 @@ Functional area-specific guidelines are given below:
 - [ ] Data site documentation page created following the template before a peer review.
 - [ ] Dbt documentation is completed for any input tables and output tables created in dbt.
 - [ ] Any final output tables created as part of a project are elevated to prod-silver and dbt documentation is completed.
+- [ ] Create links to any external presentations in [this](https://drive.google.com/drive/folders/1PuEVs73PR92sYoF8uSPo0ATCPFYIHobk) folder.
 - [ ] Technical peer review is held with relevant data team members. All prior steps are evaluated for completeness.
 
 
