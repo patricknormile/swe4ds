@@ -187,7 +187,8 @@ explore: device_profile {
     company.name,
     storage_scoring.main_severity,
     storage_scoring.recorded_date,
-    location.address_id]
+    location.address_id,
+    location.lat_long]
 
 
   join: device_data {
