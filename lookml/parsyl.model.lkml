@@ -62,6 +62,11 @@ explore: storage {
     sql_on: ${container_group.container_id} = ${container.id} ;;
   }
 
+  join: data_density_cnt_test {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${data_density_cnt_test.container_id} ;;
+  }
+
   join: storage_volatility {
     relationship: one_to_many
     sql_on: ${container_group.container_id} = ${storage_volatility.container_id} ;;
