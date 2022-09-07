@@ -1,19 +1,63 @@
-# ARM Data Clean
+# ARM 
+### 2022-09-01
 
-The purpose of the ARM data clean is to match shipments with relevant claims. To do so, a few steps were applied
+Data Clean
 
-- Data cleaning to ensure the features of the data are as comparable as possible
-- Turn comparable text & time features into numerical features
-- Group similar shipments/claims together via preclustering (algorithm used here is OPTICS because of its flexibility)
-- The next steps are to systematically classify shipment/claim pairs from the grouped clusters. The plan is to hand label a few and use active learning to improve on the result
+Tree Fruit Pricing Model
+
+## Contributors
+
+Stakeholders: Connor McKim, Ben Hubbard, Jose Quesada, Julie Mcpherson, Gavin Spencer
+
+Data Scientist: Patrick Normile
+
+Others as needed
+
+## Project Scope
+
+OKRs
+- Deliver a pricing matrix for tree fruit
+- Add 20,000 shipments with all required context data to data lakehouse
+
+<a href="https://drive.google.com/drive/folders/1FAGrMTQsm7u-JCCrvFHEofIvMBajDGLz">Google Drive</a>
+
+<a href="https://parsyl.atlassian.net/browse/DATA-341?atlOrigin=eyJpIjoiMDQyODVmZTY3NWZkNGIxYTk4N2RlOTZiOWI2OGFhYmUiLCJwIjoiaiJ9">Jira Ticket</a>
+
+<a href="https://docs.google.com/document/d/1cfWrXU9ufHGoAAe8w8GQ4SDz7nPZnOq4hR8ZpYZsyZs/edit">Project Plan</a>
+
+## Input Data
+
+Input data came from flat file sources & HTML tables.
+
+The shipments table was provided by ARM in <a href="https://docs.google.com/spreadsheets/d/1b2hD4LYOuP8jZXUXEgvIar6QPIi8oDMb/edit#gid=1714738136">excel</a>. Much of the data is in spanish and needed translation to English. This table represents all UCC customer shipments for the year 2021.
+
+The claims & Client tables were scraped from ARM's web portal (along with supporting documentation). These span a larger timeline (2018-2022) and include more than just ARM's UCC customers (Tercero as well).
+
+<a href="https://dbt.data.parsyl.com/#!/source/source.parsyl.prod_bronze.arm_shipments_excel_source">Shipments Data Source</a>
+
+<a href="https://dbt.data.parsyl.com/#!/source/source.parsyl.prod_bronze.arm_clients_raw">Clients Table</a>
+
+<a href="https://dbt.data.parsyl.com/#!/source/source.parsyl.prod_bronze.arm_claims_web_basic_raw">Basic Claims Table</a>
+
+<a href="https://dbt.data.parsyl.com/#!/source/source.parsyl.prod_bronze.arm_claims_web_adtl_raw">Additional Claims Detail Table</a>
+
+## Model
+
+Models for data cleaning can be found under the ARM_data_clean folder
+
+Models for pricing: TBD
 
 
-The first few notebooks are exploring the data provided by ARM (00,01,02) and webscraping the entire claims data (03). 
-(04, 05, 06) continue to clean the data & some parts of the notebooks are abondoned. (07) does the pre-clustering and saves the model & relevant artifacts.
-(08) is where the modeling active learning model begins. 
 
-Some changes may be necessary in the future, such as removing irrelevant claims (non UCC customers), since they won't have a shipment. Additionally, 
-there may be reason to filter out claims based on their severity since some records in the portal are not really claims (though they are important).
-Lastly, I used an epsilon of 0.17__ which may be too high, 0.1666 had more outliers but more distinct clusters. With the higher epsilon, there is a giant cluster 3 that may not be ideal. 
+## Outputs
 
-<img width="878" alt="Screen Shot 2022-07-01 at 4 24 23 PM" src="https://user-images.githubusercontent.com/69253025/178847338-9249e448-09d8-4ac9-8f9a-72b08365c02a.png">
+
+## Code
+
+Link to the GitHub repo folder for this project.
+
+## Implementation
+
+No implementation as of yet.
+
+## Miscellaneous

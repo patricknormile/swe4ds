@@ -43,17 +43,6 @@
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC 
-# MAGIC # Configure workspace
-# MAGIC 
-# MAGIC Path variables created in 
-# MAGIC - base_dbfs_in_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/arm_data/input_data"
-# MAGIC - base_dbfs_save_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/arm_data/saved_data"
-# MAGIC - base_dbfs_model_path = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/arm_data/models"
-
-# COMMAND ----------
-
 import pandas as pd
 import numpy as np 
 import os
@@ -66,16 +55,27 @@ from pyspark.sql import SQLContext
 from itertools import product
 from functools import reduce
 from pyspark.sql.types import IntegerType, StringType, DoubleType, StructType, ArrayType, StructField, BooleanType
+from pyspark.sql import DataFrame
 import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns
 sns.set()
-
+class RepoException(BaseException) : pass
 from pathlib import Path
 import sys
 import os
 import re
-sys.path.append(os.path.abspath('../../shared'))
+shared = 'shared'
+iterations = 0
+while True : 
+    shared = '../' + shared
+    iterations += 1
+    if os.path.exists(shared) : 
+        sys.path.append(os.path.abspath(shared))
+        break
+    elif iterations > 100 : 
+        RepoException("Shared directory not found")
+
 from dbenv import db_name, project_dir, public_dir
 tables_dir = public_dir('arm/tables')
 asset_path = public_dir('arm/assets')

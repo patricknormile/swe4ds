@@ -622,23 +622,23 @@ def compare_by_date(clm,arm_shipments=arm_shipments) :
 
 # COMMAND ----------
 
-ship_dist.min(axis=1), ship_dist.max(axis=1)
+#ship_dist.min(axis=1), ship_dist.max(axis=1)
 
 # COMMAND ----------
 
-(( ship_dist.max(axis=1).reshape((-1,1)) - ship_dist) / ship_dist.max(axis=1).reshape((-1,1))).shape
+#(( ship_dist.max(axis=1).reshape((-1,1)) - ship_dist) / ship_dist.max(axis=1).reshape((-1,1))).shape
 
 # COMMAND ----------
 
-ship_dist.max(axis=1).reshape((1,-1))
+#ship_dist.max(axis=1).reshape((1,-1))
 
 # COMMAND ----------
 
-ex = FuzzyClaimMatch(clms_near_2021.loc[267])
+#ex = FuzzyClaimMatch(clms_near_2021.loc[267])
 #ex.find_within_dates(range(2,6)).dates_shipment_index()
 #ex.find_similar_pod_estloc(500)
-ex.run_all_comparisons(4, 500)
-ex.count_all()
+#ex.run_all_comparisons(4, 500)
+#ex.count_all()
 
 # COMMAND ----------
 
@@ -681,49 +681,49 @@ def fuzzy_match_all_claims(clms=clms_near_2021,
 # COMMAND ----------
 
 # Command took 19.70 hours on single-node-large 🫠
-fuzzy0 = fuzzy_match_all_claims(clms_near_2021, 
-                               arm_shipments, 
-                               10, 
-                               400
-                              )
+#fuzzy0 = fuzzy_match_all_claims(clms_near_2021, 
+#                               arm_shipments, 
+#                               10, 
+#                               400
+#                              )
 
-with open(os.path.join(asset_path, 'fuzzy_10day_400km.pkl'), 'wb') as file : 
-        pickle.dump(fuzzy0,file,protocol=pickle.HIGHEST_PROTOCOL)
+#with open(os.path.join(asset_path, 'fuzzy_10day_400km.pkl'), 'wb') as file : 
+#        pickle.dump(fuzzy0,file,protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
 #Command took 22.95 hours -- by pnormile@parsyl.com at 6/25/2022, 2:05:08 PM on single-node-large
-fuzzy1 = fuzzy_match_all_claims(clms_near_2021, 
-                               arm_shipments, 
-                               20, 
-                               800
-                              )
-with open(os.path.join(asset_path, 'fuzzy_20day_800km.pkl'), 'wb') as file : 
-        pickle.dump(fuzzy1,file,protocol=pickle.HIGHEST_PROTOCOL)
+#fuzzy1 = fuzzy_match_all_claims(clms_near_2021, 
+#                               arm_shipments, 
+#                               20, 
+#                               800
+#                              )
+#with open(os.path.join(asset_path, 'fuzzy_20day_800km.pkl'), 'wb') as file : 
+#        pickle.dump(fuzzy1,file,protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
-fuzzy2 = fuzzy_match_all_claims(clms_near_2021, 
-                               arm_shipments, 
-                               5, 
-                               200
-                              )
-with open(os.path.join(asset_path, 'fuzzy_5day_200km.pkl'), 'wb') as file : 
-        pickle.dump(fuzzy2,file,protocol=pickle.HIGHEST_PROTOCOL)
+#fuzzy2 = fuzzy_match_all_claims(clms_near_2021, 
+#                               arm_shipments, 
+#                               5, 
+#                               200
+#                              )
+#with open(os.path.join(asset_path, 'fuzzy_5day_200km.pkl'), 'wb') as file : 
+#        pickle.dump(fuzzy2,file,protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
-df = pd.DataFrame().from_dict(fuzzy0[1035]).T
-df.columns = ['count','source']
-df[df['count']==4].reset_index()
+#df = pd.DataFrame().from_dict(fuzzy0[1035]).T
+#df.columns = ['count','source']
+#df[df['count']==4].reset_index()
 
 # COMMAND ----------
 
-fuzzy0.keys()
+#fuzzy0.keys()
 
 # COMMAND ----------
 
-fuzzy0[1035]
+#fuzzy0[1035]
 
 # COMMAND ----------
 
@@ -742,8 +742,8 @@ def save_as_df(fuzzydict, df_path) :
 
     df_out.to_parquet(df_path)
     
-save_as_df(fuzzy0, os.path.join(asset_path, 'fuzzy_10day_400km.parquet'))
+#save_as_df(fuzzy0, os.path.join(asset_path, 'fuzzy_10day_400km.parquet'))
 
 # COMMAND ----------
 
-save_as_df(fuzzy1, os.path.join(asset_path, 'fuzzy_20day_800km.parquet'))
+#save_as_df(fuzzy1, os.path.join(asset_path, 'fuzzy_20day_800km.parquet'))

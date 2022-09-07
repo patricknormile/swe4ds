@@ -19,29 +19,38 @@
 
 # COMMAND ----------
 
+from dbenv import public_url
 cluster_results = pd.read_parquet(os.path.join(asset_path, 'fuzzy','shipments_with_claims_optics_clusters.parquet'))
-clms_in = pd.read_pickle(os.path.join(asset_path,'arm_clms_mod_clean.pkl'))
-shipments_in = pd.read_pickle(os.path.join(asset_path,'arm_shipments_mod_clean.pkl'))
+cluster_results = pd.read_parquet(os.path.join(asset_path, 'fuzzy','shipments_with_claims_optics_clusters_aug19.parquet'))
+#cluster_results_new = pd.read_parquet(os.path.join(asset_path, 'fuzzy','shipments_with_claims_optics_clusters_aug19.parquet'))
+#clms_in = pd.read_pickle(os.path.join(asset_path,'arm_clms_mod_clean.pkl'))
+#shipments_in = pd.read_pickle(os.path.join(asset_path,'arm_shipments_mod_clean.pkl'))
+clms_in = pd.read_parquet(os.path.join(asset_path,'arm_clms_mod_clean_parquet.parquet'))
+shipments_in = pd.read_parquet(os.path.join(asset_path,'arm_shipments_mod_clean_parquet.parquet'))
 clms_in['type'] = 'claim'
 shipments_in['type'] = 'ship'
 
 # COMMAND ----------
 
+#load from previous script, save artifacts  so this doesn't end up wrong
 from sklearn.feature_extraction.text import HashingVectorizer, CountVectorizer, TfidfVectorizer
-
+from sklearn.feature_extraction import text
+ship_stopwords = text.ENGLISH_STOP_WORDS-{'one'} #-{'one'} # NOTE : 'one' is a stopword & this makes shipments of one have lower probability of match :/ change this in future
+vessel_stopwords = text.ENGLISH_STOP_WORDS.union({'of','as'}) 
+pod_stopwords = text.ENGLISH_STOP_WORDS.union({'of','port','puerto'})
 # shipper
-ship_vectorizer = CountVectorizer(max_features=50)
+ship_vectorizer = CountVectorizer(max_features=70, stop_words=ship_stopwords)
 ship_vec = ship_vectorizer.fit_transform(cluster_results['shipper'])
 # vessel
-vess_vectorizer = CountVectorizer(max_features=100)
+vess_vectorizer = CountVectorizer(max_features=200, stop_words=vessel_stopwords)
 vess_vec = vess_vectorizer.fit_transform(cluster_results['vessel'])
 # product
-prod_vectorizer = CountVectorizer(max_features = 45)
+prod_vectorizer = CountVectorizer(max_features = 80)
 prod_vec = prod_vectorizer.fit_transform(cluster_results['product'])
 # pol
 pol_vec = pd.get_dummies(cluster_results['pol']).to_numpy()
 # pod
-pod_vectorizer = CountVectorizer(max_features=200)
+pod_vectorizer = CountVectorizer(max_features=300, stop_words=pod_stopwords)
 pod_vec = pod_vectorizer.fit_transform(cluster_results['pod'])
 # time
 mn,mx = cluster_results['eta'].dt.to_pydatetime().min(), cluster_results['eta'].dt.to_pydatetime().max()
@@ -51,13 +60,18 @@ t_dist = (t_vals / (mx-mn)).to_numpy().reshape(-1,1)
 
 # COMMAND ----------
 
+cluster_results
+
+# COMMAND ----------
+
 # MAGIC %md # How many cluster-shipment combos are possible?
 # MAGIC 
 # MAGIC Use pre-clustering to train similar pairs but distinguish between non-exact matches
 
 # COMMAND ----------
 
-eps = 0.1782
+eps = 0.1682
+#eps = 0.1653
 eps_field = f"label_eps_{eps}"
 pv = cluster_results[['source',eps_field,'index']].pivot_table(columns='source',
                                                                   index=eps_field,
@@ -134,7 +148,7 @@ inlier_claims_full.shape, outlier_claims_full.shape
 
 # COMMAND ----------
 
-def pop_eps(eps) : 
+def pop_eps(eps, cluster_results) : 
     """
     add in epsilon
     """
@@ -152,16 +166,16 @@ def pop_eps(eps) :
     average_comp = pv[pv['claim']>0]['ship'].mean()
     average_no_comp = pv.iloc[:1,:][pv['claim']>0]['ship'].mean()
     return total, total_non_out, average_combos, average_no_combos, average_comp, average_no_comp
-def all_eps() : 
+def all_eps(cluster_results, eps) : 
     """
     loop through all & build dataframe
     """
-    eps = [round(x,4) for x in np.linspace(0.01, 0.3, num=51)]
+    #eps = [round(x,4) for x in np.linspace(0.01, 0.3, num=51)]
     el,tc,tcno,ac,acno,acc,accno = [],[],[],[],[],[],[]
     
     for e in eps : 
         #fantastic variable names :(
-        tot, tot_no, av_c, av_c_no, av_cc, av_cc_no = pop_eps(e) 
+        tot, tot_no, av_c, av_c_no, av_cc, av_cc_no = pop_eps(e, cluster_results) 
         el.append(e)
         tc.append(tot)
         tcno.append(tot_no)
@@ -176,7 +190,10 @@ def all_eps() :
     outdf = pd.DataFrame(epsilon_compare)
     return outdf
     
-eps_df = all_eps()
+#eps_df = all_eps(cluster_results, [round(x,4) for x in np.linspace(0.01, 0.3, num=51)])
+#eps_df
+
+eps_df = all_eps(cluster_results, [round(x,4) for x in np.linspace(0.01, 0.3, num=100)])
 eps_df
 
 # COMMAND ----------
@@ -188,7 +205,7 @@ sns.lineplot(x='epsilon',y='average_combos',data=eps_df,ax=axs[1,0])
 sns.lineplot(x='epsilon',y='average_combos_non_outlier',data=eps_df,ax=axs[1,1])
 sns.lineplot(x='epsilon',y='average_claim_comparisons',data=eps_df,ax=axs[2,0])
 sns.lineplot(x='epsilon',y='average_claim_comparisons_non_outlier',data=eps_df,ax=axs[2,1])
-
+plt.show()
 
 # COMMAND ----------
 
@@ -205,17 +222,27 @@ sns.lineplot(x='epsilon',y='average_claim_comparisons_non_outlier',data=eps_df,a
 # COMMAND ----------
 
 eps = 0.1782
+eps = 0.1653
+eps = 0.1682
 eps_field = f"label_eps_{eps}"
 df_use = cluster_results[['index','source','shipper','vessel','product','pol','pod','eta','lat','long',eps_field]]
 df_use.rename({'source':'type',eps_field:'cluster_label'},axis=1,inplace=True)
 
 # COMMAND ----------
 
-df_use.cluster_label.value_counts()
+#df_use.cluster_label.value_counts()
 
 # COMMAND ----------
 
-df_use[df_use.cluster_label==23]
+# have tercero claims in matches? 
+#notmach = [x[1] for x in notmatches]
+lookup = pd.read_parquet(os.path.join(asset_path,'arm_claim_membership_lookup'))
+lookup['type']='claim'
+df_use = df_use.merge(lookup,how='left',on=['index','type'])
+
+# COMMAND ----------
+
+#df_use[df_use.cluster_label==0]
 
 # COMMAND ----------
 
@@ -330,7 +357,23 @@ if do_again :
     del dfs
     outdf.to_parquet(save_path)
 
-comparison_table = pd.read_parquet(save_path)
+comparison_table = pd.read_parquet(save_path).merge(lookup.drop('type',axis=1), how='left', left_on='claim_idx', right_on='index')
+
+# COMMAND ----------
+
+# MAGIC %md ### do again for whole dataset
+
+# COMMAND ----------
+
+do_again = False #use this if on single-node-large
+if do_again :
+    df_use = cluster_results[['index','source','shipper','vessel','product','pol','pod','eta','lat','long']]
+    df_use['cluster_label']=0
+    df_use.rename({'source':'type'},axis=1,inplace=True)
+    df_use = df_use.merge(lookup,how='left',on=['index','type'])
+    save_path = os.path.join(asset_path, 'fuzzy', 'claim_shipment_all_compare.parquet')
+    outdf = create_distances_clstr(0)
+    outdf.to_parquet(save_path)
 
 # COMMAND ----------
 
@@ -339,6 +382,10 @@ comparison_table = pd.read_parquet(save_path)
 # MAGIC This section is mostly manual checking to find good potential matches, as well as less-good potential matches so a learner can learn how to assign claim probability to a shipment. 
 # MAGIC 
 # MAGIC The cells are used as needed by swapping hard-coded values for claims and trying to find the best possible claim/shipment pair, as well as a less ideal claim/shipment pair. 
+
+# COMMAND ----------
+
+pv
 
 # COMMAND ----------
 
@@ -351,24 +398,28 @@ def closest_sum(claim) :
 # COMMAND ----------
 
 # get sample of possible matches for cluster, add addtl filters if needed
-c=0
-comparison_table[(comparison_table['cluster']==c)].sample(30)# & (comparison_table['claim_idx']==839) & (comparison_table['prod_distance']<1) & (comparison_table['pol_distance']<1) & (comparison_table['pod_distance']<1)]
+c=148
+comparison_table[(comparison_table['cluster']==c)].sample(20)# & (comparison_table['claim_idx']==839) & (comparison_table['prod_distance']<1) & (comparison_table['pol_distance']<1) & (comparison_table['pod_distance']<1)]
 
 # COMMAND ----------
 
 # find closest pair to a shipment
 # generally avoid ones where all match except time dist > 0.1 because that is probably a time-edge case
-closest_sum(263).head(20)
+closest_sum(2491).head(20)
+
+# COMMAND ----------
+
+#clms_in.loc[2493]
+
+# COMMAND ----------
+
+#from dbenv import public_url
+#public_url('arm','client_184','siniestro_2200','Booking.pdf')
 
 # COMMAND ----------
 
 # check a few for this cluster
-df_use[(df_use['cluster_label']==c) & (df_use['index'].isin([2092,263]))]
-
-# COMMAND ----------
-
-# get link to look at claim
-clms_in.iloc[1216]['full_link']
+df_use[(df_use['cluster_label']==c) & (df_use['index'].isin([2491,17106,16669]))]
 
 # COMMAND ----------
 
@@ -381,7 +432,8 @@ def random_df(claim,ship=None) :
         df1 = df_use[(df_use['type']=='ship')&(df_use['index']==ship)]
     return pd.concat([df0,df1],axis=0)
 #random_df(3554,12223)
-random_df(3329)
+#random_df(3329)
+random_df(2491)
 
 # COMMAND ----------
 
@@ -395,7 +447,24 @@ random_df(3329)
 
 ##### Pairs
 ### shipment, then claim
+#check these out
+matches = [
+    [6179,367],[17540,184],[20211,3720],[20963,436],[15830,214],[20513,425],[1297,1942],[15502,205],[13064,2971],
+    [17247,3007],[13064,160],[13508,3037],[348,2063],[23550,573],[2773,2493],[17106,2491]
+]
+# same cluster
+notmatches = [
+    [15017,367],[15316,184],[21663,3720],[21422,436],[9326,214],[22565,425],[21054,425],[14472,1942],[4195,205],[14367,2971],[13558,2971],
+    [17587,3007],[14174,160],[3104,3037],[819,2063],[23215,573],[4596,2493],[16669,2491]
+]
 
+random_nomatches = [
+    [21284,367],[18389,184],[12264,3720],[1297,436],[16597,214],[13256,425],[22828,1942],[23259,205],[4859,2971],
+    [23672,3007],[19616,160],[12438,3037],[21366,2063],[21657,573],[12115,2493],[21699,2491]
+]
+
+#### OLD 
+"""
 matches = [
     [15619,707],[12246,3492],[11833,3491],[10751,3545],[1611,3015],[5084,550],[22279,839],[17106,3623],[17247,1216],
     [3346,190],[23845,1027],[3391,707],[19676,793],[5421,3329],[337,124],[5810,303],[3389,3427],[23737,1647],
@@ -409,7 +478,9 @@ notmatches = [
 random_nomatches = [ # a lot of these won't match up because they are in diffrent clusters
     [2928,707],[21102,3492],[19738,3491],[5908,3545],[17051,3015],[8558,550],[6041,839],[10739,3623],[1858,1216],
     [12399,190],[12569,1027],[14644,3391],[6338,793],[4331,3329]
-]
+]"""
+#
+len(matches),len(notmatches),len(random_nomatches)
 
 # COMMAND ----------
 
@@ -420,7 +491,7 @@ random_nomatches = [ # a lot of these won't match up because they are in diffren
 # MAGIC - Nectarines/stone fruit - those matches are ok even if not named quite right
 # MAGIC - some of the less common used words got cut out of the dataset with the count vectorizers having max features=N, so increase max features
 # MAGIC - port of london gateway == london gateway
-# MAGIC - neva sheva == 
+# MAGIC - neva sheva == Nhava Sheva (Jawaharlal Nehru)
 # MAGIC - port everglades close to port of london gateway, so port is a stopword
 
 # COMMAND ----------
@@ -441,6 +512,7 @@ def get_matches_df(matches, notmatches, random_nomatches=None) :
     
     log_and = lambda u,v : (u) & (v)
     log_or = lambda u,v : (u) | (v)
+    log_not_and = lambda u,v : (~u) & (~v)
     
     filter_list = lambda x : [(comparison_table['ship_idx']==s)&(comparison_table['claim_idx']==c)
                               for s,c in x]
@@ -459,13 +531,23 @@ def get_matches_df(matches, notmatches, random_nomatches=None) :
         random_df = comparison_table[reduce(log_or, filters_random)].copy()
         random_df['target'] = 0
         dfs.append(random_df)
-        
+    else : 
+        filters_random = []
     out_df = pd.concat(dfs, axis=0).set_index(['ship_idx','claim_idx'])
+    not_matches = (comparison_table[~(reduce(log_or, filters_match) | 
+                                     reduce(log_or, filters_nomatch) | 
+                                     reduce(log_or, filters_random))]
+                  ).set_index(['ship_idx','claim_idx'])
     
-    
-    return out_df
-x = get_matches_df(matches, notmatches, random_nomatches)
+    return out_df, not_matches
+x,pool = get_matches_df(matches, notmatches, random_nomatches)
 #x = get_matches_df(matches, notmatches)
+# wrong shape & size but whatever, not gonna worry about it right now
+
+# COMMAND ----------
+
+x.shape, pool.shape, comparison_table.shape
+x.shape[0] + pool.shape[0], comparison_table.shape[0]
 
 # COMMAND ----------
 
@@ -490,7 +572,7 @@ from sklearn.svm import SVC
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, precision_score, recall_score, log_loss
+from sklearn.metrics import accuracy_score, precision_score, recall_score, log_loss, balanced_accuracy_score
 
 from hyperopt import fmin, hp, tpe
 from hyperopt import SparkTrials, STATUS_OK
@@ -500,8 +582,9 @@ import modAL
 
 X , y = x[variables], x['target']
 #break this into train & validation & test as it gets bigger
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=8977)
-print(X_train.shape, X_test.shape, y_train.shape, y_test.shape)
+X_train, X_2, y_train, y_2 = train_test_split(X, y, test_size=0.4, random_state=822977)
+X_val, X_test, y_val, y_test = train_test_split(X_2, y_2, test_size=0.5, random_state=822977)
+print(X_train.shape, X_val.shape, X_test.shape, y_train.shape, y_val.shape, y_test.shape)
 svc = SVC(random_state=2342)
 svc.fit(X_train,y_train)
 y_pred = svc.predict(X_test)
@@ -509,29 +592,43 @@ accuracy_score(y_test,y_pred), precision_score(y_test,y_pred),recall_score(y_tes
 
 # COMMAND ----------
 
-def train_model(model, params, X_train, y_train, X_test, y_test) : 
+def train_model(model, params, X_train, y_train, X_val, y_val) : 
     """
     train model & produce output for hyperp opt
     """
     #cross validate since small sample
     model = model(**params).fit(X_train,y_train)
-    y_pred = model.predict(X_test)
-    accuracy = accuracy_score(y_test,y_pred)
-    precision = precision_score(y_test,y_pred)
-    recall = recall_score(y_test,y_pred)
+    y_pred = model.predict(X_val)
+    accuracy = accuracy_score(y_val,y_pred)
+    precision = precision_score(y_val,y_pred)
+    recall = recall_score(y_val,y_pred)
+    bal_acc = balanced_accuracy_score(y_val,y_pred)
     mlflow.log_metric('accuracy',accuracy)
     mlflow.log_metric('precision',precision)
     mlflow.log_metric('recall',recall)
-    loss = -accuracy #negative because want to minimize
+    mlflow.log_metric('balanced accuracy', bal_acc)
+    loss = -bal_acc #negative because want to minimize
     return loss
 
 def train_model_svc(params) :
-    return {'loss':train_model(SVC, params, X_train, y_train, X_test, y_test), 
+    params['probability']=True
+    return {'loss':train_model(SVC, params, X_train, y_train, X_val, y_val), 
            'status':STATUS_OK}
     
+def log_and_eval_model(best_model, best_params, X_test, y_test):
+    with mlflow.start_run():
+        y_pred = best_model.predict(X_test)
+        accuracy = accuracy_score(y_test, y_pred)
+        prec = precision_score(y_test, y_pred)
+        rec = recall_score(y_test, y_pred)
+        bal_acc = balanced_accuracy_score(y_test,y_pred)
+        mlflow.log_params(best_params)
+        mlflow.log_metrics({'accuracy': accuracy, 'precision':prec, 
+                            'recall':rec, 'balanced accuracy':bal_acc})
+        mlflow.sklearn.log_model(best_model, "model")
+        return (accuracy, prec, rec, bal_acc)
 
 
-    
 
 kernels = ['linear', 'poly', 'rbf','sigmoid']
 search_space_svc = {
@@ -550,11 +647,13 @@ best_params_svc = fmin(fn=train_model_svc,
                    #rstate=rstate)
                   )
 best_params_svc #kernel 2 is best regardless of C in comparison, but did do really well with C=0.29748
+best_model_svc = SVC(**{'C':best_params_svc['C'],'kernel':kernels[best_params_svc['kernel']],'probability':True}).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+log_and_eval_model(best_model_svc, best_params_svc,X_test, y_test)
 
 # COMMAND ----------
 
 def train_model_lr(params) : 
-    return {'loss':train_model(LogisticRegression, params, X_train, y_train, X_test, y_test), 
+    return {'loss':train_model(LogisticRegression, params, X_train, y_train, X_val, y_val), 
            'status':STATUS_OK}
 penalties = ['l1', 'l2']
 search_space_lr = {
@@ -572,6 +671,14 @@ best_params_lr = fmin(fn=train_model_lr,
                    #rstate=rstate)
                   )
 best_params_lr #did as well as SVM, l2 penalty w/ fit intercept & C=0.35233, liblinear solver
+lr_params = {
+    'C':best_params_lr['C'],
+    'penalty':penalties[best_params_lr['penalty']],
+    'solver':['liblinear','saga'][best_params_lr['solver']],
+    'fit_intercept':[True,False][best_params_lr['fit_intercept']]
+}
+best_model_lr = LogisticRegression(**lr_params).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+log_and_eval_model(best_model_lr, lr_params,X_test, y_test)
 
 # COMMAND ----------
 
@@ -579,7 +686,7 @@ def train_model_dt(params) :
     params['max_depth'] = int(params['max_depth'])
     params['min_samples_leaf'] = int(params['min_samples_leaf'])
     params['min_samples_split'] = int(params['min_samples_split'])
-    return {'loss':train_model(DecisionTreeClassifier, params, X_train, y_train, X_test, y_test), 
+    return {'loss':train_model(DecisionTreeClassifier, params, X_train, y_train, X_val, y_val), 
            'status':STATUS_OK}
 
 search_space_dt = {
@@ -599,3 +706,214 @@ best_params_dt = fmin(fn=train_model_dt,
                    #rstate=rstate)
                   )
 best_params_dt #did not do well
+dt_params = {
+    'criterion':['gini','entropy'][best_params_dt['criterion']],
+    'splitter':['best','random'][best_params_dt['splitter']],
+    'max_depth':int(best_params_dt['max_depth']),
+    'min_samples_leaf':int(best_params_dt['min_samples_leaf']),
+    'min_samples_split':int(best_params_dt['min_samples_split'])
+}
+best_model_dt = DecisionTreeClassifier(**dt_params).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+log_and_eval_model(best_model_dt, dt_params,X_test, y_test)
+
+# COMMAND ----------
+
+# MAGIC %md # Active learning to improve estimates
+
+# COMMAND ----------
+
+start_over = False
+### save these lists for tracking
+active_dir = public_dir('arm/assets/active_learning')
+if start_over : 
+    # starting 
+    matches = [
+        [6179,367],[17540,184],[20211,3720],[20963,436],[15830,214],[20513,425],[1297,1942],[15502,205],[13064,2971],
+        [17247,3007],[13064,160],[13508,3037],[348,2063],[23550,573],[2773,2493],[17106,2491]
+    ]
+    # same cluster
+    notmatches = [
+        [15017,367],[15316,184],[21663,3720],[21422,436],[9326,214],[22565,425],[21054,425],[14472,1942],[4195,205],[14367,2971],[13558,2971],
+        [17587,3007],[14174,160],[3104,3037],[819,2063],[23215,573],[4596,2493],[16669,2491]
+    ]
+
+    random_nomatches = [
+        [21284,367],[18389,184],[12264,3720],[1297,436],[16597,214],[13256,425],[22828,1942],[23259,205],[4859,2971],
+        [23672,3007],[19616,160],[12438,3037],[21366,2063],[21657,573],[12115,2493],[21699,2491]
+    ]
+    # step 1
+    matches.extend([[12800,3569],[3091,1953],[1914,1898]])
+    notmatches.extend([[17479,173],[16976,170],[17801,140],[22898,1938],[1914,1929],[16850,197],[16941,174],[16878,176],
+                      [16286,2905],[16550,177],[10978,2446]])
+    #step 2
+    with open(os.path.join(active_dir,'hand_picked_matches.pkl'), 'wb') as file : 
+        pickle.dump(matches, file, protocol=pickle.HIGHEST_PROTOCOL)
+    with open(os.path.join(active_dir,'hand_picked_notmatches.pkl'), 'wb') as file : 
+        pickle.dump(notmatches, file, protocol=pickle.HIGHEST_PROTOCOL)
+    with open(os.path.join(active_dir, 'hand_icked_random.pkl'), 'wb') as file : 
+        pickle.dump(random_nomatches, file, protocol=pickle.HIGHEST_PROTOCOL)
+
+else : 
+    
+    """ pairs as of now ---
+    [[6179, 367], [17540, 184], [20211, 3720], [20963, 436], [15830, 214], [20513, 425], [1297, 1942], [15502, 205], [13064, 2971], [17247, 3007], [13064, 160], [13508, 3037], [348, 2063], [23550, 573], [2773, 2493], [17106, 2491], [12800, 3569], [3091, 1953], [1914, 1898], [3055, 35], [8618, 2311], [277, 2896], [2043, 2897], [2039, 2897], [282, 2896], [7644, 2310], [17587, 2986], [16419, 200], [23080, 465]]
+
+
+[[15017, 367], [15316, 184], [21663, 3720], [21422, 436], [9326, 214], [22565, 425], [21054, 425], [14472, 1942], [4195, 205], [14367, 2971], [13558, 2971], [17587, 3007], [14174, 160], [3104, 3037], [819, 2063], [23215, 573], [4596, 2493], [16669, 2491], [17479, 173], [16976, 170], [17801, 140], [22898, 1938], [1914, 1929], [16850, 197], [16941, 174], [16878, 176], [16286, 2905], [16550, 177], [10978, 2446], [18403, 177], [17976, 142], [18558, 170], [17847, 142], [14208, 2976], [1069, 414], [17810, 180], [4045, 1947], [18412, 180], [16727, 2491], [15096, 3049], [17542, 171], [18416, 177], [18097, 178], [23522, 152], [23380, 129], [23443, 129], [7870, 2586], [16760, 509], [23520, 152], [23643, 216], [23380, 206], [16519, 2547], [20931, 2547], [14006, 2491], [11465, 358], [23914, 216], [23112, 216], [16330, 2593], [14429, 368], [6627, 2446], [16911, 2974], [16873, 2966], [16911, 2973], [6701, 2446], [2832, 355], [12540, 194], [12673, 142], [12961, 139], [12678, 140], [3965, 39], [4535, 2588], [4321, 41], [9432, 2066], [765, 2277], [830, 1139], [16930, 158], [2940, 1951], [13704, 2964], [20963, 426], [22373, 433], [14431, 191], [14431, 187], [15659, 355], [14486, 191], [15624, 355], [14431, 198], [23832, 2255], [21958, 426], [20644, 3721], [13335, 355], [1131, 2277], [19652, 2593], [21966, 426], [1745, 2604], [1728, 2604], [1764, 2604], [20963, 469], [2100, 2605], [865, 1946], [15685, 355], [23659, 433], [756, 1946], [628, 1946], [15382, 355], [2730, 1946]]
+
+
+[[21284, 367], [18389, 184], [12264, 3720], [1297, 436], [16597, 214], [13256, 425], [22828, 1942], [23259, 205], [4859, 2971], [23672, 3007], [19616, 160], [12438, 3037], [21366, 2063], [21657, 573], [12115, 2493], [21699, 2491]]
+    """
+    with open(os.path.join(active_dir,'hand_picked_matches.pkl'), 'rb') as file : 
+        matches = pickle.load(file)
+    with open(os.path.join(active_dir,'hand_picked_notmatches.pkl'), 'rb') as file : 
+        notmatches = pickle.load(file)
+    with open(os.path.join(active_dir, 'hand_icked_random.pkl'), 'rb') as file : 
+        random_nomatches = pickle.load(file)
+
+
+# COMMAND ----------
+
+# MAGIC %md # Another round of active learning
+# MAGIC 
+# MAGIC 
+# MAGIC Do not run these in order! the following cells are to check & update.
+# MAGIC  - Train models & view results
+# MAGIC  - Pick a model and query uncertain results
+# MAGIC  - Investigate uncertain results one at a time (look at docs, look at features)
+# MAGIC  - Decide which list to insert list into & save
+# MAGIC  - Repeat
+
+# COMMAND ----------
+
+#reload latest lists
+with open(os.path.join(active_dir,'hand_picked_matches.pkl'), 'rb') as file : 
+    matches = pickle.load(file)
+with open(os.path.join(active_dir,'hand_picked_notmatches.pkl'), 'rb') as file : 
+    notmatches = pickle.load(file)
+with open(os.path.join(active_dir, 'hand_icked_random.pkl'), 'rb') as file : 
+    random_nomatches = pickle.load(file)
+
+x,pool = get_matches_df(matches, notmatches, random_nomatches)
+
+X , y = x[variables], x['target']
+#break this into train & validation & test as it gets bigger
+X_train, X_2, y_train, y_2 = train_test_split(X, y, test_size=0.4, random_state=822977)
+X_val, X_test, y_val, y_test = train_test_split(X_2, y_2, test_size=0.5, random_state=822977)
+print(X_train.shape, X_val.shape, X_test.shape, y_train.shape, y_val.shape, y_test.shape)
+print(y.sum() / len(y))
+
+np.random.RandomState(12345)
+best_params_svc = fmin(fn=train_model_svc,
+                   space=search_space_svc,
+                   algo=tpe.suggest,
+                   max_evals=64,
+                   trials=SparkTrials(parallelism=4),
+                  )
+svc_params = {'C':best_params_svc['C'],
+                        'kernel':kernels[best_params_svc['kernel']],
+                       'probability':True}
+best_model_svc = SVC(**svc_params).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+_ = log_and_eval_model(best_model_svc, svc_params,X_test, y_test)
+print(f"svc acc, prec, rec, balacc : {_}")
+
+best_params_lr = fmin(fn=train_model_lr,
+                   space=search_space_lr,
+                   algo=tpe.suggest,
+                   max_evals=64,
+                   trials=SparkTrials(parallelism=4),
+                  )
+lr_params = {
+    'C':best_params_lr['C'],
+    'penalty':penalties[best_params_lr['penalty']],
+    'solver':['liblinear','saga'][best_params_lr['solver']],
+    'fit_intercept':[True,False][best_params_lr['fit_intercept']]
+}
+best_model_lr = LogisticRegression(**lr_params).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+_ = log_and_eval_model(best_model_lr, lr_params,X_test, y_test)
+print(f"lr acc, prec, rec, balacc : {_}")
+
+best_params_dt = fmin(fn=train_model_dt,
+                   space=search_space_dt,
+                   algo=tpe.suggest,
+                   max_evals=64,
+                   trials=SparkTrials(parallelism=4),
+                   )
+dt_params = {
+    'criterion':['gini','entropy'][best_params_dt['criterion']],
+    'splitter':['best','random'][best_params_dt['splitter']],
+    'max_depth':int(best_params_dt['max_depth']),
+    'min_samples_leaf':int(best_params_dt['min_samples_leaf']),
+    'min_samples_split':int(best_params_dt['min_samples_split'])
+}
+best_model_dt = DecisionTreeClassifier(**dt_params).fit(np.concatenate([X_train,X_val]), np.concatenate([y_train,y_val]))
+_ = log_and_eval_model(best_model_dt, dt_params,X_test, y_test)
+print(f"dt acc, prec, rec, balacc : {_}")
+
+# save model pickle files
+with open(os.path.join(active_dir,'svm_model.pkl'),'wb') as file : 
+    pickle.dump(best_model_svc,file,protocol=pickle.HIGHEST_PROTOCOL)
+with open(os.path.join(active_dir,'lr_model.pkl'),'wb') as file : 
+    pickle.dump(best_model_lr,file,protocol=pickle.HIGHEST_PROTOCOL)
+with open(os.path.join(active_dir,'dt_model.pkl'),'wb') as file : 
+    pickle.dump(best_model_dt,file,protocol=pickle.HIGHEST_PROTOCOL)
+
+# COMMAND ----------
+
+model_to_use = best_model_svc #best_model_svc,best_model_lr,best_model_dt
+learner = ActiveLearner(estimator=model_to_use, X_training=X_train.to_numpy(), y_training=y_train.to_numpy())
+learner.teach(X_val.to_numpy(), y_val.to_numpy())
+learner.teach(X_test.to_numpy(), y_test.to_numpy())
+pool_alt = pool[pool['client_member']!='Tercero'].drop(['index','cluster','client_member'],axis=1)
+pool_alt
+samp = pool_alt.sample(500000, random_state=98391) #use a smaller sample to speed up while sacrificing quality of new esitmates
+query_idx, query_sample = learner.query(samp, n_instances=20,)
+probas = learner.predict_proba(query_sample)
+
+def generate_pairs(query_sample) : 
+    """
+    be able to look at one pair at a time & store info
+    """
+    for i, r in query_sample.iterrows() : 
+        yield i,r
+
+def add_to_list(claim, ship, target) : 
+    """
+    based on investigation, decide which list to add to
+    1 - matches
+    0 - notmatches
+    """
+    assert target in [0,1]
+    addition = [ship, claim]
+    if (addition in matches) or (addition in notmatches) : 
+        return
+    if target == 1 : 
+        matches.append(addition)
+        # save over
+        with open(os.path.join(active_dir,'hand_picked_matches.pkl'), 'wb') as file : 
+            pickle.dump(matches, file, protocol=pickle.HIGHEST_PROTOCOL)
+        print(f"Added ({claim}, {ship}) to matches")
+    else : 
+        notmatches.append(addition)
+        # save over
+        with open(os.path.join(active_dir,'hand_picked_notmatches.pkl'), 'wb') as file : 
+            pickle.dump(notmatches, file, protocol=pickle.HIGHEST_PROTOCOL)
+        print(f"Added ({claim}, {ship}) to notmatches")
+
+a = generate_pairs(query_sample)
+
+# COMMAND ----------
+
+ind, samp = next(a)
+shipid, claimid = ind
+pd.DataFrame(samp).T.display()
+random_df(claimid, shipid)
+
+# COMMAND ----------
+
+addto = 0
+add_to_list(claimid, shipid, addto)
+
+# COMMAND ----------
+
+#(clms_in.loc[claimid],public_url('arm','client_82','siniestro_3234','Booking.pdf'),shipments_in.loc[shipid])
