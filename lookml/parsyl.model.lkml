@@ -397,6 +397,7 @@ explore: insurance {
     shipment.cdt_end_tod,
     shipment.cdt_arrival_hour,
     shipment.stop_correction_attempted,
+    shipment.insured_value_id,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
     shipment_boolean_quals.has_destination,
