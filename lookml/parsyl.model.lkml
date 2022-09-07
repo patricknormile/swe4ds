@@ -310,6 +310,7 @@ explore: insurance {
     company.description,
     company.shipping_experience,
     company.industry,
+    company.is_insured,
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
