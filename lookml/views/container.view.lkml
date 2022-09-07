@@ -135,4 +135,9 @@ view: container {
     sql_distinct_key: ${id} ;;
     sql: ${monitoring_time_days_dim} ;;}
 
+  measure: has_data {
+    type: yesno
+    sql: ${TABLE}.has_data ;;
+  }
+
 }

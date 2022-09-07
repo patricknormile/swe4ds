@@ -20,11 +20,17 @@ explore: gateway {
   }
 }
 
-explore: data_density_shipment_counts {}
+explore: data_density_shipment_counts {
+  label: "Data Density Funnel-Shipments"
+}
 
-explore: data_density_container_counts {}
+explore: data_density_container_counts {
+  label: "Data Density Funnel-GH Containers"
+}
 
-explore: data_density_container_counts_non_gh  {}
+explore: data_density_container_counts_non_gh  {
+  label: "Data Density Funnel-All Containers"
+}
 
 explore: usaid {
   label: "USAID"
@@ -32,65 +38,6 @@ explore: usaid {
 
 explore: nfi_import_refusals {
   label: "NFI Import Refusals"
-}
-
-explore: storage {
-  from: device
-
-  join: device_container {
-    relationship: one_to_one
-    sql_on: ${device_container.device_id} = ${storage.id} ;;
-  }
-
-  join: device_temp_recording_runs_storage {
-    relationship: one_to_many
-    sql_on: ${device_container.device_id} = ${device_temp_recording_runs_storage.device_id} ;;
-  }
-
-  join: container_group {
-    relationship: many_to_one
-    sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
-  }
-
-  join: location {
-    relationship: many_to_one
-    sql_on: ${container_group.location_id} = ${location.id} ;;
-  }
-
-  join: container {
-    relationship: one_to_one
-    sql_on: ${container_group.container_id} = ${container.id} ;;
-  }
-
-  join: data_density_cnt_test {
-    relationship: one_to_one
-    sql_on: ${container.id} = ${data_density_cnt_test.container_id} ;;
-  }
-
-  join: storage_volatility {
-    relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${storage_volatility.container_id} ;;
-  }
-
-  join: storage_scoring {
-    relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${storage_scoring.container_id} ;;
-  }
-
-  join: temperature_excursion {
-    relationship: one_to_many
-    sql_on: ${device_container.device_id} = ${temperature_excursion.device_id} ;;
-  }
-
-  join: company {
-    relationship: one_to_many
-    sql_on: ${company.id} = ${container_group.company_id} ;;
-  }
-
-  join: device_data {
-    relationship: one_to_many
-    sql_on: ${storage.id} = ${device_data.device_id} ;;
-  }
 }
 
 explore: shipment_data_status_company_info_revised {
@@ -133,8 +80,44 @@ explore: shipment_data_status_company_info_revised {
 }
 
 explore: device_profile {
+  label: "Storage"
   fields:
-  [device_data.pk,
+  [ address.street_address,
+    address.locality,
+    address.region,
+    address.postal_code,
+    address.country,
+    avg_exc_per_dev_cnt.exc_per_dev,
+    avg_exc_per_dev_cnt.exc_start_date_month,
+    avg_exc_per_dev_cnt.container_id,
+    company.name,
+    container.company_id,
+    container.make,
+    container.model,
+    container.created_date,
+    container.created_month,
+    container.goods_category,
+    container.country_state,
+    container.has_data,
+    container.monitoring_time_months,
+    container.monitoring_time_weeks,
+    container.monitoring_time_days,
+    container_boolean_quals.has_data,
+    container_boolean_quals.has_location,
+    container_boolean_quals.has_make,
+    container_boolean_quals.has_model,
+    container_boolean_quals.has_profile,
+    container_group.container_name,
+    container_group.container_type,
+    container_group.container_id,
+    container_group.group1_type,
+    container_group.container_type,
+    container_group.group1_name,
+    container_group.group3_name,
+    container_group.group2_name,
+    container_group.group2_type,
+    container_group.group3_type,
+    device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
     device_data.max_temp,
@@ -150,6 +133,25 @@ explore: device_profile {
     device_data.humidity,
     device_data.earliest_date,
     device_data.latest_date,
+    device_profile.profile_type,
+    device_profile.name,
+    device_profile.container_id,
+    device_profile.industry,
+    device_temp_recording_runs.hours_duration,
+    location.location_type,
+    location.lat_long,
+    storage_scoring.container_id,
+    storage_scoring.device_id,
+    storage_scoring.recorded_date,
+    storage_scoring.recorded_month,
+    storage_scoring.recorded_week,
+    storage_scoring.recorded_year,
+    storage_scoring.main_severity,
+    storage_scoring.recorded_date,
+    storage_volatility.recorded_date,
+    storage_volatility.recorded_month,
+    storage_volatility.recorded_week,
+    storage_volatility.recorded_year,
     temp_excursion_insurance.avg_elapsed_exc_days,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.device_id,
@@ -165,40 +167,18 @@ explore: device_profile {
     temp_excursion_insurance.exc_stop_date_quarter,
     temp_excursion_insurance.exc_stop_date_year,
     temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.polarity_string,
-    container_group.container_name,
-    container_group.container_type,
-    container_group.container_id,
-    container_group.group1_type,
-    container_group.group2_type,
-    container_group.group3_type,
-    device_profile.profile_type,
-    device_profile.name,
-    device_profile.container_id,
-    device_profile.industry,
-    container.company_id,
-    container.make,
-    container.model,
-    container.created_date,
-    container.created_month,
-    container.goods_category,
-    container.country_state,
-    container.monitoring_time_months,
-    container.monitoring_time_weeks,
-    container.monitoring_time_days,
-    avg_exc_per_dev_cnt.exc_per_dev,
-    avg_exc_per_dev_cnt.exc_start_date_month,
-    avg_exc_per_dev_cnt.container_id,
-    company.name,
-    storage_scoring.main_severity,
-    storage_scoring.recorded_date,
-    location.address_id,
-    location.lat_long]
+    temp_excursion_insurance.polarity_string
+    ]
 
 
   join: device_data {
     relationship: one_to_many
     sql_on: ${device_data.device_id} = ${device_profile.device_id} ;;
+  }
+
+  join: device_temp_recording_runs {
+    relationship: one_to_many
+    sql_on: ${device_profile.device_id} = ${device_temp_recording_runs.device_id} ;;
   }
 
   join: temp_excursion_insurance {
@@ -216,14 +196,29 @@ explore: device_profile {
     sql_on: ${container.id} = ${container_group.container_id} ;;
   }
 
+  join: container_boolean_quals {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${container_boolean_quals.container_id} ;;
+  }
+
+  join: storage_volatility {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${storage_volatility.container_id} ;;
+  }
+
+  join: storage_scoring {
+    relationship: one_to_many
+    sql_on: ${container_group.container_id} = ${storage_scoring.container_id} ;;
+  }
+
   join: location {
     relationship: one_to_one
     sql_on: ${container_group.location_id} = ${location.id} ;;
   }
 
-  join: storage_scoring {
-    relationship: one_to_many
-    sql_on: ${storage_scoring.container_id} = ${container.id} ;;
+  join: address {
+    relationship: one_to_one
+    sql_on: ${location.address_id} = ${address.id} ;;
   }
 
   join: avg_exc_per_dev_cnt {
@@ -305,8 +300,32 @@ explore: gavi_dos_devices {
 
 explore: insurance {
   from: device
+  label: "Shipments"
   fields: [
-    insurance.id,
+    avg_exc_per_dev.exc_per_dev,
+    avg_exc_per_dev.shipment_id,
+    avg_exc_per_dev.severity,
+    avg_exc_per_dev.alarm_bool,
+    company.name,
+    company.description,
+    company.shipping_experience,
+    company.industry,
+    device_data.pk,
+    device_data.datetime_filter,
+    device_data.min_temp,
+    device_data.max_temp,
+    device_data.avg_temp,
+    device_data.med_temp,
+    device_data.25_perc_temp,
+    device_data.75_perc_temp,
+    device_data.temperature,
+    device_data.event_datetime_date,
+    device_data.event_datetime_time,
+    device_data.humidity,
+    device_data.evt_device_mode_to_shipment,
+    device_data.evt_device_mode_to_storage,
+    device_data.evt_mode_switch_to_shipment,
+    device_data.evt_mode_switch_to_storage,
     device_temp_recording_runs.device_id,
     device_temp_recording_runs.started_raw,
     device_temp_recording_runs.started_time,
@@ -316,6 +335,16 @@ explore: insurance {
     device_temp_recording_runs.stopped_date,
     device_temp_recording_runs.hours_duration,
     device_temp_recording_runs.minutes_duration,
+    device_upload.gateway_id,
+    device_upload.user_id,
+    device_upload.uploaded_date,
+    device_upload.uploaded_month,
+    device_upload.uploaded_quarter,
+    device_upload.uploaded_time,
+    device_upload.uploaded_month,
+    insurance.id,
+    restaurant_depot_shipments.name,
+    restaurant_depot_shipments.name_cleaned,
     shipment_segment_work.shipment_id,
     shipment_segment_work.device_id,
     shipment_segment_work.severity,
@@ -355,6 +384,28 @@ explore: insurance {
     shipment.cdt_start_tod,
     shipment.cdt_end_tod,
     shipment.cdt_arrival_hour,
+    shipment_boolean_quals.has_conveyance,
+    shipment_boolean_quals.has_data,
+    shipment_boolean_quals.has_destination,
+    shipment_boolean_quals.has_goods,
+    shipment_boolean_quals.has_origin,
+    shipment_boolean_quals.has_stop_correction,
+    shipment_history.shipment_id,
+    shipment_history.user_id,
+    shipment_history.client_id,
+    shipment_history.created_date,
+    shipment_history.created_week,
+    shipment_history.created_month,
+    shipment_history.created_year,
+    shipment_boolean_quals.has_conveyance,
+    shipment_boolean_quals.has_data,
+    shipment_boolean_quals.has_destination,
+    shipment_boolean_quals.has_goods,
+    shipment_boolean_quals.has_origin,
+    shipment_boolean_quals.has_stop_correction,
+    stakeholder_mapping.company_name,
+    stakeholder_mapping.relationship_type,
+    stakeholder_mapping.shipment_id,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.avg_elapsed_exc_days,
     temp_excursion_insurance.sum_elapsed_exc_min,
@@ -369,46 +420,7 @@ explore: insurance {
     temp_excursion_insurance.exc_stop_date_quarter,
     temp_excursion_insurance.severity,
     temp_excursion_insurance.polarity_string,
-    temp_excursion_insurance.elapsed_exc_min,
-    avg_exc_per_dev.exc_per_dev,
-    avg_exc_per_dev.shipment_id,
-    avg_exc_per_dev.severity,
-    avg_exc_per_dev.alarm_bool,
-    company.name,
-    company.description,
-    company.shipping_experience,
-    company.industry,
-    device_data.pk,
-    device_data.datetime_filter,
-    device_data.min_temp,
-    device_data.max_temp,
-    device_data.avg_temp,
-    device_data.med_temp,
-    device_data.25_perc_temp,
-    device_data.75_perc_temp,
-    device_data.temperature,
-    device_data.event_datetime_date,
-    device_data.event_datetime_time,
-    device_data.humidity,
-    device_data.evt_device_mode_to_shipment,
-    device_data.evt_device_mode_to_storage,
-    device_data.evt_mode_switch_to_shipment,
-    device_data.evt_mode_switch_to_storage,
-    avg_exc_per_dev_cnt.container_id,
-    avg_exc_per_dev_cnt.severity,
-    avg_exc_per_dev_cnt.exc_per_dev,
-    device_upload.gateway_id,
-    device_upload.user_id,
-    device_upload.uploaded_date,
-    device_upload.uploaded_month,
-    device_upload.uploaded_quarter,
-    device_upload.uploaded_time,
-    device_upload.uploaded_month,
-    restaurant_depot_shipments.name,
-    restaurant_depot_shipments.name_cleaned,
-    stakeholder_mapping.company_name,
-    stakeholder_mapping.relationship_type,
-    stakeholder_mapping.shipment_id
+    temp_excursion_insurance.elapsed_exc_min
   ]
   symmetric_aggregates: yes
 
@@ -426,6 +438,11 @@ explore: insurance {
   join: shipment {
     relationship: many_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+  }
+
+  join: shipment_boolean_quals {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${shipment_boolean_quals.shipment_id} ;;
   }
 
   join: shipment_segment_work {
@@ -487,11 +504,6 @@ explore: insurance {
     view_label: ""
   }
 
-  # join: container_data_status {
-  #   relationship: many_to_one
-  #   sql_on: ${device_container.container_id} = ${container_data_status.container_id} ;;
-  # }
-
   join: avg_exc_per_dev_cnt {
     relationship: many_to_one
     sql_on: ${device_container.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
@@ -502,39 +514,10 @@ explore: insurance {
     relationship: many_to_one
     sql_on: ${insurance.id} = ${device_upload.device_id} ;;
   }
-}
-
-explore: device {
-  label: "Shipments"
-
-  join: shipment_device {
-    relationship: one_to_one
-    sql_on: ${device.id} = ${shipment_device.device_id} ;;
-  }
 
   join: gateway {
     relationship: one_to_one
-    sql_on: ${device.id} = ${gateway.id} ;;
-  }
-
-  join: device_upload {
-    relationship: one_to_many
-    sql_on: ${device.id} = ${device_upload.device_id} ;;
-  }
-
-  join: company_device {
-    relationship: one_to_one
-    sql_on: ${device.id} = ${company_device.device_id} ;;
-  }
-
-  join: device_data {
-    relationship: one_to_many
-    sql_on: ${device.id} = ${device_data.device_id};;
-  }
-
-  join: shipment {
-    relationship: many_to_one
-    sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
+    sql_on: ${insurance.id} = ${gateway.id} ;;
   }
 
   join: shipment_history {
@@ -553,37 +536,7 @@ explore: device {
     sql_on: ${place.location_id} = ${location.id} ;;
   }
 
-  join: shipment_has_excursion {
-    relationship: one_to_one
-    sql_on: ${shipment.id} = ${shipment_has_excursion.shipment_id} ;;
-  }
 
-  join: avg_exc_per_dev {
-    relationship: one_to_one
-    sql_on: ${shipment.id} = ${avg_exc_per_dev.shipment_id};;
-  }
-
-  join: company {
-    relationship: many_to_one
-    sql_on: ${shipment.company_id} = ${company.id} ;;
-  }
-
-  join: stakeholder_mapping {
-    relationship: one_to_many
-    sql_on: ${shipment.id} = ${stakeholder_mapping.shipment_id} ;;
-  }
-
-  join: light_excursion {
-    relationship: one_to_many
-    sql_on: ${shipment_device.device_id} = ${light_excursion.device_id} ;;
-    sql_where: ${light_excursion.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval ;;
-  }
-
-  join: temperature_excursion {
-    relationship: one_to_many
-    sql_on: ${shipment_device.device_id} = ${temperature_excursion.device_id} ;;
-    sql_where: ${temperature_excursion.exc_stop_date_raw} between ${shipment.start_date_raw} and ${shipment.end_date_raw} + '720 hour'::interval ;;
-  }
 }
 
 explore: action {

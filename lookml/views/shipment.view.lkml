@@ -1,12 +1,5 @@
 view: shipment {
-  derived_table: {
-    sql:
-    select
-      *
-    from
-     dbt_flierheimer_silver.shipment
-    ;;
-  }
+  sql_table_name: prod_silver.shipment ;;
   drill_fields: [id]
   suggestions: yes
   label: "Shipments"
@@ -397,4 +390,10 @@ view: shipment {
     type: number
     sql: ${TABLE}.stop_correction_delta ;;
   }
+
+  dimension: has_data {
+    type: yesno
+    sql: ${TABLE}.has_data ;;
+  }
+
 }
