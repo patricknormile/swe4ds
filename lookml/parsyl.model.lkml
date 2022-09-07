@@ -311,6 +311,8 @@ explore: insurance {
     company.shipping_experience,
     company.industry,
     company.is_insured,
+    company.created_date,
+    company.created_month,
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
