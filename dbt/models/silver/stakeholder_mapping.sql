@@ -14,7 +14,7 @@ shipment_owner as (
   from
    {{ref('shipment')}}
 ),
---now look for where company id in the shipment table matches a receiver id in the receiver_supplier table, and where they share a waypoint.
+--now look for where company id in the shipment table matches a receiver id in the receiver_supplier table, and where they share a place.
 receiver as (
   select
     s.id as shipment_id,
@@ -22,9 +22,9 @@ receiver as (
     'receiver' as relationship_type
   from
     {{ref('shipment')}} as s
-    inner join {{ref('waypoint')}}  as w on s.destination_id = w.id
+    inner join {{ref('place')}}  as p on s.destination_id = p.id
     inner join {{ref('receiver_supplier')}} as rs on s.company_id = rs.supplier_id
-    and w.company_id = rs.receiver_id
+    and p.company_id = rs.receiver_id
 ),
 --now look for where company id in the shipment table matches a supplier id in the receiver_supplier table, and where they share an origin.
 supplier as (
@@ -34,9 +34,9 @@ supplier as (
     'supplier' as relationship_type
   from
     {{ref('shipment')}} as s
-    inner join {{ref('waypoint')}} as w on s.origin_id = w.id
+    inner join {{ref('place')}} as p on s.origin_id = p.id
     inner join {{ref('receiver_supplier')}} as rs on s.company_id = rs.receiver_id
-    and w.company_id = rs.supplier_id
+    and p.company_id = rs.supplier_id
 ),
 --union all pieces.
 final as (

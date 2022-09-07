@@ -1,0 +1,6 @@
+version: 2
+models:
+- name: shipment_filtered
+  description: "This is an intermediary table that performs filtering operations on the
+  raw shipment__history table from the bronze db. This table should not be queried directly
+  and instead the 'shipment' table should be used. "

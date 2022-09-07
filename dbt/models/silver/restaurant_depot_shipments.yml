@@ -49,10 +49,10 @@ models:
     description: indicates an arrival time (when converted to central daylight time) as being in the morning, afternoon, or evening.
   - name: origin_ids
     data_type: string
-    description: origin. Foreign key to `waypoint (id)`
+    description: origin. Foreign key to `place (id)`
   - name: destination_id
     data_type: string
-    description: destination. Foreign key to `waypoint (id)`
+    description: destination. Foreign key to `place (id)`
   - name: insured_value_id
     data_type: string
     description: foreign key to `insured_value (id)`. `NULL` if shipment is not insured.

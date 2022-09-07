@@ -1,0 +1,25 @@
+version: 2
+models:
+- name: container_boolean_quals
+  description: lists each qualification for containers to have all context data as a boolean, for easier use in Looker. 
+  columns:
+  - name: container_id
+    data_type: string
+    description: efers to the container's unique identifier. 
+    tests:
+    - not_null
+  - name: has_data
+    data_type: boolean
+    description: tags container as having temp data or not. 
+  - name: has_make
+    data_type: boolean
+    description: tags container as having make information or not. 
+  - name: has_model
+    data_type: boolean
+    description: tags container as having model information or not. 
+  - name: has_location
+    data_type: boolean
+    description: tags container as having mappable location information or not. 
+  - name: has_profile
+    data_type: boolean
+    description: tags container as having valid profile information or not. 

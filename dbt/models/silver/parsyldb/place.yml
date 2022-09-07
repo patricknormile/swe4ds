@@ -43,8 +43,6 @@ models:
   - name: company_id
     description: Foreign key to owning [company](/#!/model/model.parsyl.company).id
     data_type: string
-    tests:
-    - not_null
   - name: parent_id
     description: Foreign key to self, indicates the next-higher `place` in the hierarchy.
     data_type: string

@@ -1,9 +1,10 @@
 models:
 - columns:
-  - description: refers to the company id
+  - description: refers to the container's unique identifier. 
     name: id
     tests:
     - not_null
+    - unique
   - description: string, provides more context on the specific container in question.
     name: name
   - description: longer form description of the container in question, may or may
@@ -33,9 +34,24 @@ models:
     name: make
   - description: refers to a refrigerator model. may or may not be populated.
     name: model
-  - description: calculates the amount of time an asset has been monitored by parsyl, calculated from its 'created time' to the current date. 
+  - description: calculates the amount of time an asset has been monitored by parsyl, calculated from its 'created time' to the most recent run of dbt. 
     name: monitoring_time_months
-  description: expands the 'properties' JSON so that each key is its own column. derived
-    from bronze contaienrs_expanded table.
+  - description: commodity inside container, where available. 
+    name: container_commodity
+  - description: location of container where available--string. 
+    name: container_location
+  - description: broad categor dy of goods inside container. 
+    name: goods_category
+  - description: state/country where contaienr is located. 
+    name: country_state
+  - description: container monitoring time in weeks calculated from its 'created time' to the most recent run of dbt
+    name: monitoring_time_weeks
+  - description: container monitoring time in days calculated from its 'created time' to the most recent run of dbt
+    name: monitoring_time_days
+  - description: boolean where true = container has temp data, and false = container has no data. 
+    name: has_data
+  description: |
+    This table is an expanded version of the container__history table. It explodes any JSON objects into individual columns, calculates the amount of time individual containers have
+    been monitoring goods, and adds a boolean has_data flag so that users can easily identify problematic containers that have not offloaded any data. 
   name: container
 version: 2

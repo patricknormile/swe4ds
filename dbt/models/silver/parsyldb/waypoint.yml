@@ -1,4 +1,0 @@
-models:
-- description: catalogues available waypoints with their ids and descriptions.
-  name: waypoint
-version: 2

@@ -1,0 +1,41 @@
+models:
+- columns:
+  - description: individual container id.
+    name: id
+    tests:
+    - not_null
+  - description: string, provides more context on the specific container in question.
+    name: name
+  - description: longer form description of the container in question, may or may
+      not be populated.
+    name: description
+  - description: date and time at which record was last updated in database.
+    name: updated_at
+  - description: refers to when individual records in the table were created
+    name: created_at
+  - description: generally will match corresponding 'group1_id' in container_group_silver,
+      refers to first level grouping of container into a facility, province, district,
+      etc.
+    name: group_id
+  - description: unique identifier for a company, matched to a company name in the
+      company_silver table.
+    name: company_id
+  - description: refers to the type of storage container, may be refrigerator, carrier,
+      or some other type of stationary storage unit.
+    name: type
+  - description: refers to the serial number of refrigerator units, may or may not
+      be populated.
+    name: serial
+  - description: refers to the refrigerator's power source type. may or may not be
+      populated
+    name: power_source
+  - description: refers to a refrigerator make. may or may not be populated.
+    name: make
+  - description: refers to a refrigerator model. may or may not be populated.
+    name: model
+  - description: calculates the amount of time an asset has been monitored by parsyl, calculated from its 'created time' to the current date. 
+    name: monitoring_time_months
+  description: expands the 'properties' JSON so that each key is its own column. derived
+    from bronze contaienrs_expanded table.
+  name: container_filtered
+version: 2

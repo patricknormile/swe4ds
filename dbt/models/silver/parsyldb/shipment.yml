@@ -54,11 +54,11 @@ models:
 
   - name: origin_id
     data_type: string
-    description: origin. Foreign key to `waypoint (id)`
+    description: origin. Foreign key to `place (id)`
 
   - name: destination_id
     data_type: string
-    description: destination. Foreign key to `waypoint (id)`
+    description: destination. Foreign key to `place (id)`
 
   - name: insured_value_id
     data_type: string
@@ -159,3 +159,7 @@ models:
   - name: updated_at
     data_type: timestamp
     description: '{{ doc("updated_at") }}'
+
+  - name: has_data
+    data_type: boolean
+    description: "true if shipment has temp data, false if it does not have any temp data."
