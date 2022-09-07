@@ -91,6 +91,7 @@ explore: device_profile {
     avg_exc_per_dev_cnt.exc_start_date_month,
     avg_exc_per_dev_cnt.container_id,
     company.name,
+    company.industry,
     container.company_id,
     container.make,
     container.model,
