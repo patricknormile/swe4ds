@@ -6,8 +6,8 @@
 select
   s.id shipment_id,
   any(s.has_data) has_data,
-  any(s.origin is not null) has_origin,
-  any(s.destination is not null) has_destination,
+  any(s.origin_lat is not null) has_origin,
+  any(s.destination_lat is not null) has_destination,
   any(s.stop_correction_attempted is true) has_stop_correction,
   any(s.goods is not null or s.goods_category_cleaned is not null) has_goods,
   any(s.conveyance_1 is not null or s.conveyance_1 != 'no conveyance recorded') has_conveyance,
