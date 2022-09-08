@@ -5,9 +5,9 @@ models:
   columns:
   - name: shipment_id
     data_type: string
-    description: efers to the shipment's unique identifier. 
+    description: refers to the shipment's unique identifier. 
     tests:
-    - not_null
+    - unique
   - name: has_data
     data_type: boolean
     description: tags shipment as having temp data or not. 
@@ -26,3 +26,9 @@ models:
   - name: has_conveyance
     data_type: boolean
     description: tags shipment as having valid conveyance information or not. 
+  - name: has_start_time
+    data_type: boolean
+    description: tags shipmetn as having valid (after jan 1 2018) start time or not.
+  - name: has_stop_time
+    data_type: boolean
+    description: tags shipmetn as having valid (after jan 1 2018) stop time or not.
