@@ -32,11 +32,22 @@ view: shipment_boolean_quals {
     sql: ${TABLE}.has_stop_correction ;;
   }
 
+  dimension: has_start_time {
+    type: yesno
+    sql: ${TABLE}.has_start_time ;;
+  }
+
+  dimension: has_end_time {
+    type: yesno
+    sql: ${TABLE}.has_end_time ;;
+  }
+
   dimension: shipment_id {
     type: string
     primary_key: yes
     sql: ${TABLE}.shipment_id ;;
   }
+
 
   measure: count {
     type: count

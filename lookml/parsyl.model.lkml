@@ -408,6 +408,8 @@ explore: insurance {
     shipment_boolean_quals.has_goods,
     shipment_boolean_quals.has_origin,
     shipment_boolean_quals.has_stop_correction,
+    shipment_boolean_quals.has_start_time,
+    shipment_boolean_quals.has_end_time,
     shipment_history.shipment_id,
     shipment_history.user_id,
     shipment_history.client_id,
