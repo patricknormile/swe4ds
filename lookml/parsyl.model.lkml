@@ -456,7 +456,7 @@ explore: insurance {
   }
 
   join: shipment {
-    relationship: many_to_one
+    relationship: one_to_one
     sql_on:  ${shipment_device.shipment_id} = ${shipment.id} ;;
   }
 
@@ -546,7 +546,7 @@ explore: insurance {
   }
 
   join: place {
-    relationship: many_to_one
+    relationship: one_to_one
     view_label: "Place"
     sql_on: ${shipment.origin_id} = ${place.id} ;;
   }
