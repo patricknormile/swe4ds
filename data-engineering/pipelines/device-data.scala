@@ -1,16 +1,16 @@
 // Databricks notebook source
 // MAGIC %md
-// MAGIC 
+// MAGIC
 // MAGIC # Device Data Pipeline
-// MAGIC 
+// MAGIC
 // MAGIC This pipeline reads the decoded device data written to a Kinesis stream then applies a schema and some minimal enrichment before streaming it into a delta table.
-// MAGIC 
+// MAGIC
 // MAGIC ## Filtering:
-// MAGIC 
+// MAGIC
 // MAGIC _None_
-// MAGIC 
+// MAGIC
 // MAGIC ## Enrichment:
-// MAGIC 
+// MAGIC
 // MAGIC - Add an `event_date` column that is a Date version of the `time` column.
 // MAGIC - Add an `event_datetime` column that is a Timestamp version of the `time` column.
 // MAGIC - Add a `pk` column, which is a surrogate primary key derived from `(device_id, type, time)`.
@@ -21,7 +21,7 @@
 
 import org.apache.spark.sql.types.{StructType, IntegerType, LongType, FloatType, StringType, BooleanType}
 
-val kinesisStreamName = "decoded-device-data"
+val kinesisStreamName = "device-data"
 val kinesisRegion = "us-east-1"
 
 val tableSchema = "prod_bronze"
