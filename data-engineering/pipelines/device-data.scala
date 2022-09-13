@@ -27,7 +27,7 @@ val kinesisRegion = "us-east-1"
 val tableSchema = "prod_bronze"
 val tableName = "device_data_staging"
 val saveLocation = s"dbfs:/tables/$tableSchema/parsyl/$tableName/"
-val checkpointLocation = s"dbfs:/checkpoints/$tableSchema/parsyl/$tableName/"
+val checkpointLocation = s"dbfs:/checkpoints/$tableSchema/parsyl/$tableName-$kinesisStreamName/"
 
 // The schema is based on the Record struct in https://github.com/parsyl/parqifi/blob/master/parquet/v4/record.go
 val schema = new StructType()
