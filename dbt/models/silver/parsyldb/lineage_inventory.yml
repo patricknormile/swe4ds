@@ -1,0 +1,69 @@
+version: 1
+models:
+- name: lineage_inventory
+  description: lineage inventory information. Typically joined to lineage facilities and lineage commodities.
+  columns:
+  - name: row_id
+    data_type: string
+    description: primary key
+    tests:
+     - not_null
+  - name: facility_id
+    data_type: int
+    description: Id of lineage facility. Join to lineage_facility
+  - name: facility_name
+    data_type: string
+    description: Name of lineage facility
+  - name: product_code
+    data_type: string
+    description: Id of product.
+  - name: product_description
+    data_type: string
+    description: Description of product
+  - name: warehouse_customer_name
+    data_type: string
+    description: Name of customer
+  - name: quantity
+    data_type: int
+    description: Number of pallets
+  - name: receive_datetime
+    data_type: timestamp
+    description: Timestamp goods were received
+  - name: inbound_purchase_order_number
+    data_type: string
+    description: Order number for inbound order
+  - name: origin_location_code
+    data_type: string
+    description: Lineage code for inbound location
+  - name: origin_location_name
+    data_type: string
+    description: Descriptive name of inbound location
+  - name: origin_address_line1
+    data_type: string
+    description: Street address of inbound location
+  - name: origin_city
+    data_type: string
+  - name: origin_state
+    data_type: string
+  - name: avg_temperature
+    data_type: float
+    description: Average probe temp at time of arrival.
+    name: shipped_datetime
+    data_type: timestamp
+    description: Timestamp goods were shipped.
+    name: outbound_sales_order_number
+    data_type: string
+    description: Order number for outbound order
+    name: destination_location_code
+    data_type: string
+    description: Lineage code for outbound location
+    name: destination_address_line1
+    data_type: string
+    description: Street address of outbound location
+    name: destination_city
+    data_type: string
+    name: destination_state
+    data_type: string
+    name: dwell_time
+    data_type: float
+    description: Days between shipped and received dates. Number of days in Lineage facility.
