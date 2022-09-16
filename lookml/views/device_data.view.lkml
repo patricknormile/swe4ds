@@ -118,19 +118,9 @@ view: device_data {
     sql: ${TABLE}.gps_heading ;;
   }
 
-  dimension: gps_latitude {
-    type: number
-    sql: ${TABLE}.gps_latitude ;;
-  }
-
   dimension: gps_location_accuracy {
     type: number
     sql: ${TABLE}.gps_location_accuracy ;;
-  }
-
-  dimension: gps_longitude {
-    type: number
-    sql: ${TABLE}.gps_longitude ;;
   }
 
   dimension: gps_speed {
@@ -397,6 +387,13 @@ view: device_data {
   dimension: year_month {
     type: string
     sql: ${TABLE}.year_month ;;
+  }
+
+  dimension: gps_location {
+    label: "GPS Location Reading"
+    type: location
+    sql_latitude: ${TABLE}.gps_latitude;;
+    sql_longitude: ${TABLE}.gps_longitude ;;
   }
 
   measure: count {

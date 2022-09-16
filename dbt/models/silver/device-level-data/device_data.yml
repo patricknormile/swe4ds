@@ -150,10 +150,10 @@ models:
     description: Degrees longitude of GPS reading
   - name: latitude
     data_type: float
-    description: (DEPRECATED) Alias for latitude
+    description: (deprecated) Alias for gps_latitude
   - name: longitude
     data_type: float
-    description: (DEPRECATED) Alias for longitude
+    description: (deprecated) Alias for gps_longitude
   - name: gps_elevation
     data_type: float
     description: Elevation in meters above WGS84 ellipsoid
@@ -168,7 +168,7 @@ models:
     description: Speed in m/s
   - name: gps_location_accuracy
     data_type: float
-    description: Hoizontal location accuracy estimate in m
+    description: Horizontal location accuracy estimate in m
   - name: gps_timestamp
     data_type: bigint
     description: Unix timestamp recorded from GPS, millisecond resolution
