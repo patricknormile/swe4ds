@@ -1,5 +1,5 @@
 view: shipment_segment_work {
-  sql_table_name: dbt_flierheimer_silver.shipment_segment_work ;;
+  sql_table_name: prod_silver.shipment_segment_work ;;
   suggestions: no
 
   dimension: prim_key {

@@ -1,5 +1,5 @@
 view: usaid {
-  sql_table_name: dbt_flierheimer_silver.usaid ;;
+  sql_table_name: prod_silver.usaid ;;
   drill_fields: [id]
   suggestions: no
 

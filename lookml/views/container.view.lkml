@@ -83,7 +83,7 @@ view: container {
 
   dimension: container_commodity {
     type: string
-    sql: ${TABLE}.container_commodity ;;
+    sql: ${TABLE}.commodity ;;
   }
 
   dimension: container_location {
@@ -104,7 +104,7 @@ view: container {
   dimension: monitoring_time_months_dim {
     type: number
     hidden: yes
-    sql: ${TABLE}.monitoring_time_months;;
+    sql: timestampdiff(MONTH, ${TABLE}.created_at, now()) ;;
   }
 
   measure: monitoring_time_months {
@@ -116,7 +116,7 @@ view: container {
   dimension: monitoring_time_weeks_dim {
     type: number
     hidden: yes
-    sql: ${TABLE}.monitoring_time_weeks;;
+    sql: timestampdiff(WEEK, ${TABLE}.created_at, now()) ;;
   }
 
   measure: monitoring_time_weeks {
@@ -127,8 +127,84 @@ view: container {
   dimension: monitoring_time_days_dim {
     type: number
     hidden: yes
-    sql: ${TABLE}.monitoring_time_days;;
+    sql: timestampdiff(DAY, ${TABLE}.created_at, now()) ;;
   }
+
+  # BEGIN Deprecated Fields
+
+  dimension: group1_description {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place1_description ;;
+  }
+
+  dimension: group1_id {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place1_id ;;
+  }
+
+  dimension: group1_name {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place1_name ;;
+  }
+
+  dimension: group1_type {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place1_type ;;
+  }
+
+  dimension: group2_description {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place2_description ;;
+  }
+
+  dimension: group2_id {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place2_id ;;
+  }
+
+  dimension: group2_name {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place2_name ;;
+  }
+
+  dimension: group2_type {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place2_type ;;
+  }
+
+  dimension: group3_description {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place3_description ;;
+  }
+
+  dimension: group3_id {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place3_id ;;
+  }
+
+  dimension: group3_name {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place3_name ;;
+  }
+
+  dimension: group3_type {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.place3_type ;;
+  }
+
+  # END Deprecated Fields
 
   measure: monitoring_time_days {
     type: sum_distinct

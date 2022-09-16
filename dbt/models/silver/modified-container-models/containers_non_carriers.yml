@@ -13,7 +13,7 @@ models:
     name: updated_at
   - description: refers to when individual records in the table were created
     name: created_at
-  - description: generally will match corresponding 'group1_id' in container_group_silver,
+  - description: generally will match corresponding 'place1_id' in container_place,
       refers to first level grouping of container into a facility, province, district,
       etc.
     name: group_id

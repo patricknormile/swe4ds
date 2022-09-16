@@ -1,0 +1,64 @@
+version: 2
+models:
+- name: container_place
+  description: |
+    this table joins containers and the storage places table and flattens
+    the relationships between containers and places so you can see the whole hierarchy
+    at once.
+  columns:
+  - description: unique identifier for a company, matched to a company name in the
+      company_silver table.
+    name: company_id
+  - description: unique identifier for individual containers monitored by parsyl.
+    name: container_id
+    tests:
+    - unique
+  - description: timestamp describing when the table was created
+    name: created_at
+  - description: string, one of 7 (as of 3/17/22) potential types of storage assets,
+      ex freezers, refrigerators.
+    name: container_type
+  - description: string, name is more specific to the individual container, though
+      not necessarily a unique column
+    name: container_name
+  - description: text description of individual container. not always populated.
+    name: container_description
+  - description: previously referred to as 'parent_id', the place 1 id links an individual
+      container to its next available hierarchical place when relevant. the next
+      hierarchical place may be anything from a facility to a region, as storage
+      is structured differently in different countries.
+    name: place1_id
+  - description: name specific to a grouping of container ids at a place. may be a facility name,
+      a region name, or a name specific to some other type of place 1. will correspond
+      to a specific grouping of containers on the web app.
+    name: place1_name
+  - description: general designation of a collection of containers-may be designated
+      as 'facility', 'region', 'district', and the like.
+    name: place1_type
+  - description: string, longer form description of the place 1 entry. may or may
+      not be populated.
+    name: place1_description
+  - description: previously referred to as a parent id, this id links a place1 entry
+      to a place2 entry. a place2 entry is a collection of 1 or more place1 entries
+      and typically covers a larger geographic region.
+    name: place2_id
+  - description: name specific to a grouping of place1 ids. place 2s may be a facility
+      name, a region name, or a name specific to some other type of place2. will correspond
+      to a grouping of 1 or more place1 entries.
+    name: place2_name
+  - description: general designation of a collection of place1 entries-may be designated
+      as 'facility', 'region', 'district', and the like.
+    name: place2_type
+  - description: string, longer form description of the place 2 entry. may or may
+      not be populated.
+    name: place2_description
+  - description: previously referred to as a parent id, this id links a place2 entry
+      to a place3 entry. a place3 entry is a collection of 1 or more place2 entries
+      and typically covers a larger geographic region.
+    name: place3_id
+  - description: name specific to a grouping of place2 ids. place 3s may be a name
+      of a region or district (and occasionally refer to states).
+    name: place3_name
+  - description: General designation of a collection of place3 entries, may be a region
+      or district, sometimes designated as state.
+    name: place3_type

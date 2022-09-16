@@ -1,5 +1,5 @@
 view: place {
-  sql_table_name: dbt_flierheimer_silver.place ;;
+  sql_table_name: prod_silver.place ;;
   drill_fields: [id]
   suggestions: yes
 

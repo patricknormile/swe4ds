@@ -12,8 +12,8 @@ with all_flags as (
     {{ref('container')}} cnt
   left outer join {{ref('device_container')}} dc on cnt.id = dc.container_id
   left outer join {{ref('device_profile')}} dp on dc.device_id = dp.device_id
-  left outer join {{ref('container_group')}} cg on cnt.id = cg.container_id
-  left outer join {{ref('location')}} l on cg.location_id = l.id
+  left outer join {{ref('container_place')}} cp on cnt.id = cp.container_id
+  left outer join {{ref('location')}} l on cp.location_id = l.id
   where
     cnt.created_at > '2018-01-01'
   group by
@@ -27,7 +27,7 @@ fully_qualified as (
         all_flags
     where
         has_data and
-        has_location and 
+        has_location and
         has_profile
 ),
 all_minus_profile as (
@@ -37,7 +37,7 @@ all_minus_profile as (
     from
         all_flags
     where
-        has_data is true 
+        has_data is true
         and has_location is true
         and has_profile is false
 ),
@@ -48,7 +48,7 @@ all_minus_location as (
     from
         all_flags
     where
-        has_data is true 
+        has_data is true
         and has_location is false
         and has_profile is true
 ),
@@ -59,7 +59,7 @@ all_minus_temps as (
     from
         all_flags
     where
-        has_data is false 
+        has_data is false
         and has_location is true
         and has_profile is true
 ),

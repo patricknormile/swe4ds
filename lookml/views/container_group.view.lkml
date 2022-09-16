@@ -1,5 +1,6 @@
+# TODO: Update the name of this view to `container_place`.
 view: container_group {
-  sql_table_name: dbt_flierheimer_silver.container_group ;;
+  sql_table_name: prod_silver.container_place ;;
   suggestions: yes
   label: "Container Groupings"
 
@@ -34,68 +35,68 @@ view: container_group {
     sql: ${TABLE}.container_type ;;
   }
 
-  dimension: group1_description {
+  dimension: place1_description {
     type: string
-    sql: ${TABLE}.group1_description ;;
+    sql: ${TABLE}.place1_description ;;
   }
 
-  dimension: group1_id {
+  dimension: place1_id {
     type: string
-    sql: ${TABLE}.group1_id ;;
+    sql: ${TABLE}.place1_id ;;
   }
 
-  dimension: group1_name {
+  dimension: place1_name {
     type: string
-    sql: ${TABLE}.group1_name ;;
+    sql: ${TABLE}.place1_name ;;
   }
 
-  dimension: group1_type {
+  dimension: place1_type {
     type: string
-    sql: ${TABLE}.group1_type ;;
+    sql: ${TABLE}.place1_type ;;
   }
 
-  dimension: group2_description {
+  dimension: place2_description {
     type: string
-    sql: ${TABLE}.group2_description ;;
+    sql: ${TABLE}.place2_description ;;
   }
 
-  dimension: group2_id {
+  dimension: place2_id {
     type: string
-    sql: ${TABLE}.group2_id ;;
+    sql: ${TABLE}.place2_id ;;
   }
 
-  dimension: group2_name {
+  dimension: place2_name {
     type: string
-    sql: ${TABLE}.group2_name ;;
+    sql: ${TABLE}.place2_name ;;
   }
 
-  dimension: group2_type {
+  dimension: place2_type {
     type: string
-    sql: ${TABLE}.group2_type ;;
+    sql: ${TABLE}.place2_type ;;
   }
 
-  dimension: group3_description {
+  dimension: place3_description {
     type: string
-    sql: ${TABLE}.group3_description ;;
+    sql: ${TABLE}.place3_description ;;
   }
 
-  dimension: group3_id {
+  dimension: place3_id {
     type: string
-    sql: ${TABLE}.group3_id ;;
+    sql: ${TABLE}.place3_id ;;
   }
 
-  dimension: group3_name {
+  dimension: place3_name {
     type: string
-    sql: ${TABLE}.group3_name ;;
+    sql: ${TABLE}.place3_name ;;
   }
 
-  dimension: group3_type {
+  dimension: place3_type {
     type: string
-    sql: ${TABLE}.group3_type ;;
+    sql: ${TABLE}.place3_type ;;
   }
 
   measure: count {
     type: count
-    drill_fields: [container_name, group1_name, group2_name, group3_name]
+    drill_fields: [container_name, place1_name, place2_name, place3_name]
   }
 }

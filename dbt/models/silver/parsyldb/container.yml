@@ -1,57 +1,90 @@
-models:
-- columns:
-  - description: refers to the container's unique identifier. 
-    name: id
-    tests:
-    - not_null
-    - unique
-  - description: string, provides more context on the specific container in question.
-    name: name
-  - description: longer form description of the container in question, may or may
-      not be populated.
-    name: description
-  - description: date and time at which record was last updated in database.
-    name: updated_at
-  - description: refers to when individual records in the table were created
-    name: created_at
-  - description: generally will match corresponding 'group1_id' in container_group_silver,
-      refers to first level grouping of container into a facility, province, district,
-      etc.
-    name: group_id
-  - description: unique identifier for a company, matched to a company name in the
-      company_silver table.
-    name: company_id
-  - description: refers to the type of storage container, may be refrigerator, carrier,
-      or some other type of stationary storage unit.
-    name: type
-  - description: refers to the serial number of refrigerator units, may or may not
-      be populated.
-    name: serial
-  - description: refers to the refrigerator's power source type. may or may not be
-      populated
-    name: power_source
-  - description: refers to a refrigerator make. may or may not be populated.
-    name: make
-  - description: refers to a refrigerator model. may or may not be populated.
-    name: model
-  - description: calculates the amount of time an asset has been monitored by parsyl, calculated from its 'created time' to the most recent run of dbt. 
-    name: monitoring_time_months
-  - description: commodity inside container, where available. 
-    name: container_commodity
-  - description: location of container where available--string. 
-    name: container_location
-  - description: broad categor dy of goods inside container. 
-    name: goods_category
-  - description: state/country where contaienr is located. 
-    name: country_state
-  - description: container monitoring time in weeks calculated from its 'created time' to the most recent run of dbt
-    name: monitoring_time_weeks
-  - description: container monitoring time in days calculated from its 'created time' to the most recent run of dbt
-    name: monitoring_time_days
-  - description: boolean where true = container has temp data, and false = container has no data. 
-    name: has_data
-  description: |
-    This table is an expanded version of the container__history table. It explodes any JSON objects into individual columns, calculates the amount of time individual containers have
-    been monitoring goods, and adds a boolean has_data flag so that users can easily identify problematic containers that have not offloaded any data. 
-  name: container
 version: 2
+
+models:
+  - name: container
+    description: |
+        ### Augmentation
+
+        - Explodes any JSON objects into individual columns
+        - Calculates the amount of time individual containers have been monitoring goods
+        - Adds a `has_data` flag so that users can easily identify problematic
+          containers that have not offloaded any data.
+    columns:
+      - name: id
+        data_type: string
+        description: Primary key
+
+      - name: name
+        data_type: string
+        description: Provides more context on the specific container in question.
+
+      - name: description
+        data_type: string
+        description: Longer form description of the container in question, may or may not be populated.
+
+      - name: company_id
+        data_type: string
+        description: Foreign key to owning [company](/#!/model/model.parsyl.company).id
+
+      - name: group_id
+        data_type: string
+        description: (deprecated) See place_id
+
+      - name: place_id
+        data_type: string
+        description: |
+          Foreign key to [place](/#!/model/model.parsyl.place).id. The
+          most specific place available, usually corresponding to a facility.
+
+      - name: type
+        data_type: string
+        description: Type of storage container, e.g. carrier, refrigerator, freezer, or some other type of stationary storage unit
+
+      - name: type_normalized
+        data_type: string
+        description: Lowercased version of `type` - more useful for aggregations
+
+      - name: serial
+        data_type: string
+        description: Serial number of refrigerator units
+
+      - name: power_source
+        data_type: string
+        description: Refrigerator's power source type
+
+      - name: make
+        data_type: string
+        description: Refrigerator make
+
+      - name: model
+        data_type: string
+        description: Refrigerator model
+
+      - name: container_commodity
+        data_type: string
+        description: Manually-populated commodity name
+
+      - name: container_location
+        data_type: string
+        description: (deprecated) Manually-populated location name. Use place_id instead.
+
+      - name: goods_category
+        data_type: string
+        description: Manually populated type of goods
+
+      - name: country_state
+        data_type: string
+        description: Manually populated country or state name
+
+      - name: has_data
+        data_type: boolean
+        description: Flag indicating whether this container has ever offloaded data
+
+      - name: created_at
+        data_type: timestamp
+        description: '{{ doc("created_at") }}'
+
+      - name: updated_at
+        data_type: timestamp
+        description: '{{ doc("updated_at") }}'
+

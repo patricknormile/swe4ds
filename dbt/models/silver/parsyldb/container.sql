@@ -1,120 +1,39 @@
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('table' if target.name == 'prod' else 'view'),
         unique_key='id'
     )
 }}
-with has_temp_boolean as (
+with temp_check as (
     select
-        cnt.*,
-        dd.has_temperature
-    from {{ref('container_filtered')}} cnt
-    join {{ref('device_container')}} dc on cnt.id = dc.container_id
-    left join {{ref('device_data')}} dd on dc.device_id = dd.device_id
-),
-count_booleans as (
-    select
-        `description`,
-        `name`,
-        `created_at`,
-        `updated_at`,
-        `company_id`,
-        `group_id`,
-        `id`,
-        `type`,
-        `type_normalized`,
-        `serial`,
-        `power_source`,
-        `make`,
-        `model`,
-        `container_commodity`,
-        `container_location`,
-        `goods_category`,
-        `country_state`,
-        `monitoring_time_months`,
-        `monitoring_time_weeks`,
-        `monitoring_time_days`,
-        case
-            when has_temperature is true then 1
-            else 0
-        end temp_check
+        dc.container_id,
+        any(dd.has_temperature) as has_data
     from
-        has_temp_boolean
-),
-summed_counts as (
+        {{ref('device_container')}} dc
+        inner join {{ref('device_data')}} dd on dc.device_id = dd.device_id
+    group by container_id
+)
 select
-    `description`,
-    `name`,
-    `created_at`,
-    `updated_at`,
-    `company_id`,
-    `group_id`,
-    `id`,
-    `type`,
-    `type_normalized`,
-    `serial`,
-    `power_source`,
-    `make`,
-    `model`,
-    `container_commodity`,
-    `container_location`,
-    `goods_category`,
-    `country_state`,
-    `monitoring_time_months`,
-    `monitoring_time_weeks`,
-    `monitoring_time_days`,
-    sum(temp_check) has_data
+    {{
+        dbt_utils.star(from=ref('container_filtered'), relation_alias='cnt', except=["properties"])
+    }},
+    cnt.group_id as place_id,
+    coalesce(tc.has_data, false) as has_data,
+    (cnt.properties : `type`)::string as `type`,
+    lower((cnt.properties : `type`)::string) as type_normalized,
+    (cnt.properties : `serial`)::string as `serial`,
+    (cnt.properties : powerSource)::string as power_source,
+    (cnt.properties : make)::string as make,
+    (cnt.properties : model)::string as model,
+    cl.container_commodity,
+    cl.container_location,
+    cl.goods_category,
+    cl.country_state
 from
-    count_booleans
-group by
-    `id`,
-    `description`,
-    `name`,
-    `created_at`,
-    `updated_at`,
-    `company_id`,
-    `group_id`,
-    `type`,
-    `type_normalized`,
-    `serial`,
-    `power_source`,
-    `make`,
-    `model`,
-    `container_commodity`,
-    `container_location`,
-    `goods_category`,
-    `country_state`,
-    `monitoring_time_months`,
-    `monitoring_time_weeks`,
-    `monitoring_time_days`
-    )
-
-select
-    `description`,
-    `name`,
-    `created_at`,
-    `updated_at`,
-    `company_id`,
-    `group_id`,
-    `id`,
-    `type`,
-    `type_normalized`,
-    `serial`,
-    `power_source`,
-    `make`,
-    `model`,
-    `container_commodity`,
-    `container_location`,
-    `goods_category`,
-    `country_state`,
-    `monitoring_time_months`,
-    `monitoring_time_weeks`,
-    `monitoring_time_days`,
-    case
-        when has_data >= 1 then true
-        else false
-    end has_data
-from
-    summed_counts
+    {{ref('container_filtered')}} as cnt
+    left outer join temp_check as tc on cnt.id = tc.container_id
+    left outer join {{
+        source('prod_bronze', 'container_commodity_location')
+    }} as cl on cnt.id = cl.container_id
 
 

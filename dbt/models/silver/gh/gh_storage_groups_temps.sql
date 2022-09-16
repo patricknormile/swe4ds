@@ -4,40 +4,42 @@ other containers in a facility, and multiple facilities may be grouped dogether 
 may be grouped together in a region. Exact structure will vary from company to company.
 
 check w/matt on this--does it make sense to gather temp info this way and then roll it up in the gold tables at each level?  */
-with gh_groups as (select
-  c.name company_name,
-  cg.company_id,
-  cg.container_id,
-  cg.container_name,
-  cg.container_type,
-  cg.container_description,
-  cg.group1_name,
-  cg.group1_id,
-  cg.group1_type,
-  cg.group1_description,
-  cg.group2_name,
-  cg.group2_id,
-  cg.group2_type,
-  cg.group2_description,
-  cg.group3_name,
-  cg.group3_id,
-  cg.group3_type,
-  cg.group3_description,
-  dc.device_id,
-  dd.temperature,
-  dd.recorded_at
-from
-  {{ ref('container_group') }} cg
-  join {{ ref('device_container') }} dc on cg.container_id = dc.container_id
- left join {{ ref('device_data') }} dd on dc.device_id = dd.device_id
-  join {{ ref('company') }} c on cg.company_id = c.id
-where
-  cg.container_id in (
-    select
-      id
-    from
-      {{ ref('containers_non_carriers') }}
-  )
-  and temperature is not null)
+with gh_groups as (
+  select
+    c.name company_name,
+    cp.company_id,
+    cp.container_id,
+    cp.container_name,
+    cp.container_type,
+    cp.container_description,
+    cp.place1_name,
+    cp.place1_id,
+    cp.place1_type,
+    cp.place1_description,
+    cp.place2_name,
+    cp.place2_id,
+    cp.place2_type,
+    cp.place2_description,
+    cp.place3_name,
+    cp.place3_id,
+    cp.place3_type,
+    cp.place3_description,
+    dc.device_id,
+    dd.temperature,
+    dd.recorded_at
+  from
+    {{ ref('container_place') }} cp
+    join {{ ref('device_container') }} dc on cp.container_id = dc.container_id
+    left join {{ ref('device_data') }} dd on dc.device_id = dd.device_id
+    join {{ ref('company') }} c on cp.company_id = c.id
+  where
+    cp.container_id in (
+      select
+        id
+      from
+        {{ ref('containers_non_carriers') }}
+    )
+    and temperature is not null
+)
 
 select distinct * from gh_groups

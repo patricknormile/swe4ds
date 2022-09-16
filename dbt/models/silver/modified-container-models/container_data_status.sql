@@ -3,16 +3,16 @@ with those shipments, as well as whether they offloaded data to the
 platform after the container was created. */
 with data_offload as (
     select
-        cnt.container_id,
+        cp.container_id,
         dsd.device_id,
         dsd.data_offload,
         dsd.`date`
     from
         {{ ref('data_status_device_date') }} dsd
         join {{ ref('device_container') }} dc on dsd.device_id = dc.device_id
-        join {{ ref('container_group') }} cnt on dc.container_id = cnt.container_id
+        join {{ ref('container_place') }} cp on dc.container_id = cp.container_id
     where
-        dsd.`date` >= cnt.created_at
+        dsd.`date` >= cp.created_at
 ),
 containers_offloaded_devices as (
     select
