@@ -1,0 +1,3 @@
+This folder contains the notebook to generate a report on the volatility and time in spec for a company's refrigerator assets. It uses those two axes to divide up fridges into those working well and those not working well in various ways. Different examples of reports we have generated are in the [GH/Fridges/Quadrant Reports](https://drive.google.com/drive/u/1/folders/1I0jRz1TmNA84GxdLuZeKNK3HkKZFH2y4) folder on the drive, as well as a [document explaining the idea in detail](https://docs.google.com/document/d/1N1qu-GBHheK7Jf-PNK1SX6oM--HsF26LYpLUUUrQgbc/edit).
+
+The user just needs to select the company, the date range, the minimum amount of data, and the volatility/time-in-spec thresholds, although those used in the examples should be good for most GH contexts.
