@@ -821,6 +821,10 @@ new_matrix[filter0 & filter1]
 
 # COMMAND ----------
 
+
+
+# COMMAND ----------
+
 savename = f"/carrier_pricing_matrix_constant_prob_example_{sufx}.csv"
 new_matrix.to_csv(base_dbfs_modelpath + savename, index=False)
 get_file_url_carrier(savename[1:])
