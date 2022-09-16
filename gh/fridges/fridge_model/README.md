@@ -1,0 +1,7 @@
+This folder contains the final notebook of our work to create a model that could identify what type of refrigerator a given asset is based on only it's timeseries.
+
+It makes predictions along two axes: power source (electric, electric/gas, solar direct drive) and insulation (icelined and non-icelined).
+
+The model consists of transforming sections of the TS via the ROCKET algorithm (basically convolutional kernels) then feeding those into a classifier. We experimented with different numbers of kernels, lengths of time series, classifiers, and their parameters before settling on a gradient boosted trees model. Ultimately, it performed quite well for distinguishing between different power sources (~90% accuracy on a bit imbalanced dataset, with worse performance on SDD due to a small sample size) but less well on insulation type (~80% accuracy on a 60/40 class imbalance).
+
+The notebook in here contains our final best effort at this with data from before the Aug 2022 deployments, which would expand our dataset and improve our make/model coverage. Previous parts of this project are contained in the 'fridge-model' repo and the '/GH/fridges/type_model/' directory in the 'data science repo'. Relevant documentation of the process and discussions around it are in the [type model](https://drive.google.com/drive/u/1/folders/1-q9Pi8lQ2038zyynxwCi9yqoLORQcz5l) folder in the data team drive.
