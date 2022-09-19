@@ -229,7 +229,7 @@ def plot_shipment(row):
 # COMMAND ----------
 
 # MAGIC %md We used the plots below to go through our sample dataset.
-# MAGIC
+# MAGIC 
 # MAGIC If the current stop time was visible fine, it was labeled 'good' and not changed.
 # MAGIC If it was after the end of the time series but appear that it should not be, it was labeled 'max' and given the last pointin the ts.
 # MAGIC If it was obviously some other time, that time was entered.
