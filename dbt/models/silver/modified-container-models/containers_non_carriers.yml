@@ -16,7 +16,7 @@ models:
   - description: generally will match corresponding 'place1_id' in container_place,
       refers to first level grouping of container into a facility, province, district,
       etc.
-    name: group_id
+    name: place_id
   - description: unique identifier for a company, matched to a company name in the
       company_silver table.
     name: company_id

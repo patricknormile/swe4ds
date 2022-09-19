@@ -24,9 +24,15 @@ view: containers_non_carriers {
     sql: ${TABLE}.description ;;
   }
 
+  dimension: place_id {
+    type: string
+    sql: ${TABLE}.place_id ;;
+  }
+
+  # Deprecated
   dimension: group_id {
     type: string
-    sql: ${TABLE}.group_id ;;
+    sql: ${TABLE}.place_id ;;
   }
 
   dimension: make {

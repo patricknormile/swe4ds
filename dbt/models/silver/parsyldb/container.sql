@@ -15,7 +15,7 @@ with temp_check as (
 )
 select
     {{
-        dbt_utils.star(from=ref('container_filtered'), relation_alias='cnt', except=["properties"])
+        dbt_utils.star(from=ref('container_filtered'), relation_alias='cnt', except=["properties", "group_id"])
     }},
     cnt.group_id as place_id,
     coalesce(tc.has_data, false) as has_data,

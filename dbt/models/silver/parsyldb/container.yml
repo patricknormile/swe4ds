@@ -26,10 +26,6 @@ models:
         data_type: string
         description: Foreign key to owning [company](/#!/model/model.parsyl.company).id
 
-      - name: group_id
-        data_type: string
-        description: (deprecated) See place_id
-
       - name: place_id
         data_type: string
         description: |

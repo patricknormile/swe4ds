@@ -32,6 +32,9 @@ models:
   - name: company_id
     description: foreign key to `company.id`
 
+  - name: place_id
+    description: foreign key to `place.id`
+
   - name: associated_at
     data_type: timestamp
     description: when device was associated with a country

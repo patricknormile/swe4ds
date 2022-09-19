@@ -2,12 +2,13 @@
     {{dbt_utils.star(
         from=source('prod_bronze', 'device__history'),
         relation_alias="d",
-        except=["id", "device_id", "nice_id", "__as_of", "__until"]
+        except=["id", "device_id", "nice_id", "group_id", "__as_of", "__until"]
     )}},
     d.device_id as id,
     d.id as device_id_long,
     d.device_id as device_id_med,
     d.nice_id as device_id_short,
+    d.group_id as place_id,
     b.batch,
     b.hardware_revision,
     b.description,

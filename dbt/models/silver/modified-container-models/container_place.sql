@@ -16,7 +16,7 @@ with place1 as (
         p.parent_id as place2_id
     from
         {{ref('place')}} p
-        left join {{ref('container')}} cnt on p.id = cnt.group_id
+        left join {{ref('container')}} cnt on p.id = cnt.place_id
 ), place2 as (
     select
         p1.company_id,
