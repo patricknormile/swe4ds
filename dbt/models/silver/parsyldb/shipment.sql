@@ -137,7 +137,7 @@ conveyance as (
       when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Nord%' then 'truck'
       when company_name like '%Burkina Faso%' and origin like '%Depot central Ouaga%' and destination like '%gional du Centre Sud%' then 'truck'
       when company_name like '%Burkina Faso%' and origin like '%Depot PEV Bobo Dioulasso%' and destination like '%Depot PEV region du Centre%' then 'truck'
-      else 'no conveyance recorded'
+      else null
     end conveyance_1,
     case
       when company_name like '%Hudson%' then 'truck'
@@ -171,7 +171,7 @@ conveyance as (
       when company_name like '%Zhangzhou Wantong%' then 'truck'
       when company_name like '%Seaborn%' then 'truck'
       when company_name like '%ULTCO%' then 'truck'
-      else 'no conveyance recorded'
+      else null
     end conveyance_2
   from
     o_d_countries
