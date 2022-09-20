@@ -1,0 +1,66 @@
+models:
+- name: arm_shipments
+  description: "Shipments of tree fruit shared by ARM. Uses ensemble model to predict if claim matches shipment."
+  columns:
+  - name: shipment_id
+    description: "ID of shipment"
+    data_type: integer
+    tests:
+     - not_null
+     - unique
+  - name: product
+    description: "Type of fruit"
+    data_type: string
+  - name: POL
+    description: "Port of Lading"
+    data_type: string
+  - name: POD_ETD
+    description: "Expected departure date from POL"
+    data_type: timestamp
+  - name: shipper
+    data_type: string
+  - name: vessel
+    data_type: string
+  - name: loads_shipments
+    data_type: integer
+    description: "number of loads on shipment line"
+  - name: POD_final_destination
+    data_type: string
+    description: "Final destination port, Port of Destination"
+  - name: POD_ETA
+    data_type: timestamp
+    description: "Expected arrival time in POD"
+  - name: POD_region
+    data_type: string
+    description: "Region of world, POD"
+  - name: direct_or_transhipment
+    data_type: integer
+    description: Direct (1) or transhipment (0)
+  - name: atmosphere_control
+    data_type: string
+  - name: ventilation_percentage
+    data_type: integer
+  - name: ventilation_cubic_meters
+    data_type: integer
+  - name: CO2
+    data_type: integer
+  - name: O2
+    data_type: integer
+  - name: conveyance
+    data_type: string
+    description: "Always ship"
+  - name: claim_opened_probability
+    data_type: float
+    description: |
+        "Indicator if claim was opened. Note that a claim can map to several identical shipments, so in that 
+        case the claim is distributed accross the relevant shipments by loads"
+  - name: claim_paid_probability
+    data_type: float
+    description: "Indicator if the claim that was open was paid (pagado or recupero status)"
+  - name: claim_investigation_probability
+    data_type: float
+    description: "Indicator if the claim that was opened is still under investigation (siniestro or judicial status)"
+  - name: claim_rejected_probability
+    data_type: float
+    description: "Indicator if the claim that was opened was rejected (finalizado status)"
+version: 2

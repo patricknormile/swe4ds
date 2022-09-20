@@ -14,8 +14,538 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: arm_claims_complete_cleaned
+    description: "All claims from web source with cleaning peformed in python"
+    columns: 
+    - name: claim_id
+      data_type: integer
+      description: "index to be compared with other tables"
+      tests: 
+        - unique
+        - not_null
+    - name: ID_ARM
+      data_type: string
+    - name: ESTADO
+      data_type: string
+    - name: FECHA_CREACIÓN
+      data_type: datetime
+    - name: CLIENTE
+      data_type: string
+    - name: REFERENCIA_CLIENTE
+      data_type: string
+    - name: PAÍS
+      data_type: string
+    - name: REF._ASEGURADORA
+      data_type: string
+    - name: NAVE
+      data_type: string
+    - name: OPERADOR
+      data_type: string
+    - name: MONTO_RECLAMADO
+      data_type: float
+    - name: MONTO_RECUPERADO
+      data_type: float
+    - name: ACCIONES
+      data_type: string
+    - name: source
+      data_type: string
+    - name: full_link
+      data_type: string
+    - name: index
+      data_type: string
+    - name: Abogado_Lider_
+      data_type: string
+    - name: Ayudante_
+      data_type: string
+    - name: Visita_
+      data_type: string
+    - name: Cliente_
+      data_type: string
+    - name: B_L___AWD_  
+      data_type: string
+    - name: Contenedor_
+      data_type: string
+    - name: Fecha_de_Prescripción_
+      data_type: datetime
+    - name: POL_
+      data_type: string
+    - name: POD_
+      data_type: string
+    - name: Naviera_Aerolínea_
+      data_type: string
+    - name: Motonave_Avión_
+      data_type: string
+    - name: Causa_Probable_
+      data_type: string
+    - name: Aseguradora_
+      data_type: string
+    - name: N°_de_Póliza_
+      data_type: string
+    - name: Referencia_Cliente_
+      data_type: string
+    - name: Referencia_Aseguradora_
+      data_type: string
+    - name: Inspector_
+      data_type: string
+    - name: Recibidor_
+      data_type: string
+    - name: Tipo_de_Transporte_
+      data_type: string
+    - name: ETA_POD_
+      data_type: datetime
+    - name: Fecha_de_Cierre_
+      data_type: datetime
+    - name: Fruta_
+      data_type: string
+    - name: Variedad_
+      data_type: string
+    - name: Cajas_
+      data_type: float
+    - name: Kilos_
+      data_type: float
+    - name: Monto_Siniestro_
+      data_type: float
+    - name: Monto_Recupero_Cliente_
+      data_type: float
+    - name: Monto_Recupero_Operador_
+      data_type: float
+    - name: Costo_Inspeción_
+      data_type: float
+    - name: Monto_Operador_
+      data_type: float
+    - name: Monto_Aseguradora_
+      data_type: float
+    - name: Costo_Judicial_
+      data_type: float
+    - name: Espera_documento_
+      data_type: string
+    - name: Fecha_de_Creación_
+      data_type: datetime
+    - name: Fecha_de_Recupero_
+      data_type: datetime
+    - name: Fecha_de_Judicial_
+      data_type: datetime
+    - name: Autorización_de_Oferta_
+      data_type: string
+    - name: Fecha_de_Término_
+      data_type: datetime
+    - name: client_path	
+      data_type: string
+    - name: POD
+      data_type: string
+    - name: lat
+      data_type: float
+    - name: long
+      data_type: float
+    - name: POL
+      data_type: string
+    - name: product
+      data_type: string
+    - name: POL_clean
+      data_type: string
+    - name: shipper_clean
+      data_type: string
+    - name: operator_clean
+      data_type: string
+    - name: vessel_clean
+      data_type: string
+    - name: join_field
+      data_type: string
+    - name: client_member
+      data_type: string
+  - name: arm_shipments_excel_source_cleaned
+    description: "All shipments from the excel source with cleaning performed in python"
+    columns:
+    - name: ship_id
+      description: "index of shipment to tie to other tables"
+      data_type: integer
+      tests:
+        - unique
+        - not_null
+    - name: year
+      description: "Always 2021"
+      data_type: integer
+    - name: week
+      description: "week of year 2021"
+      data_type: integer
+    - name: naviera
+      description: "shipper"
+      data_type: string
+    - name: vessel
+      description: "name of vessel"
+      data_type: string
+    - name: viaje
+      description: "Journey or shipment, does not correspond to anything of meaning"
+      data_type: string
+    - name: pol
+      description: "Port of lading"
+      data_type: string
+    - name: transbordo
+      description: "If there is a stop along the way or if it is direct"
+      data_type: string
+    - name: transbordo_it
+      description: ""
+      data_type: string
+    - name: pol_etd
+      description: "Expected departure date of shipment from POL"
+      data_type: datetime
+    - name: pod
+      description: "Port of destination, not as high of quality as destino_final"
+      data_type: string
+    - name: pod_eta
+      description: "Expected arrival date at POD"
+      data_type: datetime
+    - name: destino_final
+      description: "Final destination"
+      data_type: string
+    - name: region_pod
+      description: "Region of the world where final destination resides"
+      data_type: string
+    - name: emb
+      description: "embarques (shipments/loads) number of containers associated with shipment"
+      data_type: integer
+    - name: productos
+      description: "Product description en español"
+      data_type: string
+    - name: equipo
+      description: "Type of container"
+      data_type: string
+    - name: atmosfera
+      description: "Atmospheric controls, if existxs"
+      data_type: string
+    - name: temp
+      description: "temperature setting"
+      data_type: float
+    - name: vent
+      description: "percent of container that is ventalated"
+      data_type: integer
+    - name: vent_cbm
+      description: "ventallation in cubic meters"
+      data_type: integer
+    - name: co2
+      description: "CO2 control"
+      data_type: integer
+    - name: o2
+      description: "Oxygen control"
+      data_type: integer
+    - name: país
+      description: "Country"
+      data_type: string
+    - name: product_english
+      description: "Product description translated & standardized"
+      data_type: string
+    - name: lat
+      description: "Reverse geocoded latitude (not reliable)"
+      data_type: float
+    - name: long
+      description: "Reverse geocoded longitude (not reliable)"
+    - name: product
+      description: "Product description translated, standardized, lemmatized"
+      data_type: string
+    - name: pol_clean
+      description: "Port of lading, cleaned (low frequency ports = other)"
+    - name: shipper_clean
+      description: "Shipper name cleaned up"
+    - name: vessel_clean
+      description: "Name of vessel cleaned up"  
+  - name: arm_match_df_expanded
+    description: "Results of fuzzy matching based SVM,LR,DT models + ensemble average trained via active learning. Results expanded by shipment line in original dataset. Claims are blended accross matched shipments, so the rate fields are divided accross relevant shipments"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - model
+            - shipment_id
+    columns:
+    - name: product
+      description: "Type of fruit"
+      data_type: string
+    - name: pol_clean
+      description: "Port of Lading"
+      data_type: string
+    - name: shipper_clean
+      description: "Shipping company"
+      data_type: string
+    - name: vessel_clean
+      description: "Name of vessel"
+      data_type: string
+    - name: destino_final
+      description: "Final destination or port of destination POD"
+      data_type: string
+    - name: pod_eta
+      description: "Expected arrival date in POD"
+      data_type: datetime
+    - name: emb
+      description: "Embarques (shipments, loads) aggregated to key shipments"
+      data_type: integer
+    - name: ship_line_count
+      description: "Number of shipment rows match to key"
+      data_type: integer
+    - name: shipments_included
+      description: "List of shipments that match pair to this shipment"
+      data_type: array<int>
+    - name: claims_included
+      description: "List of claim ids that match to this shipment pair"
+      data_type: array<int>
+    - name: model
+      description: "model used to match claims to shipment"
+      data_type: string
+    - name: shipment_id
+      description: "unique shipment id for data line (comes form shipments included)"
+      data_type: integer
+    - name: ship_id
+      description: "redundant field"
+      data_type: integer
+    - name: direct
+      description: "Indicator if shipment went direct to final destination (1) or not (0)"
+      data_type: integer
+    - name: pol_etd
+      description: "Expected ship date from port of lading"
+      data_type: datetime
+    - name: region_pod
+      description: "General region of the world where POD is (ex Canada Oeste, Europa, Caribe)"
+      data_type: string
+    - name: equipo
+      description: "Type of container the shipment is carried in"
+      data_type: string
+    - name: atmosfera
+      description: "Atmospheric controlls in container, if any"
+      data_type: string
+    - name: temp
+      description: "Temperature setting of container"
+      data_type: float
+    - name: vent
+      description: "Vent means ventilation and is the percentage of ventilation in the vessel"
+      data_type: integer
+    - name: vent_cbm
+      description: "Same thing as Vent but in Cubic Meters"
+      data_type: integer
+    - name: co2
+      description: "CO2 control"
+      data_type: integer
+    - name: o2
+      description: "Oxygen control"
+      data_type: integer
+    - name: emb_line
+      description: "How many Embarques (shipments,loads) are associated with this shipment row?"
+      data_type: integer
+    - name: cajas_finalizado
+      description: "how many boxes predicted from claims with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: cajas_judicial_rate
+      description: "how many boxes predicted from claims with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: cajas_pagado_rate
+      description: "how many boxes predicted from claims with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: cajas_recupero_rate
+      description: "how many boxes predicted from claims with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: cajas_siniestro_rate
+      description: "how many boxes predicted from claims with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: cajas_all_rate
+      description: "how many boxes predicted from claims with any status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_finalizado_rate
+      description: "total inspection cost predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_judicial_rate
+      description: "total inspection cost predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_pagado_rate
+      description: "total inspection cost predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_recupero_rate
+      description: "total inspection cost predicted with recupero status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_siniestro_rate
+      description: "total inspection cost predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_inspeción_all_rate
+      description: "total inspection cost predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_finalizado_rate
+      description: "total judicial cost predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_judicial_rate
+      description: "total judicial cost predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_pagado_rate
+      description: "total judicial cost predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_recupero_rate
+      description: "total judicial cost predicted with recupero status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_siniestro_rate
+      description: "total judicial cost predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: costo_judicial_all_rate
+      description: "total judicial cost predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_finalizado_rate
+      description: "total kilos on claim predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_judicial_rate
+      description: "total kilos on claim predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_pagado_rate
+      description: "total kilos on claim predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_recupero_rate
+      description: "total kilos on claim predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_siniestro_rate
+      description: "total kilos on claim predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: kilos_all_rate
+      description: "total kilos on claim predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_finalizado_rate
+      description: "reclamation amount predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_judicial_rate
+      description: "reclamation amount predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_pagado_rate
+      description: "reclamation amount predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_recupero_rate
+      description: "reclamation amount predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_siniestro_rate
+      description: "reclamation amount predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_reclamado_all_rate
+      description: "reclamation amount predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_finalizado_rate
+      description: "recuperation amount predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_judicial_rate
+      description: "recuperation amount predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_pagado_rate
+      description: "recuperation amount predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_recupero_rate
+      description: "recuperation amount predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_siniestro_rate
+      description: "recuperation amount predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recuperado_all_rate
+      description: "recuperation amount predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_finalizado_rate
+      description: "amount insurer predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_judicial_rate
+      description: "amount insurer predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_pagado_rate
+      description: "amount insurer predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_recupero_rate
+      description: "amount insurer predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_siniestro_rate
+      description: "amount insurer predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_aseguradora_all_rate
+      description: "amount insurer predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_finalizado_rate
+      description: "amount operator predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_judicial_rate
+      description: "amount operator predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_pagado_rate
+      description: "amount operator predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_recupero_rate
+      description: "amount operator predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_siniestro_rate
+      description: "amount operator predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_operador_all_rate
+      description: "amount operator predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_finalizado_rate
+      description: "amount recuperated client predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_judicial_rate
+      description: "amount recuperated client predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_pagado_rate
+      description: "amount recuperated client predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_recupero_rate
+      description: "amount recuperated client predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_siniestro_rate
+      description: "amount recuperated client predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_cliente_all_rate
+      description: "amount recuperated client predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_finalizado_rate
+      description: "amount recuperated operator predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_judicial_rate
+      description: "amount recuperated operator predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_pagado_rate
+      description: "amount recuperated operator predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_recupero_rate
+      description: "amount recuperated operator predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_siniestro_rate
+      description: "amount recuperated operator predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_recupero_operador_all_rate
+      description: "amount recuperated operator predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_finalizado_rate
+      description: "amount claimed predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_judicial_rate
+      description: "amount claimed predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_pagado_rate
+      description: "amount claimed predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_recupero_rate
+      description: "amount claimed predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_siniestro_rate
+      description: "amount claimed predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: monto_siniestro_all_rate_rate
+      description: "amount claimed predicted with any status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_finalizado_rate
+      description: "count of claim lines predicted with finalized status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_judicial_rate
+      description: "count of claim lines predicted with judicial status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_pagado_rate
+      description: "count of claim lines predicted with paid status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_recupero_rate
+      description: "count of claim lines predicted with recuperation status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_siniestro_rate
+      description: "count of claim lines predicted with claim status, divided accross relevant shipments"
+      data_type: float
+    - name: clm_line_counter_all_rate
+      description: "count of claim lines predicted with any status, divided accross relevant shipments"
+      data_type: float
   - name: arm_match_df_consolidated
-    description: "Results of fuzzy matching based SVM,LR,DT models + ensemble average trained via active learning"
+    description: "Results of fuzzy matching based SVM,LR,DT models + ensemble average trained via active learning. Aggregated to shipments with unique key"
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
