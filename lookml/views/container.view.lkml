@@ -35,9 +35,16 @@ view: container {
     sql: ${TABLE}.description ;;
   }
 
+  dimension: place_id {
+    type: string
+    sql: ${TABLE}.place_id ;;
+  }
+
+  # Deprecated
   dimension: group_id {
     type: string
-    sql: ${TABLE}.group_id ;;
+    hidden: yes
+    sql: ${TABLE}.place_id ;;
   }
 
   dimension: make {

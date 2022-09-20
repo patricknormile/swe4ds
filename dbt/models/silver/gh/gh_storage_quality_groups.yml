@@ -15,31 +15,31 @@ models:
   - description: text description of individual container. not always populated.
     name: container_description
   - description: name specific to a grouping of container ids. may be a facility name,
-      a region name, or a name specific to some other type of place 1. will correspond
+      a region name, or a name specific to some other type of group 1. will correspond
       to a specific grouping of containers on the web app.
-    name: place1_name
+    name: group1_name
   - description: general designation of a collection of containers-may be designated
       as 'facility', 'region', 'district', and the like.
-    name: place1_type
-  - description: string, longer form description of the place 1 entry. may or may
+    name: group1_type
+  - description: string, longer form description of the group 1 entry. may or may
       not be populated.
-    name: place1_description
-  - description: name specific to a grouping of place1 ids. place 2s may be a facility
-      name, a region name, or a name specific to some other type of place2. will correspond
-      to a grouping of 1 or more place1 entries.
-    name: place2_name
-  - description: general designation of a collection of place1 entries-may be designated
+    name: group1_description
+  - description: name specific to a grouping of group1 ids. group 2s may be a facility
+      name, a region name, or a name specific to some other type of group2. will correspond
+      to a grouping of 1 or more group1 entries.
+    name: group2_name
+  - description: general designation of a collection of group1 entries-may be designated
       as 'facility', 'region', 'district', and the like.
-    name: place2_type
-  - description: string, longer form description of the place 2 entry. may or may
+    name: group2_type
+  - description: string, longer form description of the group 2 entry. may or may
       not be populated.
-    name: place2_description
-  - description: name specific to a grouping of place2 ids. place 3s may be a name
+    name: group2_description
+  - description: name specific to a grouping of group2 ids. group 3s may be a name
       of a region or district (and occasionally refer to states).
-    name: place3_name
-  - description: General designation of a collection of place3 entries, may be a region
+    name: group3_name
+  - description: General designation of a collection of group3 entries, may be a region
       or district, sometimes designated as state.
-    name: place3_type
+    name: group3_type
   - description: '{{ doc("device_id") }}'
     name: device_id
     tests:

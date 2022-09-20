@@ -1,45 +1,6 @@
-models:
-- columns:
-  - description: refers to the company id
-    name: id
-    tests:
-    - not_null
-  - description: string, provides more context on the specific container in question.
-    name: name
-  - description: longer form description of the container in question, may or may
-      not be populated.
-    name: description
-  - description: date and time at which record was last updated in database.
-    name: updated_at
-  - description: refers to when individual records in the table were created
-    name: created_at
-  - description: generally will match corresponding 'place1_id' in container_place,
-      refers to first level grouping of container into a facility, province, district,
-      etc.
-    name: place_id
-  - description: unique identifier for a company, matched to a company name in the
-      company_silver table.
-    name: company_id
-  - description: refers to the type of storage container. here it only contains containers
-      not designated as portable vaccine carriers.
-    name: type
-  - description: derived column to account for the fact that sometimes the same type
-      information is entered with capital letters and sometimes lower case. makes
-      all column contents lower case. same content as type column
-    name: type_normalized
-    tests:
-    - is_not_carrier
-  - description: refers to the serial number of refrigerator units, may or may not
-      be populated.
-    name: serial
-  - description: refers to the refrigerator's power source type. may or may not be
-      populated
-    name: power_source
-  - description: refers to a refrigerator make. may or may not be populated.
-    name: make
-  - description: refers to a refrigerator model. may or may not be populated.
-    name: model
-  description: derived from container_silver table, pulls all container info for units
-    NOT designated as 'carrier' or 'Carrier' in the 'type' field
-  name: containers_non_carriers
 version: 2
+models:
+- name: containers_non_carriers
+  description: |
+    Filtered version of [container](/#!/model/model.parsyl.container) that
+    contains only containers that are not of type "carrier".
