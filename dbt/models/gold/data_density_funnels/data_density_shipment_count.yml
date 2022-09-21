@@ -1,6 +1,6 @@
 version: 2
 models:
-- name: data_density_shipment_counts
+- name: data_density_shipment_count
   description: creates graphable funnel to quantify the number of shipments that have all required context data, as detailed in "qual_level" column.
   columns:
   - name: qual_level
