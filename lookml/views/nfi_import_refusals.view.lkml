@@ -1,6 +1,6 @@
 view: nfi_import_refusals {
   view_label: "NFI Import Refusals"
-  sql_table_name: prod_silver.nfi_import_refusals ;;
+  sql_table_name: dbt_flierheimer_silver.nfi_import_refusals ;;
   suggestions: yes
 
   dimension: pk {
