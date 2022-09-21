@@ -63,7 +63,7 @@ view: nfi_import_refusals {
 
   dimension: seafood_category {
     type: string
-    sql: ${TABLE}.seafood_category ;;
+    sql: case when ${TABLE}.seafood_category = "ff" then "finfish" when ${TABLE}.seafood_category = "c" then "crab" when ${TABLE}.seafood_category = "m" then "mollusk" when ${TABLE}.seafood_category = "s" then "shrimp" when ${TABLE}.seafood_category = "t" then "tuna" end  ;;
   }
 
   measure: count {
