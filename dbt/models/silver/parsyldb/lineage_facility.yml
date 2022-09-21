@@ -1,0 +1,51 @@
+version: 2
+models:
+- name: lineage_facility
+  description: Facility information pulled from the Ndustrial GQL API.
+  columns:
+  - name: id
+    data_type: bigint
+    tests:
+    - not_null
+    - unique
+  - name: name
+    data_type: string
+    description: Human-friendly facility name
+  - name: slug
+    data_type: string
+    description: Machine-friendly facility name
+  - name: state
+    data_type: string
+    description: U.S. state
+  - name: city
+    data_type: string
+    description: U.S. city
+  - name: zip
+    data_type: string
+    description: U.S. postal code
+  - name: address
+    data_type: string
+    description: Street portion of address
+  - name: latitude
+    data_type: double
+  - name: longitude
+    data_type: double
+  - name: timezoneName
+    data_type: string
+    description: "[tz database](https://en.wikipedia.org/wiki/Tz_database) name"
+  - name: commodity
+    data_type: string
+    description: Semicolon-separated list of commodities stored at this location
+  - name: nSightActive
+    data_type: boolean
+  - name: nSight2Active
+    data_type: boolean
+    description: "Enabled in ndustrial's nsight"
+  - name: type
+    data_type: string
+  - name: wms
+    data_type: string
+    description: Warehouse Management System in use
+  - name: cost_center
+    data_type: string
+    description: billing cost center for facility. Useful to join to other lineage facility data
