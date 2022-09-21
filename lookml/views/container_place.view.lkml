@@ -1,5 +1,5 @@
 # TODO: Update the name of this view to `container_place`.
-view: container_group {
+view: container_place {
   sql_table_name: prod_silver.container_place ;;
   suggestions: yes
   label: "Container Groupings"

@@ -9,9 +9,9 @@ explore: gateway {
     sql_on: ${gateway.company_id} = ${company.id} ;;
   }
 
-  join: container_group {
+  join: container_place {
     relationship: one_to_many
-    sql_on: ${company.id} = ${container_group.company_id} ;;
+    sql_on: ${company.id} = ${container_place.company_id} ;;
   }
 
   join: device_upload {
@@ -73,9 +73,9 @@ explore: shipment_data_status_company_info_revised {
     sql_on: ${container_data_status.container_id} = ${device_container.container_id} ;;
   }
 
-  join: container_group {
+  join: container_place {
     relationship: one_to_one
-    sql_on: ${container_group.container_id} = ${container.id} ;;
+    sql_on: ${container_place.container_id} = ${container.id} ;;
   }
 }
 
@@ -108,16 +108,16 @@ explore: device_profile {
     container_boolean_quals.has_make,
     container_boolean_quals.has_model,
     container_boolean_quals.has_profile,
-    container_group.container_name,
-    container_group.container_type,
-    container_group.container_id,
-    container_group.place1_type,
-    container_group.container_type,
-    container_group.place1_name,
-    container_group.place3_name,
-    container_group.place2_name,
-    container_group.place2_type,
-    container_group.place3_type,
+    container_place.container_name,
+    container_place.container_type,
+    container_place.container_id,
+    container_place.place1_type,
+    container_place.container_type,
+    container_place.place1_name,
+    container_place.place3_name,
+    container_place.place2_name,
+    container_place.place2_type,
+    container_place.place3_type,
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
@@ -187,14 +187,14 @@ explore: device_profile {
     sql_on: ${temp_excursion_insurance.device_id} = ${device_profile.device_id} ;;
   }
 
-  join: container_group {
+  join: container_place {
     relationship: many_to_one
-    sql_on: ${container_group.container_id} = ${device_profile.container_id} ;;
+    sql_on: ${container_place.container_id} = ${device_profile.container_id} ;;
   }
 
   join: container {
     relationship: one_to_one
-    sql_on: ${container.id} = ${container_group.container_id} ;;
+    sql_on: ${container.id} = ${container_place.container_id} ;;
   }
 
   join: container_boolean_quals {
@@ -204,17 +204,17 @@ explore: device_profile {
 
   join: storage_volatility {
     relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${storage_volatility.container_id} ;;
+    sql_on: ${container_place.container_id} = ${storage_volatility.container_id} ;;
   }
 
   join: storage_scoring {
     relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${storage_scoring.container_id} ;;
+    sql_on: ${container_place.container_id} = ${storage_scoring.container_id} ;;
   }
 
   join: location {
     relationship: one_to_one
-    sql_on: ${container_group.location_id} = ${location.id} ;;
+    sql_on: ${container_place.location_id} = ${location.id} ;;
   }
 
   join: address {
@@ -224,7 +224,7 @@ explore: device_profile {
 
   join: avg_exc_per_dev_cnt {
     relationship: many_to_one
-    sql_on: ${avg_exc_per_dev_cnt.container_id} = ${container_group.container_id} ;;
+    sql_on: ${avg_exc_per_dev_cnt.container_id} = ${container_place.container_id} ;;
   }
 
   join: company {
@@ -247,24 +247,24 @@ explore: gavi_dos_devices {
     sql_on:${gavi_dos_devices.device_id} = ${device_container.device_id} ;;
   }
 
-  join: container_group {
+  join: container_place {
     relationship: one_to_many
-    sql_on: ${device_container.container_id} = ${container_group.container_id} ;;
+    sql_on: ${device_container.container_id} = ${container_place.container_id} ;;
   }
 
   join: avg_exc_per_dev_cnt {
     relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
+    sql_on: ${container_place.container_id} = ${avg_exc_per_dev_cnt.container_id} ;;
   }
 
   join: container_data_status {
     relationship: one_to_one
-    sql_on: ${container_group.container_id} = ${container_data_status.container_id} ;;
+    sql_on: ${container_place.container_id} = ${container_data_status.container_id} ;;
   }
 
   join: gavi_dos_storage_overall_2_8_time {
     relationship: one_to_many
-    sql_on: ${container_group.container_id} = ${gavi_dos_storage_overall_2_8_time.container_id} ;;
+    sql_on: ${container_place.container_id} = ${gavi_dos_storage_overall_2_8_time.container_id} ;;
   }
 
   join: shipment {
