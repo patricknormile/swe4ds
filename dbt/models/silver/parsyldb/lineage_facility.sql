@@ -10,7 +10,9 @@ with cleaned as (
     select
     `address`,
     `city`,
-    case when `commodity`='NA' then null else `commodity` end as `commodity`,
+    case when `commodity`='NA' then null
+    	when lower(`commodity`) = 'undefined' then null
+    	else `commodity` end as `commodity`,
     `id`,
     `latitude`,
     `longitude`,
