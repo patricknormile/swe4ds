@@ -16,11 +16,11 @@ sources:
   tables:
   - name: arm_claims_complete_cleaned
     description: "All claims from web source with cleaning peformed in python"
-    columns: 
+    columns:
     - name: claim_id
       data_type: integer
       description: "index to be compared with other tables"
-      tests: 
+      tests:
         - unique
         - not_null
     - name: ID_ARM
@@ -61,7 +61,7 @@ sources:
       data_type: string
     - name: Cliente_
       data_type: string
-    - name: B_L___AWD_  
+    - name: B_L___AWD_
       data_type: string
     - name: Contenedor_
       data_type: string
@@ -129,7 +129,7 @@ sources:
       data_type: string
     - name: Fecha_de_Término_
       data_type: datetime
-    - name: client_path	
+    - name: client_path
       data_type: string
     - name: POD
       data_type: string
@@ -247,7 +247,7 @@ sources:
     - name: shipper_clean
       description: "Shipper name cleaned up"
     - name: vessel_clean
-      description: "Name of vessel cleaned up"  
+      description: "Name of vessel cleaned up"
   - name: arm_match_df_expanded
     description: "Results of fuzzy matching based SVM,LR,DT models + ensemble average trained via active learning. Results expanded by shipment line in original dataset. Claims are blended accross matched shipments, so the rate fields are divided accross relevant shipments"
     tests:
@@ -958,7 +958,7 @@ sources:
     - data_type: string
       name: "Fecha_de_T\xE9rmino_"
     name: arm_claims_web_adtl_raw
-    description: ARM detailed claims pulled from links on basic tables. Contains more in depth information on claim & type based on html table within claim page. 
+    description: ARM detailed claims pulled from links on basic tables. Contains more in depth information on claim & type based on html table within claim page.
   - columns:
     - data_type: string
       name: ID_ARM
@@ -1014,7 +1014,7 @@ sources:
     - data_type: string
       name: ACCIONES
     name: arm_clients_raw
-    description: Client info pulled directly from ARM web portal, unprocessed and uncleaned. html table.  
+    description: Client info pulled directly from ARM web portal, unprocessed and uncleaned. html table.
   - columns:
     - data_type: string
       name: Operator
@@ -1111,8 +1111,8 @@ sources:
     - data_type: string
       name: "Pa\xEDs"
       description: Country of origin (País)
-    name: arm_shipments_excel_source  
-    description: ARM shipments from UCC clients for the year 2021. Raw data. 
+    name: arm_shipments_excel_source
+    description: ARM shipments from UCC clients for the year 2021. Raw data.
   - name: lineage_facility
     description: Facility information pulled from the Ndustrial GQL API.
     columns:
