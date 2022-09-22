@@ -34,17 +34,22 @@ explore: device {
 }
 
 explore: shipment_uploads {
-  from: device
+  from: device_upload
   label: "Passports & Places--Shipments"
 #note--this is intentionally only catching passports within the device table that have offloads.
+  join: device {
+    relationship: many_to_one
+    sql_on: ${shipment_uploads.gateway_id} = ${device.id} ;;
+  }
+
   join: company {
     relationship: many_to_one
-    sql_on: ${shipment_uploads.company_id} = ${company.id} ;;
+    sql_on: ${device.company_id} = ${company.id} ;;
   }
 
   join: place {
     relationship: many_to_one
-    sql_on: ${shipment_uploads.place_id} = ${place.id} ;;
+    sql_on: ${device.place_id} = ${place.id} ;;
   }
 
   join: location {
@@ -52,14 +57,9 @@ explore: shipment_uploads {
     sql_on: ${place.location_id} = ${location.id} ;;
   }
 
-  join: device_upload {
-    relationship: one_to_many
-    sql_on: ${shipment_uploads.id} = ${device_upload.gateway_id} ;;
-  }
-
   join: shipment_device {
     relationship: many_to_one
-    sql_on: ${shipment_uploads.id} = ${shipment_device.device_id} ;;
+    sql_on: ${device.id} = ${shipment_device.device_id} ;;
   }
 }
 
