@@ -3,21 +3,34 @@ connection: "databricks_-_main"
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
 
 
-explore: gateway {
+explore: device {
+  label: "Passports & Places"
+
   join: company {
     relationship: many_to_one
-    sql_on: ${gateway.company_id} = ${company.id} ;;
+    sql_on: ${device.company_id} = ${company.id} ;;
   }
 
-  join: container_place {
-    relationship: one_to_many
-    sql_on: ${company.id} = ${container_place.company_id} ;;
+  join: place {
+    relationship: many_to_one
+    sql_on: ${device.place_id} = ${place.id} ;;
   }
 
   join: device_upload {
     relationship: one_to_many
-    sql_on: ${gateway.id} = ${device_upload.gateway_id} ;;
+    sql_on: ${device.id} = ${device_upload.device_id} ;;
   }
+
+  join: shipment_device {
+    relationship: many_to_one
+    sql_on: ${device_upload.device_id} = ${shipment_device.device_id} ;;
+  }
+
+  join: device_container {
+    relationship: many_to_one
+    sql_on: ${device_upload.device_id} = ${device_container.device_id} ;;
+  }
+
 }
 
 explore: data_density_shipment_counts {
