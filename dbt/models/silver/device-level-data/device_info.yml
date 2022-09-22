@@ -2,6 +2,6 @@ models:
 - columns:
   - description: '{{ doc("device_id") }}'
     name: device_id
-  description: further device specs
+  description: Self-identifying information from a device
   name: device_info
 version: 2

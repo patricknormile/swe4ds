@@ -12,8 +12,8 @@ models:
       partitioning column-used for incremental materialization. interval section
       in 'if_incremental' where clause was introduced as a buffer for
       late-arriving data.
-  - name: industry
-    description: tags individual rows as being global health or risk management entities.
+  - name: market
+    description: market of owning company. e.g. "Global Health"
   - name: device_id
     data_type: string
     description: '{{ doc("device_id") }}'

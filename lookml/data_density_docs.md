@@ -46,7 +46,7 @@ Shipments and storage assets that have all required context data, or shipments/s
   * An indication of whether the shipment's stop time was algorithmically adjusted to improve accuracy.
   * Origin and Destination populated (This means origin/destination have a lat/long based location populated in the shipment table)
   * Commodity (goods column is not null)
-  * Global Health vs. Cold Chain industry indicator
+  * Global Health vs. Cold Chain market indicator
   * Indication of whether or not the shipment is insured
   * Company association
 

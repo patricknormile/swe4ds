@@ -1,30 +1,72 @@
+version: 2
+
 models:
-- columns:
-  - description: unique company id
-    name: id
+- name: company
+  description: |
+    Companies that use Parsyl's risk management application.
+
+    ### Filtering:
+
+    - Test companies are removed
+
+    ### Augmentation
+
+    - The following columns are extracted from the upstream `settings` column:
+      - `market` -> `market`
+      - `isInsured` -> `is_insured`
+      - `canDownloadCsv` -> `can_download_csv`
+      - `shippingExperience` -> `shipping_experience`
+
+  columns:
+  - name: id
+    description: Primary key
+    data_type: string
     tests:
     - unique
     - not_null
-  - description: company name-inclusive of all past and present companies associated
-      with Parsyl.
-    name: name
-  - description: text description of company or entity. not always populated.
-    name: description
-  - description: company industry - populated from [`company_industry` table](/#!/source/source.parsyl.prod_bronze.company_industry)
-    name: industry
-  - name: updated_at
+
+  - name: name
+    description: Company name
+    data_type: string
+    tests:
+    - unique
+    - not_null
+
+  - name: description
+    description: Company description
+    data_type: string
+
+  - name: market
+    description: Company market. This term needs more definition, but it currently has value in distinguishing Global Health customers.
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+          - Global Health
+          - Cold Chain
+
+  - name: is_insured
+    description: whether a listed company is insured through Parsyl or not.
+    data_type: boolean
+
+  - name: can_download_csv
+    description: whether a listed company can download csv versions of their web app data.
+    data_type: boolean
+
+  - name: shipping_experience
+    description: which version of shipment logging experience the customer uses
+    data_type: string
+    tests:
+    - accepted_values:
+        values:
+          - v1
+          - v2
+          - v3
+
   - name: created_at
-  - description: whether a listed company is insured through Parsyl or not.
-    name: is_insured
-    type: boolean
-  - description: whether a listed company can download csv versions of their web app
-      data.
-    name: can_download_csv
-    type: boolean
-  - description: may be v1-3, or null. refers to which version of shipment logging
-      the customer uses.
-    name: shipping_experience
-  description: Filtered/augmented version of `company` that excludes internal test
-    ids and explodes out JSON `settings` column to top-level columns
-  name: company
-version: 2
+    data_type: timestamp
+    description: '{{ doc("created_at") }}'
+
+  - name: updated_at
+    data_type: timestamp
+    description: '{{ doc("updated_at") }}'

@@ -40,9 +40,16 @@ view: company {
     sql: ${TABLE}.is_insured ;;
   }
 
+  # Deprecated
   dimension: industry {
     type: string
-    sql: ${TABLE}.industry ;;
+    hidden: yes
+    sql: ${TABLE}.market ;;
+  }
+
+  dimension: market {
+    type: string
+    sql: ${TABLE}.market ;;
   }
 
   dimension: name {
