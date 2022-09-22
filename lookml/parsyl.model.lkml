@@ -118,6 +118,9 @@ explore: device_profile {
     container_place.place2_name,
     container_place.place2_type,
     container_place.place3_type,
+    device.type,
+    device.model,
+    device.make,
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
@@ -195,6 +198,16 @@ explore: device_profile {
   join: container {
     relationship: one_to_one
     sql_on: ${container.id} = ${container_place.container_id} ;;
+  }
+
+  join: device_container {
+    relationship:  one_to_many
+    sql_on: ${container.id} = ${device_container.container_id} ;;
+  }
+
+  join: device {
+    relationship:  one_to_one
+    sql_on: ${device_container.device_id} = ${device.id} ;;
   }
 
   join: container_boolean_quals {
