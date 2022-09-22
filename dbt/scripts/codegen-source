@@ -2,11 +2,46 @@
 
 set -euo pipefail
 
-table_name="${1:-}"
-if [[ -z "$table_name" ]] ; then
-  echo "Usage: $0 <table-name> [out-file]"
-  exit 1
+function usage {
+    cat <<EOT
+Usage: $0 <table_name> [-s|--schema <name>]?
+
+  Arguments:
+    table_name - The name of the table for which to generate a source yaml.
+
+  Options:
+    -h, --help    Print this message and exit.
+    -s, --schema  The database schema in which the target table resides.
+                  Default: prod_bronze.
+EOT
+}
+
+positional=()
+schema="prod_bronze"
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        -s|--schema)
+            schema="$2"
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            positional+=("$1")
+            ;;
+    esac
+    shift
+done
+set -- "${positional[@]:-}"
+
+if [[ "$#" -ne "1" ]] ; then
+    usage
+    exit 1
 fi
+
+table_name="${1:-}"
 
 outfile="${DT_ROOT_DIR}/dbt/models/bronze/${table_name}.yml"
 if [[ ! -z "${2:-}" ]] ; then
@@ -16,8 +51,8 @@ fi
 tmpfile="$(mktemp)"
 echo 'version: 2' > "$tmpfile"
 dbt run-operation generate_source --args '{
-    "schema_name": "prod_bronze",
-    "database_name": "prod_bronze",
+    "schema_name": "'"$schema"'",
+    "database_name": "'"$schema"'",
     "generate_columns": true,
     "include_descriptions": true,
     "table_names":["'"$table_name"'"]

@@ -1,0 +1,99 @@
+version: 2
+sources:
+  - name: google_sheets
+    description: ""
+    loader: Fivetran
+    database: google_sheets
+    tables:
+      - name: insurance_claim_record
+        description: Parsyl insurance claims.
+        meta:
+          url: https://docs.google.com/spreadsheets/d/1XLwUDZMCkVoTB8Ud1wZJOt-k1Vs_7X8xMJLAEYFlKwU
+        columns:
+          - name: _row
+            description: Primary key
+            data_type: bigint
+
+          - name: deductible
+            description: Policy deductible in USD
+            data_type: int
+
+          - name: policy_number
+            description: Canonical policy number # What is the source of this?
+            data_type: string
+
+          - name: loss_location
+            description: Country in which loss occurred
+            data_type: string
+
+          - name: surveyor_tpa_ref
+            description: ""
+            data_type: string
+
+          - name: transit_or_storage
+            description: Mode of exposure
+            data_type: string
+
+          - name: commodity
+            description: Commodity that suffered loss
+            data_type: string
+
+          - name: date_of_loss
+            description: Date on which loss occurred in mm/dd/yyyy format
+            data_type: string
+
+          - name: cause
+            description: Description of cause for loss
+            data_type: string
+
+          - name: lawyer
+            description: Name of lawyer involved with claim. May be N/A when no lawyer is involved.
+            data_type: string
+
+          - name: client
+            description: Name of client
+            data_type: string
+
+          - name: surveyor_tpa
+            description: ""
+            data_type: string
+
+          - name: conveyance
+            description: Mode of Conveyance. Applies only to Transit.
+            data_type: string
+
+          - name: insured_contact
+            description: Name of contact at client
+            data_type: string
+
+          - name: policy_period
+            description: "Dates for which policy is in effect. Format: mm/dd/yyyy - mm/dd/yyyy"
+            data_type: string
+
+          - name: net_claim_reserve
+            description: in USD
+            data_type: double
+
+          - name: fees
+            description: in USD
+            data_type: int
+
+          - name: date_of_fnol
+            description: "Date on which the First Notice of Loss was received. Format: mm/dd/yyyy"
+            data_type: string
+
+          - name: container_number
+            description: Container number. See https://www.bic-code.org/identification-number/ for information about standard.
+            data_type: string
+
+          - name: parsyl_insurance_claim_reference
+            description: "Claim reference identifier. Format: CLAIM_NUMBER-SERIAL_NUMBER"
+            data_type: string
+
+          - name: insurer_binder_facility
+            description: ""
+            data_type: string
+
+          - name: _fivetran_synced
+            description: Time at which row was last synchronized from the source.
+            data_type: timestamp

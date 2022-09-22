@@ -52,12 +52,12 @@ while [[ "$#" -gt 0 ]]; do
 done
 set -- "${positional[@]:-}"
 
-if [[ "$#" -ne "1" ]] ; then
+model="${1:-}"
+
+if [[ -z "$model" ]] ; then
     usage
     exit 1
 fi
-
-model="${1:-}"
 
 if [[ -z "$filename" ]] ; then
   filename="${model}.yml"
