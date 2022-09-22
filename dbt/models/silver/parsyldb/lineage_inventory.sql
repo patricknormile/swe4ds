@@ -1,65 +1,117 @@
-
-{{
-    config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
-        unique_key='row_id'
-    )
-}}
-
+-- add unique id and fix filler values
 with cleaned as (
 	 select
     row_number() over (order by received_datetime, shipped_datetime, product_code, inbound_purchase_order_number,
 			outbound_sales_order_number desc) as row_id,
     `facility_id`,
-    `facility_name`,
-    `product_code`,
-    `product_description`,
-    `warehouse_customer_name`,
-    `quantity`,
-    case when `received_datetime` = '1900-01-01 00:00:00.000' then null else to_timestamp(`received_datetime`) end as `received_datetime`,
-    `inbound_purchase_order_number`,
-    case when `origin_location_code`='nan' then null else `origin_location_code` end as `origin_location_code`,
-    case when `origin_location_name`='nan' then null else `origin_location_name` end as `origin_location_name`,
-    case when `origin_address_line1`='nan' then null else `origin_address_line1` end as `origin_address_line1`,
-    case when `origin_city`='nan' then null else `origin_city` end as `origin_city`,
-    case when `origin_state`='nan' then null else `origin_state` end as `origin_state`,
-    `average_temperature`,
-    `front_temperature`,
-    `middle_temperature`,
-    `back_temperature`,
-    case when `shipped_datetime` = '1900-01-01 00:00:00.000' then null else to_timestamp(`shipped_datetime`) end as `shipped_datetime`,
-    `outbound_sales_order_number`,
-    case when `destination_location_code`='nan' then null else `destination_location_code` end as `destination_location_code`,
-    case when `destination_location_name`='nan' then null else `destination_location_name` end as `destination_location_name`,
-    case when `destination_address_line1`='nan' then null else `destination_address_line1` end as `destination_address_line1`,
-    case when `destination_city`='nan' then null else `destination_city` end as `destination_city`,
-    case when `destination_state`='nan' then null else `destination_state` end as `destination_state`
+		`facility_name`,
+		`product_code`,
+		`product_description`,
+		`warehouse_customer_name`,
+		`quantity`,
+		case when `received_datetime` = '1900-01-01 00:00:00.000' then null else to_timestamp(`received_datetime`) end as `received_datetime`,
+		`inbound_purchase_order_number`,
+		case when `origin_location_code`='nan' then null else `origin_location_code` end as `origin_location_code`,
+		case when `origin_location_name`='nan' then null else `origin_location_name` end as `origin_location_name`,
+		case when `origin_address_line1`='nan' then null else `origin_address_line1` end as `origin_address_line1`,
+		case when `origin_city`='nan' then null else `origin_city` end as `origin_city`,
+		case when `origin_state`='nan' then null else `origin_state` end as `origin_state`,
+		`average_temperature`,
+		`front_temperature`,
+		`middle_temperature`,
+		`back_temperature`,
+		case when `shipped_datetime` = '1900-01-01 00:00:00.000' then null else to_timestamp(`shipped_datetime`) end as `shipped_datetime`,
+		`outbound_sales_order_number`,
+		case when `destination_location_code`='nan' then null else `destination_location_code` end as `destination_location_code`,
+		case when `destination_location_name`='nan' then null else `destination_location_name` end as `destination_location_name`,
+		case when `destination_address_line1`='nan' then null else `destination_address_line1` end as `destination_address_line1`,
+		case when `destination_city`='nan' then null else `destination_city` end as `destination_city`,
+		case when `destination_state`='nan' then null else `destination_state` end as `destination_state`
   from
-    {{ source('prod_bronze', 'lineage_inventory') }}
+    prod_bronze.lineage_inventory
   where warehouse_customer_name !='nan'
 ),
+-- calc dwell times
 dwell_table as (select
     row_id,
     datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
   from cleaned
 ),
+-- prep rows for calculating averages across columns
 temp_fill as (select
-    row_id,
-    case when front_temperature is not null then 1 else 0 end as front_fill,
-    case when middle_temperature is not null then 1 else 0 end as middle_fill,
-    case when back_temperature is not null then 1 else 0 end as back_fill,
-    case when front_temperature is not null then front_temperature else 0 end as front_temp,
-    case when middle_temperature is not null then middle_temperature else 0 end as middle_temp,
-    case when back_temperature is not null then back_temperature else 0 end as back_temp
-  from cleaned),
-with_temp_corrected as (
-	select cleaned.row_id,
-    case when average_temperature is null then (front_temp +	back_temp +	middle_temp) / (front_fill+middle_fill+back_fill)
-        else average_temperature
-        end as `avg_temperature`
-    from cleaned
-    inner join temp_fill
-    on cleaned.row_id = temp_fill.row_id
+		  row_id,
+		  `average_temperature`,
+			`front_temperature`,
+			`middle_temperature`,
+			`back_temperature`,
+			case when front_temperature is not null then 1 else 0 end as front_fill,
+			case when middle_temperature is not null then 1 else 0 end as middle_fill,
+			case when back_temperature is not null then 1 else 0 end as back_fill,
+			case when average_temperature is not null then 1 else 0 end as avg_fill,
+			case when front_temperature is not null then front_temperature else 0 end as front_temp,
+			case when middle_temperature is not null then middle_temperature else 0 end as middle_temp,
+			case when back_temperature is not null then back_temperature else 0 end as back_temp,
+			case when average_temperature is not null then average_temperature else 0 end as avg_temp
+			from cleaned
+),
+-- calculate averages
+temp_averages as (select
+		row_id,
+	  (front_temp +	back_temp +	middle_temp) / (front_fill+middle_fill+back_fill) as `front_middle_back`,
+	  (front_temp +	back_temp +	avg_temp) / (front_fill+middle_fill+avg_fill) as `front_back_avg`,
+	  (front_temp +	avg_temp +	middle_temp) / (front_fill+avg_fill+back_fill) as `front_middle_avg`,
+	  (avg_temp +	back_temp +	middle_temp) / (avg_fill+middle_fill+back_fill) as `avg_middle_back`
+	from temp_fill
+),
+-- remove excessively high averages. Set excesses to 0 to prep for calculating the final average. Update fill counts.
+-- Removing outliers would be better but I think this will be ok because we are only removing some and then reporting a final average.
+temp_corrected as (select
+	temp_averages.row_id,
+	`average_temperature`,
+	`front_temperature`,
+	`middle_temperature`,
+	`back_temperature`,
+	case when abs(average_temperature) > 3*abs(front_middle_back)
+				or abs(average_temperature)>200
+		then 0
+		else avg_temp end as avg_temp,
+	case when abs(average_temperature) > 3*abs(front_middle_back)
+			or abs(average_temperature)>200
+		then 0
+		else avg_fill end as avg_fill,
+	case when abs(middle_temperature) > 3*abs(front_back_avg)
+			or abs(middle_temperature)>200
+		then 0
+		else middle_temp end as middle_temp,
+	case when abs(middle_temperature) > 3*abs(front_back_avg)
+			or abs(middle_temperature)>200
+		then 0
+		else middle_fill end as middle_fill,
+	case when abs(back_temperature) > 3*abs(front_middle_avg)
+			or abs(back_temperature)>200
+		then 0
+		else back_temp end as back_temp,
+	case when abs(back_temperature) > 3*abs(front_middle_avg)
+			or abs(back_temperature)>200
+		then 0
+		else back_fill end as back_fill,
+	case when abs(front_temperature) > 3*abs(avg_middle_back)
+			or abs(front_temperature)>200
+		then 0
+		else front_temp end as front_temp,
+	case when abs(front_temperature) > 3*abs(avg_middle_back)
+			or abs(front_temperature)>200
+		then 0
+		else front_fill end as front_fill
+	from temp_averages
+	inner join temp_fill
+		on temp_averages.row_id=temp_fill.row_id
+),
+-- calc the final average
+final_temp as (select
+	row_id,
+	(front_temp +	back_temp +	middle_temp + avg_temp) / (front_fill+middle_fill+back_fill+avg_fill) as `avg_temperature`
+	from temp_corrected
 ),
 temp_bands as (
 	select row_id,
@@ -70,7 +122,7 @@ temp_bands as (
 		when avg_temperature > 41 then 'not refrigerated'
 		else 'no temp'
 		end as `temp_category`
-	from with_temp_corrected
+	from final_temp
 )
 
 select
@@ -88,7 +140,7 @@ cleaned.`row_id`,
 `origin_address_line1`,
 `origin_city`,
 `origin_state`,
-with_temp_corrected.`avg_temperature`,
+final_temp.`avg_temperature`,
 `shipped_datetime`,
 `outbound_sales_order_number`,
 `destination_location_code`,
@@ -99,9 +151,9 @@ with_temp_corrected.`avg_temperature`,
 dwell_table.`dwell_time`,
 temp_bands.`temp_category`
 from cleaned
-	inner join with_temp_corrected
-	    on cleaned.row_id = with_temp_corrected.row_id
+	inner join final_temp
+	on cleaned.row_id = final_temp.row_id
 	inner join dwell_table
-	    on cleaned.row_id = dwell_table.row_id
+	on cleaned.row_id = dwell_table.row_id
 	inner join temp_bands
-	    on cleaned.row_id = temp_bands.row_id
+	on cleaned.row_id = temp_bands.row_id
