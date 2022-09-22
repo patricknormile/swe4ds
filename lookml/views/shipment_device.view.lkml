@@ -1,7 +1,6 @@
 view: shipment_device {
   sql_table_name: prod_silver.shipment_device ;;
   suggestions: no
-  fields_hidden_by_default: yes
 
   dimension: device_id {
     type: string
