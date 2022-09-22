@@ -4,7 +4,7 @@ include: "/views/**/*.view.lkml"                # include all views in the views
 
 
 explore: device {
-  label: "Passports & Places"
+  label: "Passports & Places--Storage"
 #note--this is intentionally only catching passports within the device table that have offloads.
   join: company {
     relationship: many_to_one
@@ -26,17 +26,43 @@ explore: device {
     sql_on: ${device.id} = ${device_upload.gateway_id} ;;
   }
 
-  join: shipment_device {
-    relationship: many_to_one
-    sql_on: ${device.id} = ${shipment_device.device_id} ;;
-  }
-
   join: device_container {
     relationship: many_to_one
     sql_on: ${device_upload.device_id} = ${device_container.device_id} ;;
   }
 
 }
+
+explore: shipment_uploads {
+  from: device
+  label: "Passports & Places--Shipments"
+#note--this is intentionally only catching passports within the device table that have offloads.
+  join: company {
+    relationship: many_to_one
+    sql_on: ${shipment_uploads.company_id} = ${company.id} ;;
+  }
+
+  join: place {
+    relationship: many_to_one
+    sql_on: ${shipment_uploads.place_id} = ${place.id} ;;
+  }
+
+  join: location {
+    relationship: one_to_one
+    sql_on: ${place.location_id} = ${location.id} ;;
+  }
+
+  join: device_upload {
+    relationship: one_to_many
+    sql_on: ${shipment_uploads.id} = ${device_upload.gateway_id} ;;
+  }
+
+  join: shipment_device {
+    relationship: many_to_one
+    sql_on: $shipment_uploads.id} = ${shipment_device.device_id} ;;
+  }
+}
+
 
 explore: data_density_shipment_counts {
   label: "Data Density Funnel-Shipments"
