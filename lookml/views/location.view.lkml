@@ -55,8 +55,8 @@ view: location {
 
   dimension: lat_long {
     type: location
-    sql_latitude: ${TABLE}.longitude;;
-    sql_longitude: ${TABLE}.latitude ;;
+    sql_latitude: ${TABLE}.latitude;;
+    sql_longitude: ${TABLE}.longitude ;;
   }
 
   dimension: method {
