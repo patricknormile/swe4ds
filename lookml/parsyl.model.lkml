@@ -59,7 +59,7 @@ explore: shipment_uploads {
 
   join: shipment_device {
     relationship: many_to_one
-    sql_on: $shipment_uploads.id} = ${shipment_device.device_id} ;;
+    sql_on: ${shipment_uploads.id} = ${shipment_device.device_id} ;;
   }
 }
 
