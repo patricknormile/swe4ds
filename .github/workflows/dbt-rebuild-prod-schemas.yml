@@ -10,6 +10,9 @@ defaults:
  run:
   working-directory: ./dbt
 
+concurrency:
+  group: dbt-prod-run
+
 env:
   DBT_PROFILES_DIR: ./
 

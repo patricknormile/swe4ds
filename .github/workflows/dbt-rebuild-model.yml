@@ -13,8 +13,7 @@ defaults:
   working-directory: ./dbt
 
 concurrency:
-  group: ${{ github.workflow }}-${inputs.selector}
-  cancel-in-progress: true
+  group: dbt-prod-run
 
 env:
   DBT_PROFILES_DIR: ./
