@@ -5,7 +5,7 @@ include: "/views/**/*.view.lkml"                # include all views in the views
 
 explore: device {
   label: "Passports & Places"
-
+#note--this is intentionally only catching passports within the device table that have offloads.
   join: company {
     relationship: many_to_one
     sql_on: ${device.company_id} = ${company.id} ;;
@@ -18,7 +18,7 @@ explore: device {
 
   join: device_upload {
     relationship: one_to_many
-    sql_on: ${device.id} = ${device_upload.device_id} ;;
+    sql_on: ${device.id} = ${device_upload.gateway_id} ;;
   }
 
   join: shipment_device {
