@@ -5,6 +5,30 @@ include: "/views/**/*.view.lkml"                # include all views in the views
 
 explore: device {
   label: "Passports & Places"
+  fields: [
+    company.id,
+    company.name,
+    company.shipping_experience,
+    company.industry,
+    place.name,
+    place.id,
+    place.type,
+    place.storage,
+    place.shipping_origin,
+    place.shipping_destination,
+    device_upload.device_id,
+    device_upload.uploaded_date,
+    device_upload.uploaded_month,
+    device_upload.user_id,
+    device_upload.user_agent,
+    device_upload.client_id,
+    device_upload.gateway_id,
+    device_upload.latest_sensor_data_date,
+    location.lat_long,
+    location.location_type,
+    shipment_device.shipment_id,
+    device_container.container_id
+  ]
 #note--this is intentionally only catching passports within the device table that have offloads.
   join: company {
     relationship: many_to_one
@@ -14,6 +38,11 @@ explore: device {
   join: place {
     relationship: many_to_one
     sql_on: ${device.place_id} = ${place.id} ;;
+  }
+
+  join: location {
+    relationship: one_to_one
+    sql_on: ${place.location_id} = ${location.id} ;;
   }
 
   join: device_upload {
