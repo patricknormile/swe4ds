@@ -1,6 +1,7 @@
 {{
     config(
-        materialized=('table' if target.name == 'prod' else 'view')
+        materialized=('incremental' if target.name == 'prod' else 'view'),
+        unique_key='id'
     )
 }}
 with o_d_countries as (
@@ -10,6 +11,10 @@ with o_d_countries as (
     {{ destination_to_country('destination') }} as destination_country
   from
     {{ref('shipment_filtered')}}
+  {%- if is_incremental() %}
+  where
+    updated_at > (SELECT max(updated_at) FROM {{ this }})
+  {%- endif %}
 ),
 conveyance as (
   select
@@ -249,7 +254,7 @@ cleaned as (
     end as goods_category_cleaned
   from
     cdt_tod_labels
-), 
+),
 locations as (
   select
     c.*,
@@ -269,7 +274,7 @@ locations as (
     da.country destination_country_abbrev
   from
     cleaned c
-    --origin join of locations first 
+    --origin join of locations first
   left join {{ref('place')}} og on c.origin_id = og.id
   left join {{ref('location')}} ol on og.location_id = ol.id
   left join {{ref('address')}} oa on ol.address_id = oa.id
@@ -286,7 +291,6 @@ has_temp_boolean as (
     join {{ref('shipment_device')}} sd on l.id = sd.shipment_id
     left join {{ref('device_data')}} dd on sd.device_id = dd.device_id
 )
-
 select
   `id`,
   `company_name`,
