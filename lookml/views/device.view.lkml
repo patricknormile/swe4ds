@@ -1,7 +1,7 @@
 view: device {
   sql_table_name: prod_silver.device ;;
   drill_fields: [id]
-  suggestions: no
+  suggestions: yes
   label: "Devices"
 
   dimension: id {
