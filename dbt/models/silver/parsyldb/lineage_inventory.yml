@@ -7,7 +7,7 @@ models:
     data_type: string
     description: primary key
     tests:
-     - not_null
+    - not_null
   - name: facility_id
     data_type: int
     description: Id of lineage facility. Join to lineage_facility

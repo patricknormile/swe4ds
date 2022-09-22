@@ -9,7 +9,7 @@
 with cleaned as (
 	 select
     row_number() over (order by received_datetime, shipped_datetime, product_code, inbound_purchase_order_number,
-			outbound_sales_order_number desc) as row_num,
+			outbound_sales_order_number desc) as row_id,
     `facility_id`,
     `facility_name`,
     `product_code`,
@@ -39,12 +39,12 @@ with cleaned as (
   where warehouse_customer_name !='nan'
 ),
 dwell_table as (select
-    row_num,
+    row_id,
     datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
   from cleaned
 ),
 temp_fill as (select
-    row_num,
+    row_id,
     case when front_temperature is not null then 1 else 0 end as front_fill,
     case when middle_temperature is not null then 1 else 0 end as middle_fill,
     case when back_temperature is not null then 1 else 0 end as back_fill,
@@ -53,16 +53,16 @@ temp_fill as (select
     case when back_temperature is not null then back_temperature else 0 end as back_temp
   from cleaned),
 with_temp_corrected as (
-	select cleaned.row_num,
+	select cleaned.row_id,
     case when average_temperature is null then (front_temp +	back_temp +	middle_temp) / (front_fill+middle_fill+back_fill)
         else average_temperature
         end as `avg_temperature`
     from cleaned
     inner join temp_fill
-    on cleaned.row_num = temp_fill.row_num
+    on cleaned.row_id = temp_fill.row_id
 ),
 temp_bands as (
-	select row_num,
+	select row_id,
 	case
 		when avg_temperature < 0 then 'ultra cold'
 		when avg_temperature < 32 then 'frozen'
@@ -74,7 +74,7 @@ temp_bands as (
 )
 
 select
-cleaned.`row_num`,
+cleaned.`row_id`,
 `facility_id`,
 `facility_name`,
 `product_code`,
@@ -100,8 +100,8 @@ dwell_table.`dwell_time`,
 temp_bands.`temp_category`
 from cleaned
 	inner join with_temp_corrected
-	    on cleaned.row_num = with_temp_corrected.row_num
+	    on cleaned.row_id = with_temp_corrected.row_id
 	inner join dwell_table
-	    on cleaned.row_num = dwell_table.row_num
+	    on cleaned.row_id = dwell_table.row_id
 	inner join temp_bands
-	    on cleaned.row_num = temp_bands.row_num
+	    on cleaned.row_id = temp_bands.row_id
