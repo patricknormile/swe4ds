@@ -12,6 +12,10 @@ defaults:
  run:
   working-directory: ./dbt
 
+concurrency:
+  group: ${{ github.workflow }}-${github.ref}
+  cancel-in-progress: true
+
 env:
   DBT_PROFILES_DIR: ./
 
