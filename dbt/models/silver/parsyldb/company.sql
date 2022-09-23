@@ -15,7 +15,7 @@ from
     {{ source('prod_bronze', 'company__history') }}
 where
     __until is null
-    and not (settings : isTest)::boolean
+    and (settings : isTest)::boolean is not true
     {%- if is_incremental() %}
     and updated_at > (SELECT max(updated_at) FROM {{ this }})
     {%- endif %}
