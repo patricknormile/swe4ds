@@ -1,13 +1,16 @@
 version: 2
 models:
 - name: lineage_inventory
-  description: lineage inventory information. Typically joined to lineage facilities and lineage commodities.
+  description: Lineage inventory information. Typically joined to lineage facilities and lineage commodities. 
+    One row per unique combination of received_datetime, shipped_datetime, inbound_purchase_order_number, 
+    and outbound_sales_order_number.
   columns:
-  - name: row_id
+  - name: id
     data_type: string
     description: primary key
     tests:
     - not_null
+    - unique
   - name: facility_id
     data_type: int
     description: Id of lineage facility. Join to lineage_facility

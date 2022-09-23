@@ -1,8 +1,14 @@
+{{
+    config(
+        materialized=('incremental' if target.name == 'prod' else 'view'),
+        unique_key='id'
+    )
+}}
+
 -- add unique id and fix filler values
 with cleaned as (
 	 select
-    row_number() over (order by received_datetime, shipped_datetime, product_code, inbound_purchase_order_number,
-			outbound_sales_order_number desc) as row_id,
+	 	md5(concat(coalesce(`received_datetime`,''),coalesce(`shipped_datetime`,''),coalesce(`product_code`,''),coalesce(`inbound_purchase_order_number`,''),coalesce(`outbound_sales_order_number`,''))) as `id`,
     `facility_id`,
 		`facility_name`,
 		`product_code`,
@@ -26,24 +32,15 @@ with cleaned as (
 		case when `destination_location_name`='nan' then null else `destination_location_name` end as `destination_location_name`,
 		case when `destination_address_line1`='nan' then null else `destination_address_line1` end as `destination_address_line1`,
 		case when `destination_city`='nan' then null else `destination_city` end as `destination_city`,
-		case when `destination_state`='nan' then null else `destination_state` end as `destination_state`
+		case when `destination_state`='nan' then null else `destination_state` end as `destination_state`,
+		datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
   from
-    prod_bronze.lineage_inventory
+    {{ source('prod_bronze', 'lineage_inventory') }}
   where warehouse_customer_name !='nan'
-),
--- calc dwell times
-dwell_table as (select
-    row_id,
-    datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
-  from cleaned
 ),
 -- prep rows for calculating averages across columns
 temp_fill as (select
-		  row_id,
-		  `average_temperature`,
-			`front_temperature`,
-			`middle_temperature`,
-			`back_temperature`,
+		  `id`,
 			case when front_temperature is not null then 1 else 0 end as front_fill,
 			case when middle_temperature is not null then 1 else 0 end as middle_fill,
 			case when back_temperature is not null then 1 else 0 end as back_fill,
@@ -56,7 +53,7 @@ temp_fill as (select
 ),
 -- calculate averages
 temp_averages as (select
-		row_id,
+		`id`,
 	  (front_temp +	back_temp +	middle_temp) / (front_fill+middle_fill+back_fill) as `front_middle_back`,
 	  (front_temp +	back_temp +	avg_temp) / (front_fill+middle_fill+avg_fill) as `front_back_avg`,
 	  (front_temp +	avg_temp +	middle_temp) / (front_fill+avg_fill+back_fill) as `front_middle_avg`,
@@ -66,11 +63,7 @@ temp_averages as (select
 -- remove excessively high averages. Set excesses to 0 to prep for calculating the final average. Update fill counts.
 -- Removing outliers would be better but I think this will be ok because we are only removing some and then reporting a final average.
 temp_corrected as (select
-	temp_averages.row_id,
-	`average_temperature`,
-	`front_temperature`,
-	`middle_temperature`,
-	`back_temperature`,
+	cleaned.*,
 	case when abs(average_temperature) > 3*abs(front_middle_back)
 				or abs(average_temperature)>200
 		then 0
@@ -105,16 +98,18 @@ temp_corrected as (select
 		else front_fill end as front_fill
 	from temp_averages
 	inner join temp_fill
-		on temp_averages.row_id=temp_fill.row_id
+		on temp_averages.id=temp_fill.id
+	inner join cleaned
+		on temp_averages.id=cleaned.id
 ),
 -- calc the final average
 final_temp as (select
-	row_id,
+	temp_corrected.*,
 	(front_temp +	back_temp +	middle_temp + avg_temp) / (front_fill+middle_fill+back_fill+avg_fill) as `avg_temperature`
 	from temp_corrected
 ),
-temp_bands as (
-	select row_id,
+temp_bands as (select
+	final_temp.*,
 	case
 		when avg_temperature < 0 then 'ultra cold'
 		when avg_temperature < 32 then 'frozen'
@@ -126,7 +121,7 @@ temp_bands as (
 )
 
 select
-cleaned.`row_id`,
+`id`,
 `facility_id`,
 `facility_name`,
 `product_code`,
@@ -140,7 +135,7 @@ cleaned.`row_id`,
 `origin_address_line1`,
 `origin_city`,
 `origin_state`,
-final_temp.`avg_temperature`,
+`avg_temperature`,
 `shipped_datetime`,
 `outbound_sales_order_number`,
 `destination_location_code`,
@@ -148,12 +143,6 @@ final_temp.`avg_temperature`,
 `destination_address_line1`,
 `destination_city`,
 `destination_state`,
-dwell_table.`dwell_time`,
-temp_bands.`temp_category`
-from cleaned
-	inner join final_temp
-	on cleaned.row_id = final_temp.row_id
-	inner join dwell_table
-	on cleaned.row_id = dwell_table.row_id
-	inner join temp_bands
-	on cleaned.row_id = temp_bands.row_id
+`dwell_time`,
+`temp_category`
+from temp_bands

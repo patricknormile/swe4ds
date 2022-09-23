@@ -1,10 +1,12 @@
 version: 2
 models:
 - name: lineage_facility
-  description: Facility information pulled from the Ndustrial GQL API.
+  description: Facility information pulled from the Ndustrial GQL API. One row per facility. 
+    A facility is defined as a free standing building. There can be multiple facilities at a location.
   columns:
   - name: id
     data_type: bigint
+    description: primary key
     tests:
     - not_null
     - unique
