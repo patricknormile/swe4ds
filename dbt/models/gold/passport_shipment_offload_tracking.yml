@@ -1,0 +1,19 @@
+version: 2
+models:
+- name: passport_shipment_offload_tracking
+  description: for shipment automation reporting, this model tracks passports (passports only! not gateway) that have offloaded data for shipments and whether they are linked to a facility or not. 
+  columns:
+  - name: passport_id
+    data_type: string
+    description: unique identifier for passports, primary key.
+    tests:
+    - not_null
+    - unique
+
+  - name: place_id
+    data_type: string
+    description: foreign key to place table
+
+  - name: place_type
+    data_type: string
+    description: sanity check to make sureassociated places are indeed facilities. 

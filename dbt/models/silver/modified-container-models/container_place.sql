@@ -12,6 +12,8 @@ with place1 as (
         p.name as place1_name,
         p.type as place1_type,
         p.description as place1_description,
+        p.shipping_origin,
+        p.shipping_destination,
         p.location_id,
         p.parent_id as place2_id
     from
@@ -29,6 +31,8 @@ with place1 as (
         p1.place1_name,
         p1.place1_type,
         p1.place1_description,
+        p1.shipping_origin,
+        p1.shipping_destination,
         p1.location_id,
         p1.place2_id,
         p.name as place2_name,
@@ -50,6 +54,8 @@ select
     p2.place1_name,
     p2.place1_type,
     p2.place1_description,
+    p2.shipping_origin,
+    p2.shipping_destination,
     p2.location_id,
     p2.place2_id,
     p2.place2_name,
