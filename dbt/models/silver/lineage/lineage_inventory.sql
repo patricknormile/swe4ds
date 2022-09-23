@@ -5,11 +5,79 @@
     )
 }}
 
--- add unique id and fix filler values
-with cleaned as (
-	 select
-	 	md5(concat(coalesce(`received_datetime`,''),coalesce(`shipped_datetime`,''),coalesce(`product_code`,''),coalesce(`inbound_purchase_order_number`,''),coalesce(`outbound_sales_order_number`,''))) as `id`,
+-- condense duplicated rows. This is very rare.
+with deduplicated as (select
     `facility_id`,
+    `facility_name`,
+    `product_code`,
+    `product_description`,
+    `warehouse_customer_name`,
+    `quantity` * count(*) as `quantity`, -- equivalent of summing over shipments with the same quantity
+    `received_datetime`,
+    `inbound_purchase_order_number`,
+    `origin_location_code`,
+    `origin_location_name`,
+    `origin_address_line1`,
+    `origin_city`,
+    `origin_state`,
+    avg(`average_temperature`) as `average_temperature`,
+    avg(`front_temperature`) as `front_temperature`,
+    avg(`middle_temperature`) as `middle_temperature`,
+    avg(`back_temperature`) as `back_temperature`,
+    `shipped_datetime`,
+    `outbound_sales_order_number`,
+    `destination_location_code`,
+    `destination_location_name`,
+    `destination_address_line1`,
+    `destination_city`,
+    `destination_state`
+    from {{ source('prod_bronze', 'lineage_inventory') }}
+    group by
+        `facility_id`,
+        `facility_name`,
+        `product_code`,
+        `product_description`,
+        `warehouse_customer_name`,
+        `quantity`,
+        `received_datetime`,
+        `inbound_purchase_order_number`,
+        `origin_location_code`,
+        `origin_location_name`,
+        `origin_address_line1`,
+        `origin_city`,
+        `origin_state`,
+        `shipped_datetime`,
+        `outbound_sales_order_number`,
+        `destination_location_code`,
+        `destination_location_name`,
+        `destination_address_line1`,
+        `destination_city`,
+        `destination_state`
+),
+-- add unique id and fix filler values
+ cleaned as (
+	 select
+	 	{{ dbt_utils.surrogate_key([ 'facility_id',
+            'facility_name',
+            'product_code',
+            'product_description',
+            'warehouse_customer_name',
+            'quantity',
+            'received_datetime',
+            'inbound_purchase_order_number',
+            'origin_location_code',
+            'origin_location_name',
+            'origin_address_line1',
+            'origin_city',
+            'origin_state',
+            'shipped_datetime',
+            'outbound_sales_order_number',
+            'destination_location_code',
+            'destination_location_name',
+            'destination_address_line1',
+            'destination_city',
+            'destination_state']) }} as `id`,
+        `facility_id`,
 		`facility_name`,
 		`product_code`,
 		`product_description`,
@@ -35,7 +103,7 @@ with cleaned as (
 		case when `destination_state`='nan' then null else `destination_state` end as `destination_state`,
 		datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
   from
-    {{ source('prod_bronze', 'lineage_inventory') }}
+    deduplicated
   where warehouse_customer_name !='nan'
 ),
 -- prep rows for calculating averages across columns
@@ -45,10 +113,10 @@ temp_fill as (select
 			case when middle_temperature is not null then 1 else 0 end as middle_fill,
 			case when back_temperature is not null then 1 else 0 end as back_fill,
 			case when average_temperature is not null then 1 else 0 end as avg_fill,
-			case when front_temperature is not null then front_temperature else 0 end as front_temp,
-			case when middle_temperature is not null then middle_temperature else 0 end as middle_temp,
-			case when back_temperature is not null then back_temperature else 0 end as back_temp,
-			case when average_temperature is not null then average_temperature else 0 end as avg_temp
+			coalesce(front_temperature,0) as front_temp,
+			coalesce(middle_temperature,0) as middle_temp,
+			coalesce(back_temperature,0) as back_temp,
+			coalesce(average_temperature,0) as avg_temp
 			from cleaned
 ),
 -- calculate averages
@@ -109,7 +177,7 @@ final_temp as (select
 	from temp_corrected
 ),
 temp_bands as (select
-	final_temp.*,
+	*,
 	case
 		when avg_temperature < 0 then 'ultra cold'
 		when avg_temperature < 32 then 'frozen'
@@ -119,6 +187,7 @@ temp_bands as (select
 		end as `temp_category`
 	from final_temp
 )
+
 
 select
 `id`,

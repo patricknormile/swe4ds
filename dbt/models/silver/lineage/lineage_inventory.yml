@@ -13,7 +13,7 @@ models:
     - unique
   - name: facility_id
     data_type: int
-    description: Id of lineage facility. Join to lineage_facility
+    description: Foreign key to lineage_facility.
   - name: facility_name
     data_type: string
     description: Name of lineage facility

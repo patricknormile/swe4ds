@@ -15,8 +15,6 @@ models:
     name: shipment_id
   - description: '{{ doc("device_id") }}'
     name: device_id
-    tests:
-    - device_id_med_length
   - description: "calculates the minutes that a single shipment on a single day spent\
       \ within, above, and below the 2-8C range. This time is calculated using the\
       \ following method- Individual, non-null temperature readings from one day are\

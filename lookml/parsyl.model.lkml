@@ -3,15 +3,6 @@ connection: "databricks_-_main"
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
 
 
-explore: lineage_facility {
-  label: "Lineage Inventory & Facilities"
-
-  join: lineage_inventory {
-    relationship: one_to_one
-    sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
-  }
-}
-
 explore: device {
   label: "Passports & Places--Storage"
 #note--this is intentionally only catching passports within the device table that have offloads.
@@ -20,7 +11,6 @@ explore: device {
     sql_on: ${device.company_id} = ${company.id} ;;
   }
 
-<<<<<<< HEAD
   join: place {
     relationship: many_to_one
     sql_on: ${device.place_id} = ${place.id} ;;
@@ -29,11 +19,6 @@ explore: device {
   join: location {
     relationship: one_to_one
     sql_on: ${place.location_id} = ${location.id} ;;
-=======
-  join: container_place {
-    relationship: one_to_many
-    sql_on: ${company.id} = ${container_place.company_id} ;;
->>>>>>> 59a9208 (Update with dev changes (#187))
   }
 
   join: device_upload {
@@ -177,12 +162,9 @@ explore: device_profile {
     container_place.place2_name,
     container_place.place2_type,
     container_place.place3_type,
-<<<<<<< HEAD
     device.type,
     device.model,
     device.make,
-=======
->>>>>>> 59a9208 (Update with dev changes (#187))
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
@@ -260,7 +242,6 @@ explore: device_profile {
   join: container {
     relationship: one_to_one
     sql_on: ${container.id} = ${container_place.container_id} ;;
-<<<<<<< HEAD
   }
 
   join: device_container {
@@ -271,8 +252,6 @@ explore: device_profile {
   join: device {
     relationship:  one_to_one
     sql_on: ${device_container.device_id} = ${device.id} ;;
-=======
->>>>>>> 59a9208 (Update with dev changes (#187))
   }
 
   join: container_boolean_quals {
@@ -424,7 +403,6 @@ explore: insurance {
     device_upload.uploaded_quarter,
     device_upload.uploaded_time,
     device_upload.uploaded_month,
-    device_upload.gateway_model,
     insurance.id,
     insurance.make,
     insurance.model,
@@ -487,8 +465,6 @@ explore: insurance {
     shipment.cdt_end_tod,
     shipment.cdt_arrival_hour,
     shipment.stop_correction_attempted,
-    shipment.auto_origin,
-    shipment.auto_destination,
     shipment.insured_value_id,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
