@@ -403,6 +403,7 @@ explore: insurance {
     device_upload.uploaded_quarter,
     device_upload.uploaded_time,
     device_upload.uploaded_month,
+    device_upload.gateway_model,
     insurance.id,
     insurance.make,
     insurance.model,

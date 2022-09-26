@@ -71,4 +71,9 @@ view: device_upload {
     type: count
     drill_fields: []
   }
+
+  dimension: gateway_model {
+    type: string
+    sql: ${TABLE}.gateway_model ;;
+  }
 }
