@@ -1,6 +1,6 @@
 view: device_upload {
-  sql_table_name: prod_silver.device_upload ;;
-  suggestions: no
+  sql_table_name: dbt_flierheimer_silver.device_upload ;;
+  suggestions: yes
 
   dimension: client_id {
     hidden: yes
