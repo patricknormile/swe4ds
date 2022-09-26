@@ -396,4 +396,16 @@ view: shipment {
     sql: ${TABLE}.has_data ;;
   }
 
+  dimension: auto_origin {
+    label: "Shipment Origin Auto-Populated"
+    type: yesno
+    sql: ${TABLE}.auto_origin ;;
+  }
+
+  dimension: auto_destination {
+    label: "Shipment Destination Auto-Populated"
+    type: yesno
+    sql: ${TABLE}.auto_destination ;;
+  }
+
 }
