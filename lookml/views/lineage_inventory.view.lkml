@@ -51,7 +51,7 @@ view: lineage_inventory {
   }
 
   measure: weighted_average_dwell_time {
-    type: average
+    type: number
     sql: ${weighted_average_dwell_time_dim} ;;
   }
 
