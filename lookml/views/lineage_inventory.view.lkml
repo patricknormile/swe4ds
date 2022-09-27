@@ -52,7 +52,7 @@ view: lineage_inventory {
 
   measure: weighted_average_dwell_time {
     type: number
-    sql: ${weighted_average_dwell_time_dim} ;;
+    sql: round(${weighted_average_dwell_time_dim},2) ;;
   }
 
   dimension: facility_id {
