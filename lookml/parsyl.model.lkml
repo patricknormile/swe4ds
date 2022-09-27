@@ -3,6 +3,15 @@ connection: "databricks_-_main"
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
 
 
+explore: lineage_inventory {
+  label: "Lineage Inventory & Facilities"
+
+  join: lineage_facility {
+    relationship: many_to_one
+    sql_on: ${lineage_inventory.facility_id} = ${lineage_facility.id} ;;
+  }
+}
+
 explore: device {
   label: "Passports & Places--Storage"
 #note--this is intentionally only catching passports within the device table that have offloads.

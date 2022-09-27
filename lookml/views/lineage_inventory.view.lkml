@@ -1,0 +1,158 @@
+view: lineage_inventory {
+  sql_table_name: dbt_amcdougal_silver.lineage_inventory ;;
+  suggestions: yes
+
+  dimension: avg_temperature {
+    type: number
+    sql: ${TABLE}.avg_temperature ;;
+  }
+
+  dimension: destination_address_line1 {
+    type: string
+    sql: ${TABLE}.destination_address_line1 ;;
+  }
+
+  dimension: destination_city {
+    type: string
+    sql: ${TABLE}.destination_city ;;
+  }
+
+  dimension: destination_location_code {
+    type: string
+    sql: ${TABLE}.destination_location_code ;;
+  }
+
+  dimension: destination_location_name {
+    type: string
+    sql: ${TABLE}.destination_location_name ;;
+  }
+
+  dimension: destination_state {
+    type: string
+    sql: ${TABLE}.destination_state ;;
+  }
+
+  dimension: dwell_time_dim {
+    type: number
+    sql: ${TABLE}.dwell_time ;;
+  }
+
+  dimension: weighted_dwell_time {
+    type: number
+    sql: ${dwell_time_dim}*${quantity} ;;
+  }
+
+  dimension: weighted_average_dwell_time {
+    type: number
+    sql: sum(${weighted_dwell_time})/sum(${quantity} ;;
+  }
+
+
+  dimension: facility_id {
+    type: number
+    sql: ${TABLE}.facility_id ;;
+  }
+
+  dimension: facility_name {
+    type: string
+    sql: ${TABLE}.facility_name ;;
+  }
+
+  dimension: inbound_purchase_order_number {
+    type: string
+    sql: ${TABLE}.inbound_purchase_order_number ;;
+  }
+
+  dimension: origin_address_line1 {
+    type: string
+    sql: ${TABLE}.origin_address_line1 ;;
+  }
+
+  dimension: origin_city {
+    type: string
+    sql: ${TABLE}.origin_city ;;
+  }
+
+  dimension: origin_location_code {
+    type: string
+    sql: ${TABLE}.origin_location_code ;;
+  }
+
+  dimension: origin_location_name {
+    type: string
+    sql: ${TABLE}.origin_location_name ;;
+  }
+
+  dimension: origin_state {
+    type: string
+    sql: ${TABLE}.origin_state ;;
+  }
+
+  dimension: outbound_sales_order_number {
+    type: string
+    sql: ${TABLE}.outbound_sales_order_number ;;
+  }
+
+  dimension: product_code {
+    type: string
+    sql: ${TABLE}.product_code ;;
+  }
+
+  dimension: product_description {
+    type: string
+    sql: ${TABLE}.product_description ;;
+  }
+
+  dimension: quantity {
+    type: number
+    sql: ${TABLE}.quantity ;;
+  }
+
+  dimension_group: received_datetime {
+    type: time
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.received_datetime ;;
+  }
+
+  dimension: row_id {
+    type: number
+    sql: ${TABLE}.row_id ;;
+  }
+
+  dimension_group: shipped_datetime {
+    type: time
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.shipped_datetime ;;
+  }
+
+  dimension: temp_category {
+    type: string
+    sql: ${TABLE}.temp_category ;;
+  }
+
+  dimension: warehouse_customer_name {
+    type: string
+    sql: ${TABLE}.warehouse_customer_name ;;
+  }
+
+  measure: count {
+    type: count
+    drill_fields: [facility_name, warehouse_customer_name, origin_location_name, destination_location_name]
+  }
+}
