@@ -3,6 +3,15 @@ connection: "databricks_-_main"
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
 
 
+explore: lineage_facility {
+  label: "Lineage Inventory & Facilities"
+
+  join: lineage_inventory {
+    relationship: one_to_one
+    sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
+  }
+}
+
 explore: device {
   label: "Passports & Places--Storage"
 #note--this is intentionally only catching passports within the device table that have offloads.
@@ -403,6 +412,7 @@ explore: insurance {
     device_upload.uploaded_quarter,
     device_upload.uploaded_time,
     device_upload.uploaded_month,
+    device_upload.gateway_model,
     insurance.id,
     insurance.make,
     insurance.model,
@@ -465,6 +475,8 @@ explore: insurance {
     shipment.cdt_end_tod,
     shipment.cdt_arrival_hour,
     shipment.stop_correction_attempted,
+    shipment.auto_origin,
+    shipment.auto_destination,
     shipment.insured_value_id,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
