@@ -39,15 +39,21 @@ view: lineage_inventory {
   }
 
   dimension: weighted_dwell_time {
+    hidden: yes
     type: number
     sql: ${dwell_time_dim}*${quantity} ;;
   }
 
-  dimension: weighted_average_dwell_time {
+  dimension: weighted_average_dwell_time_dim {
+    hidden: yes
     type: number
     sql: sum(${weighted_dwell_time})/sum(${quantity}) ;;
   }
 
+  measure: weighted_average_dwell_time {
+    type: average
+    sql: ${weighted_average_dwell_time_dim} ;;
+  }
 
   dimension: facility_id {
     type: number
