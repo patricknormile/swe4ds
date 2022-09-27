@@ -19,6 +19,7 @@ view: lineage_inventory {
 
   dimension: destination_location_code {
     type: string
+    map_layer_name: us_zipcode_tabulation_areas
     sql: ${TABLE}.destination_location_code ;;
   }
 
@@ -44,7 +45,7 @@ view: lineage_inventory {
 
   dimension: weighted_average_dwell_time {
     type: number
-    sql: sum(${weighted_dwell_time})/sum(${quantity} ;;
+    sql: sum(${weighted_dwell_time})/sum(${quantity}) ;;
   }
 
 
