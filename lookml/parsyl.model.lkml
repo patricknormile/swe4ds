@@ -3,12 +3,12 @@ connection: "databricks_-_main"
 include: "/views/**/*.view.lkml"                # include all views in the views/ folder in this project
 
 
-explore: lineage_inventory {
+explore: lineage_facility {
   label: "Lineage Inventory & Facilities"
 
-  join: lineage_facility {
-    relationship: many_to_one
-    sql_on: ${lineage_inventory.facility_id} = ${lineage_facility.id} ;;
+  join: lineage_inventory {
+    relationship: one_to_one
+    sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
   }
 }
 
