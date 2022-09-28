@@ -1,5 +1,5 @@
 view: lineage_facility {
-  sql_table_name: dbt_amcdougal_silver.lineage_facility ;;
+  sql_table_name: prod_silver.lineage_facility ;;
   drill_fields: [id]
   suggestions: yes
 
