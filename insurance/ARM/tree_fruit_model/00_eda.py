@@ -4,7 +4,7 @@
 # COMMAND ----------
 
 model_use = 'average_proba'
-
+# use silver table
 match_df = spark.read.format('delta').table('prod_bronze.arm_match_df_consolidated')
 clms_in = spark.read.format('delta').table('prod_bronze.arm_claims_complete_cleaned')
 ship_in = spark.read.format('delta').table('prod_bronze.arm_shipments_excel_source_cleaned')

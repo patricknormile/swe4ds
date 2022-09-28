@@ -89,7 +89,7 @@ for p in prods.index :
 # COMMAND ----------
 
 df=match_pd_big.copy()
-df['clm_line_counter_All_rate'].sum()/df['Emb_line'].sum(),df['clm_line_counter_All_rate'].mean()
+(df['clm_line_counter_All_rate']*df['Emb_line']).sum()/df['Emb_line'].sum(),df['clm_line_counter_All_rate'].mean()
 
 # COMMAND ----------
 
