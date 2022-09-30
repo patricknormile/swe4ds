@@ -294,14 +294,13 @@ has_temp_boolean as (
     left join {{ref('device_data')}} dd on sd.device_id = dd.device_id
 ),
 auto_od as (
-  select
-    s.id,
-    any(sh.client_id is not null and s.origin_id is not null) auto_origin,
-    any(sh.client_id is not null and s.destination_id is not null) auto_destination
-  from locations s 
-  left join {{ref('shipment_history')}} sh on s.id = sh.shipment_id
-  group by
-    s.id
+ select
+    sh.shipment_id,
+    any(sh.client_id is not null and sh.origin_id is not null) auto_origin,
+    any(sh.client_id is not null and sh.destination_id is not null) auto_destination
+ from {{ref('shipment_history')}} sh
+ group by
+    sh.shipment_id
 )
 select
   h.`id`,
@@ -372,7 +371,7 @@ select
 from
     has_temp_boolean h
 left join
-    auto_od ao on h.id = ao.id
+    auto_od ao on h.id = ao.shipment_id
 group by
   h.`id`,
   `company_name`,

@@ -1,0 +1,36 @@
+version: 2
+models:
+- name: device_profile_shipment
+  description: |
+    Joins the modified `product_profile` table with `device_data` to surface a
+    list of devices, their associated shipments, and the type of profile being
+    used in that shipment. this table is intended to be used to create a proxy
+    for shipment commodities where they do not currently exist.
+  columns:
+  - name: year_month
+    description: |
+      partitioning column-used for incremental materialization. interval section
+      in 'if_incremental' where clause was introduced as a buffer for
+      late-arriving data.
+  - name: market
+    description: market of owning company. e.g. "Global Health"
+  - name: device_id
+    data_type: string
+    description: '{{ doc("device_id") }}'
+    tests:
+        - not_null
+  - name: profile_id
+    data_type: string
+    description: Foreign key to `product_profile (id)`
+  - name: shipment_id
+    data_type: string
+    description: unique identifier for individual shipments monitored by Parsyl
+  - name: profile_type
+    data_type: string
+    description: |
+      assigns one of 5 potential profile types to the temperature profile
+      detailed in a unique row.
+    tests:
+      - accepted_values:
+          values: ['ambient','fresh','frozen','live','vaccine', 'no profile recorded']
+

@@ -104,6 +104,13 @@ models:
   - name: created_at
     data_type: timestamp
     description: '{{ doc("created_at") }}'
+
   - name: updated_at
     data_type: timestamp
     description: '{{ doc("updated_at") }}'
+
+  - name: place_set_at_fulfillment
+    data_type: boolean
+
+  - name: fulfillment_arrived_at
+    data_type: timestamp

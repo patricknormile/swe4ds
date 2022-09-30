@@ -1,4 +1,27 @@
-models:
-- description: tracks most recent device uploads
-  name: device_upload
 version: 2
+models:
+- name: device_upload
+  description: |
+    tracks device uploads by date, device id, and associated gateway id. 
+  columns:
+  - name: device_id
+    data_type: string
+    description: refers to trek device id. 
+  - name: uploaded_at
+    data_type: timestamp
+  - name: user_id
+    data_type: string
+  - name: user_agent
+    data_type: string
+  - name: client_id
+    data_type: string
+  - name: gateway_id
+    data_type: string
+    description: can refer to a passport or a gateway. 
+  - name: latest_sensor_data
+    data_type: timestamp
+  - name: location_id
+    data_type: string
+  - name: gateway_model
+    data_type: string
+    description: labels gateway_ids as being passports (and their version) or gateways (and their version)

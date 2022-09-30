@@ -1,0 +1,17 @@
+version: 2
+
+models:
+- name: device_facility_latest
+  description: "Tracks device ids and whether they were assigned to a facility at fulfillment, and when that assignment happened."
+  columns:
+    - name: set_at_fulfillment
+      data_type: boolean
+    - name: device_id
+      data_type: string
+      tests:
+       - not_null
+       - unique
+    - name: arrived_at
+      data_type: timestamp
+    - name: group_id
+      data_type: string

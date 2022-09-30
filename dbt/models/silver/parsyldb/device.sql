@@ -1,4 +1,4 @@
- select
+select
     {{dbt_utils.star(
         from=source('prod_bronze', 'device__history'),
         relation_alias="d",
@@ -16,9 +16,13 @@
     b.version,
     case b.model when '' then 'Trek Unknown' else b.model end as model,
     b.make,
-    b.type
+    b.type,
+    df.set_at_fulfillment place_set_at_fulfillment,
+    df.arrived_at fulfillment_arrived_at
 from
     {{ source('prod_bronze', 'device__history') }} as d
     join {{ ref('device_batch')}} b on d.batch_id = b.id
+    join {{ ref('device_facility_latest')}} df on d.device_id = df.device_id
 where
     d.__until is null
+
