@@ -1,0 +1,46 @@
+view: device_profile_shipment {
+  sql_table_name: prod_silver.device_profile_shipment ;;
+  drill_fields: [id]
+  suggestions: yes
+
+  dimension: id {
+    primary_key: yes
+    type: string
+    sql: ${TABLE}.id ;;
+  }
+
+  dimension: device_id {
+    type: string
+    sql: ${TABLE}.device_id ;;
+  }
+
+  dimension: market {
+    type: string
+    sql: ${TABLE}.market ;;
+  }
+
+  dimension: name {
+    type: string
+    sql: ${TABLE}.name ;;
+  }
+
+  dimension: profile_id {
+    type: string
+    sql: ${TABLE}.profile_id ;;
+  }
+
+  dimension: profile_type {
+    type: string
+    sql: ${TABLE}.profile_type ;;
+  }
+
+  dimension: shipment_id {
+    type: string
+    sql: ${TABLE}.shipment_id ;;
+  }
+
+  measure: count {
+    type: count
+    drill_fields: [id, name]
+  }
+}
