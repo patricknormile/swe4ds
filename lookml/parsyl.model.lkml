@@ -414,6 +414,7 @@ explore: insurance {
     device_upload.uploaded_month,
     device_upload.gateway_model,
     device_profile_shipment.profile_type,
+    goods_or_profile.commodity_check,
     insurance.id,
     insurance.make,
     insurance.model,
@@ -540,6 +541,11 @@ explore: insurance {
   join: device_profile_shipment {
     relationship: one_to_one
     sql_on: ${shipment.id} = ${device_profile_shipment.shipment_id} ;;
+  }
+
+  join: goods_or_profile {
+    relationship: one_to_one
+    sql_on: ${shipment.id} = ${goods_or_profile.id} ;;
   }
 
   join: shipment_boolean_quals {
