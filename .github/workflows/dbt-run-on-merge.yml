@@ -26,6 +26,10 @@ jobs:
   build:
     name: "Build DBT Project"
     runs-on: ubuntu-latest
+    permissions:
+     id-token: write
+     contents: read
+
     steps:
       - name: Check out
         uses: actions/checkout@master
@@ -40,11 +44,31 @@ jobs:
           pip install -r requirements.txt
           dbt deps --target prod
 
-      - name: Test Sources
-        run: dbt test --target prod -s source:prod_bronze source:prod_bronze_billing
 
-      - name: Run dbt models
+      - name: Download previous DBT state
+        id: get-dbt-state
+        uses: ./.github/actions/get-dbt-state
+        with:
+          working-directory: ${{ github.workspace }}/dbt
+          aws-role: 'arn:aws:iam::921379171117:role/github-actions'
+          s3-bucket: 'parsyl-prod-dbt-state'
+
+      - name: Test modified sources
+        run: dbt test --target prod --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'source:*,state:modified'
+
+      # TODO: Trigger rebuild of incremental models that are changed or
+      # downstream of changed models.
+
+      - name: Run dbt
         run: dbt run --target prod
+
+      - name: Upload DBT state
+        uses: ./.github/actions/put-dbt-state
+        with:
+          working-directory: ${{ github.workspace }}/dbt
+          aws-role: 'arn:aws:iam::921379171117:role/github-actions'
+          s3-bucket: 'parsyl-prod-dbt-state'
+
 
   test_models:
     name: "Post-deploy test"

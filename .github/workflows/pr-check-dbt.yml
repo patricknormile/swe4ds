@@ -28,6 +28,9 @@ jobs:
   pr_check:
     name: pr_check
     runs-on: ubuntu-latest
+    permissions:
+     id-token: write
+     contents: read
 
     steps:
       - name: Check out
@@ -47,8 +50,16 @@ jobs:
         run: |
           echo "DBT_CI_SCHEMA=$(echo "github_pr_$GITHUB_HEAD_REF" | sed 's/[^[:alnum:]_]/_/g')" >> $GITHUB_ENV
 
+      - name: Download previous DBT state
+        id: get-dbt-state
+        uses: ./.github/actions/get-dbt-state
+        with:
+          working-directory: ${{ github.workspace }}/dbt
+          aws-role: 'arn:aws:iam::921379171117:role/github-actions'
+          s3-bucket: 'parsyl-prod-dbt-state'
+
       - name: Run dbt models
-        run: dbt run
+        run: dbt run --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'state:modified+' --defer
 
       - name: Test dbt models
-        run: dbt test
+        run: dbt test --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'state:modified+' --defer

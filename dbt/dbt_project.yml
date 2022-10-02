@@ -19,7 +19,7 @@ models:
       billing:
         +schema: gold_billing
     silver:
-      +materialized: view
+      +materialized: table
       +schema: silver
       billing:
         +schema: silver_billing

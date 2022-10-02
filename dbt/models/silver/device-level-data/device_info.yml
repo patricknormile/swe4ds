@@ -2,6 +2,12 @@ models:
 - columns:
   - description: '{{ doc("device_id") }}'
     name: device_id
+  - name: one
+    description: "always the value 1"
+    data_type: string
+    tests:
+    - accepted_values:
+        values: [1]
   description: Self-identifying information from a device
   name: device_info
 version: 2

@@ -1,7 +1,7 @@
 
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('incremental'),
         unique_key='id'
     )
 }}
@@ -11,8 +11,10 @@ with shipment_current as (
   from
     {{ source('prod_bronze', 'shipment__history') }}
   where
-
     __until is null
+    {%- if is_incremental() %}
+    and updated_at > (SELECT max(updated_at) FROM {{ this }})
+    {%- endif %}
 ),
 with_corrected_stop as (
   select
@@ -94,9 +96,6 @@ shipment_silver_inner as (
     and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
     -- Exclude short (or negative) durations.
     -- and (stop is null or stop - start >= 3600*1000)
-    {%- if is_incremental() %}
-    and s.updated_at > (SELECT max(updated_at) FROM {{ this }})
-    {%- endif %}
 ),
 deduplicated as (
   select

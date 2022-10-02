@@ -1,0 +1,46 @@
+name: 'Put DBT State'
+description: |
+  Upload DBT state files to S3.
+
+  This action uploads the JSON files produced by a run of DBT and uploads them
+  to an S3 bucket at a location that is unique to the current Git revision. It
+  also updates a pointer file to indicate that this location is the most recent
+  for the given branch.
+
+  Requires permissions:
+  ```
+     id-token: write
+     contents: read
+  ```
+inputs:
+  working-directory:
+    description: "Working directory for DBT"
+    required: true
+  aws-role:
+    description: "ARN of AWS role to assume"
+    required: true
+  s3-bucket:
+    description: "Name of S3 bucket to use for upload"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - uses: aws-actions/configure-aws-credentials@v1
+      with:
+        role-to-assume: ${{ inputs.aws-role }}
+        aws-region: us-east-1
+
+    - name: Set variables
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+      run: |
+        echo "current-branch=$(git rev-parse --abbrev-ref HEAD)" >> $GITHUB_ENV
+        echo "current-revision=$(git rev-parse HEAD)" >> $GITHUB_ENV
+
+    - name: Upload new DBT state
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+      run: |
+        echo -n "${{ env.current-revision }}" > current_revision
+        aws s3 cp --recursive --exclude "*" --include "*.json" target/ 's3://${{ inputs.s3-bucket }}/revisions/${{ env.current-revision }}/'
+        aws s3 cp current_revision 's3://${{ inputs.s3-bucket }}/branches/${{ env.current-branch }}'

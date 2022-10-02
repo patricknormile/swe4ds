@@ -1,6 +1,6 @@
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('incremental'),
         partition_by=['year_month'],
         unique_key='id'
     )
@@ -25,7 +25,7 @@ with device_check_inner as (
 )
 
 select
-    xxhash64(device_id, `date`) as id,
+    {{ dbt_utils.surrogate_key(['device_id', 'date']) }} as id,
     device_id,
     `date`,
     year_month,

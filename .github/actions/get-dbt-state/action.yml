@@ -1,0 +1,57 @@
+name: 'Get DBT State'
+description: |
+  Download DBT state files from S3.
+
+  Requires permissions:
+  ```
+     id-token: write
+     contents: read
+  ```
+
+inputs:
+  working-directory:
+    description: "Working directory for DBT"
+    required: true
+  aws-role:
+    description: "ARN of AWS role to assume"
+    required: true
+  s3-bucket:
+    description: "Name of S3 bucket to use for upload"
+    required: true
+  git-branch:
+    description: "Name of the git branch for which to pull DBT state"
+    required: false
+    default: "dev"
+
+outputs:
+  state-dir:
+    description: "Directory containing state files"
+    value: ${{ steps.set-state-dir.outputs.state-dir }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: aws-actions/configure-aws-credentials@v1
+      with:
+        role-to-assume: ${{ inputs.aws-role }}
+        aws-region: us-east-1
+
+    - id: set-state-dir
+      run: |
+        echo "::set-output name=state-dir::dbt-state-${RANDOM}"
+      shell: bash
+
+    - name: Get revision
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+      run: |
+        mkdir '${{ steps.set-state-dir.outputs.state-dir }}'
+        aws s3 cp 's3://${{ inputs.s3-bucket }}/branches/${{ inputs.git-branch }}' current_revision
+        echo "current-revision=$(cat current_revision)" >> $GITHUB_ENV
+        rm current_revision
+
+    - name: Upload new DBT state
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash
+      run: |
+        aws s3 cp --recursive 's3://${{ inputs.s3-bucket }}/revisions/${{ env.current-revision }}/' '${{ steps.set-state-dir.outputs.state-dir }}/'

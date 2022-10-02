@@ -1,8 +1,3 @@
-{{
-    config(
-        materialized=('table' if target.name == 'prod' else 'view'))
-}}
-
 select
   s.id shipment_id,
   any(s.has_data) has_data,
@@ -13,9 +8,9 @@ select
   any(s.conveyance_1 is not null) has_conveyance,
   any(s.start_date_time >= '2018-01-01') has_start_time,
   any(s.end_date_time >= '2018-01-01') has_end_time
-from 
-  {{ref('device')}} d 
+from
+  {{ref('device')}} d
 left outer join {{ref('shipment_device')}} sd on d.id = sd.device_id
 left outer join {{ref('shipment')}} s on sd.shipment_id = s.id
-group by 
+group by
   s.id

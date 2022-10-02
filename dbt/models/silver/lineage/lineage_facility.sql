@@ -1,17 +1,10 @@
-
-{{
-    config(
-        materialized=('table' if target.name == 'prod' else 'view')
-    )
-}}
-
-
 select
     `address`,
     `city`,
     case when `commodity`='NA' then null
     	when lower(`commodity`) = 'undefined' then null
-    	else `commodity` end as `commodity`,
+    	else `commodity`
+    end as `commodity`,
     `id`,
     `latitude`,
     `longitude`,
@@ -28,4 +21,4 @@ select
         trim(split(split(name,"CC:")[1], "[)]")[0])
 				else null
 				end as `cost_center`
-    from {{ source('prod_bronze', 'lineage_facility') }}
+from {{ source('prod_bronze', 'lineage_facility') }}

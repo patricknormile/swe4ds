@@ -1,6 +1,6 @@
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('incremental'),
         unique_key='id'
     )
 }}
@@ -50,8 +50,8 @@ company_info as (
     join {{ref('company')}} c on cnt.company_id = c.id
 )
 select
-  *,
-  xxhash64(c.device_id, c.profile_id, c.container_id) as id
+  {{ dbt_utils.surrogate_key(['device_id', 'profile_id', 'container_id']) }} as id,
+  *
 from
-  company_info c
+  company_info
 

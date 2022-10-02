@@ -1,5 +1,5 @@
 {# /*Weekly Percent Changes have been scored for
-average, min, and max temps based on their respective 
+average, min, and max temps based on their respective
 75th and 90th percentiles. Green = below 75th percentile.
 Yellow = between 75th and 90th percentile. Red = above 90th percentile.
 This varies for each measure, so they aren't the same numbers universally.
@@ -8,7 +8,7 @@ has been removed for consistency's sake. */ #}
 
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('incremental'),
         partition_by=['year_month'],
         unique_key='id'
     )
@@ -83,7 +83,7 @@ weekly_perc_changes as (
     dt1.year_month
 )
 select
-  xxhash64(container_id, recorded_date) as id,
+  {{ dbt_utils.surrogate_key(['container_id', 'recorded_date']) }} as id,
   year_month,
   container_id,
   recorded_date,
@@ -92,20 +92,18 @@ select
   weekly_perc_change_min_temp,
   case
     when abs(weekly_perc_change_min_temp) > 465
-    and abs(weekly_perc_change_max_temp) > 39
-    and abs(weekly_perc_change_avg_temp) > 18 then 3
+      and abs(weekly_perc_change_max_temp) > 39
+      and abs(weekly_perc_change_avg_temp) > 18 then 3
     when abs(weekly_perc_change_max_temp) > 39 and abs(weekly_perc_change_min_temp) > 465 then 3
-    when abs(weekly_perc_change_min_temp) between 389
-    and 465
-    and abs(weekly_perc_change_max_temp) between 11
-    and 39
-    and abs(weekly_perc_change_avg_temp) between 5
-    and 18 then 2
-    when abs(weekly_perc_change_max_temp) between 11 and 39 and abs(weekly_perc_change_min_temp) between 389 and 465 then 2
+    when abs(weekly_perc_change_min_temp) between 389 and 465
+      and abs(weekly_perc_change_max_temp) between 11 and 39
+      and abs(weekly_perc_change_avg_temp) between 5 and 18 then 2
+    when abs(weekly_perc_change_max_temp) between 11 and 39
+      and abs(weekly_perc_change_min_temp) between 389 and 465 then 2
     when abs(weekly_perc_change_min_temp) < 389
-    or abs(weekly_perc_change_max_temp) < 11
-    or abs(weekly_perc_change_avg_temp) < 5 then 1
-    else 1 --discuss with Andrew and Patrick....is this the best way to bucket this? 
+      or abs(weekly_perc_change_max_temp) < 11
+      or abs(weekly_perc_change_avg_temp) < 5 then 1
+    else 1 --discuss with Andrew and Patrick....is this the best way to bucket this?
   end weekly_rating
 from
   weekly_perc_changes
@@ -114,6 +112,5 @@ where
   and weekly_perc_change_min_temp between -1000 and 1000
   and weekly_perc_change_max_temp between -1000 and 1000
 
- 
-  
-  
+
+

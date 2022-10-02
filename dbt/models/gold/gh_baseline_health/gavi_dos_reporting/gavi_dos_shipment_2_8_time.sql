@@ -1,6 +1,5 @@
 --This calculates the amount of time for each country involved in GAVI and DOS--how long they have spent in 2-8 range
 --currently many countries will say they belong to GAVI and DOS--that is because they do. but this will not be the case once i designate specific devices to each project.
-{{ config(materialized=('table' if target.name == 'prod' else 'view')) }}
 with temp_range as (
     select
         name,

@@ -26,16 +26,18 @@ sources:
     - name: group_id
       data_type: string
   - name: arm_claims_complete_cleaned
-    description: "All claims from web source with cleaning peformed in python"
+    description: "All claims from web source with cleaning performed in python"
     columns:
     - name: claim_id
       data_type: integer
       description: "index to be compared with other tables"
       tests:
         - unique
-        - not_null
     - name: ID_ARM
       data_type: string
+      tests:
+        - not_null
+        - unique
     - name: ESTADO
       data_type: string
     - name: FECHA_CREACIÓN

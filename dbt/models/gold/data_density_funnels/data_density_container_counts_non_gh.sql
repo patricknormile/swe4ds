@@ -1,7 +1,3 @@
-{{
-    config(
-        materialized=('table' if target.name == 'prod' else 'view'))
-}}
 with all_flags as (
   select
     cnt.id container_id,

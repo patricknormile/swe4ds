@@ -1,9 +1,3 @@
-{{
-    config(
-        materialized=('table' if target.name == 'prod' else 'view'),
-        unique_key='id'
-    )
-}}
 with temp_check as (
     select
         dc.container_id,

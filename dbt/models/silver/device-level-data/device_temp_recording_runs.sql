@@ -1,6 +1,6 @@
 {{
     config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
+        materialized=('incremental'),
         unique_key='id'
     )
 }}
