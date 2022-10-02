@@ -56,11 +56,11 @@ jobs:
       - name: Test modified sources
         run: dbt test --target prod --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'source:*,state:modified'
 
-      # TODO: Trigger rebuild of incremental models that are changed or
-      # downstream of changed models.
-
       - name: Run dbt
         run: dbt run --target prod
+
+      - name: Rebuild changed incremental models and downstream
+        run: dbt run --target prod --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'state:modified+,config.materialized:incremental+' --full-refresh
 
       - name: Upload DBT state
         uses: ./.github/actions/put-dbt-state
