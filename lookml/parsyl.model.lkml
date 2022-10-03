@@ -396,6 +396,10 @@ explore: insurance {
     device_data.evt_device_mode_to_storage,
     device_data.evt_mode_switch_to_shipment,
     device_data.evt_mode_switch_to_storage,
+    device_facility_latest.arrived_date,
+    device_facility_latest.arrived_month,
+    device_facility_latest.place_id,
+    device_facility_latest.set_at_fulfillment,
     device_temp_recording_runs.device_id,
     device_temp_recording_runs.started_raw,
     device_temp_recording_runs.started_time,
@@ -541,6 +545,11 @@ explore: insurance {
   join: device_profile_shipment {
     relationship: one_to_one
     sql_on: ${shipment.id} = ${device_profile_shipment.shipment_id} ;;
+  }
+
+  join: device_facility_latest {
+    relationship: one_to_one
+    sql_on: ${shipment_device.device_id} = ${device_facility_latest.device_id} ;;
   }
 
   join: goods_or_profile {
