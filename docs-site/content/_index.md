@@ -8,12 +8,22 @@ technical documentation can be found on this site.
 
 ## Useful Links
 
+### Tools
+
 - [Looker](https://parsyl.cloud.looker.com/)
 - [Databricks](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/)
-- [Data Tools](http://52.23.183.196/)
-- [DBT Documentation](https://dbt.data.parsyl.com)
+- [Data Tools](https://tools.data.parsyl.com/)
+
+### Projects and Documentation
+
 - [Data Team on GitHub](https://github.com/orgs/parsyl/teams/data)
 - [DATA Jira Project Board](https://parsyl.atlassian.net/jira/software/projects/DATA/boards/7)
+- [DBT Documentation](https://dbt.data.parsyl.com)
+
+### Data Engineering
+
+- [Data Engineering Requests](https://github.com/parsyl/data-eng/issues/new/choose)
+- [Project Board](https://github.com/orgs/parsyl/projects/2/views/1)
 
 ## Contributing
 
