@@ -475,6 +475,7 @@ explore: insurance {
     shipment.destination_region,
     shipment.destination_postal_code,
     shipment.destination_country_abbrev,
+    shipment.created_month,
     shipment.conveyance_1,
     shipment.auto_generated,
     shipment.cdt_start_tod,
