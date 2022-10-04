@@ -211,6 +211,11 @@ view: container {
     sql: ${TABLE}.place3_type ;;
   }
 
+  dimension: has_data {
+    type: yesno
+    sql: ${TABLE}.has_data ;;
+  }
+
   # END Deprecated Fields
 
   measure: monitoring_time_days {
@@ -218,9 +223,6 @@ view: container {
     sql_distinct_key: ${id} ;;
     sql: ${monitoring_time_days_dim} ;;}
 
-  measure: has_data {
-    type: yesno
-    sql: ${TABLE}.has_data ;;
-  }
+
 
 }
