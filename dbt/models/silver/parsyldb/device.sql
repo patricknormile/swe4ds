@@ -22,7 +22,7 @@ select
 from
     {{ source('prod_bronze', 'device__history') }} as d
     join {{ ref('device_batch')}} b on d.batch_id = b.id
-    join {{ ref('device_facility_latest')}} df on d.device_id = df.device_id
+    left join {{ ref('device_facility_latest')}} df on d.device_id = df.device_id
 where
     d.__until is null
 
