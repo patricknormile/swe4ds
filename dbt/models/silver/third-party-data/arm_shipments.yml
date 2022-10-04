@@ -11,10 +11,10 @@ models:
   - name: product
     description: "Type of fruit"
     data_type: string
-  - name: POL
+  - name: pol
     description: "Port of Lading"
     data_type: string
-  - name: POD_ETD
+  - name: pol_etd
     description: "Expected departure date from POL"
     data_type: timestamp
   - name: shipper
@@ -24,27 +24,33 @@ models:
   - name: loads_shipments
     data_type: integer
     description: "number of loads on shipment line"
-  - name: POD_final_destination
+  - name: pod_final_destination
     data_type: string
     description: "Final destination port, Port of Destination"
-  - name: POD_ETA
+  - name: pod_eta
     data_type: timestamp
     description: "Expected arrival time in POD"
-  - name: POD_region
+  - name: pod_region
     data_type: string
     description: "Region of world, POD"
   - name: direct_or_transhipment
     data_type: integer
     description: Direct (1) or transhipment (0)
+  - name: container_40ft
+    description: Is the container 40ft or 20ft
+    data_type: integer
+  - name: container_type
+    description: type of container, (RF, RF AC, STD DRY, HC DRY, OT)
+    data_type: string
   - name: atmosphere_control
     data_type: string
   - name: ventilation_percentage
     data_type: integer
   - name: ventilation_cubic_meters
     data_type: integer
-  - name: CO2
+  - name: co2
     data_type: integer
-  - name: O2
+  - name: o2
     data_type: integer
   - name: conveyance
     data_type: string
