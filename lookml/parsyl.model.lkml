@@ -12,67 +12,6 @@ explore: lineage_facility {
   }
 }
 
-explore: device {
-  label: "Passports & Places--Storage"
-#note--this is intentionally only catching passports within the device table that have offloads.
-  join: company {
-    relationship: many_to_one
-    sql_on: ${device.company_id} = ${company.id} ;;
-  }
-
-  join: place {
-    relationship: many_to_one
-    sql_on: ${device.place_id} = ${place.id} ;;
-  }
-
-  join: location {
-    relationship: one_to_one
-    sql_on: ${place.location_id} = ${location.id} ;;
-  }
-
-  join: device_upload {
-    relationship: one_to_many
-    sql_on: ${device.id} = ${device_upload.gateway_id} ;;
-  }
-
-  join: device_container {
-    relationship: many_to_one
-    sql_on: ${device_upload.device_id} = ${device_container.device_id} ;;
-  }
-
-}
-
-explore: shipment_uploads {
-  from: device_upload
-  label: "Passports & Places--Shipments"
-#note--this is intentionally only catching passports within the device table that have offloads.
-  join: device {
-    relationship: many_to_one
-    sql_on: ${shipment_uploads.gateway_id} = ${device.id} ;;
-  }
-
-  join: company {
-    relationship: many_to_one
-    sql_on: ${device.company_id} = ${company.id} ;;
-  }
-
-  join: place {
-    relationship: many_to_one
-    sql_on: ${device.place_id} = ${place.id} ;;
-  }
-
-  join: location {
-    relationship: one_to_one
-    sql_on: ${place.location_id} = ${location.id} ;;
-  }
-
-  join: shipment_device {
-    relationship: many_to_one
-    sql_on: ${device.id} = ${shipment_device.device_id} ;;
-  }
-}
-
-
 explore: data_density_shipment_counts {
   label: "Data Density Funnel-Shipments"
 }
@@ -195,6 +134,10 @@ explore: device_profile {
     device_profile.container_id,
     device_profile.market,
     device_temp_recording_runs.hours_duration,
+    device_upload.uploaded_date,
+    device_upload.uploaded_month,
+    device_upload.gateway_id,
+    device_upload.gateway_model,
     location.location_type,
     location.lat_long,
     storage_scoring.container_id,
@@ -256,6 +199,11 @@ explore: device_profile {
   join: device_container {
     relationship:  one_to_many
     sql_on: ${container.id} = ${device_container.container_id} ;;
+  }
+
+  join: device_upload {
+    relationship: one_to_many
+    sql_on: ${device_container.device_id} = ${device_upload.device_id} ;;
   }
 
   join: device {
