@@ -135,6 +135,7 @@ explore: device {
     device_upload.uploaded_date,
     device_upload.uploaded_month,
     device_upload.gateway_id,
+    device_upload.user_id,
     device_upload.gateway_model,
     location.location_type,
     location.lat_long,
