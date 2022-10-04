@@ -30,8 +30,8 @@ with min_device_data as (
                 inner join {{ ref('shipment_device') }} sd on s.id = sd.shipment_id
                 inner join {{ ref('device_data') }} d on sd.device_id = d.device_id
             where
-                d.recorded_at >= (select max(last_activity_at) - interval '5' day from {{ this }})
-                and d.year_month >= date_format((select max(last_activity_at) - interval '5' day from {{ this }}), 'yyyyMM') -- partition predicate
+                d.ingested_at > (select max(last_activity_at) from {{ this }})
+                and d.year_month >= date_format((select max(last_activity_at) - interval '60' day from {{ this }}), 'yyyyMM')
                 and d.recorded_at between s.start_date_time and (s.end_date_time + interval '30' day)
         )
         {%- else %}

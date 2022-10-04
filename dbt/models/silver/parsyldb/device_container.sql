@@ -5,6 +5,6 @@ select
     dc.disassociated_at
 from
     {{ source('prod_bronze', 'device_container__history') }} dc
-    inner join {{ref('device')}} d on dc.device_id = d.device_id_long
+    inner join {{ref('device_filtered')}} d on dc.device_id = d.device_id_long
 where
     dc.__until is null

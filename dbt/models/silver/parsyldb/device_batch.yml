@@ -47,12 +47,19 @@ models:
   # are used or how accurate they are.
   - name: battery_capacity
     data_type: int
+    description: Approximate battery capacity in mAh
+
   - name: battery_description
     data_type: string
+    description: Human-readable battery name
+
   - name: battery_voltage
     data_type: int
+    description: Voltage of battery
+
   - name: storage_capacity
     data_type: int
+
   - name: storage_description
     data_type: string
 

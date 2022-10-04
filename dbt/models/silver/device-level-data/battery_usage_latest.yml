@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: battery_usage_latest
+    description: |
+      The latest calculated battery usage per-device.
+
+      Since device resets can cause statistics to be reset to 0, we are
+      estimating the maximum usage to be the most accurate "latest" estimate.
+
+    columns:
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        tests:
+          - unique
+          - not_null
+
+      - name: battery_used
+        description: "Approximate mAh used by the device. This can be used to estimate how much battery life is remaining."
+        tests:
+         - not_null
+

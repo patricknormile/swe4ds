@@ -5,7 +5,7 @@ select
     sd.shelf_life_lost
 from
     {{ source('prod_bronze', 'shipment_device__history') }} sd
-    inner join {{ref('device')}} d on sd.device_id = d.device_id_long
+    inner join {{ref('device_filtered')}} d on sd.device_id = d.device_id_long
     inner join {{ref('shipment_filtered')}} s on sd.shipment_id = s.id
 where
     sd.__until is null

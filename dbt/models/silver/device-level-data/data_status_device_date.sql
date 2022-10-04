@@ -19,8 +19,8 @@ with device_check_inner as (
         {{ ref('device_data') }}
     {%- if is_incremental() %}
     where
-        recorded_at >= (select max(`date`) - interval '5' day from {{ this }})
-        and year_month >= date_format((select max(`date`) - interval '5' day from {{ this }}), 'yyyyMM')
+        ingested_at >= (select max(`date`) from {{ this }})
+        and year_month >= date_format((select max(`date`) - interval '60' day from {{ this }}), 'yyyyMM')
     {%- endif %}
 )
 

@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: device_filtered
+    description:
+      A minimally-transformed version of the device table that is designed to be
+      joined by other silver tables that need to filter on only existing
+      devices.
+
+      Because this model is designed to be used in joins and because the joins
+      are typically on the medium-form device id, we transform the device ids in
+      this model rather than the downstream `device` model.
+
+    columns:
+      - name: id
+        description: '{{ doc("device_id") }}'
+
+      - name: device_id_long
+        data_type: string
+        description: refers to the long device id
+        tests:
+        - unique
+        - not_null
+
+      - name: device_id_med
+        data_type: string
+        description: '{{ doc("device_id") }}'
+
+      - name: device_id_short
+        data_type: string
+        description: refers to the short length device id-often referred to as the 'nice_id' and can be found on the web app.
+
+      - name: label
+        data_type: string
+        description: additional context on device designation.
+
+      - name: active
+        data_type: boolean
+        description: used for device lifecycle management. device is designated 'active' once it is assigned to a company.
+
+      - name: lifecycle
+        data_type: string
+        description: device usage lifecycle stage
+
+      - name: notes
+        data_type: string
+        description: any additional context on device designation.
+
+      - name: company_id
+        description: foreign key to `company.id`
+
+      - name: group_id
+        description: foreign key to `place.id`
+
+      - name: associated_at
+        data_type: timestamp
+        description: when device was associated with a country
+
+      - name: batch_id
+        data_type: string
+        description: foreign key to `device_batch.id`
+        tests:
+        - not_null
+
+      - name: created_at
+        data_type: timestamp
+        description: '{{ doc("created_at") }}'
+
+      - name: updated_at
+        data_type: timestamp
+        description: '{{ doc("updated_at") }}'
+

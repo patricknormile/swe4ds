@@ -18,8 +18,7 @@ models:
 
   - name: active
     data_type: boolean
-    description: used for device lifecycle management. device is designated
-      'active' once it is assigned to a company.
+    description: used for device lifecycle management. device is designated 'active' once it is assigned to a company.
 
   - name: lifecycle
     data_type: string

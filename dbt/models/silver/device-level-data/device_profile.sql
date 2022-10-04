@@ -20,8 +20,7 @@ with storage_devs as (
     )
     and coalesce(profile_id, '') <> ''
     {%- if is_incremental() %}
-    and recorded_at >= (select max(recorded_at) - interval '5' day from {{ref('device_data')}})
-    and year_month >= date_format((select max(recorded_at) - interval '5' day from {{ref('device_data')}}), 'yyyyMM')
+    and year_month >= date_format(now() - interval '60' day, 'yyyyMM') -- Only get updates from recent partitions.
     {%- endif %}
 ),
 devs_profs as (

@@ -379,9 +379,39 @@ view: device_data {
     sql: ${TABLE}.upload_delay ;;
   }
 
-  dimension: upload_time {
+  dimension_group: uploaded_at {
+    type: time
+    hidden: yes
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.uploaded_at ;;
+  }
+
+  dimension: ingest_delay {
     type: number
-    sql: ${TABLE}.upload_time ;;
+    sql: ${TABLE}.ingest_delay ;;
+  }
+
+  dimension_group: ingested_at {
+    type: time
+    hidden: yes
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.ingested_at ;;
   }
 
   dimension: year_month {

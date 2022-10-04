@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: battery_usage
+    config:
+      materialized: incremental
+      incremental_strategy: append
+
+    description: |
+      This table contains the calculated battery usage for every "system
+      metrics" event received from any device. This table is useful in looking
+      at device usage over time.
+
+      If you are only interested in the most recent usage per-device or the
+      approximate percent of battery remaining, please see the
+      [device](/#!/model/model.parsyl.device) table.
+
+    columns:
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+
+      - name: recorded_at
+        description: Timestamp of reading.
+
+      - name: ingested_at
+        description: |
+          Timestamp of ingestion.
+          This is used to calculate new row filter for an incremental build.
+
+      - name: battery_used
+        description: "Approximate mAh used by the device. This can be used to estimate how much battery life is remaining."
+

@@ -1,13 +1,9 @@
 select
     {{dbt_utils.star(
-        from=source('prod_bronze', 'device__history'),
+        from=ref('device_filtered'),
         relation_alias="d",
-        except=["id", "device_id", "nice_id", "group_id", "__as_of", "__until"]
+        except=["group_id"]
     )}},
-    d.device_id as id,
-    d.id as device_id_long,
-    d.device_id as device_id_med,
-    d.nice_id as device_id_short,
     d.group_id as place_id,
     b.batch,
     b.hardware_revision,
@@ -18,11 +14,14 @@ select
     b.make,
     b.type,
     df.set_at_fulfillment place_set_at_fulfillment,
-    df.arrived_at fulfillment_arrived_at
+    df.arrived_at fulfillment_arrived_at,
+    bul.battery_used,
+    case
+        when b.battery_capacity is not null and b.battery_capacity > 0 then
+            least(1.0, bul.battery_used / b.battery_capacity) * 100
+    end as battery_approx_pct_used
 from
-    {{ source('prod_bronze', 'device__history') }} as d
-    join {{ ref('device_batch')}} b on d.batch_id = b.id
-    left join {{ ref('device_facility_latest')}} df on d.device_id = df.device_id
-where
-    d.__until is null
-
+    {{ ref('device_filtered') }} as d
+    inner join {{ ref('device_batch')}} b on d.batch_id = b.id
+    left outer join {{ ref('device_facility_latest')}} df on d.id = df.device_id
+    left outer join {{ ref('battery_usage_latest') }} as bul on d.id = bul.device_id
