@@ -32,6 +32,24 @@ explore: nfi_import_refusals {
   label: "NFI Import Refusals"
 }
 
+explore: place {
+
+  join: location {
+    relationship: one_to_one
+    sql_on: ${place.location_id} = ${location.id} ;;
+  }
+
+  join: shipment {
+    relationship: one_to_many
+    sql_on: ${place.id} = ${shipment.origin_id} ;;
+  }
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${shipment.company_id} = ${company.id} ;;
+  }
+}
+
 explore: shipment_data_status_company_info_revised {
   label: "Offload Tracking"
 
