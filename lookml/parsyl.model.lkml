@@ -113,6 +113,7 @@ explore: device_profile {
     device.type,
     device.model,
     device.make,
+    device.id,
     device_data.pk,
     device_data.datetime_filter,
     device_data.min_temp,
