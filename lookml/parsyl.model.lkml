@@ -71,7 +71,7 @@ explore: shipment_data_status_company_info_revised {
   }
 }
 
-explore: device {
+explore: container {
   label: "Storage"
   fields:
   [ address.street_address,
@@ -169,17 +169,15 @@ explore: device {
     temp_excursion_insurance.polarity_string
     ]
 
-
   join: device_container {
-    relationship:  one_to_many
-    sql_on: ${device.id} = ${device_container.device_id} ;;
-  }
-
-  join: container {
-    relationship: one_to_one
+    relationship: one_to_many
     sql_on: ${container.id} = ${device_container.container_id} ;;
   }
 
+  join: device {
+    relationship: one_to_one
+    sql_on: ${device_container.device_id} = ${device.id} ;;
+  }
 
   join: container_place {
     relationship: many_to_one
