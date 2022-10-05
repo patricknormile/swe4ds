@@ -170,6 +170,8 @@ explore: container {
     storage_volatility.recorded_month,
     storage_volatility.recorded_week,
     storage_volatility.recorded_year,
+    storage_volatility.weekly_rating,
+    storage_volatility.container_id,
     temp_excursion_insurance.avg_elapsed_exc_days,
     temp_excursion_insurance.avg_elapsed_exc_min,
     temp_excursion_insurance.device_id,
