@@ -448,6 +448,7 @@ explore: insurance {
     shipment.auto_origin,
     shipment.auto_destination,
     shipment.insured_value_id,
+    shipment.stop_correction_delta,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
     shipment_boolean_quals.has_destination,
