@@ -185,6 +185,7 @@ explore: container {
     temp_excursion_insurance.exc_stop_date_quarter,
     temp_excursion_insurance.exc_stop_date_year,
     temp_excursion_insurance.exc_stop_date_time,
+    temp_excursion_insurance.elapsed_exc_days,
     temp_excursion_insurance.polarity_string
     ]
 
