@@ -9,11 +9,18 @@ view: deprecate_a_column {
 
   dimension: bad_col {
     type: string
-    sql: ${TABLE}.bad_col ;;
+    hidden: yes
+    tags: ["deprecated"]
+    sql: ${TABLE}.renamed_col ;;
+  }
+
+  dimension: renamed_col {
+    type: string
+    sql: ${TABLE}.renamed_col ;;
   }
 
   measure: count {
     type: count
-    drill_fields: [good_col, bad_col]
+    drill_fields: [good_col, renamed_col]
   }
 }
