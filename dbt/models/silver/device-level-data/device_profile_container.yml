@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: device_profile_container
+    description: |
+      Joins the modified `product_profile` table with `device_data` to surface a
+      list of devices, their associated containers, and the type of profile being
+      used in that container. this table is intended to be used to create a proxy
+      for container commodities where they do not currently exist.
+    columns:
+      - name: id
+        data_type: string
+        description: Primary key. Derived from `(device_id, profile_id, container_id)`
+        tests:
+          - unique
+
+      - name: market
+        description: market of owning company. e.g. "Global Health"
+
+      - name: device_id
+        data_type: string
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        tests:
+          - not_null
+
+      - name: profile_id
+        data_type: string
+        description: "Foreign key to [product_profile](/#!/model/model.parsyl.product_profile).id"
+        tests:
+          - not_null
+
+      - name: container_id
+        data_type: string
+        description: "Foreign key to [container](/#!/model/model.parsyl.container).id"
+        tests:
+          - not_null
+
+      - name: profile_type
+        data_type: string
+        description: Human-readable profile category name
+

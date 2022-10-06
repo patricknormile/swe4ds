@@ -74,4 +74,14 @@ models:
         description: 'for first threshold listed-the actual value at which timers around the threshold get triggered to start counting time out of spec The actual value (eg "2" for 2°C) -- this value is in metric'
 
       - name: profile_type
-        description: assigns one of 5 potential profile types to the temperature profile detailed in a unique row. potential types are ambient, fresh, frozen, live, and vaccine. these are assigned based on either the profile name (as some names explicitly say fresh/frozen/vaccine, etc), or temperature. Profiles are assigned the label ambient when all profile values with the type temperature are at or above 15. Profiles are assigned the label fresh when the highest profile value with the type temperature is 25 degrees, and the lowest is 2 degrees. Profiles are assigned the label frozen when all profile values with the type temperature are less than 10.
+        data_type: string
+        description: Human-readable profile category
+        tests:
+          - accepted_values:
+              values:
+                - ambient
+                - fresh
+                - frozen
+                - live
+                - vaccine
+                - no profile recorded

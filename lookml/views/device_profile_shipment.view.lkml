@@ -14,14 +14,14 @@ view: device_profile_shipment {
     sql: ${TABLE}.device_id ;;
   }
 
-  dimension: market {
+  dimension: company_market {
     type: string
-    sql: ${TABLE}.market ;;
+    sql: ${TABLE}.company_market ;;
   }
 
-  dimension: name {
+  dimension: company_name {
     type: string
-    sql: ${TABLE}.name ;;
+    sql: ${TABLE}.company_name ;;
   }
 
   dimension: profile_id {
@@ -42,5 +42,19 @@ view: device_profile_shipment {
   measure: count {
     type: count
     drill_fields: [id, name]
+  }
+
+  # Deprecated
+
+  dimension: market {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.company_market ;;
+  }
+
+  dimension: name {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.company_name ;;
   }
 }

@@ -1,55 +1,20 @@
-{{
-    config(
-        materialized=('incremental' if target.name == 'prod' else 'view'),
-        unique_key='id'
-    )
-}}
-with shipment_devs as (
+with company_info as (
   select
-    dd.device_id,
-    dd.profile_id
-  from
-    {{ref('device_data')}} dd
-  where
-    dd.device_id in (
-      select
-        device_id
-      from
-       {{ref('shipment_device')}}
-    )
-    and coalesce(profile_id, '') <> ''
-    {%- if is_incremental() %}
-    and year_month >= date_format(now() - interval '60' day, 'yyyyMM') -- Only get updates from recent partitions.
-    {%- endif %}
-),
-devs_profs as (
-  select
-    sd.device_id,
-    sd.profile_id,
-    pp.profile_type
-  from
-    shipment_devs sd
-    left join {{ref('product_profile')}} pp on sd.profile_id = pp.id
-  where
-    pp.profile_type is not null
-),
-company_info as (
-  select distinct
     dp.device_id,
-    dp.profile_type,
     dp.profile_id,
+    dp.profile_type,
     sd.shipment_id,
-    c.name,
-    c.market
+    c.name as company_name,
+    c.market as company_market
   from
-    devs_profs dp
-    join {{ref('shipment_device')}} sd on dp.device_id = sd.device_id
-    join {{ref('shipment')}} s on sd.shipment_id = s.id
-    join {{ref('company')}} c on s.company_id = c.id
+    {{ ref('device_profile') }} as dp
+    inner join {{ref('shipment_device')}} sd on dp.device_id = sd.device_id
+    inner join {{ref('shipment')}} s on sd.shipment_id = s.id
+    inner join {{ref('company')}} c on s.company_id = c.id
 )
 select
-  *,
-  {{ dbt_utils.surrogate_key(['c.device_id', 'c.profile_id', 'c.shipment_id']) }} as id
+  {{ dbt_utils.surrogate_key(['c.device_id', 'c.profile_id', 'c.shipment_id']) }} as id,
+  *
 from
   company_info c
 

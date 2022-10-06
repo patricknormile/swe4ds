@@ -4,4 +4,5 @@ dbt_modules/
 dbt_packages/
 logs/
 dbt-env/
+state/
 __pycache__

@@ -7,7 +7,7 @@ with all_flags as (
   from
     {{ref('container')}} cnt
   left outer join {{ref('device_container')}} dc on cnt.id = dc.container_id
-  left outer join {{ref('device_profile')}} dp on dc.device_id = dp.device_id
+  left outer join {{ref('device_profile_container')}} dp on dc.device_id = dp.device_id
   left outer join {{ref('container_place')}} cp on cnt.id = cp.container_id
   left outer join {{ref('location')}} l on cp.location_id = l.id
   where

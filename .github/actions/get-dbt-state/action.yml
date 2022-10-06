@@ -50,7 +50,7 @@ runs:
         echo "current-revision=$(cat current_revision)" >> $GITHUB_ENV
         rm current_revision
 
-    - name: Upload new DBT state
+    - name: Download DBT state
       working-directory: ${{ inputs.working-directory }}
       shell: bash
       run: |

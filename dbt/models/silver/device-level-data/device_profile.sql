@@ -1,56 +1,23 @@
-{{
-    config(
-        materialized=('incremental'),
-        unique_key='id'
-    )
-}}
-with storage_devs as (
-  select
-    distinct dd.device_id,
-    dd.profile_id,
-    dd.year_month
-  from
-    {{ref('device_data')}} dd
-  where
-    dd.device_id in (
-      select
-        device_id
-      from
-       {{ref('device_container')}}
-    )
-    and coalesce(profile_id, '') <> ''
-    {%- if is_incremental() %}
-    and year_month >= date_format(now() - interval '60' day, 'yyyyMM') -- Only get updates from recent partitions.
-    {%- endif %}
-),
-devs_profs as (
-  select
-    sd.device_id,
-    sd.profile_id,
-    pp.profile_type
-  from
-    storage_devs sd
-    left join {{ref('product_profile')}} pp on sd.profile_id = pp.id
-  where
-    pp.profile_type is not null
-),
-company_info as (
-  select distinct
-    dp.device_id,
-    dp.profile_type,
-    dp.profile_id,
-    dc.container_id,
-    c.name,
-    c.market
-  from
-    devs_profs dp
-    join {{ref('device_container')}} dc on dp.device_id = dc.device_id
-    join {{ref('container')}} cnt on dc.container_id = cnt.id
-    join {{ref('company')}} c on cnt.company_id = c.id
+with with_row_number as (
+    select
+        row_number() over (
+            partition by device_id
+            order by last_used_at desc
+        ) as row_num,
+        device_id,
+        profile_id
+    from
+        {{ ref('device_profile_history') }}
+), final as (
+    select
+        prev.device_id,
+        prev.profile_id,
+        pp.profile_type
+    from
+        with_row_number as prev
+        inner join {{ ref('product_profile') }} as pp on prev.profile_id = pp.id
+    where
+        prev.row_num = 1
 )
-select
-  {{ dbt_utils.surrogate_key(['device_id', 'profile_id', 'container_id']) }} as id,
-  *
-from
-  company_info
 
+select * from final

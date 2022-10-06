@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function usage {
+    cat <<EOT
+Usage: $0 branch? [-bucket|--bucket <bucket>]?
+
+  Arguments:
+    branch   (optional) The name of the branch for which to download state.
+             Default: dev
+
+  Options:
+    -h, --help      Print this message and exit.
+    -v, --verbose   Print debug messages.
+    -b, --bucket    (optional) Use specified state bucket.
+                    Default: parsyl-prod-dbt-state
+
+  Examples:
+
+    Downloads the most recent dev state to `state/dev`:
+      $0
+
+    Downloads the most recent state from the `dbt_jdoe` branch to `state/dbt_jdoe`:
+      $0 dbt_jdoe
+EOT
+}
+
+verbose=""
+bucket="parsyl-prod-dbt-state"
+function log {
+    if [[ -z "$verbose" ]] ; then
+        return
+    fi
+    echo $1
+}
+
+positional=()
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        -h|--help)
+            usage
+            exit 0
+        ;;
+        -v|--verbose)
+            verbose="yes"
+        ;;
+        -b|--bucket)
+            bucket="$2"
+            shift
+        ;;
+        *)
+            positional+=("$1")
+        ;;
+    esac
+    shift
+done
+set -- "${positional[@]:-}"
+
+branch="${1:-dev}"
+outdir="${DT_ROOT_DIR}/dbt/state/${branch}"
+
+log "Ensuring state directory exists: ${outdir}"
+mkdir -p "$outdir"
+
+s3_url_revision="s3://${bucket}/branches/${branch}"
+log "Getting revision for ${branch} from: ${s3_url_revision}"
+aws s3 cp "$s3_url_revision" "${outdir}/revision"
+revision="$(cat "${outdir}/revision")"
+
+s3_url_state="s3://${bucket}/revisions/${revision}/"
+log "Downloading state"
+log "    Branch: ${branch}"
+log "    Revision: ${revision}"
+aws s3 cp \
+  --recursive \
+  "$s3_url_state"  "${outdir}/"
+
+log "Removing revision file"
+rm "${outdir}/revision"
+
+log "Done"

@@ -18,3 +18,14 @@ a production model
 This action is useful because it does not require everyone to have production
 credentials installed locally.
 
+### Performing a Partial Run
+
+The script at `dbt/scripts/download-state` downloads the latest dbt run state
+that has been uploaded for a given branch. It will place the state in
+`dbt/state/<branch>`.
+
+We can then run `dbt <run|test> --state state/my-branch --defer -s some-model`
+
+Additionally, we can use the selector `state:modified+` to run the models that
+have changed (or are new) since the last run.
+

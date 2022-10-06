@@ -1,5 +1,5 @@
 view: device_profile {
-  sql_table_name: prod_silver.device_profile ;;
+  sql_table_name: prod_silver.device_profile_container ;;
   drill_fields: [id]
   suggestions: yes
 
@@ -30,21 +30,30 @@ view: device_profile {
     sql: ${TABLE}.profile_type ;;
   }
 
-  dimension: name {
-    label: "Company Name"
+  dimension: company_name {
     type: string
-    sql: ${TABLE}.name ;;
+    sql: ${TABLE}.company_name ;;
+  }
+
+  dimension: company_market {
+    type: string
+    sql: ${TABLE}.company_market ;;
   }
 
   # Deprecated
-  dimension: industry {
+  dimension: name {
     type: string
-    hidden: yes
-    sql: ${TABLE}.market ;;
+    sql: ${TABLE}.company_name ;;
   }
 
   dimension: market {
     type: string
-    sql: ${TABLE}.market ;;
+    sql: ${TABLE}.company_market ;;
+  }
+
+  dimension: industry {
+    type: string
+    hidden: yes
+    sql: ${TABLE}.company_market ;;
   }
 }

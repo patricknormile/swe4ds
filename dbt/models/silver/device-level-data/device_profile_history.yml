@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: device_profile_history
+    description: |
+      Collects all of the product profiles used for each device in `device_data` along with
+      the time range for which the device reported using that profile.
+
+      This table is designed to be used as an intermediate table rather than consumed directly
+      by end-users.
+
+    config:
+      materialized: incremental
+      unique_key: id
+      merge_update_columns: [last_used_at]
+      meta:
+        lifecycle_stage: intermediate
+
+    columns:
+      - name: id
+        data_type: string
+        description: Primary key. Derived from `(device_id, profile_id)`.
+        tests:
+          - unique
+
+      - name: device_id
+        data_type: string
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        tests:
+          - not_null
+
+      - name: profile_id
+        data_type: string
+        description: "Foreign key to [product_profile](/#!/model/model.parsyl.product_profile).id"
+        tests:
+          - not_null
+
+      - name: first_used_at
+        data_type: timestamp
+        description: The earliest timestamp at which the product profile was used for this device.
+
+      - name: last_used_at
+        data_type: timestamp
+        description: The most recent timestamp at which the product profile was used for this device.
