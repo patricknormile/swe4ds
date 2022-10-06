@@ -12,16 +12,12 @@ explore: lineage_facility {
   }
 }
 
-explore: data_density_shipment_counts {
-  label: "Data Density Funnel-Shipments"
-}
-
-explore: data_density_container_counts {
-  label: "Data Density Funnel-GH Containers"
-}
-
-explore: data_density_container_counts_non_gh  {
-  label: "Data Density Funnel-All Containers"
+explore: device_facility_latest {
+  label: "Facility Assignment Tracking"
+  join: device {
+    relationship: one_to_one
+    sql_on: ${device_facility_latest.device_id} = ${device.id} ;;
+  }
 }
 
 explore: usaid {
