@@ -68,6 +68,7 @@ models:
                 - temperature
                 - light
                 - humidity
+                - shock
 
       - name: value_lower
         data_type:
@@ -84,4 +85,4 @@ models:
                 - frozen
                 - live
                 - vaccine
-                - no profile recorded
+                - test

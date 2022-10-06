@@ -50,53 +50,7 @@ with profiles as (
     {{ source('prod_bronze', 'product_profile__history') }}
   where
     __until is null
-    and name not like '%Test%'
-    and name not like '%Demo%'
-    and name not like '%Parsyl%'
-    and name not like '%Log Tag%'
-    and name not like '%Training%'
-    and name not like '%Sydney%'
-    and name not like '%Puppy%'
-    and name not like '%Souley%'
-    and name not like '%Trek Pro Asset Video%'
-    and name not like '%user%'
-    and name not like '%Tab (5%'
-    and name not like '%Type%'
-    and name not like '%Office Shipments%'
-    and name not like '%Shipments Quick Start%'
-    and name not like '%Thermostat%'
-    and name not like '%Gumdrops%'
-    and name not like '%Profile tester%'
-    and name not like '%No start%'
-    and name not like '%No thresholds%'
-    and name not like '%Every 30%'
-    and name not like '%Data%'
-    and name not like '%30 Seconds%'
-    and name not like '%Acclimation%'
-    and name not like '%Delete%'
-    and name not like '%GPS%'
-    and name not like '%Impact%'
-    and name not like '%Fast%'
-    and name not like '%Real Time%'
-    and name not like '%Production%'
-    and name not like '%Temperature (10s)%'
-    and name not like '%Sensitive Machinery%'
-    and name not like '%Power Supply%'
-    and name not like '%White Tale%'
-    and name not like '%General One%'
-    and name not like '%christa%'
-    and name not like '%No Thresholds%'
-    and name not like '%Pro Calibration%'
-    and name not like '%Dock%'
-    and name not like '%Basic%'
-    and name not like '%Terrarium%'
-    and name not like '%Trade%'
-    and name != 'V'
-    and name not like '%Status%'
-    and name not like '%Cream%'
-    and name != 'Fruits and vegetables'
-),
-final as (
+)
 select
 *,
 case
@@ -117,6 +71,10 @@ case
   when name like '%HPV%' then 'vaccine'
   when name like '%Niceland%' then 'fresh'
   when name like '%Mason%' then 'fresh'
+  when name like '%15%25%' then 'ambient'
+  when name like '%5%35%' then 'fresh'
+  when name like '%-10%5 F' then 'frozen'
+  when name like '%-10%C%2'then 'fresh'
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower <= 0 and value_middle <= 0 then 'frozen' --general profile for subzero temps
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower between 0 and 15 and value_middle between 0 and 15 then 'fresh' --general profile for colder things that don't have temp values at ambient.
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 20 and value_middle = 2 then 'fresh' --general 2-20C profile, not quite frozen and not quite ambient.
@@ -131,11 +89,58 @@ case
   when type_lower = 'temperature' and type_middle = 'temperature' and value_lower = 25 and value_middle = 8 then 'fresh' --generic 8-25 model, not quite frozen/ambient.
   when type_lower = 'temperature' and value_lower <= 20 and type_middle is null then 'fresh' --catches low-specificity fruit/veg entries, white tale warehouse, trout, and lobsta.
   when type_lower = 'temperature' and type_middle = 'temperature' and type_upper = 'temperature' and value_lower < 10 and value_middle < 20 and value_upper <= 10 then 'fresh' --catches weird wine profile.
-else 'no profile recorded'
+  when
+      name like '%Test%'
+      or name like '%Demo%'
+      or name like '%Parsyl%'
+      or name like '%Log Tag%'
+      or name like '%Training%'
+      or name like '%Sydney%'
+      or name like '%Puppy%'
+      or name like '%Souley%'
+      or name like '%Trek Pro Asset Video%'
+      or name like '%user%'
+      or name like '%Tab (5%'
+      or name like '%Type%'
+      or name like '%Office Shipments%'
+      or name like '%Shipments Quick Start%'
+      or name like '%Thermostat%'
+      or name like '%Gumdrops%'
+      or name like '%Profile tester%'
+      or name like '%No start%'
+      or name like '%No thresholds%'
+      or name like '%Every 30%'
+      or name like '%Data%'
+      or name like '%30 Seconds%'
+      or name like '%Acclimation%'
+      or name like '%Delete%'
+      or name like '%GPS%'
+      or name like '%Impact%'
+      or name like '%Fast%'
+      or name like '%Real Time%'
+      or name like '%Production%'
+      or name like '%Temperature (10s)%'
+      or name like '%Sensitive Machinery%'
+      or name like '%Power Supply%'
+      or name like '%White Tale%'
+      or name like '%General One%'
+      or name like '%christa%'
+      or name like '%No Thresholds%'
+      or name like '%Pro Calibration%'
+      or name like '%Dock%'
+      or name like '%Basic%'
+      or name like '%Terrarium%'
+      or name like '%Trade%'
+      or name = 'V'
+      or name like '%Status%'
+      or name like '%Cream%'
+      or name = 'Fruits or vegetables'
+      then 'test'
+else null
 end profile_type
 from
   profiles
 where
-  id_lower is not null)
+  id_lower is not null
 
-select * from final
+
