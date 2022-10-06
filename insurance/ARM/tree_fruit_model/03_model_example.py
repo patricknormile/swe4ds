@@ -196,6 +196,8 @@ if importance :
 # MAGIC 
 # MAGIC *Outputs*
 # MAGIC - A range of estimates of loss rate per shipment by product
+# MAGIC - Loss rate is based on all *opened* claims, regardless of cause or if it was paid/rejected
+# MAGIC   - Plan design agnostic
 # MAGIC 
 # MAGIC ![image](https://user-images.githubusercontent.com/69253025/192392583-b024bb37-36a6-4bf9-9f4d-9046f0f98f60.png)
 
@@ -231,6 +233,10 @@ insight_output('cherry',None)
 # COMMAND ----------
 
 insight_output(['grape'],['USA Costa Oeste','USA Costa Este','Europa','Rusia','Canada Oeste','India'])
+
+# COMMAND ----------
+
+insight_output('kiwifruit',None)
 
 # COMMAND ----------
 

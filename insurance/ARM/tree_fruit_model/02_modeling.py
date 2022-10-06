@@ -180,7 +180,7 @@ if redo :
                             trials=SparkTrials(parallelism=4)
                            )
     best_params_translated_gbt = translate_best_params(best_params_gbt, sp_translate_gbt)
-    best_params_translated['loss'] = 'poisson'
+    best_params_translated_gbt['loss'] = 'poisson'
     gbt = log_eval_model(HistGradientBoostingRegressor, best_params_translated_gbt,X_train,freq_train,X_test,freq_test,exp_train,exp_test,run_name='GBT Regression')
 else : 
     logged_model = 'runs:/ec94f463e12e40aabe3b895e11c3c009/model'
