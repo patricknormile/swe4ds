@@ -14,10 +14,10 @@ explore: lineage_facility {
 
 explore: device_facility_latest {
   label: "Facility Assignment Tracking"
-  join: device {
-    relationship: one_to_one
-    sql_on: ${device_facility_latest.device_id} = ${device.id} ;;
-  }
+}
+
+explore: device {
+  label: "Device Info-Standalone"
 }
 
 explore: usaid {
