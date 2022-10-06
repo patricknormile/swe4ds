@@ -693,3 +693,11 @@ explore: carrier_storage {
 explore: skycell_shipment {
   label: "Skycell Shipments"
 }
+
+explore: deprecate_me {
+  label: "Test - Table Deprecation Strategy"
+}
+
+explore: deprecate_a_column {
+  label: "Test - Column Deprecation Strategy"
+}
