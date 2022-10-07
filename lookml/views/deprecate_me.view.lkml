@@ -1,4 +1,4 @@
-import "new_model.view"
+include: "new_model.view"
 view: deprecate_me {
   extends: [new_model]
 
