@@ -52,7 +52,8 @@ devices_containers_temps as (
     grouped_device_data gd
     join {{ref('device_container')}} dc on gd.device_id = dc.device_id
   where
-    gd.recorded_date > dc.associated_at
+    gd.recorded_date >= dc.associated_at
+    and (dc.disassociated_at is null or gd.recorded_date <= dc.disassociated_at)
 ),
 --now calculate a % change from the previous week.think this merits a self join.
 weekly_perc_changes as (

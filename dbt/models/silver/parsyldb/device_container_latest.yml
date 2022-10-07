@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: device_container_latest
+    description: |
+      The current container association for each device.
+
+      Filters [device_container](/#!/model/model.parsyl.device_container) such
+      that only the active associations are retained.
+
+    columns:
+      - name: id
+        description: Primary key. Derived from `(device_id, container_id)`
+        tests:
+          - unique
+
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+
+      - name: container_id
+        description: "Foreign key to [container](/#!/model/model.parsyl.container).id"

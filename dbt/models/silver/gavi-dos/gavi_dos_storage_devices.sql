@@ -4,7 +4,7 @@ select
     dc.container_id,
     gd.country_grant
 from
-    {{ref('device_container')}} dc
+    {{ref('device_container_latest')}} dc
 join
     {{source('prod_bronze', 'gavi_dos_device')}} gd on dc.device_id = gd.device_id
 where

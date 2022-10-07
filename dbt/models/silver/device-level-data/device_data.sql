@@ -14,7 +14,7 @@ with filtered as (
                 where
                     d.device_id = dc.device_id
                     and dc.associated_at <= d.event_datetime
-                    and (dc.disassociated_at is null or dc.disassociated_at >= d.event_datetime)
+                    and (dc.disassociated_at is null or d.event_datetime <= dc.disassociated_at)
             )
             or
             exists (

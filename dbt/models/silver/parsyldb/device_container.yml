@@ -1,28 +1,35 @@
 version: 2
 models:
-- name: device_container
-  description: |
-    This model revises bronze `device_container` link table to use the medium
-    length device id(s) associated with each container id. It also filters out
-    links belonging to containers or devices that have been filtered out in the
-    silver versions of `container` and `device`.
-  columns:
-  - name: device_id
-    description: Foreign key to `device (id)`
-    tests:
-    - device_id_med_length
-  - name: container_id
+  - name: device_container
     description: |
-      Foreign key to `container (id). Unique identifier for individual storage
-      assets. Repeated entries in this table happen because one container may
-      have multiple devices associated with it.
-  - name: associated_at
-    data_type: timestamp
-    description: When a given device was associated with a container.
-    tests:
-    - not_null
-  - name: disassociated_at
-    data_type: timestamp
-    description: |
-      When (if ever) a given device was disassociated from a container. A `NULL`
-      value indicates that the device is still associated with the container.
+      This model revises bronze `device_container` link table to use the medium
+      length device id(s) associated with each container id. It also filters out
+      links belonging to containers or devices that have been filtered out in the
+      silver versions of `container` and `device`.
+
+      This model tracks the times at which a device was associated with a
+      container, so *there may be multiple `container_id`s for a single
+      `device_id`* if that device has been associated with more than one
+      container. For only the current associations, please see
+      [device_container](/#!/model/model.parsyl.device_container).
+
+    columns:
+      - name: device_id
+        description: Foreign key to [device](/#!/model/model.parsyl.device).id
+        tests:
+          - device_id_med_length
+
+      - name: container_id
+        description: Foreign key to [container](/#!/model/model.parsyl.container).id
+
+      - name: associated_at
+        data_type: timestamp
+        description: When a given device was associated with a container.
+        tests:
+          - not_null
+
+      - name: disassociated_at
+        data_type: timestamp
+        description: |
+          When (if ever) a given device was disassociated from a container. A `NULL`
+          value indicates that the device is still associated with the container.

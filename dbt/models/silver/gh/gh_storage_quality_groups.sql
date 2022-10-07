@@ -26,7 +26,7 @@ with gh_groups as (select
   te.exc_start_date_time
 from
   {{ ref('container_place') }} cp
-  join {{ ref('device_container') }} dc on cp.container_id = dc.container_id
+  join {{ ref('device_container_latest') }} dc on cp.container_id = dc.container_id
   left join {{ ref('temperature_excursion') }} te on dc.device_id = te.device_id
   join {{ ref('company') }} c on cp.company_id = c.id
 where

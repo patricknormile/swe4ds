@@ -8,7 +8,7 @@ with company_info as (
     c.market
   from
     {{ ref('device_profile') }} as dp
-    inner join {{ref('device_container')}} dc on dp.device_id = dc.device_id and dc.disassociated_at is null
+    inner join {{ref('device_container_latest')}} dc on dp.device_id = dc.device_id
     inner join {{ref('container')}} cnt on dc.container_id = cnt.id
     inner join {{ref('company')}} c on cnt.company_id = c.id
 )

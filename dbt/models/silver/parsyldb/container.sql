@@ -3,7 +3,7 @@ with temp_check as (
         dc.container_id,
         any(dd.has_temperature) as has_data
     from
-        {{ref('device_container')}} dc
+        {{ref('device_container_latest')}} dc
         inner join {{ref('device_data')}} dd on dc.device_id = dd.device_id
     group by container_id
 )

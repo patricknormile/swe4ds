@@ -29,7 +29,7 @@ with gh_groups as (
     dd.recorded_at
   from
     {{ ref('container_place') }} cp
-    join {{ ref('device_container') }} dc on cp.container_id = dc.container_id
+    join {{ ref('device_container_latest') }} dc on cp.container_id = dc.container_id
     left join {{ ref('device_data') }} dd on dc.device_id = dd.device_id
     join {{ ref('company') }} c on cp.company_id = c.id
   where

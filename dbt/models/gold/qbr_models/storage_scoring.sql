@@ -2,11 +2,11 @@
 and excursion severities. Then, use this list to determine for any given date that a device was recording temp data for a storage asset
 whether there was an alarm, warning, or no excursion.
 
-In the event that a device records multiple excursions on one day, take only the value of the worst 
+In the event that a device records multiple excursions on one day, take only the value of the worst
 excursion (max(severity)) and store it in this table. */
 
 
-/* First, retrieve all non-null temp data for container devices 
+/* First, retrieve all non-null temp data for container devices
 as well as their associated container ids. */ #}
 
 with non_null_temps as (
@@ -21,6 +21,7 @@ with non_null_temps as (
   where
     dsd.temperature is not null
     and dsd.date >= dc.associated_at
+    and (dc.disassociated_at is null or dsd.date <= dc.disassociated_at)
 ),
 /* Then, join the first CTE & temp excursion table
 device id and date, because for any given date we need to be able to know whether
@@ -37,9 +38,9 @@ from
   non_null_temps n
   left join {{ref('temperature_excursion')}} te on n.device_id = te.device_id
   and te.exc_start_date_time :: date = n.recorded_date :: date)
- 
+
  /*Finally, group all the devices_excursions data by date
- so that we only have one severity for each date. We only 
+ so that we only have one severity for each date. We only
  want to know whether or not there was an alarm, warning, or
  excursion (or nothing) on a given date, not the count right now. */
 select

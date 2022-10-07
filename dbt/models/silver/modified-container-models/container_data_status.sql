@@ -13,6 +13,8 @@ with data_offload as (
         join {{ ref('container_place') }} cp on dc.container_id = cp.container_id
     where
         dsd.`date` >= cp.created_at
+        and dsd.`date` >= dc.associated_at
+        and (dc.disassociated_at is null or dsd.`date` <= dc.disassociated_at)
 ),
 containers_offloaded_devices as (
     select
