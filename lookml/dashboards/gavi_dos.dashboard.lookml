@@ -1,3 +1,14 @@
+- dashboard: test
+  title: Test
+  layout: newspaper
+  preferred_viewer: dashboards-next
+  tile_size: 100
+
+  filters:
+
+  elements:
+    - name: hello_world
+      type: looker_column
 - dashboard: gavidos_reporting_but_like_the_real_one
   title: GAVI/DOS Reporting but like the real one
   layout: newspaper
@@ -122,6 +133,14 @@
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
       Shipment 2-8 Time-Month Selection: gavi_dos_shipment_2_8_time.date_month
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 110
     col: 0
     width: 24
@@ -194,6 +213,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 3
     col: 0
     width: 12
@@ -264,77 +291,16 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 9
     col: 12
-    width: 12
-    height: 6
-  - title: Total Storage Assets
-    name: Total Storage Assets
-    model: parsyl
-    explore: gavi_dos_devices
-    type: single_value
-    fields: [container_count]
-    filters: {}
-    limit: 500
-    dynamic_fields: [{measure: count_of_shipment_id, based_on: gavi_dos_shipment_2_8_time.shipment_id,
-        expression: '', label: Count of Shipment ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}, {category: measure, expression: '', label: Temp Points
-          Count, based_on: device_data.temperature, _kind_hint: measure, measure: temp_points_count,
-        type: count_distinct, _type_hint: count_distinct}, {category: measure, expression: '',
-        label: Container Count, based_on: container_place.container_id, _kind_hint: measure,
-        measure: container_count, type: count_distinct, _type_hint: count_distinct}]
-    custom_color_enabled: true
-    show_single_value_title: true
-    show_comparison: false
-    comparison_type: value
-    comparison_reverse_colors: false
-    show_comparison_label: true
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    single_value_title: Total Storage Assets
-    series_types: {}
-    x_axis_gridlines: false
-    y_axis_gridlines: true
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    y_axis_tick_density: default
-    y_axis_tick_density_custom: 5
-    show_x_axis_label: true
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    point_style: none
-    show_value_labels: false
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: "#808080"
-    defaults_version: 1
-    value_labels: legend
-    label_type: labPer
-    note_state: collapsed
-    note_display: above
-    note_text: This value will update when you select a new "Country Grant" value.
-    listen:
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
-      Country Grant: gavi_dos_devices.country_grant
-      Polarity: temperature_excursion.polarity
-      Severity: temperature_excursion.severity
-    row: 9
-    col: 0
     width: 12
     height: 6
   - title: Total Storage Temperature Points
@@ -346,13 +312,9 @@
     filters:
       container_data_status.container_id: "-NULL"
     limit: 500
-    dynamic_fields: [{measure: count_of_shipment_id, based_on: gavi_dos_shipment_2_8_time.shipment_id,
-        expression: '', label: Count of Shipment ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}, {category: measure, expression: '', label: Temp Points
-          Count, based_on: device_data.temperature, _kind_hint: measure, measure: temp_points_count,
-        type: count_distinct, _type_hint: count_distinct}, {category: measure, expression: '',
-        label: Container Count, based_on: container_place.container_id, _kind_hint: measure,
-        measure: container_count, type: count_distinct, _type_hint: count_distinct}]
+    dynamic_fields: [{category: measure, expression: '', label: Temp Points Count,
+        based_on: device_data.temperature, _kind_hint: measure, measure: temp_points_count,
+        type: count_distinct, _type_hint: count_distinct, id: 4ValGBzVae}]
     custom_color_enabled: true
     show_single_value_title: true
     show_comparison: false
@@ -398,11 +360,17 @@
     note_display: above
     note_text: This value will update when you select a new "Country Grant" value.
     listen:
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 15
     col: 12
     width: 12
@@ -455,11 +423,17 @@
     note_display: above
     note_text: This tile will update when you select a new "Country Grant" value.
     listen:
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 39
     col: 0
     width: 12
@@ -498,11 +472,17 @@
     show_comparison_label: true
     defaults_version: 1
     listen:
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 39
     col: 12
     width: 12
@@ -557,17 +537,17 @@
       \ Name and Type (under 'More' filters)\n*Group 1 Name and Type (under 'More'\
       \ filters)"
     listen:
-      Group 3 Type: container_place.group3_type
-      Group 3 Name: container_place.group3_name
-      Group 2 Type: container_place.group2_type
-      Group 2 Name: container_place.group2_name
-      Group 1 Type: container_place.group1_type
-      Group 1 Name: container_place.group1_name
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 120
     col: 0
     width: 24
@@ -593,8 +573,8 @@
     model: parsyl
     explore: gavi_dos_devices
     type: looker_column
-    fields: [avg_exc_per_dev_cnt.exc_per_dev, count_of_container_id, avg_exc_per_dev_cnt.severity,
-      avg_exc_per_dev_cnt.exc_start_date_month]
+    fields: [avg_exc_per_dev_cnt.exc_per_dev, avg_exc_per_dev_cnt.severity, avg_exc_per_dev_cnt.exc_start_date_month,
+      count_of_container_id]
     pivots: [avg_exc_per_dev_cnt.severity]
     fill_fields: [avg_exc_per_dev_cnt.exc_start_date_month]
     filters:
@@ -607,9 +587,9 @@
     dynamic_fields: [{category: table_calculation, expression: 'if(is_null(${avg_exc_per_dev_cnt.exc_per_dev}/${count_of_container_id}),0,${avg_exc_per_dev_cnt.exc_per_dev}/${count_of_container_id})',
         label: Excursions per Device per Container, value_format: !!null '', value_format_name: !!null '',
         _kind_hint: measure, table_calculation: excursions_per_device_per_container,
-        _type_hint: number}, {measure: count_of_container_id, based_on: container_place.container_id,
+        _type_hint: number, id: DoHLZgwhfb}, {measure: count_of_container_id, based_on: container_place.container_id,
         expression: '', label: Count of Container ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}]
+        _type_hint: number, id: EyHUdF9VOO}]
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -702,18 +682,18 @@
       \ filters)\n*Group 2 Name and Type (under 'More' filters)\n*Group 1 Name and\
       \ Type (under 'More' filters)"
     listen:
-      Group 3 Type: container_place.group3_type
-      Group 3 Name: container_place.group3_name
-      Group 2 Type: container_place.group2_type
-      Group 2 Name: container_place.group2_name
-      Group 1 Type: container_place.group1_type
-      Group 1 Name: container_place.group1_name
-      Asset Name: container_place.container_name
-      Asset Type: container_place.container_type
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Excursion Start Date: temperature_excursion.exc_start_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 73
     col: 0
     width: 24
@@ -723,18 +703,12 @@
     model: parsyl
     explore: gavi_dos_devices
     type: single_value
-    fields: [count_of_group1_id]
-    filters:
-      container_place.group1_type: facility
-    sorts: [count_of_group1_id desc]
+    fields: [count_of_place1_id]
+    filters: {}
     limit: 500
-    dynamic_fields: [{measure: count_of_group1_id, based_on: container_place.group1_id,
-        expression: '', label: Count of Group1 ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}, {measure: count_of_group2_id, based_on: container_place.group2_id,
-        expression: '', label: Count of Group2 ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}, {measure: count_of_group3_id, based_on: container_place.group3_id,
-        expression: '', label: Count of Group3 ID, type: count_distinct, _kind_hint: measure,
-        _type_hint: number}]
+    dynamic_fields: [{measure: count_of_place1_id, based_on: container_place.place1_id,
+        expression: '', label: Count of Place1 ID, type: count_distinct, _kind_hint: measure,
+        _type_hint: number, id: BbRWlrjesP}]
     custom_color_enabled: true
     show_single_value_title: true
     show_comparison: false
@@ -755,6 +729,14 @@
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 15
     col: 0
     width: 12
@@ -805,6 +787,14 @@
       Country Grant: gavi_dos_devices.country_grant
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 21
     col: 12
     width: 12
@@ -863,6 +853,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Excursion Start Date: temperature_excursion.exc_start_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 83
     col: 0
     width: 24
@@ -921,6 +919,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 89
     col: 0
     width: 24
@@ -972,6 +978,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 95
     col: 0
     width: 24
@@ -1044,6 +1058,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 53
     col: 12
     width: 12
@@ -1114,6 +1136,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 53
     col: 0
     width: 12
@@ -1190,6 +1220,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 47
     col: 0
     width: 12
@@ -1264,6 +1302,14 @@
       Polarity: temperature_excursion.polarity
       Severity: temperature_excursion.severity
       Shipment Arrival Date: shipment.end_date_date
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 47
     col: 12
     width: 12
@@ -1334,6 +1380,14 @@
     defaults_version: 1
     listen:
       Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 65
     col: 0
     width: 24
@@ -1379,6 +1433,14 @@
     hidden_fields: [shipment_data_status_company_info_revised.no_data_devices_count_dim]
     listen:
       Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 32
     col: 12
     width: 12
@@ -1462,6 +1524,14 @@
       a new "Origin/Destination" value pair.
     listen:
       Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 32
     col: 0
     width: 12
@@ -1520,6 +1590,14 @@
     listen:
       Country Grant: gavi_dos_devices.country_grant
       Shipment 2-8 Time-Month Selection: gavi_dos_shipment_2_8_time.date_month
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 131
     col: 0
     width: 24
@@ -1591,6 +1669,14 @@
     label_type: labPer
     listen:
       Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 143
     col: 0
     width: 13
@@ -1613,6 +1699,14 @@
     listen:
       Country Grant: gavi_dos_devices.country_grant
       Shipment 2-8 Time-Month Selection: gavi_dos_shipment_2_8_time.date_month
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 150
     col: 0
     width: 13
@@ -1664,8 +1758,52 @@
     hidden_fields: [shipment.end_date_month]
     listen:
       Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
     row: 3
     col: 12
+    width: 12
+    height: 6
+  - title: Total Storage Assets (F)
+    name: Total Storage Assets (F)
+    model: parsyl
+    explore: gavi_dos_devices
+    type: single_value
+    fields: [count_of_container_id]
+    limit: 500
+    dynamic_fields: [{measure: count_of_container_id, based_on: container_place.container_id,
+        expression: '', label: Count of Container ID, type: count_distinct, _kind_hint: measure,
+        _type_hint: number, id: eufpNRScOL}]
+    query_timezone: America/Denver
+    custom_color_enabled: true
+    show_single_value_title: true
+    show_comparison: false
+    comparison_type: value
+    comparison_reverse_colors: false
+    show_comparison_label: true
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    single_value_title: Total Storage Assets
+    defaults_version: 1
+    listen:
+      Country Grant: gavi_dos_devices.country_grant
+      Storage Asset Name: container_place.container_name
+      Storage Asset Type: container_place.container_type
+      Storage Asset Group 1 Name: container_place.place1_name
+      Storage Asset Group 1 Type: container_place.place1_type
+      Storage Group 2 Name: container_place.place2_name
+      Storage Group 2 Type: container_place.place2_type
+      Storage Group 3 Name: container_place.place3_name
+      Storage Group 3 Type: container_place.place3_type
+    row: 9
+    col: 0
     width: 12
     height: 6
   filters:
@@ -1798,125 +1936,107 @@
     explore: gavi_dos_devices
     listens_to_filters: []
     field: temperature_excursion.severity
-  - name: Group 3 Type
-    title: Group 3 Type
+  - name: Storage Asset Name
+    title: Storage Asset Name
     type: field_filter
     default_value: ''
     allow_multiple_values: true
     required: false
     ui_config:
-      type: button_group
-      display: overflow
-      options: []
+      type: advanced
+      display: popover
     model: parsyl
-    explore: device
+    explore: gavi_dos_devices
     listens_to_filters: []
-    field: container_place.group3_type
-  - name: Group 3 Name
-    title: Group 3 Name
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options: []
-    model: parsyl
-    explore: device
-    listens_to_filters: [Group 3 Type]
-    field: container_place.group3_name
-  - name: Group 2 Type
-    title: Group 2 Type
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options: []
-    model: parsyl
-    explore: device
-    listens_to_filters: [Group 3 Type, Group 3 Name, Group 2 Name]
-    field: container_place.group2_type
-  - name: Group 2 Name
-    title: Group 2 Name
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options: []
-    model: parsyl
-    explore: device
-    listens_to_filters: [Group 3 Type, Group 3 Name, Group 2 Type]
-    field: container_place.group2_name
-  - name: Group 1 Type
-    title: Group 1 Type
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options:
-      - city
-      - district
-      - facility
-      - province
-      - region
-      - sub-district
-    model: parsyl
-    explore: device
-    listens_to_filters: [Group 1 Name, Group 3 Type, Group 3 Name, Group 2 Type, Group
-        2 Name]
-    field: container_place.group1_type
-  - name: Group 1 Name
-    title: Group 1 Name
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options: []
-    model: parsyl
-    explore: device
-    listens_to_filters: [Group 3 Type, Group 3 Name, Group 2 Type, Group 2 Name, Group
-        1 Type]
-    field: container_place.group1_name
-  - name: Asset Name
-    title: Asset Name
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: tag_list
-      display: overflow
-      options: []
-    model: parsyl
-    explore: gavi_dos_devices
-    listens_to_filters: [Group 1 Name, Group 3 Type, Group 3 Name, Group 2 Type, Group
-        2 Name, Group 1 Type]
     field: container_place.container_name
-  - name: Asset Type
-    title: Asset Type
+  - name: Storage Asset Type
+    title: Storage Asset Type
     type: field_filter
     default_value: ''
     allow_multiple_values: true
     required: false
     ui_config:
-      type: dropdown_menu
-      display: overflow
-      options: []
+      type: advanced
+      display: popover
     model: parsyl
     explore: gavi_dos_devices
-    listens_to_filters: [Group 3 Type, Group 3 Name, Group 2 Type, Group 2 Name, Group
-        1 Type, Asset Name]
+    listens_to_filters: []
     field: container_place.container_type
+  - name: Storage Asset Group 1 Name
+    title: Storage Asset Group 1 Name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place1_name
+  - name: Storage Asset Group 1 Type
+    title: Storage Asset Group 1 Type
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place1_type
+  - name: Storage Group 2 Name
+    title: Storage Group 2 Name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place2_name
+  - name: Storage Group 2 Type
+    title: Storage Group 2 Type
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place2_type
+  - name: Storage Group 3 Name
+    title: Storage Group 3 Name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place3_name
+  - name: Storage Group 3 Type
+    title: Storage Group 3 Type
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: parsyl
+    explore: gavi_dos_devices
+    listens_to_filters: []
+    field: container_place.place3_type
