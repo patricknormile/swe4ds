@@ -1,14 +1,3 @@
-- dashboard: test
-  title: Test
-  layout: newspaper
-  preferred_viewer: dashboards-next
-  tile_size: 100
-
-  filters:
-
-  elements:
-    - name: hello_world
-      type: looker_column
 - dashboard: gavidos_reporting_but_like_the_real_one
   title: GAVI/DOS Reporting but like the real one
   layout: newspaper
@@ -808,8 +797,6 @@
       temperature_excursion.severity]
     pivots: [temperature_excursion.severity]
     fill_fields: [temperature_excursion.exc_start_date_month]
-    filters:
-      container_place.container_type: coldbox,coldroom,freezer,refrigerator,refrigerator/freezer,standard
     sorts: [temperature_excursion.exc_start_date_month desc, temperature_excursion.severity]
     limit: 500
     x_axis_gridlines: false
@@ -874,8 +861,6 @@
       temperature_excursion.severity]
     pivots: [temperature_excursion.severity]
     fill_fields: [temperature_excursion.exc_start_date_month]
-    filters:
-      container_place.container_type: NULL,carrier,truck
     sorts: [temperature_excursion.exc_start_date_month desc, temperature_excursion.severity]
     limit: 500
     x_axis_gridlines: false
