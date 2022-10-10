@@ -14,6 +14,44 @@ sources:
 
 - name: prod_bronze
   tables:
+  - name: arm_chile_peru_fruit_predictions
+    description: |
+      "An empirical distribution sampled collection of predictions for all fruits & locations that the 
+      low hanging fruit model sees. To be used in a dashboard for risk summary"
+    columns:
+    - name: product
+      description: "Type of fruit"
+      data_type: string
+    - name: pod_region
+      description: "port of destination region, in spanish"
+      data_type: string
+    - name: container_40ft
+      description: "Is the container 40ft or no (20ft)? 1 - yes, 0 - no"
+      data_type: integer
+    - name: container_type
+      description: "Type of container (refrigeration, ac, dry, etc.)"
+      data_type: string
+    - name: atmosphere_control
+      description: "Atmosphere control used in shipment"
+      data_type: string
+    - name: direct_or_transhipment
+      description: "was the shipment direct or did it have a transhipment (direct -> 1, transhipment -> 0)"
+      data_type: integer
+    - name: pol_etd
+      description: "Expected departure date from POL"
+      data_type: timestamp
+    - name: pod_eta
+      description: "Expected arrival date at POD"
+      data_type: timestamp
+    - name: prediction_gbt
+      description: "Predicted number of Losses per shipmbent, GBT regression model"
+      data_type: double
+    - name: prediction_nn
+      description: "Predicted number of Losses per shipment, neural network regression model"
+      data_type: float
+    - name: prediction_ensemble
+      description: "Average of predictions from GBT and NN models"
+      data_type: double  
   - name: device_facility_history__history
     description: "Tracks device ids and wehther they were assigned to a facility at fulfillment, and when that assignment happened."
     columns:

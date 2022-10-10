@@ -1,0 +1,49 @@
+models:
+- name: arm_chile_peru_lhf_predictions
+  description: |
+    "An empirical distribution sampled collection of predictions for all fruits & locations that the 
+    low hanging fruit model sees. To be used in a dashboard for risk summary"
+  tests:
+    - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product
+            - pod_region
+            - row_id
+  columns:
+  - name: product
+    description: "Type of fruit"
+    data_type: string
+  - name: pod_region
+    description: "port of destination region, in spanish"
+    data_type: string
+  - name: container_40ft
+    description: "Is the container 40ft or no (20ft)? 1 - yes, 0 - no"
+    data_type: integer
+  - name: container_type
+    description: "Type of container (refrigeration, ac, dry, etc.)"
+    data_type: string
+  - name: atmosphere_control
+    description: "Atmosphere control used in shipment"
+    data_type: string
+  - name: direct_or_transhipment
+    description: "was the shipment direct or did it have a transhipment (direct -> 1, transhipment -> 0)"
+    data_type: integer
+  - name: pol_etd
+    description: "Expected departure date from POL"
+    data_type: timestamp
+  - name: pod_eta
+    description: "Expected arrival date at POD"
+    data_type: timestamp
+  - name: predicted_loss_rate
+    description: "Predicted number of Losses per shipmbent"
+    data_type: double
+  - name: row_id
+    description: "Row ID used to make primary key of table"
+    data_type: integer
+    tests: 
+    - not_null
+    - dbt_utils.accepted_range: 
+        min_value: 1
+        max_value: 1000
+        inclusive: true
+version: 2
