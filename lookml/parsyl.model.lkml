@@ -209,7 +209,7 @@ explore: container {
 
   join: device_profile {
     relationship:  one_to_one
-    sql_on: ${device_container.device_id} = ${device_profile.id} ;;
+    sql_on: ${device_container.device_id} = ${device_profile.device_id} ;;
   }
 
   join: device_temp_recording_runs {
