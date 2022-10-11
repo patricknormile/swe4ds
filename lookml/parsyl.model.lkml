@@ -13,6 +13,11 @@ explore: lineage_facility {
   }
 }
 
+
+explore: arm_chile_peru_lhf_predictions {
+  label: "ARM Chile Low-Hanging Fruit"
+}
+
 explore: device_facility_latest {
   label: "Facility Assignment Tracking"
 }
