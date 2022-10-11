@@ -1,7 +1,7 @@
 connection: "databricks_-_main"
 
 include: "/views/**/*.view.lkml"
-include: "/dashboards/gavi_dos.dashboard.lookml" # include all views in the views/ folder in this project
+include: "/dashboards/*.dashboard.lookml" # include all views in the views/ folder in this project
 
 
 explore: lineage_facility {

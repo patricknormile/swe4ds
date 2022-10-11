@@ -45,7 +45,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 33
@@ -165,7 +165,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 58
@@ -213,7 +213,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 22
@@ -249,7 +249,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 22
@@ -431,7 +431,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 58
@@ -473,7 +473,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 22
@@ -519,7 +519,7 @@
       Origin Country (Shipment Only): shipment.origin_country
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 22
@@ -644,7 +644,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_month
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 101
@@ -719,7 +719,7 @@
       Goods Category (Shipment Only): shipment.goods_category_cleaned
       Shipment Arrival Date (Shipment Only): shipment.end_date_date
       Shipment Duration (hours) (Shipment Only): shipment.hours_shipment_duration
-      Industry: company.industry
+      Industry: company.market
       Shipment Goods: shipment.goods
       Company Name: stakeholder_mapping.company_name
     row: 80
@@ -922,4 +922,4 @@
     model: parsyl
     explore: insurance
     listens_to_filters: []
-    field: company.industry
+    field: company.market
