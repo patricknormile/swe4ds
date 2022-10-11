@@ -1,4 +1,5 @@
 # Databricks notebook source
+import matplotlib.ticker as mtick
 def create_data_with_unknowns(product=None, region=None, equipo=None, atmosfera=None, direct=None, time=None,
                              n_samples=1000) :
     """
@@ -104,14 +105,14 @@ def insight_summary(products, regions, df=None) :
     for prod in products :
         proddf = df[df['product']==prod]
         out = proddf.groupby('Region_POD').agg(
-            average_claims_rate = pd.NamedAgg('prediction',np.mean),
-            median_claims_rate = pd.NamedAgg('prediction',np.median),
-            pctl_90_claims_rate = pd.NamedAgg('prediction',lambda x : np.percentile(x, 90)),
+            average_loss_rate = pd.NamedAgg('prediction',np.mean),
+            median_loss_rate = pd.NamedAgg('prediction',np.median),
+            pctl_90_loss_rate = pd.NamedAgg('prediction',lambda x : np.percentile(x, 90)),
             # per 1k
         )
-        out['average_claims_per_1k'] = out['average_claims_rate']*1000
-        out['median_claims_per_1k'] = out['median_claims_rate']*1000
-        out['pctl_90_claims_per_1k'] = out['pctl_90_claims_rate']*1000
+        out['average_loss_per_1k'] = out['average_loss_rate']*1000
+        out['median_loss_per_1k'] = out['median_loss_rate']*1000
+        out['pctl_90_loss_per_1k'] = out['pctl_90_loss_rate']*1000
         print(prod)
         print(out)
         print('='*80)
@@ -132,6 +133,7 @@ def insight_output(products, regions) :
     df['pred_nn'] = nn_model.predict(processor.transform(df))
     df['prediction'] = (df['pred_tree'] + df['pred_nn'])/2.
     insight_summary(products,regions,df)
+    df['loss rate'] = df['prediction']
     if isinstance(products, list) : 
         nrows = len(products) 
     else : 
@@ -141,25 +143,29 @@ def insight_output(products, regions) :
     for rowid, prod in zip(range(nrows), products) : 
         plot_df = df[df['product']==prod]
         if nrows == 1 :
-            axs[0].set_title(f"{prod} claims rate")
+            axs[0].set_title(f"{prod} loss rate")
             axs[0].tick_params(axis='x',labelrotation=45)
-            sns.boxplot(data=plot_df, y='prediction',x='Region_POD', ax=axs[0])
+            sns.boxplot(data=plot_df, y='loss rate',x='Region_POD', ax=axs[0],showfliers = False,showcaps=False)
+            axs[0].yaxis.set_major_formatter(mtick.PercentFormatter(1.))
             for idx, hue in enumerate(['Equipo','Atmosfera','direct'], 1) :
-                axs[idx].set_title(f"{prod} claims rate by {hue}")
+                axs[idx].set_title(f"{prod} loss rate by {hue}")
                 axs[idx].tick_params(axis='x',labelrotation=45)
-                sns.boxplot(data=plot_df, y='prediction',x='Region_POD', hue=hue, ax=axs[idx])
+                sns.boxplot(data=plot_df, y='loss rate',x='Region_POD', hue=hue, ax=axs[idx],showfliers = False,showcaps=False)
+                axs[idx].yaxis.set_major_formatter(mtick.PercentFormatter(1.))
         else : 
-            axs[rowid, 0].set_title(f"{prod} claims rate")
-            sns.boxplot(data=plot_df, y='prediction',x='Region_POD', ax=axs[rowid, 0])
+            axs[rowid, 0].set_title(f"{prod} loss rate")
+            sns.boxplot(data=plot_df, y='loss rate',x='Region_POD', ax=axs[rowid, 0],showfliers = False,showcaps=False)
+            axs[rowid, 0].yaxis.set_major_formatter(mtick.PercentFormatter(1.))
             for idx, hue in enumerate(['Equipo','Atmosfera','direct'], 1) :
-                axs[rowid, idx].set_title(f"{prod} claims rate by {hue}")
+                axs[rowid, idx].set_title(f"{prod} loss rate by {hue}")
                 axs[rowid,idx].tick_params(axis='x',labelrotation=45)
-                sns.boxplot(data=plot_df, y='prediction',x='Region_POD', hue=hue, ax=axs[rowid, idx])
+                sns.boxplot(data=plot_df, y='loss rate',x='Region_POD', hue=hue, ax=axs[rowid, idx],showfliers = False,showcaps=False)
+                axs[rowid, idx].yaxis.set_major_formatter(mtick.PercentFormatter(1.))
     plt.tight_layout()
     plt.show()
     # add scatter plot
     plt.figure()
-    sns.scatterplot(data=df.sample(len(df)),x='POD_ETA',y='prediction',hue='product')
+    sns.scatterplot(data=df.sample(len(df)),x='POD_ETA',y='loss rate',hue='product')
     plt.show()
     
 def pricing_claims_range(products, regions, average_shipment_size, annual_shipment_volume,df = None) : 
