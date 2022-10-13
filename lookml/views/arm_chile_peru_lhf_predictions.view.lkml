@@ -72,19 +72,19 @@ view: arm_chile_peru_lhf_predictions {
   measure: 25_perc_predicted_loss_rate {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.predicted_loss_rate, 0.25) ;;
+    sql: percentile(${TABLE}.predicted_loss_rate, 0.25) ;;
   }
 
   measure: median_predicted_loss_rate {
     type: number
     value_format: "0.###"
-    sql:percentile(distinct ${TABLE}.predicted_loss_rate, 0.50) ;;
+    sql:percentile(${TABLE}.predicted_loss_rate, 0.50) ;;
   }
 
   measure: 75_perc_predicted_loss_rate {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.predicted_loss_rate, 0.75) ;;
+    sql: percentile(${TABLE}.predicted_loss_rate, 0.75) ;;
   }
 
   dimension: product {
