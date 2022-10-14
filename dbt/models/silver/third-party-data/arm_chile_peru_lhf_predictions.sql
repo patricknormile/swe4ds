@@ -48,7 +48,9 @@ from (
         direct_or_transhipment,
         pol_etd,
         pod_eta,
-        prediction_ensemble as predicted_loss_rate 
+        prediction_ensemble as predicted_loss_rate ,
+        prediction_ensemble_cred_blend as predicted_loss_rate_blended
+
     from {{source('prod_bronze','arm_chile_peru_fruit_predictions')}}
     where product in ('grape','pineapple','apple','blueberry','cherry','citrus','walnut','avocado',
     'pear','kiwifruit','stone fruit','plum','mango')

@@ -52,6 +52,15 @@ sources:
     - name: prediction_ensemble
       description: "Average of predictions from GBT and NN models"
       data_type: double  
+    - name: weight_prod
+      description: "Credibility blend weight of product based on frequency in underlying data"
+      data_type: double
+    - name: weight_other
+      description: "1 - weight_prod"
+      data_type: double
+    - name: prediction_ensemble_cred_blend
+      description: "prediction_ensemble * weight_prod + emperical_mean * weight_other"
+      data_type: double
   - name: device_facility_history__history
     description: "Tracks device ids and wehther they were assigned to a facility at fulfillment, and when that assignment happened."
     columns:
