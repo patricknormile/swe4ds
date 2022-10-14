@@ -69,6 +69,11 @@ view: arm_chile_peru_lhf_predictions {
     sql: ${TABLE}.predicted_loss_rate ;;
   }
 
+  dimension: predicted_loss_rate_blended {
+    type: number
+    sql: ${TABLE}.predicted_loss_rate_blended ;;
+  }
+
   measure: 25_perc_predicted_loss_rate {
     type: number
     value_format: "0.###"
@@ -85,6 +90,24 @@ view: arm_chile_peru_lhf_predictions {
     type: number
     value_format: "0.###"
     sql: percentile(${TABLE}.predicted_loss_rate, 0.75) ;;
+  }
+
+  measure: 25_perc_predicted_loss_rate_blended {
+    type: number
+    value_format: "0.###"
+    sql: percentile(${TABLE}.predicted_loss_rate_blended, 0.25) ;;
+  }
+
+  measure: median_predicted_loss_rate_blended {
+    type: number
+    value_format: "0.###"
+    sql:percentile(${TABLE}.predicted_loss_rate_blended, 0.50) ;;
+  }
+
+  measure: 75_perc_predicted_loss_rate_blended {
+    type: number
+    value_format: "0.###"
+    sql: percentile(${TABLE}.predicted_loss_rate_blended, 0.75) ;;
   }
 
   dimension: product {
