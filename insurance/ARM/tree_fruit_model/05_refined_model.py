@@ -8,7 +8,7 @@
 # MAGIC 
 # MAGIC Update model based on feedback
 # MAGIC  - use silver table for model ✅
-# MAGIC    - store predictions 
+# MAGIC    - store predictions ✅
 # MAGIC  - credibility blend
 # MAGIC  - severity ❌
 # MAGIC  - global model
@@ -379,8 +379,6 @@ else :
 
 # COMMAND ----------
 
-from sklearn.ensemble import VotingRegressor
-
 df_test['y_pred_ens'] = (df_test['y_pred_nn'] + df_test['y_pred_gbt'])/2.
 
 # COMMAND ----------
@@ -615,34 +613,71 @@ def create_data_with_unknowns(product=None, region=None, container_l=None, conta
 # COMMAND ----------
 
 from itertools import product
-dfs = []
-for frt, reg in product(products,regions) : # slow af
-    dfs.append(create_data_with_unknowns(frt,reg,data=shipments))
-df_out = pd.concat(dfs, axis=0)
-df_out.shape
-
-# COMMAND ----------
-
-# also slow af
-df_out['prediction_gbt'] = gbt.predict(df_out)
-df_out['prediction_nn'] = nn.predict(processor.transform(df_out))
-df_out['prediction_ensemble'] = (df_out['prediction_gbt'] + df_out['prediction_nn']) / 2.
-
-# COMMAND ----------
-
-df_out
-
-# COMMAND ----------
-
 save_loc = 'prod_bronze.arm_chile_peru_fruit_predictions'
-spark_df = spark.createDataFrame(df_out)
-(
-    spark_df
-    .write
-    .format('delta')
-    .mode('overwrite')
-    .saveAsTable(save_loc)
-)
+save_again = False
+
+if save_again : 
+    dfs = []
+    for frt, reg in product(products,regions) : # slow af
+        dfs.append(create_data_with_unknowns(frt,reg,data=shipments))
+    df_out = pd.concat(dfs, axis=0)
+    # also slow af
+    df_out['prediction_gbt'] = gbt.predict(df_out)
+    df_out['prediction_nn'] = nn.predict(processor.transform(df_out))
+    df_out['prediction_ensemble'] = (df_out['prediction_gbt'] + df_out['prediction_nn']) / 2.
+    spark_df = spark.createDataFrame(df_out)
+    (
+        spark_df
+        .write
+        .format('delta')
+        .mode('overwrite')
+        .saveAsTable(save_loc)
+    )
+else : 
+    spark_df = sql('select * from prod_bronze.arm_chile_peru_fruit_predictions')
+
+# COMMAND ----------
+
+# MAGIC %md # Credibility Blend
+
+# COMMAND ----------
+
+emperical_mean = (shipments['claim_opened_probability']*shipments['loads_shipments']).sum()/shipments['loads_shipments'].sum()
+emperical_mean
+emperical_std = np.std(shipments['claim_opened_probability']) # not perfect but good enough
+full_threshold = int((emperical_std/emperical_mean)**2 * (1.645/0.1)**2)
+
+# COMMAND ----------
+
+volume = shipments['product'].value_counts().to_dict()
+def credibility_blend_predictions(df, prediction_field, product_field, credibility_thresh, volume, default) : 
+    """
+    take a vector of predictions & blend to credibility threshold
+    """
+    Z = {k : np.min((1,np.sqrt(v / credibility_thresh))) for k,v in volume.items()}
+    Z_not = {k : (1 - v) for k,v in Z.items()}
+    df['weight_prod'] = df[product_field].replace(Z)
+    df['weight_other'] = df[product_field].replace(Z_not)
+    df[prediction_field+'_cred_blend'] = df['weight_prod'] * df[prediction_field] + df['weight_other'] * default
+    return df
+df = spark_df.toPandas()
+cur_df = df.copy()
+df = credibility_blend_predictions(df, 'prediction_ensemble', 'product', full_threshold, volume,emperical_mean)
+
+# COMMAND ----------
+
+update_credibility_blend = True
+save_loc = 'prod_bronze.arm_chile_peru_fruit_predictions'
+if update_credibility_blend : 
+    save_cred_df = spark.createDataFrame(df)
+    (
+        save_cred_df
+        .write
+        .format('delta')
+        .mode('overwrite')
+        .option('overwriteSchema','true')
+        .saveAsTable(save_loc)
+    )
 
 # COMMAND ----------
 
