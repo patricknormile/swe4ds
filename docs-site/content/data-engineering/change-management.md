@@ -177,6 +177,17 @@ view instead.*
 Update explores, LookML dashboards, etc. This is best done from the `data-team`
 repository rather than Looker directly. Find and replace is your friend.
 
+## Deprecating a Dashboard
+
+If an entire dashboard has been deprecated (due to lack of use, or migration to 
+LookML dashboard format), take the following steps. Only take the following steps
+if the dashboard is either no longer in use, or has been replaced. 
+
+*1. Rename the dashboard with a -deprecated tag at the end of the name.
+*2. Move the dashboard to the "Deprecated Items" folder in the "Shared Folders" space.
+*3. Alert relevant stakeholders that may need to know where the new version of a dashboard lives, if relevant.
+
+
 ## TODO
 
 - Consider creating a "data exposures" dashboard that lists all of the places
