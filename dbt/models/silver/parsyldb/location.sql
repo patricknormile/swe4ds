@@ -4,6 +4,8 @@ with base as (select
   `coordinates` : coordinates[1] :: float latitude,
   `coordinates` : type :: string location_type
 from
-    {{ source('prod_bronze', 'location__history') }} l)
+    {{ source('prod_bronze', 'location__history') }} l
+where
+  __until is null)
 
 select distinct * from base
