@@ -164,7 +164,7 @@ models:
 
   - name: conveyance_1
     data_type: string
-    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet.
+    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet. may have "old" as signifier to designate an account whose conveyance is unknown and will not be known because the account is no longer active with Parsyl.
 
   - name: conveyance_2
     data_type: string
