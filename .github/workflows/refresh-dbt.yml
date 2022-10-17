@@ -1,5 +1,5 @@
 
-name: "DBT: Update materialized models periodically"
+name: "DBT: Update models periodically"
 
 on:
   schedule:
@@ -39,7 +39,7 @@ jobs:
           dbt deps --target prod
 
       - name: Run materialized dbt models
-        run: dbt run --target prod --select config.materialized:table config.materialized:incremental
+        run: dbt run --target prod
 
       - name: Test dbt models
         run: dbt test --target prod --exclude source:*
