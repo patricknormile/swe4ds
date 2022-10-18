@@ -16,7 +16,7 @@ sources:
   tables:
   - name: arm_chile_peru_fruit_predictions
     description: |
-      "An empirical distribution sampled collection of predictions for all fruits & locations that the 
+      "An empirical distribution sampled collection of predictions for all fruits & locations that the
       low hanging fruit model sees. To be used in a dashboard for risk summary"
     columns:
     - name: product
@@ -51,7 +51,7 @@ sources:
       data_type: float
     - name: prediction_ensemble
       description: "Average of predictions from GBT and NN models"
-      data_type: double  
+      data_type: double
     - name: weight_prod
       description: "Credibility blend weight of product based on frequency in underlying data"
       data_type: double
@@ -1259,6 +1259,14 @@ sources:
     - name: lat
       data_type: string
       description: Latitude
+  - name: usaid_delivery_history
+    description: >
+      This table is from USAID's [PEPFAR supply chain management system delivery history](https://data.usaid.gov/HIV-AIDS/PEPFAR-Supply-Chain-Management-System-SCMS-Deliver/a94z-tvy6)
+      The asset contains commodity shipment data describing all anti-retroviral and rapid test kit shipments into PEPFAR countries.
+      Included are SCMS’ transactions, not all purchases made under PEPFAR.
+      The data are not intended to determine lead times or total landed cost because a single order may have different freight costs, points of origin, or delivery dates (e.g., emergency orders).
+      Not all orders include cost of freight and/or insurance.
+      None of the data include costs of customs clearance, security, or in-country distribution costs.
   - name: shipment_corrected_stop
     description: |
       This table is created by the [End Time Predictions Notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/3677781703480996/command/3677781703481019)

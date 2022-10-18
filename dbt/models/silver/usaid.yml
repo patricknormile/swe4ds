@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: usaid
+    description: ""
+    columns:
+      - name: id
+        description: Primary key
+        data_type: long
+        tests:
+          - unique
+          - not_null
+
+      - name: project_code
+        description: ""
+        data_type: string
+
+      - name: pq_num
+        description: ""
+        data_type: string
+
+      - name: po_so_num
+        description: ""
+        data_type: string
+
+      - name: asn_dn_117
+        description: ""
+        data_type: string
+
+      - name: country
+        description: ""
+        data_type: string
+
+      - name: managed_by
+        description: ""
+        data_type: string
+
+      - name: fulfill_via
+        description: ""
+        data_type: string
+
+      - name: vendor_inco_team
+        description: ""
+        data_type: string
+
+      - name: shipment_mode
+        description: ""
+        data_type: string
+
+      - name: product_group
+        description: ""
+        data_type: string
+
+      - name: sub_classification
+        description: ""
+        data_type: string
+
+      - name: vendor
+        description: ""
+        data_type: string
+
+      - name: item_description
+        description: ""
+        data_type: string
+
+      - name: molecule_test_type
+        description: ""
+        data_type: string
+
+      - name: brand
+        description: ""
+        data_type: string
+
+      - name: dosage
+        description: ""
+        data_type: string
+
+      - name: dosage_form
+        description: ""
+        data_type: string
+
+      - name: unit_of_measure_per_pack
+        description: ""
+        data_type: string
+
+      - name: line_item_quantity
+        description: ""
+        data_type: string
+
+      - name: line_item_values
+        description: ""
+        data_type: float
+
+      - name: pack_price
+        description: ""
+        data_type: float
+
+      - name: unit_price
+        description: ""
+        data_type: float
+
+      - name: manufacturing_site
+        description: ""
+        data_type: string
+
+      - name: first_line_designation
+        description: ""
+        data_type: boolean
+
+      - name: weight_kilograms
+        description: ""
+        data_type: integer
+
+      - name: freight_included_in_commodity_cost
+        description: ""
+        data_type: float
+
+      - name: line_item_insurance_usd
+        description: ""
+        data_type: float
+
+      - name: scheduled_delivery_date
+        description: ""
+        data_type: date
+
+      - name: delivered_to_client_date
+        description: ""
+        data_type: date
+
+      - name: pq_first_sent_to_client_date
+        description: ""
+        data_type: date
+
+      - name: po_sent_to_vendor_date
+        description: ""
+        data_type: date
