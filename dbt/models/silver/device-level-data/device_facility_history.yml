@@ -12,5 +12,5 @@ models:
        - not_null
     - name: arrived_at
       data_type: timestamp
-    - name: group_id
+    - name: place_id
       data_type: string
