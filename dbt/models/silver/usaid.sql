@@ -30,9 +30,9 @@ select
    cast(weight_kilograms as int) as weight_kilograms,
    cast(freight_included_in_commodity_cost as float) as freight_included_in_commodity_cost,
    first_line_designation = 'Yes' as first_line_designation,
-   led_delivery_date,
-   to_date(delivered_to_client_date) delivered_to_client_date,
-   to_date(pq_first_sent_to_client_date) pq_first_sent_to_client_date,
-   to_date(po_sent_to_vendor_date) po_sent_to_vendor_date
+   to_date(scheduled_delivery_date) as scheduled_delivery_date,
+   to_date(delivered_to_client_date) as delivered_to_client_date,
+   to_date(pq_first_sent_to_client_date) as pq_first_sent_to_client_date,
+   to_date(po_sent_to_vendor_date) as po_sent_to_vendor_date
 from
     {{source('prod_bronze', 'usaid_delivery_history')}}
