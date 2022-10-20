@@ -1,4 +1,63 @@
-models:
-- description: describes recent device pings
-  name: device_ping
 version: 2
+
+models:
+  - name: device_ping
+    description: ""
+    columns:
+      - name: time
+        description: ""
+
+      - name: device_id
+        description: ""
+
+      - name: metadata
+        description: ""
+
+      - name: battery_voltage
+        description: ""
+
+      - name: bytes_transmitted
+        description: ""
+
+      - name: connection_uptime
+        description: ""
+
+      - name: expected_next_ping_interval
+        description: ""
+
+      - name: gateway_id
+        description: ""
+
+      - name: longest_network_outage
+        description: ""
+
+      - name: network_connectivity
+        description: ""
+
+      - name: network_disconnects
+        description: ""
+
+      - name: network_monitoring_interval
+        description: ""
+
+      - name: network_state
+        description: ""
+
+      - name: power_state
+        description: ""
+
+      - name: signal_strength
+        description: ""
+
+      - name: system_uptime
+        description: ""
+
+      - name: device_time
+        description: ""
+
+      - name: treks_seen_recently
+        description: ""
+
+      - name: version
+        description: ""
+
