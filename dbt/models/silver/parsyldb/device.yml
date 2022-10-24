@@ -100,6 +100,14 @@ models:
         - sensor
         - gateway
 
+  - name: battery_used
+    data_type: decimal
+    description: "Approximate mAh used by the device. This can be used to estimate how much battery life is remaining."
+
+  - name: battery_approx_pct_used
+    data_type: decimal
+    description: "Approximate percent of battery capacity used. Based on most recently-calculated `battery_used` and the corresponding batch's `battery_capacity`."
+
   - name: created_at
     data_type: timestamp
     description: '{{ doc("created_at") }}'
@@ -113,3 +121,4 @@ models:
 
   - name: fulfillment_arrived_at
     data_type: timestamp
+
