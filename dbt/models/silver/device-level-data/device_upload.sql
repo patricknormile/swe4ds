@@ -8,7 +8,7 @@ with source as (
     {%- endfor -%}
 )
 select
-    {{dbt_utils.star(from=source('prod_bronze', 'device_upload__history'), except=["__as_of", "__until"])}}
+    {{dbt_utils.star(from=source('prod_bronze', 'device_upload__history'), except=["__as_of", "__until"])}},
     d.model gateway_model
 from
     source du
