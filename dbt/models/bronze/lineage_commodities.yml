@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: prod_bronze
+    description: ""
+    database: prod_bronze
+    tables:
+      - name: lineage_commodities
+        description: "Commodity categorizations for each unique combination of description and 
+          item_category_description. Generated using an NLP vector similarity technique in python to 
+          categorize commodities based on their text descriptions. Example join with lineage_product_code_key: 
+          on a.description = b.description and a.item_category_description = b.item_category_description"
+        columns:
+          - name: description
+            description: "Product description. Use with item_category_description to join with 
+              prod_bronze.lineage_product_code_key."
+          - name: item_category_description
+            description: "Category description, often the customer name or goods category. Use with description 
+              to join with prod_bronze.lineage_product_code_key."
+          - name: product_description_cleaned
+            description: "Cleaned combination of description and item_category_description."
+          - name: commodity
+            description: "Commodity categorization. All possible values: seafood, meat, fruit, vegetable, processed, 
+            dairy, egg, beverage, durable, null."
+          - name: score
+            description: "Similarity score for commodity categorization. Higher score indicates higher confidence of 
+              categorization. Can be used to threshold and select only high confidence commodity categorizations."
+

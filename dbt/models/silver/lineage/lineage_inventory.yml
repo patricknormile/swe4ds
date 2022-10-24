@@ -50,7 +50,7 @@ models:
     data_type: string
   - name: avg_temperature
     data_type: float
-    description: Average probe temp at time of arrival.
+    description: Average shipment probe temp at time of arrival.
   - name: shipped_datetime
     data_type: timestamp
     description: Timestamp goods were shipped.
@@ -73,3 +73,36 @@ models:
   - name: dwell_time
     data_type: float
     description: Days between shipped and received dates. Number of days in Lineage facility.
+  - name: temp_category
+    data_type: string
+    description: Temperature category of the goods based on avg_temperature. All possible values - ultra cold, frozen, 
+      fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with the same 
+      product_description, warehouse_customer_name, and product_code.
+    tests:
+      - not_null
+  - name: dumped
+    data_type: boolean
+    description: Shipment destination location, street address, or outbound sales number contains the word "dumped", 
+      indicating that the shipment was dumped.
+  - name: returned
+    data_type: boolean
+    description: Shipment destination location, street address, or outbound sales number contains the word "returned", 
+      indicating that the shipment was returned to the customer.
+  - name: commodity
+    data_type: string
+    description: Commodity categorization. All possible categories - seafood, meat, fruit, vegetable, processed, 
+            dairy, egg, beverage, durable, or null. Only commodities with a similarity score > 0.55 are included for a 
+            trade-off between accuracy and completeness. See insurance/lineage/poc/09-commodity-labeling-scoring for 
+            analysis.
+  - name: min_recommended_temp
+    data_type: float
+    description: Minimum recommended temperature for the given temp_category and commodity based on USDA food safety 
+      guidelines. A null value indicates that there is no recommended minimum.
+  - name: max_recommended_temp
+    data_type: float
+    description: Maximum recommended temperature for the given temp_category and commodity based on USDA food safety 
+      guidelines. A null value indicates that there is no recommended maximum.
+  - name: excursion_flag
+    data_type: boolean
+    description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety 
+      storage temperature guidelines.

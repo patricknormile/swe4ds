@@ -94,7 +94,21 @@ with deduplicated as (select
     case when `destination_address_line1`='nan' then null else `destination_address_line1` end as `destination_address_line1`,
     case when `destination_city`='nan' then null else `destination_city` end as `destination_city`,
     case when `destination_state`='nan' then null else `destination_state` end as `destination_state`,
-    datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`
+    datediff(to_date(shipped_datetime),to_date(received_datetime)) as `dwell_time`,
+    case when lower(`destination_location_name`) like "%dump%"
+		or lower(`destination_location_code`) like "%dump%"
+		or lower(`outbound_sales_order_number`) like "%dump%"
+		or lower(`destination_address_line1`) like "%dump%"
+		then true
+		else false
+		end as `dumped`,
+	case when lower(`destination_location_name`) like "%return%"
+		or lower(`destination_location_code`) like "%return%"
+		or lower(`outbound_sales_order_number`) like "%return%"
+		or lower(`destination_address_line1`) like "%return%"
+		then true
+		else false
+		end as `returned`
   from
     deduplicated
   where warehouse_customer_name !='nan'
@@ -166,20 +180,60 @@ temp_corrected as (select
 -- calc the final average
 final_temp as (select
   temp_corrected.*,
+  coalesce(temp_category, 'no_temp') as temp_category,
   (front_temp +	back_temp +	middle_temp + avg_temp) / (front_fill+middle_fill+back_fill+avg_fill) as `avg_temperature`
   from temp_corrected
+  inner join {{ source('prod_bronze', 'lineage_temperatures') }} as temp_bands
+    on temp_bands.product_description = temp_corrected.product_description
+    and temp_bands.warehouse_customer_name = temp_corrected.warehouse_customer_name
+    and temp_bands.product_code = temp_corrected.product_code
 ),
-temp_bands as (select
-  *,
-  case
-    when avg_temperature < 0 then 'ultra cold'
-    when avg_temperature < 32 then 'frozen'
-    when avg_temperature < 41 then 'fresh'
-    when avg_temperature > 41 then 'not refrigerated'
-    else 'no temp'
-    end as `temp_category`
-  from final_temp
-)
+-- add in commodity categorizations
+commodity as (select
+    commodity,
+    product_description,
+    warehouse_customer_name
+    from {{ source('prod_bronze', 'lineage_commodities_poc') }}
+    where score > 0.55
+),
+-- add recommended temperatures for commodity categories / temp categories
+commodity_temps as (select
+    final_temp.*,
+    commodity,
+    case
+        when commodity in ('meat', 'egg') and temp_category = 'fresh' then 26.6
+        when commodity = 'dairy' and temp_category = 'fresh' then 26.6
+        when commodity = 'dairy' and temp_category in ('frozen', 'ultra cold') then -29
+        when commodity = 'seafood' and temp_category = 'fresh' then 32
+        when commodity = 'produce' and temp_category = 'fresh' then 30.2
+        when commodity = 'produce' and temp_category = 'not refrigerated' then 41
+        when temp_category = 'fresh' then 32
+        else null
+    end as min_recommended_temp,
+    case
+        when commodity in ('meat', 'egg') and temp_category = 'fresh' then 41
+        when commodity in ('meat', 'egg') and temp_category in ('frozen', 'ultra cold') then 32
+        when commodity = 'dairy' and temp_category = 'fresh' then 44.6
+        when commodity = 'dairy' and temp_category in ('frozen', 'ultra cold') then 1.4
+        when commodity = 'seafood' and temp_category = 'fresh' then 41
+        when commodity = 'seafood' and temp_category in ('frozen', 'ultra cold') then 1.4
+        when commodity in ('fruit','vegetable') and temp_category = 'fresh' then 41
+        when commodity in ('fruit','vegetable') and temp_category = 'not refrigerated' then 77
+        when temp_category in ('frozen', 'ultra cold') then 32
+        when temp_category = 'fresh' then 41
+        else null
+    end as max_recommended_temp
+    from final_temp
+    left join commodity
+        on commodity.product_description = final_temp.product_description
+        and commodity.warehouse_customer_name = final_temp.warehouse_customer_name
+),
+temp_excursion as (select
+	*,
+	case when avg_temperature > max_recommended_temp or avg_temperature < min_recommended_temp then true
+		else false
+		end as excursion_flag
+	from commodity_temps)
 
 select
   `id`,
@@ -205,5 +259,11 @@ select
   `destination_city`,
   `destination_state`,
   `dwell_time`,
-  `temp_category`
-from temp_bands
+  `temp_category`,
+  `dumped`,
+  `returned`,
+  `commodity`,
+  `min_recommended_temp`,
+  `max_recommended_temp`,
+  `excursion_flag`
+from temp_excursion
