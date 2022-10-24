@@ -1,3 +1,13 @@
+{% set device_ping_relations = get_relations_like('prod_bronze', 'device_ping_20*') %}
+with source as (
+    {% for relation in device_ping_relations -%}
+        select * from {{ relation }}
+        {% if not loop.last -%}
+            union all
+        {% endif -%}
+    {%- endfor -%}
+)
+
 select
     {{dbt_utils.star(from=source('prod_bronze', 'device_ping__history'), except=["__as_of", "__until"])}},
     cast(`metadata` : `batteryVoltage` as integer) as `battery_voltage`,
@@ -17,6 +27,6 @@ select
     cast(`metadata` : `treksSeenRecently` as integer) as `treks_seen_recently`,
     cast(`metadata` : `version` as integer) as `version`
 from
-    {{ source('prod_bronze', 'device_ping__history') }}
+    source
 where
     __until is null
