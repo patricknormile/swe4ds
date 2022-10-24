@@ -129,10 +129,10 @@ view: lineage_inventory {
     sql: ${TABLE}.received_datetime ;;
   }
 
-  dimension: row_id {
+  dimension: id {
     type: number
     primary_key: yes
-    sql: ${TABLE}.row_id ;;
+    sql: ${TABLE}.id ;;
   }
 
   dimension: dumped {
