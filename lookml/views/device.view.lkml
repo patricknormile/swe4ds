@@ -149,6 +149,18 @@ view: device {
     sql: ${TABLE}.type ;;
   }
 
+  dimension: battery_used {
+    label: "Battery Usage (mAh)"
+    type: number
+    sql: ${TABLE}.battery_used ;;
+  }
+
+  dimension: battery_approx_pct_used {
+    label: "Battery Usage (%)"
+    type: number
+    sql: ${TABLE}.battery_approx_pct_used ;;
+  }
+
   measure: count {
     type: count
     drill_fields: [id]
