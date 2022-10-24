@@ -135,6 +135,36 @@ view: lineage_inventory {
     sql: ${TABLE}.row_id ;;
   }
 
+  dimension: dumped {
+    type: yesno
+    sql: ${TABLE}.dumped ;;
+  }
+
+  dimension: returned {
+    type: yesno
+    sql: ${TABLE}.returned ;;
+  }
+
+  dimension: commodity {
+    type: string
+    sql: ${TABLE}.commodity ;;
+  }
+
+  dimension: min_recommended_temp {
+    type: number
+    sql: ${TABLE}.min_recommended_temp ;;
+  }
+
+  dimension: max_recommended_temp {
+    type: number
+    sql: ${TABLE}.max_recommended_temp  ;;
+  }
+
+  dimension: excursion_flag {
+    type: yesno
+    sql: ${TABLE}.excursion_flag ;;
+  }
+
   dimension_group: shipped_datetime {
     type: time
     timeframes: [
