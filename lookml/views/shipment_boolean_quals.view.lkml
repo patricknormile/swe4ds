@@ -17,9 +17,9 @@ view: shipment_boolean_quals {
     sql: ${TABLE}.has_destination ;;
   }
 
-  dimension: has_goods {
+  dimension: has_commodity {
     type: yesno
-    sql: ${TABLE}.has_goods ;;
+    sql: ${TABLE}.has_commodity ;;
   }
 
   dimension: has_origin {

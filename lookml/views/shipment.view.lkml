@@ -408,4 +408,9 @@ view: shipment {
     sql: ${TABLE}.auto_destination ;;
   }
 
+  dimension: has_commodity {
+    type: yesno
+    sql: ${TABLE}.has_commodity ;;
+  }
+
 }
