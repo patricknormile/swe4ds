@@ -351,7 +351,17 @@ auto_od as (
  from {{ref('shipment_history')}} sh
  group by
     sh.shipment_id
-)
+),
+commodity_check as (select
+    s.id,
+    case
+      when (s.goods is not null or s.goods_category_cleaned is not null or dp.profile_type is not null) then true
+      else false
+    end has_commodity
+  from
+    has_temp_boolean s
+    join {{ref('shipment_device')}} sd on s.id = sd.shipment_id
+    join {{ ref('device_profile') }} dp on sd.device_id = dp.device_id)
 select
   h.`id`,
   `company_name`,
@@ -368,6 +378,7 @@ select
   `insured_value_id`,
   `goods`,
   `goods_category_cleaned`,
+  `has_commodity`,
   `company_id`,
   `stopped_by_gateway`,
   `auto_generated`,
@@ -422,6 +433,8 @@ from
     has_temp_boolean h
 left join
     auto_od ao on h.id = ao.shipment_id
+join
+  commodity_check c on h.id = c.id
 group by
   h.`id`,
   `company_name`,
@@ -436,6 +449,7 @@ group by
   `insured_value_id`,
   `goods`,
   `goods_category_cleaned`,
+  `has_commodity`,
   `company_id`,
   `stopped_by_gateway`,
   `auto_generated`,

@@ -72,6 +72,10 @@ models:
     data_type: string
     description: one of 10 possible broad goods categories assigned by a seed for better reporting.
 
+  - name: has_commodity
+    data_type: boolean
+    description: true if a shipment has goods OR goods category OR profile type
+
   - name: company_id
     data_type: string
     description: parsyl company identifier. foreign key to `company (id)`
