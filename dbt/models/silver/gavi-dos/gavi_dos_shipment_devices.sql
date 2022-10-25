@@ -4,7 +4,5 @@ select
     gd.country_grant,
     sd.shipment_id
 from
-    {{source('prod_bronze', 'gavi_dos_device')}} gd
-join
-    {{ref('shipment_device')}} sd
-on sd.device_id = gd.device_id
+    {{ ref('gavi_dos_device') }} gd
+    inner join {{ ref('shipment_device') }} sd on sd.device_id = gd.device_id

@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: gavi_dos_device_no_issues
+    description: |
+      Lists all GAVI/DOS devices.
+
+      This table is intended to be used in downstream models to filter by devices
+      that have data (via semijoin) or do not have data (via antijoin).
+
+    config:
+      meta:
+        lifecycle_stage: intermediate
+
+    columns:
+      - name: country_grant
+        description: "Describes which country and grant the trek is associated with using the first word in the country's name, an underscore, and then the grant abbreviation. ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant."
+
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+
+      - name: temp_points
+        description: "Number of associated temperature readings"
+        data_type: integer
+        tests:
+          - not_null
+          - compare_to:
+              value: 0
+              operator: '>'
+

@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: gavi_dos_device
+    description: All devices covered by the GAVI and DOS 2022 grants
+    columns:
+    - name: device_id
+      data_type: string
+      description: '{{ doc("device_id") }}'
+
+    - name: trek_type
+      data_type: string
+      description: Trek type (tab or pro) where the info is available
+
+    - name: country_grant
+      description: Describes which country and grant the trek is associated with using the first word in the country's name, an underscore, and then the grant abbreviation. ex cote_dos refers to Cote d'Ivoire associated devices covered by the DOS grant.
+      data_type: string
