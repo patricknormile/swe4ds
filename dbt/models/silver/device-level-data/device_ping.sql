@@ -1,6 +1,6 @@
 {% set device_ping_relations = get_relations_like('prod_bronze', 'device_ping_20*') %}
 with source as (
-    {% for relation in device_ping_relations -%}
+    {% for relation in device_ping_relations if '_staged_' not in relation.identifier -%}
         select * from {{ relation }}
         {% if not loop.last -%}
             union all
@@ -9,7 +9,7 @@ with source as (
 )
 
 select
-    {{dbt_utils.star(from=source('prod_bronze', 'device_ping__history'), except=["__as_of", "__until"])}},
+    * except(__as_of, __until),
     cast(`metadata` : `batteryVoltage` as integer) as `battery_voltage`,
     cast(`metadata` : `bytesTransmitted` as integer) as `bytes_transmitted`,
     cast(`metadata` : `connectionUptime` as integer) as `connection_uptime`,

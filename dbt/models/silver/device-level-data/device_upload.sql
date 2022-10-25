@@ -1,6 +1,6 @@
 {% set device_upload_relations = get_relations_like('prod_bronze', 'device_upload_20*') %}
 with source as (
-    {% for relation in device_upload_relations -%}
+    {% for relation in device_upload_relations if '_staged_' not in relation.identifier -%}
         select * from {{ relation }}
         {% if not loop.last -%}
             union all
@@ -8,7 +8,7 @@ with source as (
     {%- endfor -%}
 )
 select
-    {{dbt_utils.star(from=source('prod_bronze', 'device_upload__history'), except=["__as_of", "__until"])}},
+    du.* except(__as_of, __until),
     d.model gateway_model
 from
     source du
