@@ -2,38 +2,44 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
-    database: prod_bronze
     tables:
       - name: lineage_temperatures
-        description: "Table created in databricks notebook to provide weighted quantiles and temperature categories for 
-        each unique product available in prod_bronze.lineage_inventory. Weighted by quantity (number of pallets). This 
-        table can be used to understand the average and 3 sigma variation of temperatures for each lineage product. Can
-        be joined back to lineage_inventory with the following example join:
-        on a.product_description = b.product_description and a.warehouse_customer_name = b.warehouse_customer_name
-        and a.product_code = b.product_code"
+        description: |
+          Table created in Databricks notebook to provide weighted quantiles and
+          temperature categories for each unique product available in
+          prod_bronze.lineage_inventory. Weighted by quantity (number of
+          pallets). This table can be used to understand the average and 3 sigma
+          variation of temperatures for each lineage product. Can be joined back
+          to lineage_inventory with the following example join: `on
+          a.product_description = b.product_description and
+          a.warehouse_customer_name = b.warehouse_customer_name and
+          a.product_code = b.product_code`
         columns:
           - name: product_description
-            description: "Text description of the product. Use with warehouse_customer_name and product_code to join to 
+            description: "Text description of the product. Use with warehouse_customer_name and product_code to join to
               lineage_inventory."
           - name: warehouse_customer_name
-            description: "Lineage customer name. Use with product_description and product_code to join to 
+            description: "Lineage customer name. Use with product_description and product_code to join to
               lineage_inventory."
           - name: product_code
-            description: "Lineage product code. Use with product_description and product_code to join to 
+            description: "Lineage product code. Use with product_description and product_code to join to
               lineage_inventory."
           - name: quantile_15_9
             description: "15.9% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
               of pallets."
           - name: quantile_50
-            description: "50% quantile (median) of the average incoming shipment temperature weighted by the quantity 
+            description: "50% quantile (median) of the average incoming shipment temperature weighted by the quantity
               of pallets."
           - name: quantile_84_1
             description: "84.1% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
               of pallets."
           - name: temp_category
-            description: "Temperature category of the goods based on avg_temperature. All possible values - ultra cold, 
-            frozen, fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with 
-            the same product_description, warehouse_customer_name, and product_code."
+            description: |
+              Temperature category of the goods based on avg_temperature. All
+              possible values - ultra cold, frozen, fresh, not refrigerated,
+              no_temp. Determined from product_temp_quantile_50 for all
+              shipments with the same product_description,
+              warehouse_customer_name, and product_code.
             tests:
               - not_null
           - name: quantity
