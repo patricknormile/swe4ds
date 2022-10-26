@@ -1205,29 +1205,62 @@
     col: 0
     width: 24
     height: 11
-  - title: In-Spec vs Out-of-Spec Time by Route
-    name: In-Spec vs Out-of-Spec Time by Route
+
+  - name: In vs Out of Spec Time by Route (rev)
+    title: In vs Out of Spec Time by Route (rev)
     model: parsyl
     explore: insurance
     type: looker_column
-    fields: [shipment.route, shipment_count, temp_excursion_insurance.avg_elapsed_exc_min,
-      sum_of_minutes_duration]
+    fields: [shipment.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance.sum_elapsed_exc_min]
     filters:
       temp_excursion_insurance.exc_start_date_date: after 2018/01/01
       temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
       shipment.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
-    sorts: [of_in_spec_time desc]
+      company.name: ''
+    sorts: [out_of_spec_time desc]
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
-        _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {category: measure, expression: '', label: Sum of Minutes Duration, based_on: device_temp_recording_runs.minutes_duration,
-        _kind_hint: measure, measure: sum_of_minutes_duration, type: sum, _type_hint: number},
-      {category: table_calculation, expression: "(${sum_of_minutes_duration}-${temp_excursion_insurance.avg_elapsed_exc_min})/${sum_of_minutes_duration}",
-        label: "% of In-Spec Time", value_format: !!null '', value_format_name: percent_2,
-        _kind_hint: measure, table_calculation: of_in_spec_time, _type_hint: number},
-      {category: table_calculation, expression: "${temp_excursion_insurance.avg_elapsed_exc_min}/${sum_of_minutes_duration}",
-        label: "% of Out-of-Spec Time", value_format: !!null '', value_format_name: percent_2,
-        _kind_hint: measure, table_calculation: of_out_of_spec_time, _type_hint: number}]
+    column_limit: 50
+    dynamic_fields:
+    - category: measure
+      expression: ''
+      label: Shipment Count
+      based_on: shipment.id
+      _kind_hint: measure
+      measure: shipment_count
+      type: count_distinct
+      _type_hint: number
+    - measure: sum_of_hours_shipment_duration
+      based_on: shipment.hours_shipment_duration
+      expression: ''
+      label: Sum of Hours Shipment Duration
+      type: sum
+      _kind_hint: measure
+      _type_hint: number
+    - category: table_calculation
+      expression: "${temp_excursion_insurance.sum_elapsed_exc_min}/60"
+      label: Total Elapsed Excursion Hours
+      value_format:
+      value_format_name: decimal_0
+      _kind_hint: measure
+      table_calculation: total_elapsed_excursion_hours
+      _type_hint: number
+    - category: table_calculation
+      expression: if((${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})>1,null,${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})
+      label: "% Out of Spec Time "
+      value_format:
+      value_format_name: percent_2
+      _kind_hint: measure
+      table_calculation: out_of_spec_time
+      _type_hint: number
+    - category: table_calculation
+      expression: if(((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration})<
+        0,null,((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration}))
+      label: "% In Spec Time"
+      value_format:
+      value_format_name: percent_2
+      _kind_hint: measure
+      table_calculation: in_spec_time
+      _type_hint: number
     query_timezone: America/Denver
     x_axis_gridlines: false
     y_axis_gridlines: true
@@ -1256,11 +1289,12 @@
     show_totals_labels: false
     show_silhouette: false
     totals_color: "#808080"
-    y_axes: [{label: "% of Time in and Out of Spec", orientation: left, series: [
-          {axisId: of_in_spec_time, id: of_in_spec_time, name: "% of In-Spec Time"},
-          {axisId: of_out_of_spec_time, id: of_out_of_spec_time, name: "% of Out-of-Spec\
-              \ Time"}], showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
-        tickDensityCustom: 5, type: linear}, {label: !!null '', orientation: right,
+    y_axes: [{label: '', orientation: left, series: [{axisId: out_of_spec_time, id: out_of_spec_time,
+            name: "% Out of Spec Time "}], showLabels: false, showValues: false, maxValue: 1,
+        minValue: 0, unpinAxis: false, tickDensity: default, type: linear}, {label: "%\
+          \ In and Out of Spec Time", orientation: left, series: [{axisId: in_spec_time,
+            id: in_spec_time, name: "% In Spec Time"}], showLabels: true, showValues: true,
+        unpinAxis: false, tickDensity: default, type: linear}, {label: !!null '', orientation: right,
         series: [{axisId: shipment_count, id: shipment_count, name: Shipment Count}],
         showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
         tickDensityCustom: 5, type: linear}]
@@ -1269,16 +1303,11 @@
     series_colors:
       of_in_spec_time: "#17ba61"
       of_out_of_spec_time: "#c72c23"
+      out_of_spec_time: "#ff4946"
+      in_spec_time: "#1a8a33"
     defaults_version: 1
-    hidden_fields: [sum_of_minutes_duration, temp_excursion_insurance.avg_elapsed_exc_min]
-    listen:
-      Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
-      Shipment Arrival Month: shipment.end_date_month
-    row: 84
-    col: 0
-    width: 24
-    height: 13
+    hidden_fields: [temp_excursion_insurance.sum_elapsed_exc_min, total_elapsed_excursion_hours,
+      sum_of_hours_shipment_duration]
   - name: Shipment Alarm Count & Shipment Count by Origin
     title: Shipment Alarm Count & Shipment Count by Origin
     merged_queries:
