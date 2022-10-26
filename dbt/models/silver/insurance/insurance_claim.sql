@@ -20,7 +20,10 @@ renamed as (
         lawyer,
         client,
         surveyor_tpa,
-        conveyance,
+        case conveyance
+            when 'null' then null
+            else conveyance
+        end as conveyance,
         insured_contact,
         case
             when regexp_like(date_of_loss, '\\d{1,2}/\\d{1,2}/\\d{4}') then to_date(date_of_loss, 'M/d/yyyy')

@@ -10,6 +10,9 @@ models:
     columns:
       - name: id
         description: The unique 8-digit lower-case hexadecimal ID of the product profile
+        tests:
+          - unique
+          - not_null
 
       - name: name
         data_type: string

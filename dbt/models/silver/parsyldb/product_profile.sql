@@ -50,6 +50,10 @@ with profiles as (
     {{ source('prod_bronze', 'product_profile__history') }}
   where
     __until is null
+    -- Known invalid record. The profile_id associated with this id is also associated
+    -- with 32a01666-e851-11e8-8a92-1b6e4e6e2675, which appears to be the valid record.
+    -- Other than these two records, profile_id appears to be unique.
+    and id <> '70f3300e-143b-11e9-b084-9772eef6bc75'
 )
 select
 *,

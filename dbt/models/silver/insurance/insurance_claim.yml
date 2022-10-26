@@ -58,13 +58,14 @@ models:
         data_type: string
 
       - name: conveyance
-        description: Mode of Conveyance. Applies only to Transit.
+        description: Mode of Conveyance. When `transit_or_storage` is "Storage", this field is also "Storage".
         data_type: string
         tests:
         - accepted_values:
             values:
             - Truck
             - Ocean
+            - Storage
 
       - name: insured_contact
         description: Name of contact at client
