@@ -59,8 +59,8 @@
     hidden_fields: [shipment.duration_days_measure]
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 23
     col: 11
     width: 12
@@ -140,8 +140,8 @@
     interpolation: linear
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 35
     col: 11
     width: 12
@@ -204,8 +204,8 @@
     total_color: false
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 44
     col: 0
     width: 24
@@ -215,7 +215,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "##Destination Metrics"
-    row: 169
+    row: 173
     col: 0
     width: 24
     height: 4
@@ -283,9 +283,9 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 205
+      Route: shipment.route
+    row: 209
     col: 0
     width: 24
     height: 12
@@ -294,7 +294,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "\n"
-    row: 297
+    row: 301
     col: 18
     width: 6
     height: 3
@@ -445,11 +445,11 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 67
     col: 0
     width: 24
@@ -459,7 +459,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "#Storage"
-    row: 227
+    row: 231
     col: 0
     width: 24
     height: 3
@@ -740,12 +740,12 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 148
+      Route: shipment.route
+    row: 152
     col: 0
     width: 24
     height: 21
@@ -846,12 +846,12 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 184
+      Route: shipment.route
+    row: 188
     col: 0
     width: 24
     height: 18
@@ -865,7 +865,7 @@
       \ month.\n\n####Assets are given a red rating if alarms are detected, a yellow\
       \ rating if only warnings are detected, and a green rating if no temperature\
       \ abuse is detected at all. "
-    row: 265
+    row: 269
     col: 0
     width: 24
     height: 6
@@ -883,7 +883,7 @@
       \ their weekly changes in all temperature metrics are between the 75th and 90th\
       \ percentile. \n\n####Assets receive a navy blue rating if their weekly changes\
       \ in all temperature metrics are above the 90th percentile.\n"
-    row: 242
+    row: 246
     col: 0
     width: 24
     height: 7
@@ -901,7 +901,7 @@
       \ number of shipments receiving each score is then counted up by route, and\
       \ the donut chart below reflects the number of shipments along each route receiving\
       \ each possible score. "
-    row: 108
+    row: 112
     col: 0
     width: 24
     height: 6
@@ -976,12 +976,12 @@
         _kind_hint: measure, table_calculation: alarm_percentage, _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 217
+      Route: shipment.route
+    row: 221
     col: 0
     width: 24
     height: 10
@@ -999,7 +999,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "##Origin Metrics"
-    row: 133
+    row: 137
     col: 0
     width: 24
     height: 4
@@ -1065,11 +1065,11 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 56
     col: 0
     width: 24
@@ -1130,8 +1130,8 @@
     hidden_fields: [temp_excursion_insurance.exc_start_date_month]
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 35
     col: 0
     width: 11
@@ -1196,118 +1196,15 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 173
+      Route: shipment.route
+    row: 177
     col: 0
     width: 24
     height: 11
-
-  - name: In vs Out of Spec Time by Route (rev)
-    title: In vs Out of Spec Time by Route (rev)
-    model: parsyl
-    explore: insurance
-    type: looker_column
-    fields: [shipment.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance.sum_elapsed_exc_min]
-    filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
-      shipment.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
-      company.name: ''
-    sorts: [out_of_spec_time desc]
-    limit: 500
-    column_limit: 50
-    dynamic_fields:
-    - category: measure
-      expression: ''
-      label: Shipment Count
-      based_on: shipment.id
-      _kind_hint: measure
-      measure: shipment_count
-      type: count_distinct
-      _type_hint: number
-    - measure: sum_of_hours_shipment_duration
-      based_on: shipment.hours_shipment_duration
-      expression: ''
-      label: Sum of Hours Shipment Duration
-      type: sum
-      _kind_hint: measure
-      _type_hint: number
-    - category: table_calculation
-      expression: "${temp_excursion_insurance.sum_elapsed_exc_min}/60"
-      label: Total Elapsed Excursion Hours
-      value_format:
-      value_format_name: decimal_0
-      _kind_hint: measure
-      table_calculation: total_elapsed_excursion_hours
-      _type_hint: number
-    - category: table_calculation
-      expression: if((${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})>1,null,${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})
-      label: "% Out of Spec Time "
-      value_format:
-      value_format_name: percent_2
-      _kind_hint: measure
-      table_calculation: out_of_spec_time
-      _type_hint: number
-    - category: table_calculation
-      expression: if(((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration})<
-        0,null,((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration}))
-      label: "% In Spec Time"
-      value_format:
-      value_format_name: percent_2
-      _kind_hint: measure
-      table_calculation: in_spec_time
-      _type_hint: number
-    query_timezone: America/Denver
-    x_axis_gridlines: false
-    y_axis_gridlines: true
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    y_axis_tick_density: default
-    y_axis_tick_density_custom: 5
-    show_x_axis_label: true
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    point_style: none
-    show_value_labels: false
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: "#808080"
-    y_axes: [{label: '', orientation: left, series: [{axisId: out_of_spec_time, id: out_of_spec_time,
-            name: "% Out of Spec Time "}], showLabels: false, showValues: false, maxValue: 1,
-        minValue: 0, unpinAxis: false, tickDensity: default, type: linear}, {label: "%\
-          \ In and Out of Spec Time", orientation: left, series: [{axisId: in_spec_time,
-            id: in_spec_time, name: "% In Spec Time"}], showLabels: true, showValues: true,
-        unpinAxis: false, tickDensity: default, type: linear}, {label: !!null '', orientation: right,
-        series: [{axisId: shipment_count, id: shipment_count, name: Shipment Count}],
-        showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
-        tickDensityCustom: 5, type: linear}]
-    series_types:
-      shipment_count: line
-    series_colors:
-      of_in_spec_time: "#17ba61"
-      of_out_of_spec_time: "#c72c23"
-      out_of_spec_time: "#ff4946"
-      in_spec_time: "#1a8a33"
-    defaults_version: 1
-    hidden_fields: [temp_excursion_insurance.sum_elapsed_exc_min, total_elapsed_excursion_hours,
-      sum_of_hours_shipment_duration]
   - name: Shipment Alarm Count & Shipment Count by Origin
     title: Shipment Alarm Count & Shipment Count by Origin
     merged_queries:
@@ -1372,12 +1269,12 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 137
+      Route: shipment.route
+    row: 141
     col: 0
     width: 24
     height: 11
@@ -1472,8 +1369,8 @@
     label_type: labPer
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 29
     col: 11
     width: 12
@@ -1483,7 +1380,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "#Selected Monthly Metrics "
-    row: 202
+    row: 206
     col: 0
     width: 24
     height: 3
@@ -1566,12 +1463,12 @@
     interpolation: linear
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 97
+      Route: shipment.route
+    row: 96
     col: 0
     width: 24
-    height: 11
+    height: 16
   - title: Shipment Scoring
     name: Shipment Scoring
     model: parsyl
@@ -1690,9 +1587,9 @@
     reverse_map_value_colors: false
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
-    row: 114
+      Route: shipment.route
+    row: 118
     col: 0
     width: 24
     height: 19
@@ -1748,9 +1645,9 @@
     single_value_title: Time Outside Thresholds (days)
     defaults_version: 1
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 230
+      Company Name: company.name
+    row: 234
     col: 0
     width: 12
     height: 6
@@ -1789,9 +1686,9 @@
     defaults_version: 1
     hidden_fields: [total_time_outside_thresholds_days, device_count]
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 236
+      Company Name: company.name
+    row: 240
     col: 12
     width: 12
     height: 6
@@ -1829,9 +1726,9 @@
     defaults_version: 1
     hidden_fields: [total_time_outside_thresholds_days, storage_asset_count]
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 230
+      Company Name: company.name
+    row: 234
     col: 12
     width: 12
     height: 6
@@ -1872,9 +1769,9 @@
     defaults_version: 1
     hidden_fields: []
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 236
+      Company Name: company.name
+    row: 240
     col: 0
     width: 12
     height: 6
@@ -1949,9 +1846,9 @@
     defaults_version: 1
     hidden_fields: []
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 249
+      Company Name: company.name
+    row: 253
     col: 0
     width: 16
     height: 16
@@ -2044,7 +1941,7 @@
     hidden_fields: [sum_of_weekly_rating]
     listen:
       Company Name: company.name
-    row: 249
+    row: 253
     col: 16
     width: 8
     height: 8
@@ -2147,9 +2044,9 @@
     hide_totals: false
     hide_row_totals: false
     listen:
-      Company Name: company.name
       Storage Recorded Month: storage_scoring.recorded_month
-    row: 271
+      Company Name: company.name
+    row: 275
     col: 0
     width: 24
     height: 26
@@ -2192,8 +2089,8 @@
     series_types: {}
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 14
     col: 4
     width: 8
@@ -2224,8 +2121,8 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 14
     col: 12
     width: 8
@@ -2253,12 +2150,95 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Route: shipment.route
       Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
     row: 23
     col: 0
     width: 11
     height: 6
+  - title: 'In-Spec vs Out-of-Spec Time by Route '
+    name: 'In-Spec vs Out-of-Spec Time by Route '
+    model: parsyl
+    explore: insurance
+    type: looker_column
+    fields: [shipment.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance.sum_elapsed_exc_min]
+    filters:
+      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      shipment.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
+      company.name: ''
+    sorts: [out_of_spec_time desc]
+    limit: 500
+    column_limit: 50
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
+        _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
+      {measure: sum_of_hours_shipment_duration, based_on: shipment.hours_shipment_duration,
+        expression: '', label: Sum of Hours Shipment Duration, type: sum, _kind_hint: measure,
+        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance.sum_elapsed_exc_min}/60",
+        label: Total Elapsed Excursion Hours, value_format: !!null '', value_format_name: decimal_0,
+        _kind_hint: measure, table_calculation: total_elapsed_excursion_hours, _type_hint: number},
+      {category: table_calculation, expression: 'if((${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})>1,null,${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})',
+        label: "% Out of Spec Time ", value_format: !!null '', value_format_name: percent_2,
+        _kind_hint: measure, table_calculation: out_of_spec_time, _type_hint: number},
+      {category: table_calculation, expression: 'if(((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration})<
+          0,null,((${sum_of_hours_shipment_duration}-${total_elapsed_excursion_hours})/${sum_of_hours_shipment_duration}))',
+        label: "% In Spec Time", value_format: !!null '', value_format_name: percent_2,
+        _kind_hint: measure, table_calculation: in_spec_time, _type_hint: number}]
+    query_timezone: America/Denver
+    x_axis_gridlines: false
+    y_axis_gridlines: true
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    y_axis_tick_density: default
+    y_axis_tick_density_custom: 5
+    show_x_axis_label: true
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: center
+    point_style: none
+    show_value_labels: false
+    label_density: 25
+    x_axis_scale: auto
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: "#808080"
+    y_axes: [{label: '', orientation: left, series: [{axisId: out_of_spec_time, id: out_of_spec_time,
+            name: "% Out of Spec Time "}], showLabels: false, showValues: false, maxValue: 1,
+        minValue: 0, unpinAxis: false, tickDensity: default, type: linear}, {label: "%\
+          \ In and Out of Spec Time", orientation: left, series: [{axisId: in_spec_time,
+            id: in_spec_time, name: "% In Spec Time"}], showLabels: true, showValues: true,
+        unpinAxis: false, tickDensity: default, type: linear}, {label: !!null '',
+        orientation: right, series: [{axisId: shipment_count, id: shipment_count,
+            name: Shipment Count}], showLabels: true, showValues: true, unpinAxis: false,
+        tickDensity: default, tickDensityCustom: 5, type: linear}]
+    series_types:
+      shipment_count: line
+    series_colors:
+      of_in_spec_time: "#17ba61"
+      of_out_of_spec_time: "#c72c23"
+      out_of_spec_time: "#ff4946"
+      in_spec_time: "#1a8a33"
+    defaults_version: 1
+    hidden_fields: [temp_excursion_insurance.sum_elapsed_exc_min, total_elapsed_excursion_hours,
+      sum_of_hours_shipment_duration]
+    listen:
+      Company Name: stakeholder_mapping.company_name
+      Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
+    row: 84
+    col: 0
+    width: 24
+    height: 12
   filters:
   - name: Company Name
     title: Company Name
@@ -2290,7 +2270,7 @@
   - name: Route
     title: Route
     type: field_filter
-    default_value: ''
+    default_value: "-NULL"
     allow_multiple_values: true
     required: false
     ui_config:
