@@ -16,6 +16,11 @@ explore: lineage_facility {
 
 explore: arm_chile_peru_lhf_predictions {
   label: "ARM Chile Low-Hanging Fruit"
+
+  join: arm_chile_peru_lhf_confidence {
+    relationship:  many_to_one
+    sql_on: ${arm_chile_peru_lhf_predictions.product}  = ${arm_chile_peru_lhf_confidence.product} ;;
+  }
 }
 
 explore: device_facility_latest {
