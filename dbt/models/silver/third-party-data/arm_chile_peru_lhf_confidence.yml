@@ -1,0 +1,39 @@
+models:
+- name: arm_chile_peru_lhf_confidence
+  description: |
+    "Credibility/Confidence amounts for each product in the looker dashboard.
+    Full Credibility is roughly N ~= (stddev_loss / emperical_mean)^2 * (1.645/0.1)^2
+    In this case, N ~= 26,000 shipments.
+
+    If a product has at least N shipments, it is said to have full credibility. In that case, the
+    underwriters can have full faith in the loss rates shown on the dashboard for that product. 
+
+    If a product has less than N shipments, the product has partial credibility. This means we are
+    slightly less confident in the loss rates shown on the dashboard, since there is not nearly enough
+    data to back them up. We quantify the amount of confidence by the rules below:
+
+      > If a product x has N_x shipments where N_x < N, then a credibility factor (confidence_pct) is determined 
+        by the formula sqrt(N_x / N), which is between 0 and 1. 
+      > A product will full credibility (N_x >= N) has a credibility factor of 1.
+    
+    Products with lower shipment counts in the underlying data have lower credibility factors, and thus
+    the loss rates should be treated as less reliable. Products with higher shipment counts in the underlying data
+    have higher credibility factors, and thus the loss rates are more reliable. 
+    
+    "
+  columns:
+  - name: product
+    description: "Type of fruit"
+    data_type: string
+    tests:
+        - unique
+        - not_null
+  - name: confidence_pct
+    description: "Confidence (0-1) based on how much data for this fruit"
+    data_type: double
+    tests:
+        - not_null
+        - dbt_utils.accepted_range:
+              min_value: 0.0
+              max_value: 1.0
+version: 2
