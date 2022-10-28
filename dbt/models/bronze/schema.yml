@@ -2991,12 +2991,12 @@ sources:
       data_type: string
       tests:
       - accepted_values:
-        values:
-        - All Purpose
-        - Job
-        - SQL
-        - Delta Live Tables
-        - Other
+          values:
+          - All Purpose
+          - Job
+          - SQL
+          - Delta Live Tables
+          - Other
 
   - name: databricks
     description: '{{ doc("table_databricks") }}'
