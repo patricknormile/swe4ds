@@ -2959,7 +2959,14 @@ sources:
 - name: prod_bronze_billing
   tables:
   - name: databricks_skus
-    description: "TODO: Document me"
+    description: |
+      Reference table for SKUs with compute class and pricing information.
+      Managed by [data-tools](https://tools.data.parsyl.com/datatables/prod_bronze_billing/databricks_skus).
+
+      Derived from SKUs published [here](https://docs.databricks.com/administration-guide/account-settings/usage-analysis.html)
+      and pricing publshed [here](https://www.databricks.com/product/aws-pricing) and [here](https://www.databricks.com/product/delta-live-tables-pricing-aws) (for Delta Live Tables).
+
+      Last updates 2022-10-28 by Andrew Meredith.
 
   - name: databricks
     description: '{{ doc("table_databricks") }}'
