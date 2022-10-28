@@ -1,42 +1,59 @@
+version: 2
+
 models:
-- columns:
-  - description: Name of all-purpose or job cluster or most recent name for SQL endpoint.
-    name: cluster
-    type: string
+- name: databricks
+
+  description: |
+    This table contains a subset of columns from the `databricks` bronze
+    table with per-DBU pricing information from `databricks_skus` joined.
+
+  columns:
+  - name: cluster
+    description: Name of all-purpose or job cluster or most recent name for SQL endpoint.
+    data_data_type: string
+
   - name: timestamp
-    type: timestamp
-  - description: The Databricks Units (DBUs) concumed by this activity.
-    name: dbus
-    type: float
-  - description: Time billable by Databricks for this activity.
-    name: machine_hours
-    type: float
-  - description: AWS instance type used for this cluster.
-    name: cluster_node_type
-    type: string
-  - description: Databricks line item SKU.
-    name: sku
-    type: string
-  - description: Human-readable description of this activity - derived from SKU.
-    name: cluster_class
-    type: string
-  - description: Type of workload running on the cluster. Valid values are "All Purpose",
-      "Jobs", and "SQL".
-    name: workload
+    data_data_type: timestamp
+
+  - name: dbus
+    description: The Databricks Units (DBUs) consumed by this activity.
+    data_type: float
+
+  - name: machine_hours
+    description: Time billable by Databricks for this activity.
+    data_type: float
+
+  - name: cluster_node_type
+    description: AWS instance type used for this cluster.
+    data_type: string
+
+  - name: sku
+    description: Databricks line item SKU.
+    data_type: string
+    tests:
+    # Regression test for parsyl/data-eng#72.
+    # Catches line items for which we do not have pricing information.
+    - not_null
+
+  - name: cluster_class
+    description: Human-readable description of this activity - derived from SKU.
+    data_type: string
+
+  - name: workload
+    description: Type of workload running on the cluster.
+    data_type: string
     tests:
     - accepted_values:
         values:
         - All Purpose
+        - Delta Live Table
         - Job
         - SQL
-    type: string
-  - description: The price in cents per each dbu.
-    name: dbu_price_cents
-    type: integer
-  description: 'This table contains a subset of columns from the `databricks` bronze
 
-    table with per-DBU pricing information from `databricks_skus` joined.
+  - name: dbu_price_cents
+    description: The price in cents per each dbu.
+    data_type: integer
 
-    '
-  name: databricks
-version: 2
+  - name: cost_cents
+    description: Total cost for line item in cents
+    data_type: float

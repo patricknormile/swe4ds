@@ -4,7 +4,7 @@ select
     d.dbus,
     d.machine_hours,
     d.cluster_node_type,
-    d.sku,
+    s.sku,
     s.name as cluster_class,
     s.workload as `workload`,
     s.price::int as dbu_price_cents,
@@ -12,5 +12,5 @@ select
     s.serverless::boolean as is_serverless
 from
     {{ source('prod_bronze_billing', 'databricks') }} as d
-    inner join {{ source('prod_bronze_billing', 'databricks_skus') }} as s on d.sku = s.sku
+    left outer join {{ source('prod_bronze_billing', 'databricks_skus') }} as s on d.sku = s.sku
     left outer join {{ source('prod_bronze', 'databricks_sql_endpoint') }} as dse on d.cluster_id = dse.id
