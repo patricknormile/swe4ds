@@ -2967,6 +2967,36 @@ sources:
       and pricing publshed [here](https://www.databricks.com/product/aws-pricing) and [here](https://www.databricks.com/product/delta-live-tables-pricing-aws) (for Delta Live Tables).
 
       Last updates 2022-10-28 by Andrew Meredith.
+    columns:
+    - name: sku
+      description: Databricks product sku. Referenced by `databricks` table.
+      data_type: string
+      tests:
+      - unique
+
+    - name: name
+      description: Human-friendly description of product
+      data_type: string
+
+    - name: price
+      description: Price per DBU in cents.
+      data_type: bigint
+
+    - name: serverless
+      description: Flag indicating whether product has a serverless runtime.
+      data_type: bigint
+
+    - name: workload
+      description: Categorizes product by the type of workload that it services.
+      data_type: string
+      tests:
+      - accepted_values:
+        values:
+        - All Purpose
+        - Job
+        - SQL
+        - Delta Live Tables
+        - Other
 
   - name: databricks
     description: '{{ doc("table_databricks") }}'
