@@ -4,14 +4,14 @@ include: "/views/**/*.view.lkml"
 include: "/dashboards/*.dashboard.lookml" # include all views in the views/ folder in this project
 
 
-explore: lineage_facility {
-  label: "Lineage Inventory & Facilities"
+# explore: lineage_facility {
+#   label: "Lineage Inventory & Facilities"
 
-  join: lineage_inventory {
-    relationship: one_to_one
-    sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
-  }
-}
+#   join: lineage_inventory {
+#     relationship: one_to_one
+#     sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
+#   }
+# }
 
 
 explore: arm_chile_peru_lhf_predictions {
