@@ -61,6 +61,7 @@ val duplicateRecordCount = snapshotRecordCount - insertedRecordCount
 // COMMAND ----------
 
 spark.sql(s"optimize $schema.$stagingTable")
+spark.sql(s"vacuum $schema.$stagingTable retain 24 hours")
 
 // COMMAND ----------
 
