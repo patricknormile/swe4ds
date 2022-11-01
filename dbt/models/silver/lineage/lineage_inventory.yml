@@ -106,3 +106,14 @@ models:
     data_type: boolean
     description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety 
       storage temperature guidelines.
+exposures:
+  - name: lineage_phase_one
+    type: dashboard
+    url: https://parsyl.cloud.looker.com/dashboards/42
+    description: Dashboard to help underwriters understand who is moving what product through lineage facilities, how often they are doing so, and the dwell time and dump rate of said product.
+    owner:
+      name: Alex McDougal
+      email: amcdougal@parsyl.com
+    depends_on:
+      - ref('lineage_inventory')
+      - ref('lineage_facility')
