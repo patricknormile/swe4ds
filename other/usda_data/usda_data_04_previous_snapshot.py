@@ -14,7 +14,12 @@
 
 # COMMAND ----------
 
-if __name__ == "__main__" :
+dbutils.widgets.dropdown("redo","no",["no","yes"])
+redo = dbutils.widgets.get("redo")=="yes"
+
+# COMMAND ----------
+
+if redo :
     now = 'Fri Sep 30  16:14:42 2022'
     with open(os.path.join(usda_asset_folder,'sep30volume.pkl'),'rb') as file : 
         track = pickle.load(file)

@@ -15,7 +15,9 @@
 
 # COMMAND ----------
 
-if __name__ == "__main__" : 
+dbutils.widgets.dropdown("redo","no",["no","yes"])
+redo = dbutils.widgets.get("redo")=="yes"
+if redo : 
     site='https://www.ams.usda.gov/market-news/fruit-and-vegetable-weekly-us-commodity-shipment-reports-commodity'
     site_content = requests.get(site).content
     soup = bs(site_content)
@@ -37,4 +39,5 @@ if __name__ == "__main__" :
         data_['time'] = now
         data_collected.append(data_)
     df = pd.concat(data_collected,axis=0)
-    df.to_parquet(os.path.join(usda_table_path,'commodity_report_table_oct06'))
+
+    df.to_parquet(os.path.join(usda_table_path,'commodity_report_table_oct12'))

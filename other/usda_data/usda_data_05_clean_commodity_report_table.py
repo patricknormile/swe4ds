@@ -111,10 +111,14 @@ def df_cleanup(df) :
     outdf.columns = [x.lower() for x in cols]
     return outdf
 
-if __name__ == '__main__' : 
+dbutils.widgets.dropdown("redo","no",["no","yes"])
+redo = dbutils.widgets.get("redo")=="yes"
+if redo: 
     table_0_path = os.path.join(usda_table_path,'commodity_report_table_sep30')
     table_1_path = os.path.join(usda_table_path,'commodity_report_table_oct06')
+    table_2_path = os.path.join(usda_table_path,'commodity_report_table_oct12')
     table_0 = pd.read_parquet(table_0_path)
     table_1 = pd.read_parquet(table_1_path)
-    new_df = pd.concat([df_cleanup(x) for x in [table_0,table_1]], axis=0)
+    table_2 = pd.read_parquet(table_2_path)
+    new_df = pd.concat([df_cleanup(x) for x in [table_0,table_1,table_2]], axis=0)
     new_df.to_parquet(os.path.join(usda_table_path,'commodity_report_pn'))

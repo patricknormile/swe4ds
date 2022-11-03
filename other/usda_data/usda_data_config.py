@@ -1,4 +1,8 @@
 # Databricks notebook source
+# MAGIC %pip install bs4
+
+# COMMAND ----------
+
 import time
 import requests
 from datetime import datetime
@@ -6,7 +10,7 @@ import pandas as pd
 import numpy as np
 import re
 import os, sys
-import openpyxl
+#import openpyxl
 class RepoException(BaseException) : pass
 from pathlib import Path
 import json
