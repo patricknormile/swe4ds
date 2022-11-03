@@ -185,7 +185,7 @@ view: shipment {
   dimension: goods_category_collapsed {
     label: "Collapsed Goods Categories"
     type: string
-    sql: case when ${goods_category_cleaned} like "%Seafood%" then "Seafood" else ${goods_category_cleaned} ;;
+    sql: case when ${goods_category_cleaned} like "%Seafood%" then "Seafood" else ${goods_category_cleaned} end ;;
   }
 
   dimension: identifiers {
