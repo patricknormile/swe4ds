@@ -449,6 +449,7 @@ explore: insurance {
     shipment.destination_country_abbrev,
     shipment.created_month,
     shipment.conveyance_1,
+    shipment.collapsed_conveyances,
     shipment.auto_generated,
     shipment.cdt_start_tod,
     shipment.cdt_end_tod,

@@ -376,6 +376,11 @@ view: shipment {
     sql: ${TABLE}.conveyance_1 ;;
   }
 
+  dimension: collapsed_conveyances {
+    label: "Collapsed Conveyance"
+    sql: case when ${conveyance_1} like "%ocean marine%" then "ocean marine" else ${conveyance_1} end ;;
+  }
+
   dimension: conveyance_2 {
     type: string
     label: "Second Conveyance"
