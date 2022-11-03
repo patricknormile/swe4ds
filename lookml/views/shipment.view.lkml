@@ -52,6 +52,7 @@ view: shipment {
   }
 
   dimension: cdt_end_tod {
+    label: "Central Daylight Time Shipment Ending Time of Day"
     type: string
     sql: case when ${cdt_end_tod_dim} = "morning" then "before noon" when ${cdt_end_tod_dim} = "afternoon" then "after noon" when ${cdt_end_tod_dim} = "evening" then "after noon" else "error" end ;;
   }
