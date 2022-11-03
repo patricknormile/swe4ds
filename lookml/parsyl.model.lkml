@@ -415,6 +415,7 @@ explore: insurance {
     shipment.end_date_time_of_day,
     shipment.goods,
     shipment.goods_category_cleaned,
+    shipment.goods_category_collapsed,
     shipment.has_commodity,
     shipment.name,
     shipment.origin,

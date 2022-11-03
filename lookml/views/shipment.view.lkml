@@ -181,6 +181,12 @@ view: shipment {
     sql: ${TABLE}.goods_category_cleaned ;;
   }
 
+  dimension: goods_category_collapsed {
+    label: "Collapsed Goods Categories"
+    type: string
+    sql: case when ${goods_category_cleaned} like '%Seafood%'then 'Seafood' else ${goods_category_cleaned} ;;
+  }
+
   dimension: identifiers {
     type: string
     sql: ${TABLE}.identifiers ;;
