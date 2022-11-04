@@ -1,31 +1,28 @@
 version: 2
 models:
 - name: shipment_boolean_quals
-  description: lists each qualification for shipments to have all context data as a boolean, for easier use in Looker. 
+  description: lists each qualification for shipments to have all context data as a boolean, for easier use in Looker.
   columns:
   - name: shipment_id
     data_type: string
-    description: refers to the shipment's unique identifier. 
+    description: refers to the shipment's unique identifier.
     tests:
     - unique
   - name: has_data
     data_type: boolean
-    description: tags shipment as having temp data or not. 
+    description: tags shipment as having temp data or not.
   - name: has_origin
     data_type: boolean
-    description: tags shipment as having origin information or not. 
+    description: tags shipment as having origin information or not.
   - name: has_destination
     data_type: boolean
-    description: tags shipment as having destination information or not. 
-  - name: has_stop_correction
-    data_type: boolean
-    description: tags shipment as having a stop correction algorithmically attempted or not. 
+    description: tags shipment as having destination information or not.
   - name: has_goods
     data_type: boolean
-    description: tags shipment as having valid goods information or not. 
+    description: tags shipment as having valid goods information or not.
   - name: has_conveyance
     data_type: boolean
-    description: tags shipment as having valid conveyance information or not. 
+    description: tags shipment as having valid conveyance information or not.
   - name: has_start_time
     data_type: boolean
     description: tags shipmetn as having valid (after jan 1 2018) start time or not.

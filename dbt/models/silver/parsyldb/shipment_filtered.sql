@@ -16,20 +16,6 @@ with shipment_current as (
     and updated_at > (SELECT max(updated_at) FROM {{ this }})
     {%- endif %}
 ),
-with_corrected_stop as (
-  select
-    {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["stop", "__as_of", "__until"])}},
-    coalesce(cs.corrected_stop*1000, s.stop) as stop,
-    cs.shipment_id is not null as stop_correction_attempted,
-    cs.corrected_stop is not null as stop_correction_performed,
-    case
-      when cs.corrected_stop is not null then cs.corrected_stop*1000 - s.stop
-      else null
-    end as stop_correction_delta
-  from
-    shipment_current s
-    left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
-),
 shipment_silver_inner as (
   select
     c.name company_name,
@@ -89,7 +75,7 @@ shipment_silver_inner as (
     s.updated_at,
     s.created_at
   from
-    with_corrected_stop as s
+    shipment_current as s
     left join {{ ref('company') }} c  on s.company_id = c.id
     left join {{ ref('place') }} o on s.origin_id = o.id
     left join {{ ref('place') }} d on s.destination_id = d.id
