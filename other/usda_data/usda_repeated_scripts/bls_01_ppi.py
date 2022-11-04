@@ -39,8 +39,8 @@ assert now <= expire_time, "New API Key is needed"
 
 ######## Group & Item DFs
 groupdf, itemdf = make_groupitem_tables()
-groupdf['update_datetime'] = now
-itemdf['update_datetime'] = now
+groupdf['__ingested_at'] = now
+itemdf['__ingested_at'] = now
 group_df_spark = spark.createDataFrame(groupdf)
 save_loc_group = 'prod_bronze.bls_group_mapping'
 (group_df_spark
@@ -66,7 +66,7 @@ save_loc_item = 'prod_bronze.bls_item_mapping'
 farm_items = itemdf[(itemdf['group_code']=='01')&(itemdf['item_code']!='-')]['item_code'].values
 series = [make_series('WP','U','01',x) for x in farm_items]
 farm_df = api_series_query(series, 2016,2022)
-farm_df['series_requested_datetime'] = now
+farm_df['__ingested_at'] = now
 farm_df.to_parquet(os.path.join(usda_table_path,'bls_time_series_farm'), index=False)
 farm_df_spark = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_farm').replace('/dbfs/','dbfs:/'))
 save_loc_farm = 'prod_bronze.bls_farm_products_ppi'
@@ -81,7 +81,7 @@ save_loc_farm = 'prod_bronze.bls_farm_products_ppi'
 proc_items = itemdf[(itemdf['group_code']=='02')&(itemdf['item_code']!='-')]['item_code'].values
 series = [make_series('WP','U','02',x) for x in proc_items]
 proc_df = api_series_query(series, 2016,2022)
-proc_df['series_requested_datetime'] = now
+proc_df['__ingested_at'] = now
 proc_df.to_parquet(os.path.join(usda_table_path,'bls_time_series_processed'), index=False)
 proc_df_spark = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_processed').replace('/dbfs/','dbfs:/'))
 save_loc_proc = 'prod_bronze.bls_processed_products_ppi'
@@ -97,7 +97,7 @@ save_loc_proc = 'prod_bronze.bls_processed_products_ppi'
 groups, items = ['FD','ID5','ID5','ID5','ID5','PFF'], ['4113','1111','2111','3111','4111','PLUS02']
 demand_series = [make_series('WP','U',x,y) for x,y in zip(groups,items)]
 final_demand_food_exports = api_series_query(demand_series,2016,2022)
-final_demand_food_exports['series_requested_datetime'] = now
+final_demand_food_exports['__ingested_at'] = now
 final_demand_food_exports.to_parquet(os.path.join(usda_table_path,'bls_time_series_fd_food_exports'), index=False)
 fd_food_df = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_fd_food_exports').replace('/dbfs/','dbfs:/'))
 save_loc_fdfood = 'prod_bronze.bls_final_demand_food_exports_ppi'

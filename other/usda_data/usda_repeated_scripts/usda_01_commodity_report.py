@@ -29,7 +29,7 @@ for k,v in track.items() :
         raise ValueError(k)
     data_['link_name'] = k
     data_['time'] = now
-    data_['time_loaded'] = now_time
+    data_['__ingested_at'] = now_time
     data_collected.append(data_)
 df = pd.concat(data_collected,axis=0)
 clean_df = df_cleanup(df)
