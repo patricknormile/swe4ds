@@ -223,7 +223,7 @@ where
         from {db_silver}.company c
         where
             c.id = shipment.company_id
-            and c.industry = 'Global Health'
+            and c.market = 'Global Health'
     )
 order by
     departed_at asc
