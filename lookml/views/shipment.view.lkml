@@ -325,7 +325,7 @@ view: shipment {
     type: duration
     sql_start: ${start_date_raw} ;;
     sql_end: ${end_date_raw} ;;
-    intervals: [day, hour, week]
+    intervals: [day, hour, week, minute]
   }
 
   measure: min_duration {
