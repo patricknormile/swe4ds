@@ -4,10 +4,18 @@ models:
 - name: temp_excursion_insurance
   description: |
     A filtered version of
-    [temperature_excursion](/#!/model/model.parsyl.temperature_excursion) that
-    includes only excursions whose time interval has a non-empty overlap with a
-    corresponding shipment. This filtering replicates the logic that is
-    performed in the API to get the heat alarms for a given shipment feed.
+    [temperature_excursion](/#!/model/model.parsyl.temperature_excursion)
+    replicates the logic that is performed in the API to get the heat alarms for
+    a given shipment feed.
+
+    ### Filtering
+
+    This model includes only rows that meet the following criteria:
+
+    - Time interval has a non-empty overlap with a corresponding shipment.
+    - Occurs on or after 2018-01-01
+    - Is either ongoing (no stop time) or has a stop that is no earlier than its
+      start.
 
   columns:
   - name: exc_id
