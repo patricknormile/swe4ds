@@ -3,6 +3,7 @@ select
   any(s.has_data) has_data,
   any(s.origin_lat is not null) has_origin,
   any(s.destination_lat is not null) has_destination,
+  any(s.stop_correction_attempted is true) has_stop_correction,
   any(s.has_commodity is true) has_commodity,
   any(s.conveyance_1 is not null) has_conveyance,
   any(s.start_date_time >= '2018-01-01') has_start_time,

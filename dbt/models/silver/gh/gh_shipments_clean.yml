@@ -1,7 +1,7 @@
 version: 2
 models:
 - name: gh_shipments_clean
-  description: joins gh_shipments_real table onto shipment table to filter for only valid GH shipments.
+  description: joins gh_shipments_real table onto shipment table to filter for only valid GH shipments. 
   columns:
   - name: id
     data_type: string
@@ -115,6 +115,22 @@ models:
   - name: conveyance_2
     data_type: string
     description: Chronologically second means of conveyance used in shipment-only populated when shipments use more than one means of conveyance. populated from CS/Sales input spreadsheet.
+
+  - name: stop_correction_attempted
+    data_type: boolean
+    description: True when this shipment was given to the stop time algorithm
+
+  - name: stop_correction_performed
+    data_type: boolean
+    description: True when this shipment had a stop time set by the stop time algorithm
+
+  - name: stop_correction_delta
+    data_type: bigint
+    description: |
+      Number of milliseconds by which the stop time algorithm changed the stop
+      time compared to the original. A positive value indicates that the
+      inferred time was _later_ than the original time, and a negative value
+      indicates an earlier inferred value.
 
   - name: bill_of_lading
     data_type: string

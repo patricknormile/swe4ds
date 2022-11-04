@@ -393,6 +393,16 @@ view: shipment {
     drill_fields: [company.name,avg_shipment_days]
   }
 
+ dimension: stop_correction_attempted {
+    type: yesno
+    sql: ${TABLE}.stop_correction_attempted ;;
+ }
+
+  dimension: stop_correction_delta {
+    type: number
+    sql: ${TABLE}.stop_correction_delta ;;
+  }
+
   dimension: has_data {
     type: yesno
     sql: ${TABLE}.has_data ;;

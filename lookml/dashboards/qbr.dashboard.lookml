@@ -2050,6 +2050,83 @@
     col: 0
     width: 24
     height: 26
+  - title: Forwards-Corrected Stop Times Shipment Count
+    name: Forwards-Corrected Stop Times Shipment Count
+    model: parsyl
+    explore: insurance
+    type: single_value
+    fields: [shipment_count]
+    filters:
+      shipment.stop_correction_attempted: 'Yes'
+      shipment.stop_correction_delta: ">0"
+    limit: 500
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
+        _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
+    query_timezone: America/Denver
+    custom_color_enabled: true
+    show_single_value_title: true
+    show_comparison: false
+    comparison_type: value
+    comparison_reverse_colors: false
+    show_comparison_label: true
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    single_value_title: Forwards-Corrected Stop Times Shipment Count
+    show_view_names: false
+    show_row_numbers: true
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    header_text_alignment: left
+    header_font_size: 12
+    rows_font_size: 12
+    defaults_version: 1
+    series_types: {}
+    listen:
+      Company Name: stakeholder_mapping.company_name
+      Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
+    row: 14
+    col: 4
+    width: 8
+    height: 6
+  - title: Backwards-Corrected Stop Times Shipment Count
+    name: Backwards-Corrected Stop Times Shipment Count
+    model: parsyl
+    explore: insurance
+    type: single_value
+    fields: [shipment_count]
+    filters:
+      shipment.stop_correction_attempted: 'Yes'
+      shipment.stop_correction_delta: "<0"
+    limit: 500
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
+        _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
+    query_timezone: America/Denver
+    custom_color_enabled: true
+    show_single_value_title: true
+    show_comparison: false
+    comparison_type: value
+    comparison_reverse_colors: false
+    show_comparison_label: true
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    single_value_title: Backwards-Corrected Stop Times Shipment Count
+    defaults_version: 1
+    listen:
+      Company Name: stakeholder_mapping.company_name
+      Shipment Arrival Month: shipment.end_date_month
+      Route: shipment.route
+    row: 14
+    col: 12
+    width: 8
+    height: 6
   - title: Shipment Count
     name: Shipment Count
     model: parsyl

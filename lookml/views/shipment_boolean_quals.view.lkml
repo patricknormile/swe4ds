@@ -27,6 +27,11 @@ view: shipment_boolean_quals {
     sql: ${TABLE}.has_origin ;;
   }
 
+  dimension: has_stop_correction {
+    type: yesno
+    sql: ${TABLE}.has_stop_correction ;;
+  }
+
   dimension: has_start_time {
     type: yesno
     sql: ${TABLE}.has_start_time ;;
