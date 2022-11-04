@@ -1,14 +1,14 @@
 {% docs table_shipment %}
 This model contains the shipments created in the production system. The table
-'shipment_filtered' performs the filtering operations below, and the final 
-'shipment' table performs the augmentation steps listed below. 
+'shipment_filtered' performs the filtering operations below, and the final
+'shipment' table performs the augmentation steps listed below.
 
 ### Filtering--shipment_filtered table.
 
 - Shipments belonging to test companies
 - Records starting before `2018-01-01`. Most of these are invalid timestamps.
-- Records with a duration of less than 1 hour, including records with negative
-  durations.
+- Records with a duration of less than 30 minutes, including records with
+  negative durations.
 - Deduplicates records on unique values of `(origin_id, destination_id, start,
   stop, company_id)`
 

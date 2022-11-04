@@ -64,9 +64,6 @@ shipment_silver_inner as (
     ) arrival_year,
     o.name origin,
     d.name destination,
-    s.stop_correction_attempted,
-    s.stop_correction_performed,
-    s.stop_correction_delta,
     s.identifiers : billOfLading as bill_of_lading,
     s.identifiers : containerNumber as container_number,
     s.identifiers : purchaseOrder as purchase_order,
@@ -85,7 +82,7 @@ shipment_silver_inner as (
     -- Exclude old records.
     and start > unix_timestamp('2018-01-01T00:00:00Z'::timestamp) * 1000
     -- Exclude short (or negative) durations.
-    -- and (stop is null or stop - start >= 3600*1000)
+    and (stop - start >= 1800*1000 or stop is null)
 ),
 deduplicated as (
   select
@@ -125,9 +122,6 @@ select
   `arrival_year`,
   `origin`,
   `destination`,
-  `stop_correction_attempted`,
-  `stop_correction_performed`,
-  `stop_correction_delta`,
   `bill_of_lading`,
   `container_number`,
   `purchase_order`,
