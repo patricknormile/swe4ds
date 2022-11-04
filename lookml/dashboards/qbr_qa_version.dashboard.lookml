@@ -71,25 +71,25 @@
     model: qa
     explore: insurance
     type: looker_pie
-    fields: [temp_excursion_insurance.avg_elapsed_exc_min, temp_excursion_insurance.polarity_string,
+    fields: [temp_excursion_insurance_qa.avg_elapsed_exc_min, temp_excursion_insurance_qa.polarity_string,
       shipment_count]
     filters:
       shipment.id: "-NULL"
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_month: NOT NULL
-      temp_excursion_insurance.polarity_string: "-NULL"
-    sorts: [temp_excursion_insurance.avg_elapsed_exc_min desc]
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
+      temp_excursion_insurance_qa.polarity_string: "-NULL"
+    sorts: [temp_excursion_insurance_qa.avg_elapsed_exc_min desc]
     limit: 500
     dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {category: table_calculation, expression: 'round(${temp_excursion_insurance.avg_elapsed_exc_min}/${shipment_count},3)',
+      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.avg_elapsed_exc_min}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
         value_format_name: !!null '', _kind_hint: measure, table_calculation: average_elapsed_excursion_minutes_per_shipment,
         _type_hint: number, is_disabled: true}]
     value_labels: legend
     label_type: labPer
     series_colors:
-      temp_excursion_insurance.avg_elapsed_exc_min: "#013553"
+      temp_excursion_insurance_qa.avg_elapsed_exc_min: "#013553"
       average_elapsed_excursion_minutes_per_shipment: "#0C6189"
       below: "#26ADF0"
       above: "#f01218"
@@ -309,7 +309,7 @@
       type: looker_grid
       fields: [shipment_count_had_an_alarm, shipment.route]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
@@ -474,7 +474,7 @@
       fields: [shipment_count_had_an_alarm, shipment.end_date_month]
       fill_fields: [shipment.end_date_month]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
         shipment.end_date_month: 1 months
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
@@ -602,7 +602,7 @@
       fields: [shipment_count_had_an_alarm, shipment.origin]
       filters:
         shipment.destination: "-NULL"
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
@@ -761,7 +761,7 @@
       type: table
       fields: [shipment_count_had_an_alarm, shipment.destination]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
         shipment.destination: "-NULL"
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
@@ -774,7 +774,7 @@
       type: table
       fields: [shipment_count_no_alarms, shipment.destination]
       filters:
-        temp_excursion_insurance.severity: not 2
+        temp_excursion_insurance_qa.severity: not 2
         shipment.destination: "-NULL"
       sorts: [shipment_count_no_alarms desc]
       limit: 500
@@ -920,7 +920,7 @@
       fields: [shipment.end_date_month, shipment_count_had_an_alarm]
       fill_fields: [shipment.end_date_month]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
       sorts: [shipment.end_date_month desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
@@ -933,7 +933,7 @@
       fields: [shipment.end_date_month, shipment_count_no_alarms]
       fill_fields: [shipment.end_date_month]
       filters:
-        temp_excursion_insurance.severity: not 2
+        temp_excursion_insurance_qa.severity: not 2
       sorts: [shipment.end_date_month desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (No
@@ -1029,10 +1029,10 @@
       type: table
       fields: [shipment.route, alarm_count]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
       sorts: [alarm_count desc]
       limit: 500
-      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance.exc_id,
+      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
@@ -1087,14 +1087,14 @@
     model: qa
     explore: insurance
     type: single_value
-    fields: [count_of_exc_id, temp_excursion_insurance.exc_start_date_month]
-    fill_fields: [temp_excursion_insurance.exc_start_date_month]
+    fields: [count_of_exc_id, temp_excursion_insurance_qa.exc_start_date_month]
+    fill_fields: [temp_excursion_insurance_qa.exc_start_date_month]
     filters:
-      temp_excursion_insurance.severity: '2'
-      temp_excursion_insurance.exc_start_date_month: 2 months
-    sorts: [temp_excursion_insurance.exc_start_date_month desc]
+      temp_excursion_insurance_qa.severity: '2'
+      temp_excursion_insurance_qa.exc_start_date_month: 2 months
+    sorts: [temp_excursion_insurance_qa.exc_start_date_month desc]
     limit: 500
-    dynamic_fields: [{measure: count_of_exc_id, based_on: temp_excursion_insurance.exc_id,
+    dynamic_fields: [{measure: count_of_exc_id, based_on: temp_excursion_insurance_qa.exc_id,
         expression: '', label: Count of Exc ID, type: count_distinct, _kind_hint: measure,
         _type_hint: number}]
     query_timezone: America/Denver
@@ -1135,7 +1135,7 @@
     interpolation: linear
     defaults_version: 1
     series_types: {}
-    hidden_fields: [temp_excursion_insurance.exc_start_date_month]
+    hidden_fields: [temp_excursion_insurance_qa.exc_start_date_month]
     listen:
       Company Name: stakeholder_mapping.company_name
       Shipment Arrival Month: shipment.end_date_month
@@ -1163,10 +1163,10 @@
       type: table
       fields: [alarm_count, shipment.destination]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
       sorts: [alarm_count desc]
       limit: 500
-      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance.exc_id,
+      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
@@ -1234,11 +1234,11 @@
       type: table
       fields: [alarm_count, shipment.origin]
       filters:
-        temp_excursion_insurance.severity: '2'
+        temp_excursion_insurance_qa.severity: '2'
         shipment.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
       sorts: [alarm_count desc]
       limit: 500
-      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance.exc_id,
+      dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
@@ -1293,26 +1293,26 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [sum_of_minutes_duration, temp_excursion_insurance.sum_elapsed_exc_min,
+    fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min,
       company.name]
     filters:
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
     sorts: [sum_of_minutes_duration desc]
     limit: 500
     column_limit: 50
-    dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance.exc_id,
+    dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
         _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number},
       {category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {category: table_calculation, expression: 'round(${alarm_count}/${shipment_count},3)',
         label: Alarms per Shipment, value_format: !!null '', value_format_name: !!null '',
         _kind_hint: measure, table_calculation: alarms_per_shipment, _type_hint: number,
-        is_disabled: true}, {category: table_calculation, expression: "${temp_excursion_insurance.avg_elapsed_exc_min}",
+        is_disabled: true}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.avg_elapsed_exc_min}",
         label: Avg Elapsed Excursion Minutes, value_format: !!null '', value_format_name: decimal_1,
         _kind_hint: measure, table_calculation: avg_elapsed_excursion_minutes, _type_hint: number,
         is_disabled: true}, {measure: sum_of_minutes_duration, based_on: device_temp_recording_runs.minutes_duration,
         expression: '', label: Sum of Minutes Duration, type: sum, _kind_hint: measure,
-        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance.sum_elapsed_exc_min}/${sum_of_minutes_duration}",
+        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.sum_elapsed_exc_min}/${sum_of_minutes_duration}",
         label: "% of Out-of-Spec Time", value_format: !!null '', value_format_name: percent_2,
         _kind_hint: measure, table_calculation: of_out_of_spec_time, _type_hint: number},
       {category: table_calculation, expression: '1-${of_out_of_spec_time}', label: "%\
@@ -1328,12 +1328,12 @@
         steps: 5
     series_colors:
       sum_of_minutes_duration: "#1bd167"
-      temp_excursion_insurance.sum_elapsed_exc_min: "#ff354d"
+      temp_excursion_insurance_qa.sum_elapsed_exc_min: "#ff354d"
       of_in_spec_time: "#35bf30"
       of_out_of_spec_time: "#f03241"
     series_labels:
       sum_of_minutes_duration: In-Spec Time
-      temp_excursion_insurance.sum_elapsed_exc_min: Out-Of-Spec Time
+      temp_excursion_insurance_qa.sum_elapsed_exc_min: Out-Of-Spec Time
     custom_color_enabled: true
     show_single_value_title: true
     show_comparison: false
@@ -1373,7 +1373,7 @@
     show_silhouette: false
     totals_color: "#808080"
     defaults_version: 1
-    hidden_fields: [sum_of_minutes_duration, temp_excursion_insurance.sum_elapsed_exc_min]
+    hidden_fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min]
     interpolation: linear
     value_labels: legend
     label_type: labPer
@@ -1400,20 +1400,20 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [temp_excursion_insurance.avg_elapsed_exc_min, shipment_count, shipment.route,
-      temp_excursion_insurance.polarity_string]
-    pivots: [temp_excursion_insurance.polarity_string]
+    fields: [temp_excursion_insurance_qa.avg_elapsed_exc_min, shipment_count, shipment.route,
+      temp_excursion_insurance_qa.polarity_string]
+    pivots: [temp_excursion_insurance_qa.polarity_string]
     filters:
       shipment.id: "-NULL"
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_month: NOT NULL
-      temp_excursion_insurance.polarity_string: "-NULL"
-    sorts: [temp_excursion_insurance.avg_elapsed_exc_min desc 0, temp_excursion_insurance.polarity_string]
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
+      temp_excursion_insurance_qa.polarity_string: "-NULL"
+    sorts: [temp_excursion_insurance_qa.avg_elapsed_exc_min desc 0, temp_excursion_insurance_qa.polarity_string]
     limit: 500
     column_limit: 50
     dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {category: table_calculation, expression: 'round(${temp_excursion_insurance.avg_elapsed_exc_min}/${shipment_count},3)',
+      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.avg_elapsed_exc_min}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
         value_format_name: !!null '', _kind_hint: measure, table_calculation: average_elapsed_excursion_minutes_per_shipment,
         _type_hint: number, is_disabled: true}]
@@ -1421,7 +1421,7 @@
     font_size: 19
     charts_across: 1
     series_colors:
-      temp_excursion_insurance.avg_elapsed_exc_min: "#013553"
+      temp_excursion_insurance_qa.avg_elapsed_exc_min: "#013553"
       average_elapsed_excursion_minutes_per_shipment: "#0C6189"
       below: "#26ADF0"
       above: "#f01218"
@@ -1636,13 +1636,13 @@
     type: single_value
     fields: [total_time_outside_thresholds_days]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
     limit: 500
     dynamic_fields: [{category: measure, expression: '', label: Total Time Outside
           Thresholds (days), value_format: !!null '', value_format_name: decimal_0,
-        based_on: temp_excursion_insurance.elapsed_exc_days, _kind_hint: measure,
+        based_on: temp_excursion_insurance_qa.elapsed_exc_days, _kind_hint: measure,
         measure: total_time_outside_thresholds_days, type: sum, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
@@ -1670,13 +1670,13 @@
     type: single_value
     fields: [total_time_outside_thresholds_days, device_count]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
     limit: 500
     dynamic_fields: [{category: measure, expression: '', label: Total Time Outside
           Thresholds (days), value_format: !!null '', value_format_name: decimal_0,
-        based_on: temp_excursion_insurance.elapsed_exc_days, _kind_hint: measure,
+        based_on: temp_excursion_insurance_qa.elapsed_exc_days, _kind_hint: measure,
         measure: total_time_outside_thresholds_days, type: sum, _type_hint: number},
       {category: measure, expression: '', label: Device Count, based_on: device.id,
         _kind_hint: measure, measure: device_count, type: count_distinct, _type_hint: number},
@@ -1711,8 +1711,8 @@
     type: single_value
     fields: [total_time_outside_thresholds_days, storage_asset_count]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
     limit: 500
     dynamic_fields: [{category: table_calculation, expression: "${total_time_outside_thresholds_days}/${storage_asset_count}",
@@ -1720,7 +1720,7 @@
         value_format_name: decimal_0, _kind_hint: measure, table_calculation: time_outside_of_thresholds_per_storage_asset,
         _type_hint: number}, {category: measure, expression: '', label: Total Time
           Outside Thresholds (days), value_format: !!null '', value_format_name: decimal_0,
-        based_on: temp_excursion_insurance.elapsed_exc_days, _kind_hint: measure,
+        based_on: temp_excursion_insurance_qa.elapsed_exc_days, _kind_hint: measure,
         measure: total_time_outside_thresholds_days, type: sum, _type_hint: number},
       {category: measure, expression: '', label: Storage Asset Count, based_on: container_place.container_id,
         _kind_hint: measure, measure: storage_asset_count, type: count_distinct, _type_hint: number}]
@@ -1751,21 +1751,21 @@
     type: single_value
     fields: [count_of_exc_id]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
-      temp_excursion_insurance.severity: '2'
+      temp_excursion_insurance_qa.severity: '2'
     limit: 500
     dynamic_fields: [{category: table_calculation, expression: "${total_time_outside_thresholds_days}/${storage_asset_count}",
         label: 'Time Outside of Thresholds per Storage Asset ', value_format: !!null '',
         value_format_name: decimal_0, _kind_hint: measure, table_calculation: time_outside_of_thresholds_per_storage_asset,
         _type_hint: number, is_disabled: true}, {category: measure, expression: '',
         label: Total Time Outside Thresholds (days), value_format: !!null '', value_format_name: decimal_0,
-        based_on: temp_excursion_insurance.elapsed_exc_days, _kind_hint: measure,
+        based_on: temp_excursion_insurance_qa.elapsed_exc_days, _kind_hint: measure,
         measure: total_time_outside_thresholds_days, type: sum, _type_hint: number},
       {category: measure, expression: '', label: Storage Asset Count, based_on: container_place.container_id,
         _kind_hint: measure, measure: storage_asset_count, type: count_distinct, _type_hint: number},
-      {measure: count_of_exc_id, based_on: temp_excursion_insurance.exc_id, expression: '',
+      {measure: count_of_exc_id, based_on: temp_excursion_insurance_qa.exc_id, expression: '',
         label: Count of Exc ID, type: count_distinct, _kind_hint: measure, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
@@ -1797,8 +1797,8 @@
     pivots: [storage_volatility.weekly_rating]
     fill_fields: [storage_volatility.recorded_month]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
       storage_volatility.weekly_rating: NOT NULL
     sorts: [storage_volatility.weekly_rating, storage_volatility.recorded_month desc]
@@ -1871,8 +1871,8 @@
     type: looker_grid
     fields: [storage_volatility.recorded_month, storage_volatility.container_id, sum_of_weekly_rating]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
       storage_volatility.recorded_month: 1 months
     sorts: [storage_volatility.recorded_month]
@@ -1966,8 +1966,8 @@
     pivots: [storage_scoring.main_severity]
     fill_fields: [storage_scoring.recorded_month]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       container_place.container_id: "-NULL"
       storage_scoring.main_severity: NOT NULL
     sorts: [storage_scoring.main_severity, storage_scoring.recorded_month desc]
@@ -2176,10 +2176,10 @@
     model: qa
     explore: insurance
     type: looker_column
-    fields: [shipment.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance.sum_elapsed_exc_min]
+    fields: [shipment.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min]
     filters:
-      temp_excursion_insurance.exc_start_date_date: after 2018/01/01
-      temp_excursion_insurance.exc_stop_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
+      temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       shipment.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
       company.name: ''
     sorts: [out_of_spec_time desc]
@@ -2189,7 +2189,7 @@
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {measure: sum_of_hours_shipment_duration, based_on: shipment.hours_shipment_duration,
         expression: '', label: Sum of Hours Shipment Duration, type: sum, _kind_hint: measure,
-        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance.sum_elapsed_exc_min}/60",
+        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.sum_elapsed_exc_min}/60",
         label: Total Elapsed Excursion Hours, value_format: !!null '', value_format_name: decimal_0,
         _kind_hint: measure, table_calculation: total_elapsed_excursion_hours, _type_hint: number},
       {category: table_calculation, expression: 'if((${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})>1,null,${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})',
@@ -2244,7 +2244,7 @@
       out_of_spec_time: "#ff4946"
       in_spec_time: "#1a8a33"
     defaults_version: 1
-    hidden_fields: [temp_excursion_insurance.sum_elapsed_exc_min, total_elapsed_excursion_hours,
+    hidden_fields: [temp_excursion_insurance_qa.sum_elapsed_exc_min, total_elapsed_excursion_hours,
       sum_of_hours_shipment_duration]
     listen:
       Company Name: stakeholder_mapping.company_name

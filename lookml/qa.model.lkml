@@ -89,23 +89,23 @@ explore: container {
     storage_volatility.recorded_year,
     storage_volatility.weekly_rating,
     storage_volatility.container_id,
-    temp_excursion_insurance.avg_elapsed_exc_days,
-    temp_excursion_insurance.avg_elapsed_exc_min,
-    temp_excursion_insurance.device_id,
-    temp_excursion_insurance.exc_id,
-    temp_excursion_insurance.severity,
-    temp_excursion_insurance.exc_start_date_date,
-    temp_excursion_insurance.exc_start_date_month,
-    temp_excursion_insurance.exc_start_date_quarter,
-    temp_excursion_insurance.exc_start_date_year,
-    temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.exc_stop_date_date,
-    temp_excursion_insurance.exc_stop_date_month,
-    temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.exc_stop_date_year,
-    temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.elapsed_exc_days,
-    temp_excursion_insurance.polarity_string
+    temp_excursion_insurance_qa.avg_elapsed_exc_days,
+    temp_excursion_insurance_qa.avg_elapsed_exc_min,
+    temp_excursion_insurance_qa.device_id,
+    temp_excursion_insurance_qa.exc_id,
+    temp_excursion_insurance_qa.severity,
+    temp_excursion_insurance_qa.exc_start_date_date,
+    temp_excursion_insurance_qa.exc_start_date_month,
+    temp_excursion_insurance_qa.exc_start_date_quarter,
+    temp_excursion_insurance_qa.exc_start_date_year,
+    temp_excursion_insurance_qa.exc_stop_date_time,
+    temp_excursion_insurance_qa.exc_stop_date_date,
+    temp_excursion_insurance_qa.exc_stop_date_month,
+    temp_excursion_insurance_qa.exc_stop_date_quarter,
+    temp_excursion_insurance_qa.exc_stop_date_year,
+    temp_excursion_insurance_qa.exc_stop_date_time,
+    temp_excursion_insurance_qa.elapsed_exc_days,
+    temp_excursion_insurance_qa.polarity_string
   ]
 
   join: device_container {
@@ -138,9 +138,9 @@ explore: container {
     sql_on: ${device_container.device_id} = ${device_temp_recording_runs.device_id} ;;
   }
 
-  join: temp_excursion_insurance {
+  join: temp_excursion_insurance_qa {
     relationship: one_to_many
-    sql_on: ${temp_excursion_insurance.device_id} = ${device_container.device_id} ;;
+    sql_on: ${temp_excursion_insurance_qa.device_id} = ${device_container.device_id} ;;
   }
 
   join: device_upload {
@@ -322,21 +322,21 @@ explore: insurance {
     stakeholder_mapping.company_name,
     stakeholder_mapping.relationship_type,
     stakeholder_mapping.shipment_id,
-    temp_excursion_insurance.avg_elapsed_exc_min,
-    temp_excursion_insurance.avg_elapsed_exc_days,
-    temp_excursion_insurance.sum_elapsed_exc_min,
-    temp_excursion_insurance.exc_id,
-    temp_excursion_insurance.exc_start_date_time,
-    temp_excursion_insurance.exc_start_date_date,
-    temp_excursion_insurance.exc_start_date_month,
-    temp_excursion_insurance.exc_start_date_quarter,
-    temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.exc_stop_date_date,
-    temp_excursion_insurance.exc_stop_date_month,
-    temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.severity,
-    temp_excursion_insurance.polarity_string,
-    temp_excursion_insurance.elapsed_exc_min
+    temp_excursion_insurance_qa.avg_elapsed_exc_min,
+    temp_excursion_insurance_qa.avg_elapsed_exc_days,
+    temp_excursion_insurance_qa.sum_elapsed_exc_min,
+    temp_excursion_insurance_qa.exc_id,
+    temp_excursion_insurance_qa.exc_start_date_time,
+    temp_excursion_insurance_qa.exc_start_date_date,
+    temp_excursion_insurance_qa.exc_start_date_month,
+    temp_excursion_insurance_qa.exc_start_date_quarter,
+    temp_excursion_insurance_qa.exc_stop_date_time,
+    temp_excursion_insurance_qa.exc_stop_date_date,
+    temp_excursion_insurance_qa.exc_stop_date_month,
+    temp_excursion_insurance_qa.exc_stop_date_quarter,
+    temp_excursion_insurance_qa.severity,
+    temp_excursion_insurance_qa.polarity_string,
+    temp_excursion_insurance_qa.elapsed_exc_min
   ]
   symmetric_aggregates: yes
 
@@ -391,10 +391,10 @@ explore: insurance {
     sql_on: ${shipment.id} = ${restaurant_depot_shipments.id} ;;
   }
 
-  join: temp_excursion_insurance {
+  join: temp_excursion_insurance_qa {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance.device_id} ;;
+    sql_on:  ${insurance.id} = ${temp_excursion_insurance_qa.device_id} ;;
   }
 
   join: shipment_data_status_company_info_revised {
