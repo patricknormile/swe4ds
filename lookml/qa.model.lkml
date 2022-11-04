@@ -253,6 +253,8 @@ explore: insurance {
     shipment.id,
     shipment.description,
     shipment.destination,
+    shipment.days_shipment_duration,
+    shipment.hours_shipment_duration,
     shipment.end_date_time,
     shipment.end_date_month,
     shipment.end_date_date,
