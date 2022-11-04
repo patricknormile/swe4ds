@@ -19,13 +19,11 @@ with shipment_current as (
 with_corrected_stop as (
   select
     {{dbt_utils.star(from=source('prod_bronze', 'shipment__history'), except=["stop", "__as_of", "__until"])}},
-    coalesce(cs.corrected_stop*1000, s.stop) as stop,
-    cs.shipment_id is not null as stop_correction_attempted,
-    cs.corrected_stop is not null as stop_correction_performed,
-    case
-      when cs.corrected_stop is not null then cs.corrected_stop*1000 - s.stop
-      else null
-    end as stop_correction_delta
+    -- These columns are being deprecated. Right now, we are setting them synthetically to avoid breaking downstream dashboards.
+    s.stop as stop,
+    false as stop_correction_attempted,
+    false as stop_correction_performed,
+    null as stop_correction_delta
   from
     shipment_current s
     left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
