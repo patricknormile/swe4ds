@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 import os
-sys.path.append(os.path.abspath('../../../shared'))
+sys.path.append(os.path.abspath('../../../../shared'))
 
 from dbenv import db_name, project_dir
 
