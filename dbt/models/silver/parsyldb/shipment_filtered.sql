@@ -48,10 +48,14 @@ shipment_silver_inner as (
     s.company_id,
     coalesce(s.stopped_by_gateway, false) stopped_by_gateway,
     coalesce(s.auto_generated, false) auto_generated,
-    to_timestamp(start / 1000) departed_at,
+    case
+      when start > 0 then to_timestamp(start / 1000)
+    end as departed_at,
     date_part('hour', to_timestamp(start/1000)) start_hour_utc,
     date_part('hour', to_timestamp(start/1000) - interval '5' hour) cdt_start_hour,
-    to_timestamp(stop / 1000) arrived_at,
+    case
+      when stop > 0 then to_timestamp(stop / 1000)
+    end as arrived_at,
     date_part('hour', to_timestamp(stop/1000)) stop_hour_utc,
     date_part('hour', to_timestamp(stop/1000) - interval '5' hour) cdt_stop_hour,
     to_timestamp(start / 1000) start_date_time,
