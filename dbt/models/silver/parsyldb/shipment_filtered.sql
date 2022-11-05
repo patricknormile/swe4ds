@@ -23,7 +23,7 @@ with_corrected_stop as (
     s.stop as stop,
     false as stop_correction_attempted,
     false as stop_correction_performed,
-    null as stop_correction_delta
+    null::integer as stop_correction_delta
   from
     shipment_current s
     left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
