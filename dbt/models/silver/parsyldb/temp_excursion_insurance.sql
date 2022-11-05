@@ -10,6 +10,7 @@ with base as (
 ), within_shipment as (
 	select
 		{{ dbt_utils.star(from=ref('temperature_excursion'), relation_alias="te") }},
+    polarity_string,
     s.id as shipment_id,
     s.arrived_at,
     s.departed_at
@@ -55,6 +56,7 @@ with base as (
         except=["exc_start_date_time", "exc_stop_date_time"]
       )
     }},
+    polarity_string,
     greatest(te.exc_start_date_time, te.departed_at) as exc_start_date_time,
     least(te.exc_stop_date_time, te.arrived_at) as exc_stop_date_time
   from
