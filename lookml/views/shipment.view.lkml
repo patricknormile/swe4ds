@@ -168,7 +168,7 @@ view: shipment {
       year,
       time_of_day
     ]
-    sql: ${TABLE}.end_date_time ;;
+    sql: ${TABLE}.arrived_at ;;
   }
 
   dimension: goods {
@@ -276,7 +276,7 @@ view: shipment {
       quarter,
       year
     ]
-    sql: ${TABLE}.start_date_time ;;
+    sql: ${TABLE}.departed_at ;;
   }
 
   dimension: stop {
