@@ -1,8 +1,5 @@
-{# /* Removing rows where severity is null as they 
-make up 0.03% of the total temperature excursion table, 
-and there isn't a good business reason as to why severity
-should be null on those rows.  */ #}
-with temp_exc as (select
+with renamed as (
+  select
     id exc_id,
     device_id device_id,
     to_timestamp(start/1000) exc_start_date_time,
@@ -12,10 +9,17 @@ with temp_exc as (select
     severity,
     (stop - start)/60000 elapsed_exc_min,
     (stop - start)/ 86400000 elapsed_exc_days
-from
+  from
     {{ source('prod_bronze', 'temperature_excursion__history') }}
-where
+), filtered as (
+  select
+    *
+  from renamed
+  where
     __until is null
-and severity is not null)
+    and severity is not null
+    and exc_start_date_time >= '2018-01-01'
+    and exc_stop_date_time > exc_start_date_time
+)
 
-select * from temp_exc
+select * from filtered

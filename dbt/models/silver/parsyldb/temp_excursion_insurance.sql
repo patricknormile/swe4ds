@@ -20,7 +20,6 @@ with base as (
 		inner join {{ ref('shipment') }} as s on sd.shipment_id = s.id
 		inner join {{ ref('company') }} as c on s.company_id = c.id
 	where
-    te.exc_start_date_time >= '2018-01-01'
     and c.market <> 'Global Health'
 		and (
       (

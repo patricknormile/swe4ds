@@ -25,7 +25,7 @@ models:
       the company's individual profile. Not all companies use all 3 designations,
       some may only use 0 and 2.
     tests:
-      - accepted_values: 
+      - accepted_values:
           values: [0, 1, 2]
           quote: false
     name: severity
@@ -37,7 +37,7 @@ models:
     name: elapsed_exc_days
   description: modifies and enriches bronze temperature_excursion table to include
     human-readable dates, extracted months, named months, elapsed excursion minutes,
-    etc. also filters out any excursions longer than 30 days, and any excursions where
-    the excursion stop time is before the excursion start time.
+    etc. filters out any excursions where the excursion starts before 2018 or the
+    stop time is before the start time.
   name: temperature_excursion
 version: 2
