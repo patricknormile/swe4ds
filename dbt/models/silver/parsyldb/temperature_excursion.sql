@@ -11,13 +11,14 @@ with renamed as (
     (stop - start)/ 86400000 elapsed_exc_days
   from
     {{ source('prod_bronze', 'temperature_excursion__history') }}
+  where
+    __until is null
 ), filtered as (
   select
     *
   from renamed
   where
-    __until is null
-    and severity is not null
+    severity is not null
     and exc_start_date_time >= '2018-01-01'
     and exc_stop_date_time > exc_start_date_time
 )
