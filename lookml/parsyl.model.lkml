@@ -429,6 +429,7 @@ explore: insurance {
     shipment.duration_days_measure,
     shipment.days_shipment_duration,
     shipment.hours_shipment_duration,
+    shipment.minutes_shipment_duration,
     shipment.min_duration,
     shipment.max_duration,
     shipment.25_perc_duration,
