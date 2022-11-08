@@ -2,8 +2,12 @@ with renamed as (
   select
     id exc_id,
     device_id device_id,
-    to_timestamp(start/1000) exc_start_date_time,
-    to_timestamp(stop/1000) exc_stop_date_time,
+    case
+      when `start` > 0 then to_timestamp(`start`/1000)
+    end as exc_start_date_time,
+    case
+      when `stop` > 0 then to_timestamp(`stop`/1000)
+    end as exc_stop_date_time,
     degree_minutes,
     polarity,
     severity,
@@ -20,7 +24,10 @@ with renamed as (
   where
     severity is not null
     and exc_start_date_time >= '2018-01-01'
-    and exc_stop_date_time > exc_start_date_time
+    and (
+      exc_stop_date_time > exc_start_date_time
+      or exc_stop_date_time is null
+    )
 )
 
 select * from filtered
