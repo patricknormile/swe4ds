@@ -395,7 +395,7 @@ explore: insurance {
   join: temp_excursion_insurance_qa {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance_qa.device_id} ;;
+    sql_on:  ${shipment_qa.id} = ${temp_excursion_insurance_qa.shipment_id} ;;
   }
 
   join: shipment_data_status_company_info_revised {
