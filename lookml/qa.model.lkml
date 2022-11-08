@@ -182,10 +182,6 @@ explore: insurance {
   from: device
   label: "Shipments"
   fields: [
-    avg_exc_per_dev.exc_per_dev,
-    avg_exc_per_dev.shipment_id,
-    avg_exc_per_dev.severity,
-    avg_exc_per_dev.alarm_bool,
     company.name,
     company.description,
     company.shipping_experience,
@@ -231,7 +227,6 @@ explore: insurance {
     device_upload.uploaded_month,
     device_upload.gateway_model,
     device_profile_shipment.profile_type,
-    goods_or_profile.commodity_check,
     insurance.id,
     insurance.make,
     insurance.model,
@@ -367,11 +362,6 @@ explore: insurance {
     sql_on: ${shipment_device.device_id} = ${device_facility_latest.device_id} ;;
   }
 
-  join: goods_or_profile {
-    relationship: one_to_one
-    sql_on: ${shipment_qa.id} = ${goods_or_profile.id} ;;
-  }
-
   join: shipment_boolean_quals {
     relationship: one_to_one
     sql_on: ${shipment_qa.id} = ${shipment_boolean_quals.shipment_id} ;;
@@ -404,19 +394,13 @@ explore: insurance {
     view_label: "Shipment Data Status"
   }
 
-  join: avg_exc_per_dev {
-    relationship: one_to_one
-    sql_on: ${shipment_qa.id} = ${avg_exc_per_dev.shipment_id} ;;
-    view_label: "Average Excursions per Device (Shipments)"
-  }
-
   join: company {
     relationship: one_to_many
     sql_on: ${shipment_qa.company_id} = ${company.id} ;;
   }
 
   join: stakeholder_mapping {
-    relationship: one_to_many
+    relationship: one_to_one
     sql_on: ${shipment_qa.id} = ${stakeholder_mapping.shipment_id};;
   }
 
