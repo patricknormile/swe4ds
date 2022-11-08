@@ -10,11 +10,11 @@
     model: qa
     explore: insurance
     type: single_value
-    fields: [shipment_qa.duration_days_measure]
+    fields: [insurance.duration_days_measure]
     filters:
-      shipment_qa.end_date_date: after 2018/01/01
+      insurance.end_date_date: after 2018/01/01
     limit: 500
-    dynamic_fields: [{category: table_calculation, expression: "${shipment_qa.duration_days_measure}",
+    dynamic_fields: [{category: table_calculation, expression: "${insurance.duration_days_measure}",
         label: New Calculation, value_format: !!null '', value_format_name: decimal_1,
         _kind_hint: measure, table_calculation: new_calculation, _type_hint: number}]
     custom_color_enabled: true
@@ -56,12 +56,12 @@
     totals_color: "#808080"
     defaults_version: 1
     series_types: {}
-    hidden_fields: [shipment_qa.duration_days_measure]
+    hidden_fields: [insurance.duration_days_measure]
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 23
     col: 11
     width: 12
@@ -74,13 +74,13 @@
     fields: [temp_excursion_insurance_qa.minutes_excursion_duration, temp_excursion_insurance_qa.polarity_string,
       shipment_count]
     filters:
-      shipment_qa.id: "-NULL"
+      insurance.id: "-NULL"
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
       temp_excursion_insurance_qa.polarity_string: "-NULL"
     sorts: [temp_excursion_insurance_qa.minutes_excursion_duration desc]
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.minutes_excursion_duration}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
@@ -141,9 +141,9 @@
     interpolation: linear
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 35
     col: 11
     width: 12
@@ -153,10 +153,10 @@
     model: qa
     explore: insurance
     type: marketplace_viz_packed_bubble::packed_bubble-marketplace
-    fields: [shipment_qa.med_duration, shipment_qa.route, shipment_qa.duration_days_measure]
+    fields: [insurance.med_duration, insurance.route, insurance.duration_days_measure]
     filters:
-      shipment_qa.end_date_date: after 2018/01/01
-    sorts: [shipment_qa.med_duration desc]
+      insurance.end_date_date: after 2018/01/01
+    sorts: [insurance.med_duration desc]
     limit: 500
     query_timezone: America/Denver
     hidden_fields: []
@@ -169,8 +169,8 @@
     value_titles: true
     font_size_value: '12'
     font_size_label: '12'
-    size_by: shipment_qa.med_duration
-    color_by: shipment_qa.duration_days_measure
+    size_by: insurance.med_duration
+    color_by: insurance.duration_days_measure
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_y_axis_labels: true
@@ -205,9 +205,9 @@
     total_color: false
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 44
     col: 0
     width: 24
@@ -249,11 +249,11 @@
     model: qa
     explore: insurance
     type: looker_line
-    fields: [shipment_qa.end_date_month, shipment_count]
-    fill_fields: [shipment_qa.end_date_month]
-    sorts: [shipment_qa.end_date_month desc]
+    fields: [insurance.end_date_month, shipment_count]
+    fill_fields: [insurance.end_date_month]
+    sorts: [insurance.end_date_month desc]
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
     x_axis_gridlines: false
     y_axis_gridlines: true
@@ -285,9 +285,9 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 209
     col: 0
     width: 24
@@ -307,13 +307,13 @@
     - model: qa
       explore: insurance
       type: looker_grid
-      fields: [shipment_count_had_an_alarm, shipment_qa.route]
+      fields: [shipment_count_had_an_alarm, insurance.route]
       filters:
         temp_excursion_insurance_qa.severity: '2'
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
-            an alarm), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
+            an alarm), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       show_view_names: false
@@ -335,13 +335,13 @@
     - model: qa
       explore: insurance
       type: looker_column
-      fields: [shipment_count_overall, shipment_qa.route]
+      fields: [shipment_count_overall, insurance.route]
       filters:
-        shipment_qa.destination: "-NULL"
+        insurance.destination: "-NULL"
       sorts: [shipment_count_overall desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (Overall),
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_overall,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count_overall,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       x_axis_gridlines: false
@@ -373,8 +373,8 @@
       totals_color: "#808080"
       defaults_version: 1
       join_fields:
-      - field_name: shipment_qa.route
-        source_field_name: shipment_qa.route
+      - field_name: insurance.route
+        source_field_name: insurance.route
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -445,13 +445,13 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 67
     col: 0
     width: 24
@@ -471,15 +471,15 @@
     - model: qa
       explore: insurance
       type: looker_grid
-      fields: [shipment_count_had_an_alarm, shipment_qa.end_date_month]
-      fill_fields: [shipment_qa.end_date_month]
+      fields: [shipment_count_had_an_alarm, insurance.end_date_month]
+      fill_fields: [insurance.end_date_month]
       filters:
         temp_excursion_insurance_qa.severity: '2'
-        shipment_qa.end_date_month: 1 months
+        insurance.end_date_month: 1 months
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
-            an alarm), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
+            an alarm), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       show_view_names: false
@@ -501,19 +501,19 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_count_overall, shipment_qa.end_date_month]
-      fill_fields: [shipment_qa.end_date_month]
+      fields: [shipment_count_overall, insurance.end_date_month]
+      fill_fields: [insurance.end_date_month]
       filters:
-        shipment_qa.end_date_month: 1 months
-      sorts: [shipment_qa.end_date_month desc]
+        insurance.end_date_month: 1 months
+      sorts: [insurance.end_date_month desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (Overall),
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_overall,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count_overall,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.end_date_month
-        source_field_name: shipment_qa.end_date_month
+      - field_name: insurance.end_date_month
+        source_field_name: insurance.end_date_month
     custom_color_enabled: true
     show_single_value_title: true
     single_value_title: "% of Shipments with At Least One Alarm This Month"
@@ -584,11 +584,11 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Route: insurance.route
+      Origin: insurance.origin
     row: 29
     col: 0
     width: 11
@@ -599,14 +599,14 @@
     - model: qa
       explore: insurance
       type: looker_grid
-      fields: [shipment_count_had_an_alarm, shipment_qa.origin]
+      fields: [shipment_count_had_an_alarm, insurance.origin]
       filters:
-        shipment_qa.destination: "-NULL"
+        insurance.destination: "-NULL"
         temp_excursion_insurance_qa.severity: '2'
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
-            an alarm), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
+            an alarm), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       show_view_names: false
@@ -628,13 +628,13 @@
     - model: qa
       explore: insurance
       type: looker_column
-      fields: [shipment_count_overall, shipment_qa.origin]
+      fields: [shipment_count_overall, insurance.origin]
       filters:
-        shipment_qa.destination: "-NULL"
+        insurance.destination: "-NULL"
       sorts: [shipment_count_overall desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (Overall),
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_overall,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count_overall,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       x_axis_gridlines: false
@@ -666,8 +666,8 @@
       totals_color: "#808080"
       defaults_version: 1
       join_fields:
-      - field_name: shipment_qa.origin
-        source_field_name: shipment_qa.origin
+      - field_name: insurance.origin
+        source_field_name: insurance.origin
     show_value_labels: false
     font_size: 20
     charts_across: 1
@@ -742,13 +742,13 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 152
     col: 0
     width: 24
@@ -759,32 +759,32 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_count_had_an_alarm, shipment_qa.destination]
+      fields: [shipment_count_had_an_alarm, insurance.destination]
       filters:
         temp_excursion_insurance_qa.severity: '2'
-        shipment_qa.destination: "-NULL"
+        insurance.destination: "-NULL"
       sorts: [shipment_count_had_an_alarm desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
-            an alarm), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
+            an alarm), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_count_no_alarms, shipment_qa.destination]
+      fields: [shipment_count_no_alarms, insurance.destination]
       filters:
         temp_excursion_insurance_qa.severity: not 2
-        shipment_qa.destination: "-NULL"
+        insurance.destination: "-NULL"
       sorts: [shipment_count_no_alarms desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (No
-            Alarms), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_no_alarms,
+            Alarms), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_no_alarms,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.destination
-        source_field_name: shipment_qa.destination
+      - field_name: insurance.destination
+        source_field_name: insurance.destination
     show_value_labels: false
     font_size: 25
     charts_across: 1
@@ -850,13 +850,13 @@
         _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 188
     col: 0
     width: 24
@@ -917,32 +917,32 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_qa.end_date_month, shipment_count_had_an_alarm]
-      fill_fields: [shipment_qa.end_date_month]
+      fields: [insurance.end_date_month, shipment_count_had_an_alarm]
+      fill_fields: [insurance.end_date_month]
       filters:
         temp_excursion_insurance_qa.severity: '2'
-      sorts: [shipment_qa.end_date_month desc]
+      sorts: [insurance.end_date_month desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (had
-            an alarm), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
+            an alarm), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_had_an_alarm,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_qa.end_date_month, shipment_count_no_alarms]
-      fill_fields: [shipment_qa.end_date_month]
+      fields: [insurance.end_date_month, shipment_count_no_alarms]
+      fill_fields: [insurance.end_date_month]
       filters:
         temp_excursion_insurance_qa.severity: not 2
-      sorts: [shipment_qa.end_date_month desc]
+      sorts: [insurance.end_date_month desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count (No
-            Alarms), based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count_no_alarms,
+            Alarms), based_on: insurance.id, _kind_hint: measure, measure: shipment_count_no_alarms,
           type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.end_date_month
-        source_field_name: shipment_qa.end_date_month
+      - field_name: insurance.end_date_month
+        source_field_name: insurance.end_date_month
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -982,13 +982,13 @@
         _kind_hint: measure, table_calculation: alarm_percentage, _type_hint: number}]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 221
     col: 0
     width: 24
@@ -1017,17 +1017,17 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_qa.route, shipment_count]
+      fields: [insurance.route, shipment_count]
       sorts: [shipment_count desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count,
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
           _type_hint: number}]
       query_timezone: America/Denver
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_qa.route, alarm_count]
+      fields: [insurance.route, alarm_count]
       filters:
         temp_excursion_insurance_qa.severity: '2'
       sorts: [alarm_count desc]
@@ -1036,8 +1036,8 @@
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.route
-        source_field_name: shipment_qa.route
+      - field_name: insurance.route
+        source_field_name: insurance.route
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -1071,13 +1071,13 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 56
     col: 0
     width: 24
@@ -1138,9 +1138,9 @@
     hidden_fields: [temp_excursion_insurance_qa.exc_start_date_month]
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 35
     col: 0
     width: 11
@@ -1151,17 +1151,17 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_count, shipment_qa.destination]
+      fields: [shipment_count, insurance.destination]
       sorts: [shipment_count desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count,
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
           _type_hint: number}]
       query_timezone: America/Denver
     - model: qa
       explore: insurance
       type: table
-      fields: [alarm_count, shipment_qa.destination]
+      fields: [alarm_count, insurance.destination]
       filters:
         temp_excursion_insurance_qa.severity: '2'
       sorts: [alarm_count desc]
@@ -1170,8 +1170,8 @@
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.destination
-        source_field_name: shipment_qa.destination
+      - field_name: insurance.destination
+        source_field_name: insurance.destination
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -1205,13 +1205,13 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 177
     col: 0
     width: 24
@@ -1222,28 +1222,28 @@
     - model: qa
       explore: insurance
       type: table
-      fields: [shipment_count, shipment_qa.origin]
-      sorts: [shipment_qa.origin]
+      fields: [shipment_count, insurance.origin]
+      sorts: [insurance.origin]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Shipment Count,
-          based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
+          based_on: insurance.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
           _type_hint: number}]
       query_timezone: America/Denver
     - model: qa
       explore: insurance
       type: table
-      fields: [alarm_count, shipment_qa.origin]
+      fields: [alarm_count, insurance.origin]
       filters:
         temp_excursion_insurance_qa.severity: '2'
-        shipment_qa.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
+        insurance.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
       sorts: [alarm_count desc]
       limit: 500
       dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
           _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number}]
       query_timezone: America/Denver
       join_fields:
-      - field_name: shipment_qa.origin
-        source_field_name: shipment_qa.origin
+      - field_name: insurance.origin
+        source_field_name: insurance.origin
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
@@ -1277,13 +1277,13 @@
     sorts: [alarm_count desc]
     listen:
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     - Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 141
     col: 0
     width: 24
@@ -1302,7 +1302,7 @@
     column_limit: 50
     dynamic_fields: [{category: measure, expression: '', label: Alarm Count, based_on: temp_excursion_insurance_qa.exc_id,
         _kind_hint: measure, measure: alarm_count, type: count_distinct, _type_hint: number},
-      {category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+      {category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {category: table_calculation, expression: 'round(${alarm_count}/${shipment_count},3)',
         label: Alarms per Shipment, value_format: !!null '', value_format_name: !!null '',
@@ -1310,7 +1310,7 @@
         is_disabled: true}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}",
         label: Avg Elapsed Excursion Minutes, value_format: !!null '', value_format_name: decimal_1,
         _kind_hint: measure, table_calculation: avg_elapsed_excursion_minutes, _type_hint: number,
-        is_disabled: true}, {measure: sum_of_minutes_duration, based_on: device_temp_recording_runs.minutes_duration,
+        is_disabled: true}, {measure: sum_of_minutes_duration, based_on: insurance.minutes_shipment_duration,
         expression: '', label: Sum of Minutes Duration, type: sum, _kind_hint: measure,
         _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}/${sum_of_minutes_duration}",
         label: "% of Out-of-Spec Time", value_format: !!null '', value_format_name: percent_2,
@@ -1379,9 +1379,9 @@
     label_type: labPer
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 29
     col: 11
     width: 12
@@ -1400,18 +1400,18 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [temp_excursion_insurance_qa.minutes_excursion_duration, shipment_count, shipment_qa.route,
+    fields: [temp_excursion_insurance_qa.minutes_excursion_duration, shipment_count, insurance.route,
       temp_excursion_insurance_qa.polarity_string]
     pivots: [temp_excursion_insurance_qa.polarity_string]
     filters:
-      shipment_qa.id: "-NULL"
+      insurance.id: "-NULL"
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
       temp_excursion_insurance_qa.polarity_string: "-NULL"
     sorts: [temp_excursion_insurance_qa.minutes_excursion_duration desc 0, temp_excursion_insurance_qa.polarity_string]
     limit: 500
     column_limit: 50
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.minutes_excursion_duration}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
@@ -1474,9 +1474,9 @@
     interpolation: linear
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 96
     col: 0
     width: 24
@@ -1486,19 +1486,19 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [shipment_qa.route, shipment_count, shipment_scoring.main_severity]
+    fields: [insurance.route, shipment_count, shipment_scoring.main_severity]
     pivots: [shipment_scoring.main_severity]
     filters:
-      shipment_qa.destination: "-NULL"
+      insurance.destination: "-NULL"
       shipment_scoring.main_severity: NOT NULL
-      shipment_qa.id: "-83b34c8b-bd05-436c-9686-c3656486eaf5"
+      insurance.id: "-83b34c8b-bd05-436c-9686-c3656486eaf5"
     sorts: [shipment_count desc 0, shipment_scoring.main_severity]
     limit: 500
     column_limit: 50
     dynamic_fields: [{measure: max_of_main_severity, based_on: shipment_scoring.main_severity,
         expression: '', label: Max of Main Severity, type: max, _kind_hint: measure,
         _type_hint: number}, {category: measure, expression: '', label: Shipment Count,
-        based_on: shipment_qa.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
+        based_on: insurance.id, _kind_hint: measure, measure: shipment_count, type: count_distinct,
         _type_hint: number}]
     query_timezone: America/Denver
     show_value_labels: false
@@ -1598,9 +1598,9 @@
     reverse_map_value_colors: false
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 118
     col: 0
     width: 24
@@ -2069,10 +2069,10 @@
     type: single_value
     fields: [shipment_count]
     filters:
-      shipment_qa.stop_correction_attempted: 'Yes'
-      shipment_qa.stop_correction_delta: ">0"
+      insurance.stop_correction_attempted: 'Yes'
+      insurance.stop_correction_delta: ">0"
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
@@ -2101,9 +2101,9 @@
     series_types: {}
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 14
     col: 4
     width: 8
@@ -2115,10 +2115,10 @@
     type: single_value
     fields: [shipment_count]
     filters:
-      shipment_qa.stop_correction_attempted: 'Yes'
-      shipment_qa.stop_correction_delta: "<0"
+      insurance.stop_correction_attempted: 'Yes'
+      insurance.stop_correction_delta: "<0"
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
@@ -2134,9 +2134,9 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 14
     col: 12
     width: 8
@@ -2148,7 +2148,7 @@
     type: single_value
     fields: [shipment_count]
     limit: 500
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number}]
     custom_color_enabled: true
     show_single_value_title: true
@@ -2164,9 +2164,9 @@
     defaults_version: 1
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 23
     col: 0
     width: 11
@@ -2176,18 +2176,18 @@
     model: qa
     explore: insurance
     type: looker_column
-    fields: [shipment_qa.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance_qa.minutes_excursion_duration]
+    fields: [insurance.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance_qa.minutes_excursion_duration]
     filters:
       temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
-      shipment_qa.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
+      insurance.id: "-b2480130-caa1-4c5d-a135-f6ebb8165949"
       company.name: ''
     sorts: [out_of_spec_time desc]
     limit: 500
     column_limit: 50
-    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
+    dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: insurance.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {measure: sum_of_hours_shipment_duration, based_on: shipment_qa.hours_shipment_duration,
+      {measure: sum_of_hours_shipment_duration, based_on: insurance.hours_shipment_duration,
         expression: '', label: Sum of Hours Shipment Duration, type: sum, _kind_hint: measure,
         _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}/60",
         label: Total Elapsed Excursion Hours, value_format: !!null '', value_format_name: decimal_0,
@@ -2248,9 +2248,9 @@
       sum_of_hours_shipment_duration]
     listen:
       Company Name: stakeholder_mapping.company_name
-      Shipment Arrival Month: shipment_qa.end_date_month
-      Route: shipment_qa.route
-      Origin: shipment_qa.origin
+      Shipment Arrival Month: insurance.end_date_month
+      Route: insurance.route
+      Origin: insurance.origin
     row: 84
     col: 0
     width: 24
@@ -2281,7 +2281,7 @@
     model: qa
     explore: insurance
     listens_to_filters: []
-    field: shipment_qa.origin
+    field: insurance.origin
   - name: Shipment Arrival Month
     title: Shipment Arrival Month
     type: field_filter
@@ -2295,7 +2295,7 @@
     model: qa
     explore: insurance
     listens_to_filters: []
-    field: shipment_qa.end_date_month
+    field: insurance.end_date_month
   - name: Route
     title: Route
     type: field_filter
@@ -2308,7 +2308,7 @@
     model: qa
     explore: insurance
     listens_to_filters: []
-    field: shipment_qa.route
+    field: insurance.route
   - name: Storage Recorded Month
     title: Storage Recorded Month
     type: field_filter
