@@ -1,6 +1,12 @@
 with base as (
   select
-    {{ dbt_utils.star(from=ref('temperature_excursion')) }},
+    exc_id,
+    device_id,
+    exc_start_date_time,
+    exc_stop_date_time,
+    degree_minutes,
+    polarity,
+    severity,
     case polarity
       when true then 'above'
       when false then 'below'
@@ -9,8 +15,7 @@ with base as (
     {{ ref('temperature_excursion') }}
 ), within_shipment as (
 	select
-		{{ dbt_utils.star(from=ref('temperature_excursion'), relation_alias="te") }},
-    polarity_string,
+		te.*,
     s.id as shipment_id,
     s.arrived_at,
     s.departed_at
@@ -48,13 +53,12 @@ with base as (
 		count(distinct shipment_id) > 1
 ), final as (
   select
-    {{
-      dbt_utils.star(
-        from=ref('temperature_excursion'),
-        relation_alias="te",
-        except=["exc_start_date_time", "exc_stop_date_time"]
-      )
-    }},
+    exc_id,
+    device_id,
+    shipment_id,
+    degree_minutes,
+    polarity,
+    severity,
     polarity_string,
     greatest(te.exc_start_date_time, te.departed_at) as exc_start_date_time,
     least(te.exc_stop_date_time, te.arrived_at) as exc_stop_date_time
