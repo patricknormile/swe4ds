@@ -71,25 +71,25 @@
     model: qa
     explore: insurance
     type: looker_pie
-    fields: [temp_excursion_insurance_qa.avg_elapsed_exc_min, temp_excursion_insurance_qa.polarity_string,
+    fields: [temp_excursion_insurance_qa.minutes_excursion_duration, temp_excursion_insurance_qa.polarity_string,
       shipment_count]
     filters:
       shipment_qa.id: "-NULL"
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
       temp_excursion_insurance_qa.polarity_string: "-NULL"
-    sorts: [temp_excursion_insurance_qa.avg_elapsed_exc_min desc]
+    sorts: [temp_excursion_insurance_qa.minutes_excursion_duration desc]
     limit: 500
     dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.avg_elapsed_exc_min}/${shipment_count},3)',
+      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.minutes_excursion_duration}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
         value_format_name: !!null '', _kind_hint: measure, table_calculation: average_elapsed_excursion_minutes_per_shipment,
         _type_hint: number, is_disabled: true}]
     value_labels: legend
     label_type: labPer
     series_colors:
-      temp_excursion_insurance_qa.avg_elapsed_exc_min: "#013553"
+      temp_excursion_insurance_qa.minutes_excursion_duration: "#013553"
       average_elapsed_excursion_minutes_per_shipment: "#0C6189"
       below: "#26ADF0"
       above: "#f01218"
@@ -1293,7 +1293,7 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min,
+    fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.minutes_excursion_duration,
       company.name]
     filters:
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
@@ -1307,12 +1307,12 @@
       {category: table_calculation, expression: 'round(${alarm_count}/${shipment_count},3)',
         label: Alarms per Shipment, value_format: !!null '', value_format_name: !!null '',
         _kind_hint: measure, table_calculation: alarms_per_shipment, _type_hint: number,
-        is_disabled: true}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.avg_elapsed_exc_min}",
+        is_disabled: true}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}",
         label: Avg Elapsed Excursion Minutes, value_format: !!null '', value_format_name: decimal_1,
         _kind_hint: measure, table_calculation: avg_elapsed_excursion_minutes, _type_hint: number,
         is_disabled: true}, {measure: sum_of_minutes_duration, based_on: device_temp_recording_runs.minutes_duration,
         expression: '', label: Sum of Minutes Duration, type: sum, _kind_hint: measure,
-        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.sum_elapsed_exc_min}/${sum_of_minutes_duration}",
+        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}/${sum_of_minutes_duration}",
         label: "% of Out-of-Spec Time", value_format: !!null '', value_format_name: percent_2,
         _kind_hint: measure, table_calculation: of_out_of_spec_time, _type_hint: number},
       {category: table_calculation, expression: '1-${of_out_of_spec_time}', label: "%\
@@ -1328,12 +1328,12 @@
         steps: 5
     series_colors:
       sum_of_minutes_duration: "#1bd167"
-      temp_excursion_insurance_qa.sum_elapsed_exc_min: "#ff354d"
+      temp_excursion_insurance_qa.minutes_excursion_duration: "#ff354d"
       of_in_spec_time: "#35bf30"
       of_out_of_spec_time: "#f03241"
     series_labels:
       sum_of_minutes_duration: In-Spec Time
-      temp_excursion_insurance_qa.sum_elapsed_exc_min: Out-Of-Spec Time
+      temp_excursion_insurance_qa.minutes_excursion_duration: Out-Of-Spec Time
     custom_color_enabled: true
     show_single_value_title: true
     show_comparison: false
@@ -1373,7 +1373,7 @@
     show_silhouette: false
     totals_color: "#808080"
     defaults_version: 1
-    hidden_fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min]
+    hidden_fields: [sum_of_minutes_duration, temp_excursion_insurance_qa.minutes_excursion_duration]
     interpolation: linear
     value_labels: legend
     label_type: labPer
@@ -1400,7 +1400,7 @@
     model: qa
     explore: insurance
     type: looker_donut_multiples
-    fields: [temp_excursion_insurance_qa.avg_elapsed_exc_min, shipment_count, shipment_qa.route,
+    fields: [temp_excursion_insurance_qa.minutes_excursion_duration, shipment_count, shipment_qa.route,
       temp_excursion_insurance_qa.polarity_string]
     pivots: [temp_excursion_insurance_qa.polarity_string]
     filters:
@@ -1408,12 +1408,12 @@
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_month: NOT NULL
       temp_excursion_insurance_qa.polarity_string: "-NULL"
-    sorts: [temp_excursion_insurance_qa.avg_elapsed_exc_min desc 0, temp_excursion_insurance_qa.polarity_string]
+    sorts: [temp_excursion_insurance_qa.minutes_excursion_duration desc 0, temp_excursion_insurance_qa.polarity_string]
     limit: 500
     column_limit: 50
     dynamic_fields: [{category: measure, expression: '', label: Shipment Count, based_on: shipment_qa.id,
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
-      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.avg_elapsed_exc_min}/${shipment_count},3)',
+      {category: table_calculation, expression: 'round(${temp_excursion_insurance_qa.minutes_excursion_duration}/${shipment_count},3)',
         label: Average Elapsed Excursion Minutes per Shipment, value_format: !!null '',
         value_format_name: !!null '', _kind_hint: measure, table_calculation: average_elapsed_excursion_minutes_per_shipment,
         _type_hint: number, is_disabled: true}]
@@ -1421,7 +1421,7 @@
     font_size: 19
     charts_across: 1
     series_colors:
-      temp_excursion_insurance_qa.avg_elapsed_exc_min: "#013553"
+      temp_excursion_insurance_qa.minutes_excursion_duration: "#013553"
       average_elapsed_excursion_minutes_per_shipment: "#0C6189"
       below: "#26ADF0"
       above: "#f01218"
@@ -2176,7 +2176,7 @@
     model: qa
     explore: insurance
     type: looker_column
-    fields: [shipment_qa.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance_qa.sum_elapsed_exc_min]
+    fields: [shipment_qa.route, shipment_count, sum_of_hours_shipment_duration, temp_excursion_insurance_qa.minutes_excursion_duration]
     filters:
       temp_excursion_insurance_qa.exc_start_date_date: after 2018/01/01
       temp_excursion_insurance_qa.exc_stop_date_date: after 2018/01/01
@@ -2189,7 +2189,7 @@
         _kind_hint: measure, measure: shipment_count, type: count_distinct, _type_hint: number},
       {measure: sum_of_hours_shipment_duration, based_on: shipment_qa.hours_shipment_duration,
         expression: '', label: Sum of Hours Shipment Duration, type: sum, _kind_hint: measure,
-        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.sum_elapsed_exc_min}/60",
+        _type_hint: number}, {category: table_calculation, expression: "${temp_excursion_insurance_qa.minutes_excursion_duration}/60",
         label: Total Elapsed Excursion Hours, value_format: !!null '', value_format_name: decimal_0,
         _kind_hint: measure, table_calculation: total_elapsed_excursion_hours, _type_hint: number},
       {category: table_calculation, expression: 'if((${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})>1,null,${total_elapsed_excursion_hours}/${sum_of_hours_shipment_duration})',
@@ -2244,7 +2244,7 @@
       out_of_spec_time: "#ff4946"
       in_spec_time: "#1a8a33"
     defaults_version: 1
-    hidden_fields: [temp_excursion_insurance_qa.sum_elapsed_exc_min, total_elapsed_excursion_hours,
+    hidden_fields: [temp_excursion_insurance_qa.minutes_excursion_duration, total_elapsed_excursion_hours,
       sum_of_hours_shipment_duration]
     listen:
       Company Name: stakeholder_mapping.company_name

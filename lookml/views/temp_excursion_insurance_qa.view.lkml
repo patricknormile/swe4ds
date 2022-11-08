@@ -17,6 +17,11 @@ view: temp_excursion_insurance_qa {
     sql: ${TABLE}.polarity_string ;;
   }
 
+  dimension: shipment_id {
+    type: string
+    sql: ${TABLE}.shipment_id ;;
+  }
+
   dimension: elapsed_exc_days {
     type: number
     sql: ${TABLE}.elapsed_exc_days ;;
@@ -34,20 +39,12 @@ view: temp_excursion_insurance_qa {
     sql: ${TABLE}.elapsed_exc_min ;;
   }
 
-  measure: avg_elapsed_exc_min {
-    label: "Elapsed Excursion Minutes"
-    type: average
-    value_format: "0.###"
-    sql: ${elapsed_exc_min} ;;
-  }
-
-  measure: sum_elapsed_exc_min {
-    label: "Total Elapsed Excursion Minutes"
-    type: sum_distinct
-    value_format: "0.###"
-    sql_distinct_key: ${exc_id} ;;
-    sql: ${elapsed_exc_min} ;;
-  }
+ dimension_group: excursion_duration {
+  type: duration
+  sql_start: ${exc_start_date_raw} ;;
+  sql_end: ${exc_stop_date_raw} ;;
+  intervals: [day, hour, week, minute]
+ }
 
   dimension: exc_id {
     type: string
@@ -106,4 +103,3 @@ view: temp_excursion_insurance_qa {
     drill_fields: []
   }
 }
-
