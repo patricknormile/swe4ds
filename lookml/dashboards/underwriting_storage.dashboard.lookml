@@ -1,5 +1,5 @@
 - dashboard: underwritingstorage_only
-  title: Underwriting--Storage Only
+  title: Underwriting--Storage Only (LookML)
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''

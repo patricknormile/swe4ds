@@ -1,5 +1,5 @@
 - dashboard: gavidos_reporting_but_like_the_real_one
-  title: GAVI/DOS Reporting but like the real one
+  title: GAVI/DOS Reporting but like the real one (LookML)
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''

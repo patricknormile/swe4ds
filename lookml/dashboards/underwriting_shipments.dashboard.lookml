@@ -1,5 +1,5 @@
 - dashboard: underwritingshipments_only_
-  title: 'Underwriting--Shipments Only '
+  title: 'Underwriting--Shipments Only (LookML) '
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''

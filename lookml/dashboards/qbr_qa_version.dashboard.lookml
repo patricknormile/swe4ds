@@ -1,5 +1,5 @@
 - dashboard: quarterly_business_review_qa_copy
-  title: Quarterly Business Review (QA Copy)
+  title: Quarterly Business Review (QA Copy) (LookML)
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''

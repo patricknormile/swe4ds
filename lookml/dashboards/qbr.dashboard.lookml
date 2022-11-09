@@ -1,5 +1,5 @@
 - dashboard: quarterly_business_review
-  title: Quarterly Business Review
+  title: Quarterly Business Review (LookML)
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''
