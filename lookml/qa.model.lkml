@@ -1,7 +1,7 @@
 connection: "databricks_-_main"
 
 include: "/views/*.view.lkml"
-include: "/dashboards/qbr_qa_version.dashboard.lookml"
+include: "/dashboards/*qa_version.dashboard.lookml"
 
 
 explore: temp_excursion_insurance_qa {}
