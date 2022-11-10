@@ -317,10 +317,16 @@ explore: insurance {
   ]
   symmetric_aggregates: yes
 
+  join: shipment_device {
+    relationship: one_to_many
+    sql_on: ${insurance.id} = ${shipment_device.shipment_id} ;;
+  }
+
+
   join: temp_excursion_insurance_qa {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance_qa.shipment_id} ;;
+    sql_on:  ${shipment_device.device_id} = ${temp_excursion_insurance_qa.device_id} ;;
   }
 
   join: company {
@@ -328,10 +334,6 @@ explore: insurance {
     sql_on: ${insurance.company_id} = ${company.id} ;;
   }
 
-  join: shipment_device {
-    relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_device.shipment_id} ;;
-  }
 
   join: stakeholder_mapping {
     relationship: one_to_many
