@@ -64,6 +64,7 @@ explore: container {
     device_data.earliest_date,
     device_data.latest_date,
     device_profile.profile_type,
+    device_profile.device_id,
     device_profile.name,
     device_profile.container_id,
     device_profile.market,
