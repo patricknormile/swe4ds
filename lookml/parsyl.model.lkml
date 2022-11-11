@@ -376,6 +376,7 @@ explore: insurance {
     shipment_segment_work.excursion_timing,
     shipment_scoring.main_severity,
     shipment_scoring.main_severity_measure,
+    shipment_device.device_id,
     insurance.id,
     insurance.description,
     insurance.destination,
@@ -463,7 +464,8 @@ explore: insurance {
     temp_excursion_insurance.exc_stop_date_date,
     temp_excursion_insurance.exc_stop_date_month,
     temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.severity
+    temp_excursion_insurance.severity,
+    temp_excursion_insurance.polarity
   ]
   symmetric_aggregates: yes
 
@@ -471,6 +473,11 @@ explore: insurance {
     view_label: "Temperature Excursion"
     relationship: one_to_many
     sql_on:  ${insurance.id} = ${temp_excursion_insurance.shipment_id} ;;
+  }
+
+  join: shipment_device {
+    relationship: one_to_many
+    sql_on: ${insurance.id} = ${shipment_device.shipment_id} ;;
   }
 
   join: company {
