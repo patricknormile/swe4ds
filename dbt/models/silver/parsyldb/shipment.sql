@@ -305,7 +305,7 @@ cleaned as (
   from
     cdt_tod_labels
 ),
-locations as (
+with_locations as (
   select
     c.*,
     ol.latitude origin_lat,
@@ -337,11 +337,12 @@ locations as (
 ),
 has_temp_boolean as (
     select
-        l.*,
-        dd.has_temperature
-    from locations l
-    join {{ref('shipment_device')}} sd on l.id = sd.shipment_id
+        s.id shipment_id,
+        any(dd.has_temperature) has_data
+    from with_locations s
+    join {{ref('shipment_device')}} sd on s.id = sd.shipment_id
     left join {{ref('device_data')}} dd on sd.device_id = dd.device_id
+    group by s.id
 ),
 auto_od as (
  select
@@ -353,151 +354,35 @@ auto_od as (
     sh.shipment_id
 ),
 commodity_check as (select
-    s.id,
-    case
-      when (s.goods is not null or s.goods_category_cleaned is not null or dp.profile_type is not null) then true
-      else false
-    end has_commodity
+    s.id shipment_id,
+    case 
+      when (s.goods is not null 
+      or s.goods_category_cleaned is not null 
+      or any(dp.profile_type is not null))
+      then true 
+      else false end as has_commodity
   from
-    has_temp_boolean s
+    with_locations s
     join {{ref('shipment_device')}} sd on s.id = sd.shipment_id
-    join {{ ref('device_profile') }} dp on sd.device_id = dp.device_id)
+    left join {{ ref('device_profile') }} dp on sd.device_id = dp.device_id
+  group by
+    s.id,
+    s.goods,
+    s.goods_category_cleaned
+  ),
+
+join_boolean_fields as (
 select
-  h.`id`,
-  `company_name`,
-  `name`,
-  `description`,
-  `start`,
-  `stop`,
-  `has_stopped`,
-  `duration_days`,
-  `origin_id`,
-  `origin_type`,
-  `destination_id`,
-  `destination_type`,
-  `insured_value_id`,
-  `goods`,
-  `goods_category_cleaned`,
-  `has_commodity`,
-  `company_id`,
-  `stopped_by_gateway`,
-  `auto_generated`,
-  `departed_at`,
-  `start_hour_utc`,
-  `cdt_start_hour`,
-  `arrived_at`,
-  `stop_hour_utc`,
-  `cdt_stop_hour`,
-  `start_date_time`,
-  `end_date_time`,
-  `departure_month`,
-  `departure_year`,
-  `arrival_month`,
-  `arrival_year`,
-  `origin`,
-  `origin_country`,
-  `origin_lat`,
-  `origin_long`,
-  `origin_street_address`,
-  `origin_locality`,
-  `origin_region`,
-  `origin_postal_code`,
-  `origin_country_abbrev`,
-  `destination`,
-  `destination_country`,
-  `destination_lat`,
-  `destination_long`,
-  `destination_street_address`,
-  `destination_locality`,
-  `destination_region`,
-  `destination_postal_code`,
-  `destination_country_abbrev`,
-  `conveyance_1`,
-  `conveyance_2`,
-  `stop_correction_attempted`,
-  `stop_correction_performed`,
-  `stop_correction_delta`,
-  `bill_of_lading`,
-  `container_number`,
-  `purchase_order`,
-  `air_waybill`,
-  `advanced_ship_notice`,
-  `cdt_start_tod`,
-  `cdt_end_tod`,
-  `created_at`,
-  `updated_at`,
-   any(has_temperature) has_data,
-   `auto_origin`,
-   `auto_destination`
+    s.*,
+    h.has_data,
+    a.auto_origin,
+    a.auto_destination,
+    c.has_commodity  
 from
-    has_temp_boolean h
-left join
-    auto_od ao on h.id = ao.shipment_id
-join
-  commodity_check c on h.id = c.id
-group by
-  h.`id`,
-  `company_name`,
-  `name`,
-  `description`,
-  `start`,
-  `stop`,
-  `has_stopped`,
-  `duration_days`,
-  `origin_id`,
-  `destination_id`,
-  `insured_value_id`,
-  `goods`,
-  `goods_category_cleaned`,
-  `has_commodity`,
-  `company_id`,
-  `stopped_by_gateway`,
-  `auto_generated`,
-  `departed_at`,
-  `start_hour_utc`,
-  `cdt_start_hour`,
-  `arrived_at`,
-  `stop_hour_utc`,
-  `cdt_stop_hour`,
-  `start_date_time`,
-  `end_date_time`,
-  `departure_month`,
-  `departure_year`,
-  `arrival_month`,
-  `arrival_year`,
-  `origin`,
-  `origin_country`,
-  `origin_lat`,
-  `origin_long`,
-  `origin_street_address`,
-  `origin_locality`,
-  `origin_region`,
-  `origin_postal_code`,
-  `origin_country_abbrev`,
-  `destination`,
-  `destination_country`,
-  `destination_lat`,
-  `destination_long`,
-  `destination_street_address`,
-  `destination_locality`,
-  `destination_region`,
-  `destination_postal_code`,
-  `destination_country_abbrev`,
-  `conveyance_1`,
-  `conveyance_2`,
-  `stop_correction_attempted`,
-  `stop_correction_performed`,
-  `stop_correction_delta`,
-  `bill_of_lading`,
-  `container_number`,
-  `purchase_order`,
-  `air_waybill`,
-  `advanced_ship_notice`,
-  `cdt_start_tod`,
-  `cdt_end_tod`,
-  `created_at`,
-  `updated_at`,
-  `auto_origin`,
-  `auto_destination`,
-  `origin_type`,
-  `destination_type`
+    with_locations s
+left join has_temp_boolean h on s.id = h.shipment_id 
+left join auto_od a on s.id = a.shipment_id
+left join commodity_check c on s.id = c.shipment_id
+)
+
+select * from join_boolean_fields
