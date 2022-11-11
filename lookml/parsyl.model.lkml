@@ -451,28 +451,26 @@ explore: insurance {
     stakeholder_mapping.company_name,
     stakeholder_mapping.relationship_type,
     stakeholder_mapping.shipment_id,
-    temp_excursion_insurance_qa.days_excursion_duration,
-    temp_excursion_insurance_qa.hours_excursion_duration,
-    temp_excursion_insurance_qa.minutes_excursion_duration,
-    temp_excursion_insurance_qa.exc_id,
-    temp_excursion_insurance_qa.exc_start_date_time,
-    temp_excursion_insurance_qa.exc_start_date_date,
-    temp_excursion_insurance_qa.exc_start_date_month,
-    temp_excursion_insurance_qa.exc_start_date_quarter,
-    temp_excursion_insurance_qa.exc_stop_date_time,
-    temp_excursion_insurance_qa.exc_stop_date_date,
-    temp_excursion_insurance_qa.exc_stop_date_month,
-    temp_excursion_insurance_qa.exc_stop_date_quarter,
-    temp_excursion_insurance_qa.severity,
-    temp_excursion_insurance_qa.polarity_string,
-    temp_excursion_insurance_qa.elapsed_exc_min
+    temp_excursion_insurance.days_excursion_duration,
+    temp_excursion_insurance.hours_excursion_duration,
+    temp_excursion_insurance.minutes_excursion_duration,
+    temp_excursion_insurance.exc_id,
+    temp_excursion_insurance.exc_start_date_time,
+    temp_excursion_insurance.exc_start_date_date,
+    temp_excursion_insurance.exc_start_date_month,
+    temp_excursion_insurance.exc_start_date_quarter,
+    temp_excursion_insurance.exc_stop_date_time,
+    temp_excursion_insurance.exc_stop_date_date,
+    temp_excursion_insurance.exc_stop_date_month,
+    temp_excursion_insurance.exc_stop_date_quarter,
+    temp_excursion_insurance.severity
   ]
   symmetric_aggregates: yes
 
-  join: temp_excursion_insurance_qa {
+  join: temp_excursion_insurance {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance_qa.shipment_id} ;;
+    sql_on:  ${insurance.id} = ${temp_excursion_insurance.shipment_id} ;;
   }
 
   join: company {

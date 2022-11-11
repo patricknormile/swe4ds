@@ -19,6 +19,11 @@ view: temp_excursion_insurance {
     sql: ${TABLE}.exc_id ;;
   }
 
+  dimension: shipment_id {
+    type: string
+    sql: ${TABLE}.shipment_id ;;
+  }
+
   dimension_group: exc_start_date {
     type: time
     convert_tz: no
