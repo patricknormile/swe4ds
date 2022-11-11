@@ -192,7 +192,10 @@ explore: container {
     temp_excursion_insurance.exc_stop_date_month,
     temp_excursion_insurance.exc_stop_date_quarter,
     temp_excursion_insurance.exc_stop_date_year,
-    temp_excursion_insurance.exc_stop_date_time
+    temp_excursion_insurance.exc_stop_date_time,
+    temp_excursion_insurance.days_excursion_duration,
+    temp_excursion_insurance.hours_excursion_duration,
+    temp_excursion_insurance.minutes_excursion_duration
     ]
 
   join: device_container {
