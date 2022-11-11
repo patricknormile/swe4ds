@@ -464,8 +464,7 @@ explore: insurance {
     temp_excursion_insurance.exc_stop_date_date,
     temp_excursion_insurance.exc_stop_date_month,
     temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.severity,
-    temp_excursion_insurance.polarity
+    temp_excursion_insurance.severity
   ]
   symmetric_aggregates: yes
 
