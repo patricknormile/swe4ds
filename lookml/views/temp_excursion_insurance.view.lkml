@@ -12,42 +12,6 @@ view: temp_excursion_insurance {
     sql: ${TABLE}.device_id ;;
   }
 
-  dimension: polarity_string {
-    type: string
-    sql: ${TABLE}.polarity_string ;;
-  }
-
-  dimension: elapsed_exc_days {
-    type: number
-    sql: ${TABLE}.elapsed_exc_days ;;
-  }
-
-  measure: avg_elapsed_exc_days {
-    label: "Average Elapsed Excursion Days"
-    type: average
-    value_format: "0.###"
-    sql: ${elapsed_exc_days} ;;
-  }
-
-  dimension: elapsed_exc_min {
-    type: number
-    sql: ${TABLE}.elapsed_exc_min ;;
-  }
-
-  measure: avg_elapsed_exc_min {
-    label: "Elapsed Excursion Minutes"
-    type: average
-    value_format: "0.###"
-    sql: ${elapsed_exc_min} ;;
-  }
-
-  measure: sum_elapsed_exc_min {
-    label: "Total Elapsed Excursion Minutes"
-    type: sum_distinct
-    value_format: "0.###"
-    sql_distinct_key: ${exc_id} ;;
-    sql: ${elapsed_exc_min} ;;
-  }
 
   dimension: exc_id {
     type: string
@@ -85,16 +49,20 @@ view: temp_excursion_insurance {
     sql: ${TABLE}.exc_stop_date_time ;;
   }
 
+  dimension_group: excursion_duration {
+    type: duration
+    sql_start: ${exc_start_date_raw} ;;
+    sql_end: ${exc_stop_date_raw} ;;
+    intervals: [day, hour, week, minute]
+  }
+
+
   dimension: polarity {
     type: yesno
     hidden: yes
     sql: ${TABLE}.polarity ;;
   }
 
-  dimension: polarity_txt {
-    type: string
-    sql: case when ${polarity} = yes then 'above' when ${polarity} = no then 'below' end  ;;
-  }
 
   dimension: severity {
     type: number
