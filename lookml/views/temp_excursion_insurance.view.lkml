@@ -64,7 +64,6 @@ view: temp_excursion_insurance {
 
   dimension: polarity {
     type: yesno
-    hidden: yes
     sql: ${TABLE}.polarity ;;
   }
 
