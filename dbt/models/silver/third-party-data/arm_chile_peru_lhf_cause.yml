@@ -1,0 +1,37 @@
+models:
+- name: arm_chile_peru_lhf_cause
+  description: |
+    "
+    Table of 2021FY-2022H1 claims and their cause + status
+    "
+  columns:
+  - name: id
+    description: "Primary key derived from product, probable cause, and status"
+    data_type: string
+    tests:
+      - unique
+  - name: product
+    description: "Type of fruit"
+    data_type: string
+
+  - name: probable_cause
+    description: "Likely cause based on claim documentation, translated to English"
+    data_type: string
+    tests:
+        - not_null
+        - accepted_values:
+            values: ['Delay','Temperature','Under Investigation','Not Related to Transport','A/C - A/M','Physical Damage','Damage in Ground Transportation']
+  - name: claim_status
+    description: "Status of claim at time of data transfer (Summer 2022)"
+    data_type: string
+    tests:
+      - not_null
+      - accepted_values:
+          values: ['Denied','Paid','Claim In Process','Paid + Subrogation','In Court']
+  - name: total_losses
+    description: "filler value that is just 1 for counting"
+    data_type: integer
+    tests:
+      - not_null
+
+version: 2
