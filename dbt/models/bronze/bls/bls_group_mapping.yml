@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: bls_group_mapping
+    description: |
+      "Mapping table between group codes (2-3 digits) and their name (ex; 01 is farm products)
+      From here: https://download.bls.gov/pub/time.series/wp/wp.group"
+    freshness:
+      warn_after:
+        count: 32
+        period: day
+      error_after:
+        count: 33
+        period: day
+    loaded_at_field: __ingested_at    
+    columns:
+    - name: group_code
+      description: "two or three digit code, primary key"
+      data_type: string
+    - name: group_name
+      description: "name of group"
+      data_type: string
+    - name: __ingested_at
+      data_type: timestamp
+      description: "Last update"

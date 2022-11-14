@@ -1,0 +1,97 @@
+models:
+- name: bls_producer_price_index
+  description: |
+    "Producer Price Index from the BLS (bls.gov)"
+  columns:
+  - name: series_key
+    description: "Primary key. Derived from (year_month, series_id)"
+    data_type: string
+    tests:
+      - unique
+  - name: item_id
+    description: "Foreign key to bls_item_hierarchy.id"
+    data_type: string
+  - name: __ingested_at
+    description: "Date of last update"
+    data_type: timestamp
+    tests:
+      - cardinality_one
+  - name: year_month
+    description: "First day of month for series index value"
+    data_type: timestamp
+    tests:
+      - not_null
+  - name: period_name
+    description: "Spelled out month name"
+    data_type: string
+  - name: is_latest
+    description: "Indicator if series record is the latest published by BLS"
+    data_type: boolean
+  - name: index_value
+    description: "Value of index where some date is value 100"
+    data_type: double
+  - name: data_code
+    description: "Indicator if any notes are tagged by BLS. Usually null or 'P' for preliminary & subject to change within 4 months"
+    data_type: string
+  - name: series_id
+    description: "Series ID from BLS api"
+    data_type: string
+  - name: group_id
+    description: "group id parsed from series id (middle)"
+    data_type: string
+  - name: item_id
+    data_type: string
+    description: "item id parsed from series id (end)"
+  - name: group_name
+    data_type: string
+    description: "name of group found on https://download.bls.gov/pub/time.series/wp/wp.group"
+  - name: item_name
+    data_type: string
+    description: "name of item found on https://download.bls.gov/pub/time.series/wp/wp.item"
+  - name: item_code_1
+    description: "first digit/char of item code"
+    data_type: string
+  - name: item_name_level_1
+    description: "Name of parent category with first digit/char"
+    data_type: string
+  - name: item_code_2
+    description: "first two digits/chars of item code"
+    data_type: string
+  - name: item_name_level_2
+    description: "Name of parent category with first two digits/chars"
+    data_type: string
+  - name: item_code_4
+    description: "first four digits/chars of item code"
+    data_type: string
+  - name: item_name_level_4
+    description: "Name of parent category with first four digits/chars"
+    data_type: string
+  - name: item_code_6
+    description: "first six digits/chars of item code"
+    data_type: string
+  - name: item_name_level_6
+    description: "Name of parent category with first six digits/chars"
+    data_type: string
+  - name: item_code_8
+    description: "first eight digits/chars of item code"
+    data_type: string
+  - name: item_name_level_8
+    description: "Name of parent category with first eight digits/chars"
+    data_type: string
+  - name: hierarchy_level
+    description: "Hierarchy level of series (1,2,4,6,8) based on length of series id"
+    data_type: integer
+    tests:
+      - not_null
+      - accepted_values:
+          values: [1,2,4,6,8]
+  - name: ref_index_normalize_year_month
+    data_type: timestamp
+    description: "Earliest observation of series (typically Jan 2016). The index value at this date will be used to normalize the series so index value is 100 at this date"
+  - name: ref_index_value
+    data_type: double
+    description: "Index value from earliest observation in sequence (typically Jan 2016). Used to normalize index so ref_index_normalize_year_month has value 100"
+  - name: adjusted_index_value
+    data_type: double
+    description: "Index value adjusted so ref_index_normalize_year_month has value 100"
+version: 2

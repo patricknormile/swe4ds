@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: bls_final_demand_food_exports_ppi
+    description: "Final Demand Producer Price Index (PPI) for food exports. Higher-level index aggregation. Includes intermediate demand"
+    freshness:
+      warn_after:
+        count: 32
+        period: day
+      error_after:
+        count: 33
+        period: day
+    loaded_at_field: __ingested_at    
+    columns:
+    - name: year
+      description: "Year of data point"
+      data_type: string
+    - name: period
+      description: "Month indicator, format M01 for January, M02, etc."
+      data_type: string
+    - name: periodname
+      description: "Full name of month"
+      data_type: string
+    - name: latest
+      description: "Is this record the latest for given series"
+      data_type: string
+    - name: value
+      description: "PPI value, stored as string (Producer Price Index) Index value for how prices have changed for sellers of goods"
+      data_type: string
+    - name: footnotes
+      description: "Footnotes, if any"
+      data_type: array<struct<code:string,text:string>>
+    - name: series_id
+      description: "Series ID used in API call to get series"
+      data_type: string
+    - name: __ingested_at
+      description: "When script was ran to obtain records from BLS API"
+      data_type: timestamp

@@ -1,0 +1,73 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: usda_commodity_volume_report
+    description: |
+      "Weekly commodity volume of select fruits & vegetables shipped inside USA & imported to USA. 
+      Tables are snapshots taken from 
+      https://www.ams.usda.gov/market-news/fruit-and-vegetable-weekly-us-commodity-shipment-reports-commodity
+      All links in that page are .txt files that are human readable.
+      Some basic parsing is done to turn the raw data into a table & store in this bronze table.
+      "
+    freshness:
+      warn_after:
+        count: 8
+        period: day
+      error_after:
+        count: 9
+        period: day
+    loaded_at_field: __ingested_at
+    columns:
+    - name: commodity
+      description: "Name of commodity from .txt file"
+      data_type: string
+    - name: mode
+      description: "Mode of transportation (ex. RAIL, PIGGYBACK, TRUCK, IMPORT)"
+      data_type: string
+      tests:
+        - accepted_values:
+            values: ['U.S. TOTAL','AIR','RAIL','BOAT','TRUCK','PIGGYBACK','IMPORT','BOAT','ALL','COMMODITY TOTAL','IMPORT TOTAL']
+    - name: origin
+      description: "Origin Location (it can also be TOTAL for summaries of a category)"
+    - name: range_type
+      description: |
+        "Length of time period for record
+        week_range -> Single week of volume
+        ytd_this_year -> amount of volume for current year of data
+        ytd_last_year -> amount of volume for previous year of data up to current time
+        total_last_year -> amount of volume for total previous year
+        
+        The length of the range is determined by the start/end_time fields below.
+        The USDA populates most recent week, previous week, most recent week the year before,
+        current ytd, previous ytd, and total previous year for each commodity/mode/origin."
+      data_type: string
+    - name: start_time
+      description: "Begining of volume measurement time period"
+      data_type: timestamp
+    - name: end_time
+      description: "End of volume measurement time period"
+      data_type: timestamp
+    - name: units
+      description: "Units of the value series (ex. 10,000 lbs, 40,000 lbs, etc.)"
+      data_type: string
+    - name: units_value
+      description: "Integer value of units"
+      data_type: bigint
+    - name: value
+      description: "Value for commodity volume"
+      data_type: bigint
+    - name: file_date
+      description: "Date on .txt report file header, date produced by USDA"
+      data_type: timestamp
+    - name: link_name
+      description: "Name of commodity shown on webpage"
+      data_type: string
+    - name: time
+      description: "Time file was uploaded to datalake"
+      data_type: string
+    - name: __ingested_at
+      description: "Time the file was uploaded, but stored as an actual datetime"
+      data_type: timestamp

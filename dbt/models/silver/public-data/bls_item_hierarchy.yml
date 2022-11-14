@@ -1,0 +1,53 @@
+models:
+- name: bls_item_hierarchy
+  description: |
+    "Hierarchy extracted from structure of table found here: https://download.bls.gov/pub/time.series/wp/wp.item"
+  columns:
+  - name: id
+    description: Primary key. Derived from (group_code, item_code).
+    data_type: string
+    tests:
+      - unique
+  - name: group_code
+    description: "Group code used in BLS series"
+    data_type: string
+  - name: item_code
+    description: "Item code - full"
+    data_type: string
+  - name: item_name
+    description: "Item name - full"
+    data_type: string
+  - name: item_code_1
+    description: "first digit/char of item code"
+    data_type: string
+  - name: item_name_level_1
+    description: "Name of parent category with first digit/char"
+    data_type: string
+  - name: item_code_2
+    description: "first two digits/chars of item code"
+    data_type: string
+  - name: item_name_level_2
+    description: "Name of parent category with first two digits/chars"
+    data_type: string
+  - name: item_code_4
+    description: "first four digits/chars of item code"
+    data_type: string
+  - name: item_name_level_4
+    description: "Name of parent category with first four digits/chars"
+    data_type: string
+  - name: item_code_6
+    description: "first six digits/chars of item code"
+    data_type: string
+  - name: item_name_level_6
+    description: "Name of parent category with first six digits/chars"
+    data_type: string
+  - name: item_code_8
+    description: "first eight digits/chars of item code"
+    data_type: string
+  - name: item_name_level_8
+    description: "Name of parent category with first eight digits/chars"
+    data_type: string
+  - name: __ingested_at
+    description: Last date/time source was updated
+    data_type: timestamp
+version: 2
