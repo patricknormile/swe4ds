@@ -455,6 +455,10 @@ explore: insurance {
     stakeholder_mapping.company_name,
     stakeholder_mapping.relationship_type,
     stakeholder_mapping.shipment_id,
+    shipment_segment_work.shipment_id,
+    shipment_segment_work.severity,
+    shipment_segment_work.exc_start_date_time,
+    shipment_segment_work.excursion_timing,
     temp_excursion_insurance.days_excursion_duration,
     temp_excursion_insurance.hours_excursion_duration,
     temp_excursion_insurance.minutes_excursion_duration,
@@ -476,6 +480,11 @@ explore: insurance {
     view_label: "Temperature Excursion"
     relationship: one_to_many
     sql_on:  ${insurance.id} = ${temp_excursion_insurance.shipment_id} ;;
+  }
+
+  join: shipment_segment_work {
+    relationship: one_to_many
+    sql_on:  ${insurance.id} = ${shipment_segment_work.shipment_id} ;;
   }
 
   join: shipment_device {
@@ -502,11 +511,6 @@ explore: insurance {
   join: shipment_boolean_quals {
     relationship: one_to_one
     sql_on: ${insurance.id} = ${shipment_boolean_quals.shipment_id} ;;
-  }
-
-  join: shipment_segment_work {
-    relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_segment_work.device_id} ;;
   }
 
   join: shipment_scoring {
