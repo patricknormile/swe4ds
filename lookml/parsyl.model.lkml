@@ -22,11 +22,6 @@ explore: arm_chile_peru_lhf_predictions {
     relationship:  many_to_one
     sql_on: ${arm_chile_peru_lhf_predictions.product}  = ${arm_chile_peru_lhf_confidence.product} ;;
   }
-
-  join: arm_chile_peru_lhf_cause {
-    relationship: many_to_many
-    sql_on: ${arm_chile_peru_lhf_predictions.product} = ${arm_chile_peru_lhf_cause.product} ;;
-  }
 }
 
 explore: device_facility_latest {
