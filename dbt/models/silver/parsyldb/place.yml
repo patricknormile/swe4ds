@@ -53,6 +53,7 @@ models:
     - accepted_values:
         values:
         - region
+        - epi-region
         - district
         - province
         - state
