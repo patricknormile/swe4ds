@@ -532,7 +532,7 @@ explore: insurance {
 
   join: device_data {
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${device_data.device_id} ;;
+    sql_on:  ${shipment_device.device_id} = ${device_data.device_id} ;;
   }
 
   join: device_upload {
