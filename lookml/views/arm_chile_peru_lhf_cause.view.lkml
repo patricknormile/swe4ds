@@ -2,6 +2,12 @@ view: arm_chile_peru_lhf_cause {
   sql_table_name: dbt_pnormile_silver.arm_chile_peru_lhf_cause ;;
   suggestions: yes
 
+  dimension: id {
+    type: string
+    primary_key: yes
+    sql: ${TABLE}.id ;;
+  }
+
   dimension: probable_cause {
     type: string
     sql: ${TABLE}.probable_cause ;;
