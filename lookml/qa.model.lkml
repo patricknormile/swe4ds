@@ -4,7 +4,12 @@ include: "/views/*.view.lkml"
 include: "/dashboards/*qa_version.dashboard.lookml"
 
 
-explore: temp_excursion_insurance_qa {}
+explore: lineage_inventory_qa {
+  join: lineage_facility{
+    relationship: one_to_one
+    sql_on: ${lineage_facility.id} = ${lineage_inventory_qa.facility_id} ;;
+  }
+}
 
 explore: container {
   label: "Storage"
