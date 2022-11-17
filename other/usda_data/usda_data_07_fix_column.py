@@ -10,12 +10,7 @@
 
 # COMMAND ----------
 
-#(sql('select * from prod_bronze.usda_commodity_volume_report')
-# .withColumn('time_loaded', udf_make_time('time'))
-# .write
-# .format('delta')
-# .saveAsTable('prod_bronze.usda_commodity_volume_backup') 
-#)
+dbutils.widgets.dropdown("do again","n",["n","y"])
 
 # COMMAND ----------
 
@@ -28,13 +23,12 @@ usda_bronze_path = 'prod_bronze.usda_commodity_volume_report'
 def make_time(x) : 
     return datetime.strptime(x, "%a %b %d %H:%M:%S %Y")
 udf_make_time = udf(make_time, TimestampType())
-doagain = False
+doagain = dbutils.widgets.get("do again") == "y"
 if doagain:
     (sql('select * from prod_bronze.usda_commodity_volume_report')
-     .withColumn('time_loaded', udf_make_time('time'))
+     .withColumn('__ingested_at', udf_make_time('time'))
      .write
      .mode('overwrite')
      .format('delta')
-     .option('overwriteSchema','true')
      .saveAsTable(usda_bronze_path) 
     )

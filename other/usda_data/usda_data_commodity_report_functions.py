@@ -204,7 +204,7 @@ def df_cleanup(df) :
         tdf['origin_alt'],
         tdf['ORIGIN']
     )
-    outdf = tdf[['COMMODITY','MODE','ORIGIN','range_type','start_time','end_time','units','units_value','value','file_date','link_name','time']]
+    outdf = tdf[['COMMODITY','MODE','ORIGIN','range_type','start_time','end_time','units','units_value','value','file_date','link_name','time','__ingested_at']]
     cols = outdf.columns
     outdf.columns = [x.lower() for x in cols]
     return outdf
