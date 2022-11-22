@@ -49,17 +49,6 @@ models:
   - name: type
     description: the type of place that entity represents
     data_type: string
-    tests:
-    - accepted_values:
-        values:
-        - region
-        - epi-region
-        - district
-        - province
-        - state
-        - city
-        - sub-district
-        - facility
   - name: storage
     description: Flag indicating entity is a storage location or not.
     data_type: boolean
