@@ -18,15 +18,23 @@ models:
     columns:
       - name: device_id
         description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        data_type: string
 
       - name: recorded_at
         description: Timestamp of reading.
+        data_type: timestamp
 
       - name: ingested_at
         description: |
           Timestamp of ingestion.
           This is used to calculate new row filter for an incremental build.
+        data_type: timestamp
+
+      - name: sys_battery_voltage
+        description: Battery voltage in mV.
+        data_type: integer
 
       - name: battery_used
         description: "Approximate mAh used by the device. This can be used to estimate how much battery life is remaining."
+        data_type: decimal
 

@@ -2,6 +2,7 @@ select
   device_id,
   recorded_at,
   ingested_at,
+  sys_battery_voltage,
   case record_type
     when 'system metrics' then coalesce(
       (sys_uptime - sys_shipment_mode_time) / sec_scalar * storage_mode_ma,
