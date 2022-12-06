@@ -1,0 +1,176 @@
+version: 2
+
+models:
+  - name: query_history
+    description: ""
+
+    config:
+      materialized: incremental
+      unique_key: id
+      incremental_strategy: append
+      partition_by:
+        - year_month
+
+    columns:
+      - name: id
+        description: "Primary key"
+        tests:
+        - not_null
+        - unique
+
+      - name: query_status
+        description: "Query status"
+        data_type: string
+
+      - name: statement_type
+        description: "Type of statement for this query"
+        data_type: string
+
+      - name: plans_state
+        description: "Whether plans exist for the execution, or the reason why they are missing."
+        data_type: string
+
+      - name: warehouse_id
+        description: "SQL Warehouse ID"
+        data_type: string
+
+      - name: query_text
+        description: "The SQL string of the query."
+        data_type: string
+
+      - name: spark_ui_url
+        description: "URL to the query plan."
+        data_type: string
+
+      - name: user_id
+        description: "The ID of the Databricks user who ran the query. See also `executed_as_user_id`."
+        data_type: bigint
+
+      - name: user_name
+        description: "The email address of Databricks user who ran the query. See also `executed_as_user_name`."
+        data_type: string
+
+      - name: executed_as_user_id
+        description: "The ID of the Databricks user whose credentials were used to run the query. See also `user_id`."
+        data_type: bigint
+
+      - name: executed_as_user_name
+        description: "The email address of the Databricks user whose credentials were used to run the query. See also `user_name`."
+        data_type: string
+
+      - name: dbsql_version
+        description: "DBSQL Version the channel is mapped to"
+        data_type: string
+
+      - name: channel_name
+        description: "Name of the execution engine channel."
+        data_type: string
+
+      - name: query_start_time_ms
+        description: "The time the query started. Unix timestamp, millisecond resolution."
+        data_type: bigint
+
+      - name: query_end_time_ms
+        description: "The time the query ended."
+        data_type: bigint
+
+      - name: duration
+        description: "Total execution time of the query from the client’s point of view, in milliseconds."
+        data_type: int
+
+      - name: network_sent_bytes
+        description: "Total amount of data sent over the network, in bytes."
+        data_type: bigint
+
+      - name: read_remote_bytes
+        description: "Size of persistent data read from cloud object storage on your cloud tenant, in bytes."
+        data_type: bigint
+
+      - name: read_files_count
+        description: "Number of files read after pruning."
+        data_type: int
+
+      - name: photon_total_time_ms
+        description: "Total execution time for all individual Photon query engine tasks in the query, in milliseconds."
+        data_type: int
+
+      - name: compilation_time_ms
+        description: "Time spent loading metadata and optimizing the query, in milliseconds."
+        data_type: int
+
+      - name: execution_time_ms
+        description: "Time spent executing the query, in milliseconds."
+        data_type: int
+
+      - name: rows_produced
+        description: "The number of results returned by the query. See also `rows_produced_count`."
+        data_type: int
+
+      - name: task_total_time_ms
+        description: "Sum of execution time for all of the query’s tasks, in milliseconds."
+        data_type: int
+
+      - name: rows_read_count
+        description: "Total number of rows read by the query."
+        data_type: int
+
+      - name: rows_produced_count
+        description: "Total number of rows returned by the query. See also `rows_produced`."
+
+      - name: total_time_ms
+        description: "Total execution time of the query from the client’s point of view, in milliseconds. This is equivalent to `duration`."
+        data_type: int
+
+      - name: result_fetch_time_ms
+        description: "Time spent fetching the query results after the execution finished, in milliseconds."
+        data_type: int
+
+      - name: write_remote_bytes
+        description: "Size of persistent data written to cloud object storage in your cloud tenant, in bytes."
+        data_type: bigint
+
+      - name: spill_to_disk_bytes
+        description: "Size of data temporarily written to disk while executing the query, in bytes."
+        data_type: int
+
+      - name: result_from_cache
+        description: "Whether the query result was fetched from cache."
+        data_type: boolean
+
+      - name: read_cache_bytes
+        description: "Size of persistent data read from the cache, in bytes."
+        data_type: bigint
+
+      - name: pruned_files_count
+        description: "Total number of files from all tables not read due to pruning"
+        data_type: int
+
+      - name: read_bytes
+        description: "Total size of data read by the query, in bytes."
+        data_type: bigint
+
+      - name: pruned_bytes
+        description: "Total number of bytes in all tables not read due to pruning"
+        data_type: bigint
+
+      - name: query_compilation_start_timestamp
+        description: "Timestamp of when the metadata gathering and compilation phase started."
+        data_type: bigint
+
+      - name: execution_end_time_ms
+        description: "The time execution of the query ended."
+        data_type: bigint
+
+      - name: read_partitions_count
+        description: "Number of partitions read after pruning."
+        data_type: int
+
+      - name: looker_user_id
+        description: "User ID extracted from Looker query context comment."
+
+      - name: looker_history_slug
+        description: "History slug extracted from Looker query context comment."
+
+      - name: looker_instance_slug
+        description: "Instance slug extracted from Looker query context comment."
+

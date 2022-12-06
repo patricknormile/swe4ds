@@ -1,0 +1,254 @@
+version: 2
+
+sources:
+  - name: databricks_query_history
+
+    description: |
+      Databricks query history loaded from the [Databricks Query History API](https://docs.databricks.com/sql/api/query-history.html).
+
+      This dataset is loaded periodically via a [Fivetran
+      Connector](https://fivetran.com/dashboard/connectors/aws_lambda/databricks_query_history/status?requiredGroup=disc_implying),
+      which invokes the
+      [fivetran-databricks-queryhistory](https://us-east-1.console.aws.amazon.com/lambda/home?region=us-east-1#/functions/fivetran-databricks-queryhistory?tab=code)
+      AWS Lambda function.
+
+      ### Links:
+      - [Fivetran Connector](https://fivetran.com/dashboard/connectors/aws_lambda/databricks_query_history/status?requiredGroup=disc_implying)
+      - [AWS Lambda Function](https://us-east-1.console.aws.amazon.com/lambda/home?region=us-east-1#/functions/fivetran-databricks-queryhistory?tab=code)
+      - [Code](https://github.com/parsyl/data-eng/blob/main/internal/databricks/queryhistory/ports/fivetran/fivetran.go)
+
+    tables:
+      - name: query_history
+        description: ""
+
+        freshness:
+          warn_after:
+            count: 7
+            period: hour
+          error_after:
+            count: 12
+            period: hour
+        loaded_at_field: _fivetran_synced
+
+        columns:
+          - name: query_id
+            description: "Unique identifier for query run"
+            data_type: string
+
+          - name: user_name
+            description: "The email address of Databricks user who ran the query. See also `executed_as_user_name`."
+            data_type: string
+
+          - name: network_sent_bytes
+            description: "Total amount of data sent over the network, in bytes."
+            data_type: bigint
+
+          - name: read_remote_bytes
+            description: "Size of persistent data read from cloud object storage on your cloud tenant, in bytes."
+            data_type: bigint
+
+          - name: executed_as_user_name
+            description: "The email address of the Databricks user whose credentials were used to run the query. See also `user_name`."
+            data_type: string
+
+          - name: duration
+            description: "Total execution time of the query from the client’s point of view, in milliseconds."
+            data_type: int
+
+          - name: read_files_count
+            description: "Number of files read after pruning."
+            data_type: int
+
+          - name: photon_total_time_ms
+            description: "Total execution time for all individual Photon query engine tasks in the query, in milliseconds."
+            data_type: int
+
+          - name: query_start_time_ms
+            description: "The time the query started. Unix timestamp, millisecond resolution."
+            data_type: bigint
+
+          - name: is_final
+            description: "Whether more updates for the query are expected."
+            data_type: boolean
+
+          - name: dbsql_version
+            description: "DBSQL Version the channel is mapped to"
+            data_type: double
+
+          - name: compilation_time_ms
+            description: "Time spent loading metadata and optimizing the query, in milliseconds."
+            data_type: int
+
+          - name: execution_time_ms
+            description: "Time spent executing the query, in milliseconds."
+            data_type: int
+
+          - name: rows_produced
+            description: "The number of results returned by the query. See also `rows_produced_count`."
+            data_type: int
+
+          - name: task_total_time_ms
+            description: "Sum of execution time for all of the query’s tasks, in milliseconds."
+            data_type: int
+
+          - name: channel_name
+            description: "Name of the execution engine channel."
+            data_type: string
+            tests:
+            - accepted_values:
+                values:
+                - CHANNEL_NAME_PREVIEW
+                - CHANNEL_NAME_CURRENT
+                - CHANNEL_NAME_PREVIOUS
+                - CHANNEL_NAME_CUSTOM
+                - CHANNEL_NAME_UNSPECIFIED
+                - ""
+
+          - name: rows_read_count
+            description: "Total number of rows read by the query."
+            data_type: int
+
+          - name: rows_produced_count
+            description: "Total number of rows returned by the query. See also `rows_produced`."
+
+          - name: total_time_ms
+            description: "Total execution time of the query from the client’s point of view, in milliseconds. This is equivalent to `duration`."
+            data_type: int
+
+          - name: result_fetch_time_ms
+            description: "Time spent fetching the query results after the execution finished, in milliseconds."
+            data_type: int
+
+          - name: write_remote_bytes
+            description: "Size of persistent data written to cloud object storage in your cloud tenant, in bytes."
+            data_type: bigint
+
+          - name: spill_to_disk_bytes
+            description: "Size of data temporarily written to disk while executing the query, in bytes."
+            data_type: int
+
+          - name: result_from_cache
+            description: "Whether the query result was fetched from cache."
+            data_type: boolean
+
+          - name: query_end_time_ms
+            description: "The time the query ended."
+            data_type: bigint
+
+          - name: read_cache_bytes
+            description: "Size of persistent data read from the cache, in bytes."
+            data_type: bigint
+
+          - name: pruned_files_count
+            description: "Total number of files from all tables not read due to pruning"
+            data_type: int
+
+          - name: executed_as_user_id
+            description: "The ID of the Databricks user whose credentials were used to run the query. See also `user_id`."
+            data_type: bigint
+
+          - name: read_bytes
+            description: "Total size of data read by the query, in bytes."
+            data_type: bigint
+
+          - name: pruned_bytes
+            description: "Total number of bytes in all tables not read due to pruning"
+            data_type: bigint
+
+          - name: query_compilation_start_timestamp
+            description: "Timestamp of when the metadata gathering and compilation phase started."
+            data_type: bigint
+
+          - name: plans_state
+            description: "Whether plans exist for the execution, or the reason why they are missing."
+            data_type: string
+            tests:
+            - accepted_values:
+                values:
+                - IGNORED_SMALL_DURATION
+                - IGNORED_LARGE_PLANS_SIZE
+                - EXISTS
+                - UNKNOWN
+                - EMPTY
+                - IGNORED_SPARK_PLAN_TYPE
+                - ""
+
+          - name: spark_ui_url
+            description: "URL to the query plan."
+            data_type: string
+
+          - name: execution_end_time_ms
+            description: "The time execution of the query ended."
+            data_type: bigint
+
+          - name: user_id
+            description: "The ID of the Databricks user who ran the query. See also `executed_as_user_id`."
+            data_type: bigint
+
+          - name: query_text
+            description: "The SQL string of the query."
+            data_type: string
+
+          - name: read_partitions_count
+            description: "Number of partitions read after pruning."
+            data_type: int
+
+          - name: statement_type
+            description: "Type of statement for this query"
+            data_type: string
+            tests:
+            - accepted_values:
+                values:
+                - OTHER
+                - ALTER
+                - ANALYZE
+                - COPY
+                - CREATE
+                - DELETE
+                - DESCRIBE
+                - DROP
+                - EXPLAIN
+                - GRANT
+                - INSERT
+                - MERGE
+                - OPTIMIZE
+                - REFRESH
+                - REPLACE
+                - REVOKE
+                - SELECT
+                - SET
+                - SHOW
+                - TRUNCATE
+                - UPDATE
+                - USE
+                - ""
+
+          - name: status
+            description: "Query status"
+            data_type: string
+            tests:
+            - accepted_values:
+                values:
+                - QUEUED
+                - RUNNING
+                - CANCELED
+                - FAILED
+                - FINISHED
+                - ""
+
+          - name: warehouse_id
+            description: "SQL Warehouse ID"
+            data_type: string
+
+          - name: _fivetran_index
+            description: "The 0-based index of the row within the batch indicated by `_fivetran_batch`."
+            data_type: int
+
+          - name: _fivetran_batch
+            description: "Incremental counter indicating the sync task sequence."
+            data_type: int
+
+          - name: _fivetran_synced
+            description: "The time when Fivetran last successfully synced the row."
+            data_type: timestamp
+
