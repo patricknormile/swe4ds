@@ -1,9 +1,7 @@
-gh @mjmollerus
+dbt @parsyl/analytics-engineering
+lookml @parsyl/analytics-engineering
 
-insurance @patricknormile
+.github/ @parsyl/data-engineering
+data-engineering @parsyl/data-engineering
 
-dbt @faithlierheimer
-lookml @faithlierheimer
-
-.github/ @kendru
-data-engineering @kendru
+insurance @patricknormile @amcdougal
