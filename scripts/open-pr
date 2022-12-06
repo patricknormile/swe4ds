@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+##
+## Open a GitHub Pull Request.
+##
+## This script creates a PR link and opens it using your default
+## browser. We use this wrapper script so that we can automatically
+## use the appropriate issue template and other automatically-populated
+## fields.
+##
+
+if [[ ! -z "$(git status --porcelain=v1 2>/dev/null)" ]] ; then
+    cat <<EOM
+ERROR: Cannot open a PR when there are uncommitted changes.
+Please commit or stash changes and try again.
+EOM
+    exit 1
+fi
+
+current_branch="$(git rev-parse --symbolic-full-name --abbrev-ref HEAD)"
+
+if [[ "$current_branch" == "HEAD" ]] ; then
+    cat <<EOM
+ERROR: Cannot open a PR from a detatched HEAD state.
+Please check out a branch with your changes.
+EOM
+    exit 1
+fi
+
+if [[ "$current_branch" == "dev" ]] ; then
+    cat <<EOM
+ERROR: Cannoty open a PR when you are already on dev.
+Please check out a new branch with your changes.
+EOM
+    exit 1
+fi
+
+changed_dirs="$(git diff-tree --no-commit-id --name-only dev..HEAD)"
+pr_url="https://github.com/parsyl/data-team/pull/new/${current_branch}"
+query_params=()
+
+function directory_changed {
+    echo "$changed_dirs" | grep -q "^${1}"
+}
+
+if directory_changed "scripts" ; then
+    query_params+=("template=dbt-template.md")
+fi
+
+for key in "${!query_params[@]}" ; do
+    value="${query_params[$key]}"
+
+    if [[ key -eq 0 ]] ; then
+        pr_url="${pr_url}?"
+    else
+        pr_url="${pr_url}&"
+    fi
+
+    pr_url="${pr_url}${value}"
+done
+
+open "$pr_url"
