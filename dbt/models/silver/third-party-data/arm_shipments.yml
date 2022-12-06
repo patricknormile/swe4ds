@@ -52,6 +52,9 @@ models:
     data_type: integer
   - name: o2
     data_type: integer
+  - name: temperature
+    data_type: double
+    descritption: "Set point temp in °C"
   - name: conveyance
     data_type: string
     description: "Always ship"

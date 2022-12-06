@@ -22,6 +22,7 @@ select
     Vent_CBM as ventilation_cubic_meters,
     co2,
     o2,
+    `temp` as temperature,
     'ship' as conveyance,
     clm_line_counter_All_rate as claim_opened_probability,
     clm_line_counter_Pagado_rate + clm_line_counter_Recupero_rate as claim_paid_probability,
