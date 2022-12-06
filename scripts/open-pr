@@ -36,8 +36,8 @@ EOM
 fi
 
 changed_dirs="$(git diff-tree --no-commit-id --name-only dev..HEAD)"
-pr_url="https://github.com/parsyl/data-team/pull/new/${current_branch}"
-query_params=()
+pr_url="https://github.com/parsyl/data-team/compare/dev...${current_branch}"
+query_params=("expand=1")
 
 function directory_changed {
     echo "$changed_dirs" | grep -q "^${1}"
@@ -59,4 +59,8 @@ for key in "${!query_params[@]}" ; do
     pr_url="${pr_url}${value}"
 done
 
+git push origin "$current_branch"
+
+printf "Opening URL to create a new pull request:\n\t$pr_url\n"
+echo "Please use the URL above if your browser does not automatically open."
 open "$pr_url"
