@@ -71,3 +71,5 @@ sources:
     - name: __ingested_at
       description: "Time the file was uploaded, but stored as an actual datetime"
       data_type: timestamp
+      tests: 
+        - not_null
