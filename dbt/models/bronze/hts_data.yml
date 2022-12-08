@@ -1,0 +1,77 @@
+version: 2
+sources:
+  - name: prod_bronze
+    tables:
+      - name: hts_data
+        description: |
+          ## Harmonized Tariff Schedule
+
+          This data source was obtained by submitting the form at
+          [https://hts.usitc.gov/export](https://hts.usitc.gov/export) with the
+          HTS Number range from "0000.00.00.00" to "9999.99.99.99" and an export
+          format of "JSON" and "Include styles" _unchecked_. We converted the
+          resulting file from a large JSON array to [ndjson](http://ndjson.org/)
+          using [this
+          tool](https://github.com/parsyl/data-eng/blob/main/cmd/ndjsonify/main.go).
+          Finally, we uploaded this file to Databricks as a new Delta table,
+          `prod_bronze.hts_data`.
+
+          This process was last performed on 2022-11-30 by [Andrew
+          Meredith](mailto:ameredith@parsyl.com).
+
+        columns:
+          - name: additionalDuties
+            description: "Additional duties imposed by temporary legislation. See [Chapter 99](https://hts.usitc.gov/view/Chapter%2099?release=2022HTSARev12)"
+            data_type: string
+
+          - name: description
+            description: "Text of the exact line described by this HTS code. This description typically needs the context of its parent code(s) to make sense."
+            data_type: string
+
+          - name: footnotes
+            description: |
+              Each element describes a single footnote. The description of the
+              object's fields are given below.
+
+              - `columns` - names of the column(s) in this table to which the
+              footnote should be attached.
+              - `marker` - the text of the superscript used in the document.
+              This information is not relevant out of the context of the
+              document in which it appeared.
+              - `type` - footnote/endnote. This information is not relevant out
+              of the context of the document in which it appeared.
+              - `value` - the text of the footnote.
+            data_type: array<struct<columns:array<string>,marker:string,type:string,value:string>>
+
+          - name: general
+            description: "General rate of duty. May be \"Free\", a percent, an amount per unit, a percent plus an amount per unit, or the description of a schedule of rates."
+            data_type: string
+
+          - name: htsno
+            description: "HTS Code"
+            data_type: string
+
+          - name: indent
+            description: "Level of indentation at which the line was printed. Indicates hierarchy."
+            data_type: string
+
+          - name: other
+            description: "Corresponds to \"Rates of Duty - Column 2\". Describes an additional duty imposed on imports from the following countries: Republic of Belarus, Cuba, North Korea, Russian Federation."
+            data_type: string
+
+          - name: quotaquantity
+            description: "Indicates the source of where a quota is specified. This is only applicable to temporary legislation providing for additional duties."
+            data_type: string
+
+          - name: special
+            description: "Exceptions to the normal rate of duty. Specifies a different rate (or \"free\") as well as the conditions under which the special rate applies"
+            data_type: string
+
+          - name: superior
+            description: "Flag indicating whether the row provides additional context for subsequent rows without being associated with an HTS code itself."
+            data_type: string
+
+          - name: units
+            description: "The units in which a quantity is expressed"
+            data_type: array<string>
+
