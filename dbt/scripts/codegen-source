@@ -53,7 +53,6 @@ echo 'version: 2' > "$tmpfile"
 
 dbt run-operation generate_source --args '{
     "schema_name": "'"$schema"'",
-    "database_name": "'"$schema"'",
     "generate_columns": true,
     "include_descriptions": true,
     "table_names":["'"$table_name"'"]
