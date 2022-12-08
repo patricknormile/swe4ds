@@ -41,5 +41,46 @@ jobs:
       - name: Run materialized dbt models
         run: dbt run --target prod
 
+  test_models:
+    name: "Test Models"
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v2
+        with:
+          python-version: "3.7.x"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-databricks
+          dbt deps --target prod
+
       - name: Test dbt models
         run: dbt test --target prod --exclude source:*
+
+  check_sources:
+    name: "Check Sources"
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@master
+
+      - uses: actions/setup-python@v2
+        with:
+          python-version: "3.7.x"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install dbt-databricks
+          dbt deps --target prod
+
+      - name: Test dbt models
+        run: dbt source freshness --target prod
