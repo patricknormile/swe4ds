@@ -23,6 +23,10 @@
 
 # COMMAND ----------
 
+# MAGIC %pip install PyPDF2
+
+# COMMAND ----------
+
 # MAGIC %pip install googletrans==4.0.0-rc1
 
 # COMMAND ----------

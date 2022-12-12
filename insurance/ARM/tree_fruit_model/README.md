@@ -31,15 +31,17 @@ Frequency model - Poisson Regression using gradient boosted trees and a simple N
 
 <a href="https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#mlflow/models/arm_treefruit_nn">Registered NN model</a>
 
+The severity model is in the folder enhancements.
+
 ## Outputs
 
 <a href="https://dbt.data.parsyl.com/#!/model/model.parsyl.arm_chile_peru_lhf_predictions">LHF predictions (silver)</a>
 
-(Link to future Looker Dashboard)
+<a href="https://parsyl.cloud.looker.com/dashboards/46">Looker Dashboard (Low Hanging Fruit)</a>
 
 ## Code
 
-This repo
+<a href="https://github.com/parsyl/data-team/tree/dev/insurance/ARM/tree_fruit_model">This repo</a>
 
 ## Implementation
 
@@ -50,6 +52,8 @@ This repo
 
 ## Miscellaneous
 
-Credibility blending not performed at this time. Topic for future discussion.
+Credibility blending not performed at this time. Topic for future discussion. Disclaimer added to dashboard making users aware of potential lack of credibility. Credibility score per commodity added as chart as well. 
+
+<b>Severity</b> - Severity component added as an enhancement in subfolder. 
 
 ![Validation Notes](https://user-images.githubusercontent.com/69253025/192392583-b024bb37-36a6-4bf9-9f4d-9046f0f98f60.png)
