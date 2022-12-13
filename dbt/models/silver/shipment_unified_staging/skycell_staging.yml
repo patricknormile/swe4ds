@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: skycell_staging
+    description: "filtered version of the skycell_shipments table. retains columns that have a corrolary in the Parsyl shipment table."
+    config:
+      tags: ['shipment_unified_component']
+    columns:
+      - name: row_id
+        description: "surrogate key derived from shipment_id and data_source."
+        tests:
+          - unique
+          - not_null
+
+      - name: first_conveyance
+        description: "called conveyance in skycell_shipment"
+
+      - name: origin
+        description: "called Origin in skycell_shipment"
+
+      - name: air_waybill
+        description: "called MAWB_No in skycell_shipment"
+
+      - name: company_name
+        description: "called Customer in skycell_shipment"
+
+      - name: departed_at
+        description: "called start_time in skycell_shipment"
+
+      - name: arrived_at
+        description: "called end_time in skycell_shipment"
+
+      - name: had_excursion
+        description: "derived column, from pct_internal_below and pct_internal_above_range columns. true if either of those columns >0, else false"
+
+      - name: data_source
+        description: "only skycell for this table. tags table source"
+        tests:
+         - accepted_values:
+              values: ['skycell']
+        

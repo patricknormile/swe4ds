@@ -10,7 +10,7 @@ with o_d_countries as (
     {{ origin_to_country('origin') }} as origin_country,
     {{ destination_to_country('destination') }} as destination_country
   from
-    {{ref('shipment_filtered')}}
+    {{ref('shipment_filtered')}} 
   {%- if is_incremental() %}
   where
     updated_at > (SELECT max(updated_at) FROM {{ this }})
@@ -309,20 +309,20 @@ with_locations as (
   select
     c.*,
     ol.latitude origin_lat,
-    ol.longitude origin_long,
+    ol.longitude origin_lon,
     oa.street_address origin_street_address,
     oa.locality origin_locality,
-    oa.region origin_region,
+    oa.region origin_region_full,
     oa.postal_code origin_postal_code,
-    oa.country origin_country_abbrev,
+    oa.country origin_country_code,
     og.`type` origin_type,
     dl.latitude destination_lat,
-    dl.longitude destination_long,
+    dl.longitude destination_lon,
     da.street_address destination_street_address,
     da.locality destination_locality,
-    da.region destination_region,
+    da.region destination_region_full,
     da.postal_code destination_postal_code,
-    da.country destination_country_abbrev,
+    da.country destination_country_code,
     dg.`type` destination_type
   from
     cleaned c
@@ -340,7 +340,7 @@ has_temp_boolean as (
         s.id shipment_id,
         any(dd.has_temperature) has_data
     from with_locations s
-    join {{ref('shipment_device')}} sd on s.id = sd.shipment_id
+    left join {{ref('shipment_device')}} sd on s.id = sd.shipment_id
     left join {{ref('device_data')}} dd on sd.device_id = dd.device_id
     group by s.id
 ),
@@ -371,18 +371,41 @@ commodity_check as (select
     s.goods_category_cleaned
   ),
 
+  excursion_check as (
+    select
+      s.id shipment_id,
+      case 
+        when any(te.exc_id is not null) then true else false 
+      end as had_excursion
+    from
+      with_locations s 
+    join 
+      {{ ref('shipment_device') }} sd on s.id = sd.shipment_id 
+    left join
+      {{ ref('temperature_excursion') }} te on sd.device_id = te.device_id
+    group by
+      s.id
+
+  ),
+
 join_boolean_fields as (
 select
     s.*,
     h.has_data,
     a.auto_origin,
     a.auto_destination,
-    c.has_commodity  
+    c.has_commodity,
+    e.had_excursion,
+    'parsyl' as data_source  
 from
     with_locations s
 left join has_temp_boolean h on s.id = h.shipment_id 
 left join auto_od a on s.id = a.shipment_id
 left join commodity_check c on s.id = c.shipment_id
+left join excursion_check e on s.id = e.shipment_id
 )
 
-select * from join_boolean_fields
+select 
+  *
+from 
+  join_boolean_fields

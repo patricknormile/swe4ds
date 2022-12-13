@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: carrier_staging
+    description: "filtered version of the carrier_shipments table. retains columns that have a corrolary in the Parsyl shipment table."
+    config:
+      tags: ['shipment_unified_component']
+    columns:
+      - name: row_id
+        description: "surrogate key derived from shipment_id and data_source"
+        tests:
+          - not_null
+          - unique
+
+      - name: departed_at
+        description: "departure time, called start_date_time in carrier_shipments"
+
+      - name: arrived_at
+        description: "arrival time, called end_date_time in carrier_shipments"
+
+      - name: origin_lat
+        description: "called start_latitude in carrier_shipments"
+
+      - name: origin_long
+        description: "called start_longitude in carrier_shipments"
+
+      - name: destination_lat
+        description: "called end_latitude in carrier_shipments"
+
+      - name: destination_long
+        description: "called end_longitude in carrier_shipments"
+
+      - name: origin_street_address
+        description: "called start_address in carrier_shipments"
+
+      - name: origin_country
+        description: "called start_country in carrier_shipments"
+
+      - name: origin_country_code
+        description: "called start_country_code in carrier_shipments"
+
+      - name: origin_subdivision_full
+        description: "called start_state_full in carrier_shipments. named subdivision to match ISO standards."
+
+      - name: origin_subdivision_code
+        description: "called start_state_iso3166  in carrier_shipments. named subdivision to match ISO standards."
+
+      - name: origin_county
+        description: "called start_county in carrier_shipments"
+
+      - name: origin_locality
+        description: "called start_locality in carrier_shipments"
+
+      - name: origin_postal_code
+        description: "called start_post_code in carrier_shipments"
+
+      - name: origin_street
+        description: "called start_street in carrier_shipments"
+
+      - name: origin_house_no
+        description: "called start_house_number in carrier_shipments"
+
+      - name: origin_town
+        description: "called start_town in carrier_shipments"
+
+      - name: origin_neighborhood
+        description: "called start_neighborhood in carrier_shipments"
+
+      - name: destination_street_address
+        description: "called end_address in carrier_shipments"
+
+      - name: destination_country
+        description: "called end_country in carrier_shipments"
+
+      - name: destination_country_code
+        description: "called end_country_code in carrier_shipments"
+
+      - name: destination_subdivision
+        description: "called end_state_full in carrier_shipments. called subdivision to match ISO standards."
+
+      - name: destination_subdivision_code
+        description: "called end_state_iso3166 in carrier_shipments. called subdivision to match ISO standards."
+
+      - name: destination_county
+        description: "called end_county in carrier_shipments"
+
+      - name: destination_locality
+        description: "called end_city in carrier_shipments"
+
+      - name: destination_postal_code
+        description: "called end_post_code in carrier_shipments"
+
+      - name: destination_street
+        description: "called end_street in carrier_shipments"
+
+      - name: destination_house_no
+        description: "called end_house_number in carrier_shipments"
+
+      - name: destination_town
+        description: "called end_town in carrier_shipments"
+
+      - name: destination_neighborhood
+        description: "called end_neighborhood in carrier_shipments"
+
+      - name: duration_hours
+        description: "called length_hours in carrier_shipments"
+
+      - name: had_excursion
+        description: "derived from has_temp_alarm in carrier_shipments, if has_temp_alarm = 1 then true else false"
+
+      - name: first_conveyance
+        description: "called conveyance in carrier_shipments"
+
+      - name: conveyance_model
+        description: "called model in carrier_shipments"
+
+      - name: data_source
+        description: "tags this table's source as carrier."
+        tests:
+          - accepted_values:
+              values: ['carrier']
+
+        

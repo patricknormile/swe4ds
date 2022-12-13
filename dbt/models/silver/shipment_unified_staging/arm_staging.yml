@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: arm_staging
+    description: "filtered version of the arm_shipments table. retains columns that have a corrolary in the Parsyl shipment table."
+    config:
+      tags: ['shipment_unified_component']
+    columns:
+      - name: row_id
+        description: "surrogate key, derived from shipment_id and data_source."
+        tests:
+          - unique
+          - not_null
+
+      - name: goods
+        description: "type of tree fruit, called 'product' in arm_shipments"
+
+      - name: goods_category_cleaned
+        description: "named to match the final goods category column in shipments. Produce only for ARM as of Nov. 2022"
+        tests:
+          - not_null
+
+      - name: origin
+        description: "departure point, called pol in arm_shipments"
+
+      - name: departed_at
+        description: "shipment departure time, called pol_etd in arm_shipments"
+
+      - name: destination
+        description: "arrival point, called pod_final_destination in arm_shipments"
+
+      - name: arrived_at
+        description: "shipment arrival time, called pod_eta in arm_shipments"
+
+      - name: world_region
+        description: "region of world that shipment took place in, called pod_region in arm_shipments"
+
+      - name: first_conveyance
+        description: "shipment means of conveyance, called conveyance in arm_shipments"
+
+      - name: had_claim
+        description: "derived column from claim_opened_probability in arm_shipments, true if > 0, else false"
+
+      - name: data_source
+        description: "tags this table as being from arm."
+        tests:
+          - accepted_values:
+              values: ['arm']

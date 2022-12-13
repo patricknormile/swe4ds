@@ -1,4 +1,3 @@
-
 {{
     config(
         materialized=('incremental'),
@@ -42,6 +41,7 @@ shipment_silver_inner as (
     s.destination_id,
     s.insured_value_id,
     s.goods,
+    s.shelf_life_lost,
     gm.target goods_category,
     s.company_id,
     coalesce(s.stopped_by_gateway, false) stopped_by_gateway,
@@ -120,6 +120,7 @@ select
   `insured_value_id`,
   `goods`,
   `goods_category`,
+  `shelf_life_lost`,
   `company_id`,
   `stopped_by_gateway`,
   `auto_generated`,
