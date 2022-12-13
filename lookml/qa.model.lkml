@@ -1,7 +1,7 @@
 connection: "databricks_-_main"
 
 include: "/views/*.view.lkml"
-include: "/dashboards/*qa_version.dashboard.lookml"
+include: "/dashboards/*qa.dashboard.lookml"
 
 
 explore: lineage_inventory_qa {
@@ -185,7 +185,7 @@ explore: container {
 }
 
 explore: insurance {
-  from: shipment_qa
+  from: shipment_unified
   label: "Shipments"
   fields: [
     company.name,
@@ -242,6 +242,8 @@ explore: insurance {
     insurance.goods,
     insurance.goods_category_cleaned,
     insurance.goods_category_collapsed,
+    insurance.had_claim,
+    insurance.had_excursion,
     insurance.has_commodity,
     insurance.name,
     insurance.origin,
@@ -251,40 +253,41 @@ explore: insurance {
     insurance.start_date_date,
     insurance.start_date_month,
     insurance.start_date_quarter,
-    insurance.duration_days_measure,
     insurance.days_shipment_duration,
     insurance.hours_shipment_duration,
-    insurance.min_duration,
-    insurance.max_duration,
-    insurance.25_perc_duration,
-    insurance.75_perc_duration,
-    insurance.med_duration,
     insurance.origin_country,
     insurance.origin_lat_long,
     insurance.origin_street_address,
     insurance.origin_locality,
-    insurance.origin_region,
+    insurance.origin_region_full,
+    insurance.origin_region_code,
     insurance.origin_postal_code,
-    insurance.origin_country_abbrev,
+    insurance.origin_country_code,
     insurance.destination_country,
+    insurance.destination_type,
     insurance.destination_lat_long,
     insurance.destination_street_address,
     insurance.destination_locality,
-    insurance.destination_region,
+    insurance.destination_region_full,
+    insurance.destination_region_code,
     insurance.destination_postal_code,
-    insurance.destination_country_abbrev,
+    insurance.destination_country_code,
     insurance.created_month,
     insurance.conveyance_1,
+    insurance.conveyance_model,
     insurance.collapsed_conveyances,
     insurance.auto_generated,
     insurance.cdt_start_tod,
     insurance.cdt_end_tod,
-    insurance.cdt_arrival_hour,
-    insurance.stop_correction_attempted,
+    insurance.cdt_stop_hour,
     insurance.auto_origin,
     insurance.auto_destination,
     insurance.insured_value_id,
-    insurance.stop_correction_delta,
+    insurance.data_source,
+    insurance.has_stopped,
+    insurance.row_id,
+    insurance.stopped_by_gateway,
+    insurance.world_region,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
     shipment_boolean_quals.has_destination,
