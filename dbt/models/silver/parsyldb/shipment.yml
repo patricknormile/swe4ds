@@ -12,13 +12,6 @@ models:
       - not_null
       - unique
 
-  - name: row_id
-    data_type: string
-    description: unique identifier, combo of id and data source. 
-    tests:
-      - not_null
-      - unique
-
   - name: name
     data_type: string
     description: short name

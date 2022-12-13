@@ -1,0 +1,218 @@
+version: 2
+
+models:
+  - name: shipment_staging
+    description: ""
+    columns:
+      - name: id
+        description: ""
+
+      - name: company_name
+        description: ""
+
+      - name: name
+        description: ""
+
+      - name: description
+        description: ""
+
+      - name: start
+        description: ""
+
+      - name: stop
+        description: ""
+
+      - name: has_stopped
+        description: ""
+
+      - name: duration_days
+        description: ""
+
+      - name: origin_id
+        description: ""
+
+      - name: destination_id
+        description: ""
+
+      - name: insured_value_id
+        description: ""
+
+      - name: goods
+        description: ""
+
+      - name: goods_category
+        description: ""
+
+      - name: shelf_life_lost
+        description: ""
+
+      - name: company_id
+        description: ""
+
+      - name: stopped_by_gateway
+        description: ""
+
+      - name: auto_generated
+        description: ""
+
+      - name: departed_at
+        description: ""
+
+      - name: start_hour_utc
+        description: ""
+
+      - name: cdt_start_hour
+        description: ""
+
+      - name: arrived_at
+        description: ""
+
+      - name: stop_hour_utc
+        description: ""
+
+      - name: cdt_stop_hour
+        description: ""
+
+      - name: start_date_time
+        description: ""
+
+      - name: end_date_time
+        description: ""
+
+      - name: departure_month
+        description: ""
+
+      - name: departure_year
+        description: ""
+
+      - name: arrival_month
+        description: ""
+
+      - name: arrival_year
+        description: ""
+
+      - name: origin
+        description: ""
+
+      - name: destination
+        description: ""
+
+      - name: stop_correction_attempted
+        description: ""
+
+      - name: stop_correction_performed
+        description: ""
+
+      - name: stop_correction_delta
+        description: ""
+
+      - name: bill_of_lading
+        description: ""
+
+      - name: container_number
+        description: ""
+
+      - name: purchase_order
+        description: ""
+
+      - name: air_waybill
+        description: ""
+
+      - name: advanced_ship_notice
+        description: ""
+
+      - name: created_at
+        description: ""
+
+      - name: updated_at
+        description: ""
+
+      - name: origin_country
+        description: ""
+
+      - name: destination_country
+        description: ""
+
+      - name: conveyance_1
+        description: ""
+
+      - name: conveyance_2
+        description: ""
+
+      - name: cdt_start_tod
+        description: ""
+
+      - name: cdt_end_tod
+        description: ""
+
+      - name: goods_category_cleaned
+        description: ""
+
+      - name: origin_lat
+        description: ""
+
+      - name: origin_lon
+        description: ""
+
+      - name: origin_street_address
+        description: ""
+
+      - name: origin_locality
+        description: ""
+
+      - name: origin_region_full
+        description: ""
+
+      - name: origin_postal_code
+        description: ""
+
+      - name: origin_country_code
+        description: ""
+
+      - name: origin_type
+        description: ""
+
+      - name: destination_lat
+        description: ""
+
+      - name: destination_lon
+        description: ""
+
+      - name: destination_street_address
+        description: ""
+
+      - name: destination_locality
+        description: ""
+
+      - name: destination_region_full
+        description: ""
+
+      - name: destination_postal_code
+        description: ""
+
+      - name: destination_country_code
+        description: ""
+
+      - name: destination_type
+        description: ""
+
+      - name: has_data
+        description: ""
+
+      - name: auto_origin
+        description: ""
+
+      - name: auto_destination
+        description: ""
+
+      - name: has_commodity
+        description: ""
+
+      - name: had_excursion
+        description: ""
+
+      - name: data_source
+        description: ""
+
+      - name: row_id
+        description: ""
