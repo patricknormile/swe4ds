@@ -4,8 +4,7 @@ view: shipment_unified {
   suggestions: yes
 
   dimension: id {
-    primary_key: yes
-    label: "Shipment ID"
+    hidden: yes
     type: string
     sql: ${TABLE}.id ;;
   }
@@ -243,14 +242,14 @@ view: shipment_unified {
   dimension: destination_long {
     type: number
     hidden: yes
-    sql: ${TABLE}.destination_long ;;
+    sql: ${TABLE}.destination_lon ;;
   }
 
   dimension: destination_lat_long {
     label: "Destination Lat/Long"
     type: location
     sql_latitude: ${TABLE}.destination_lat;;
-    sql_longitude: ${TABLE}.destination_long ;;
+    sql_longitude: ${TABLE}.destination_lon ;;
   }
 
   dimension: destination_neighborhood {
@@ -408,14 +407,14 @@ view: shipment_unified {
   dimension: origin_long {
     type: number
     hidden: yes
-    sql: ${TABLE}.origin_long ;;
+    sql: ${TABLE}.origin_lon ;;
   }
 
   dimension: origin_lat_long {
     label: "Origin Lat/Long"
     type: location
     sql_latitude: ${TABLE}.origin_lat;;
-    sql_longitude: ${TABLE}.origin_long ;;
+    sql_longitude: ${TABLE}.origin_lon ;;
   }
 
 
@@ -466,6 +465,8 @@ view: shipment_unified {
 
   dimension: row_id {
     type: string
+    label: "Shipment ID"
+    primary_key: yes
     sql: ${TABLE}.row_id ;;
   }
 
