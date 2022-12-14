@@ -7,7 +7,6 @@ models:
     config:
       materialized: incremental
       unique_key: id
-      incremental_strategy: append
       partition_by:
         - year_month
 
