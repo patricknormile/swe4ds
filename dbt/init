@@ -12,7 +12,9 @@ DATABRICKS_SCHEMA_PRODUCTION="prod"
 DATABRICKS_SQL_ENDPOINT="4a5d4bb7a9d34d9a"
 PROFILE_NAME="parsyl"
 
-if hash "python3"; then
+if hash "python3.8"; then
+    python="python3.8";
+elif hash "python3"; then
     python="python3"
 elif hash "python"; then
     python="python"

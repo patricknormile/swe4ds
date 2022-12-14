@@ -1,0 +1,100 @@
+version: 2
+sources:
+  - name: prod_bronze
+    description: ""
+    database: prod_bronze
+    tables:
+      - name: phillips_food_marine_shipments
+        description: "Record of seafood shipments by Phillips Foods from 2020-2022. Provided as part of their UW quoting process. One row per container."
+        columns:
+          - name: attachments
+            data_type: int
+            description: "Unknown"
+          - name: title
+            data_type: string
+            description: "Id of shipment"
+          - name: customs_entry_number
+            data_type: string
+            description: "Customs entry id number"
+          - name: container_number
+            data_type: string
+            description: "Id of shipping container"
+          - name: container_seal
+            data_type: string
+            description: "Unknown"
+          - name: bill_of_lading_number
+            data_type: string
+            description: "Unique id of bill of lading required for import."
+          - name: size
+            data_type: string
+            description: "Size of container"
+          - name: product
+            data_type: string
+            description: "Commodity category"
+          - name: status
+            data_type: string
+            description: "Status of shipment"
+          - name: due_week_ending
+            data_type: timestamp
+            description: "End of week when shipment is expected to be received from the shipping carrier"
+          - name: discharge_date
+            data_type: timestamp
+            description: "Date container is unloaded from the ship"
+          - name: scheduled_date
+            data_type: timestamp
+            description: "Date container is scheduled to be received from the shipping carrier"
+          - name: received_date
+            data_type: timestamp
+            description: "Date container is actually received from the shipping carrier"
+          - name: carrier
+            data_type: string
+            description: "Name of the shipping carrier"
+          - name: confirmed
+            data_type: string
+            description: "Unknown"
+          - name: contact
+            data_type: string
+            description: "Unknown"
+          - name: shipping_line
+            data_type: string
+            description: "Shipping company who is shipping the container"
+          - name: temperature
+            data_type: string
+            description: "Temperature category of the commodity. Possible values: Frozen, Refrigerated, Dry."
+          - name: sailing_date
+            data_type: timestamp
+            description: "Date ship left the origin port"
+          - name: origin_port
+            data_type: string
+            description: "Port of origin"
+          - name: destination_port
+            data_type: string
+            description: "Port of destination"
+          - name: vessel
+            data_type: string
+            description: "Name of vessel carrying the shipment"
+          - name: invoice_number
+            data_type: string
+            description: "Phillips invoice number for the shipment"
+          - name: invoice_total
+            data_type: float
+            description: "Total value of the shipment"
+          - name: paperwork_rec_date
+            data_type: timestamp
+            description: "Unknown"
+          - name: corporate_entity
+            data_type: string
+            description: "Typically country of origin of the shipment"
+          - name: notes
+            data_type: string
+            description: "Notes regarding the shipment. The presence of a note could be an indication of possible loss in the shipment. Typically includes notes about customs examinations or demurrage."
+          - name: deliver_to
+            data_type: string
+            description: "Delivery location of the shipment"
+          - name: total_container_wght_lbs
+            data_type: float
+            description: "Total weight of the shipment in pounds"
+          - name: received_year
+            data_type: int
+            description: "Year shipment was received"
+

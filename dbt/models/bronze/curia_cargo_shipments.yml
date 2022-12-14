@@ -1,0 +1,43 @@
+version: 2
+sources:
+  - name: prod_bronze
+    description: ""
+    database: prod_bronze
+    tables:
+      - name: curia_cargo_shipments
+        description:  "Record of pharmaceutical / biotech shipments by Curia from 2021(?)-2022. Provided as part of their UW quoting process.  It is unclear which year is which in the data provided. One row per shipment, although the exact definition of a shipment is unclear."
+        columns:
+          - name: month
+            data_type: string
+            description: "The month of shipment. Although sometimes it also includes a year."
+          - name: business_unit
+            data_type: string
+            description: "Unknown"
+          - name: company_code
+            data_type: string
+            description: "Code for the shipping site owned by Curia"
+          - name: customer_name
+            data_type: string
+            description: "Name of the customer"
+          - name: parent_name
+            data_type: string
+            description: "Name of the parent customer"
+          - name: ship_to_state
+            data_type: string
+            description: "Destination state"
+          - name: country_of_delivery
+            data_type: string
+            description: "Destination country"
+          - name: continent_of_delivery
+            data_type: string
+            description: "Destination continent"
+          - name: country_of_invoice
+            data_type: string
+            description: "Country where shipment is invoiced (presumably country of origin)"
+          - name: "605"
+            data_type: float
+            description: "Value of the shipment"
+          - name: "606"
+            data_type: float
+            description: "Unknown"
+
