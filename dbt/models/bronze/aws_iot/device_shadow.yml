@@ -1,0 +1,73 @@
+version: 2
+
+sources:
+  - name: aws_device_shadow
+    description: ""
+    tables:
+      - name: device_shadow
+        description: "IoT Device Shadow data reported by Passports."
+        columns:
+          - name: blEsp
+            description: "ESP bootloader version"
+            data_type: string
+
+          - name: blNordic
+            description: "Nordic bootloader version"
+            data_type: string
+
+          - name: cellApn
+            description: "Cell access point name"
+            data_type: string
+
+          - name: cellCarrier
+            description: "Name of the cellular service carrier"
+            data_type: string
+
+          - name: cellFw
+            description: "Cell firmware version"
+            data_type: string
+
+          - name: cellOperator
+            description: "Cell operator ID"
+            data_type: string
+
+          - name: cellSim
+            description: "SIM number (Integrated Circuit Card Identification Number)"
+            data_type: string
+
+          - name: gateway_esp
+            description: "ESP firmware version"
+            data_type: string
+
+          - name: gateway_nordic
+            description: "Nordic firmware version"
+            data_type: string
+
+          - name: hw
+            description: "Hardware version"
+            data_type: string
+
+          - name: locAcc
+            description: "Location accuracy in meters"
+            data_type: string
+
+          - name: locLat
+            description: "Location latitude"
+            data_type: string
+
+          - name: locLon
+            description: "Location longitude"
+            data_type: string
+
+          - name: locTime
+            description: "Time last GPS reading was taken"
+            data_type: string
+
+          - name: thing_id
+            description: "Device ID"
+            data_type: string
+
+          - name: welcome
+            description: "Stock AWS field - *unused*"
+            data_type: string
+
