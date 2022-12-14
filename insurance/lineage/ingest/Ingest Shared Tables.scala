@@ -1,16 +1,11 @@
 // Databricks notebook source
-dbutils.widgets.dropdown("incremental", "Yes", List("Yes", "No"))
-val isIncremental = dbutils.widgets.get("incremental") == "Yes"
-
-// COMMAND ----------
-
 import net.snowflake.spark.snowflake.Utils.SNOWFLAKE_SOURCE_NAME
 
 import io.delta.tables._
 
 // COMMAND ----------
 
-case class TableDef(src: String, dest: String, pkeyCol: String, timestampCol: String)
+case class TableDef(src: String, dest: String, pkeyCol: Option[String], timestampCol: Option[String])
 
 // COMMAND ----------
 
@@ -30,22 +25,45 @@ val tables = List(
   TableDef(
     "INBOUND_ORDER_DETAILS",
     "lineage_inbound_order_details",
-    "INBOUND_ORDER_DETAIL_ID",
-    "ADS_LAST_UPDATED_DATETIME_UTC"
+    Some("INBOUND_ORDER_DETAIL_ID"),
+    Some("ADS_LAST_UPDATED_DATETIME_UTC")
   ),
   TableDef(
     "ITEM",
     "lineage_item",
-    "ITEM_ID",
-    "ADS_LAST_UPDATED_DATETIME_UTC"
+    Some("ITEM_ID"),
+    Some("ADS_LAST_UPDATED_DATETIME_UTC")
   ),
   TableDef(
     "OUTBOUND_ORDER_DETAILS",
     "lineage_outbound_order_details",
-    "OUTBOUND_ORDER_DETAIL_ID",
-    "ADS_LAST_UPDATED_DATETIME_UTC"
+    Some("OUTBOUND_ORDER_DETAIL_ID"),
+    Some("ADS_LAST_UPDATED_DATETIME_UTC")
   ),
+  
+  TableDef(
+    "CODELKUP",
+    "lineage_code_lookup",
+    None,
+    None
+  ),
+  
+  TableDef(
+    "PALLET_TRANSACTIONS",
+    "lineage_pallet_transactions",
+    Some("ID"),
+    Some("PALLET_TRANSACTION_DATETIME"),
+  )
 )
+
+// COMMAND ----------
+
+val tableOpts: List[String] = "all" :: (for (tblDef <- tables) yield tblDef.dest)
+
+dbutils.widgets.dropdown("incremental", "Yes", List("Yes", "No"))
+dbutils.widgets.multiselect("tables", "all", tableOpts)
+val isIncremental = dbutils.widgets.get("incremental") == "Yes"
+val selectedTables = dbutils.widgets.get("tables").split(",")
 
 // COMMAND ----------
 
@@ -54,26 +72,36 @@ def importTable(tbl: TableDef, isIncremental: Boolean): Unit = {
   var rd = spark.read
     .format(SNOWFLAKE_SOURCE_NAME)
     .options(sfOptions)
-  rd = if (isIncremental) {
-    val maxTs = spark.sql(f"select max(${tbl.timestampCol})::string from $destSchema.${tbl.dest}")
+  rd = if (isIncremental && tbl.timestampCol.isDefined) {
+    val timestampCol = tbl.timestampCol.getOrElse("INVALID")
+    val maxTs = spark.sql(f"select max(${timestampCol})::string from $destSchema.${tbl.dest}")
       .head
       .getString(0)
-    rd.option("query", f"select * from ${tbl.src} where ${tbl.timestampCol} > '$maxTs'")
+    rd.option("query", f"select * from ${tbl.src} where ${timestampCol} > '$maxTs'")
   } else {
     rd.option("dbtable", tbl.src)
   }
-  val df = rd.load()
+  
+  var df = rd.load()
+  tbl.pkeyCol.foreach(pkeyCol => {
+    println(f"\tDeduplicating on column ${pkeyCol}")
+    val initialCount = df.count()
+    df = df.dropDuplicates(pkeyCol)
+    val duplicates = initialCount - df.count()
+    println(f"\t\tRemoved ${duplicates} duplicates")
+  })
   
   val destTbl = f"`$destSchema`.`${tbl.dest}`"
   println(f"\tFinished reading ${tbl.src}. Starting load into $destTbl.")
   
-  if (isIncremental) {
+  if (isIncremental && tbl.pkeyCol.isDefined) {
+    val pkeyCol = tbl.pkeyCol.getOrElse("INVALID")
     val target = DeltaTable.forName(spark, destTbl)
     target
       .as("target")
       .merge(
         df.as("staging"),
-        s"target.`${tbl.pkeyCol}` = staging.`${tbl.pkeyCol}`")
+        s"target.`${pkeyCol}` = staging.`${pkeyCol}`")
       .whenMatched
       .updateAll
       .whenNotMatched
@@ -89,6 +117,12 @@ def importTable(tbl: TableDef, isIncremental: Boolean): Unit = {
 
 // COMMAND ----------
 
-for (t <- tables) {
+val runTables: List[TableDef] = if (selectedTables.contains("all"))
+  tables
+else
+  for (tblName <- selectedTables.toList)
+    yield tables.find(tbl => {tbl.dest == tblName}).getOrElse(TableDef("INVALID", "INVALID", None, None))
+
+for (t <- runTables) {
   importTable(t, isIncremental)
 }
