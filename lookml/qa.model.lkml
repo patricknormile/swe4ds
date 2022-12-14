@@ -329,7 +329,7 @@ explore: insurance {
   join: temp_excursion_insurance_qa {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance_qa.shipment_id} ;;
+    sql_on:  ${insurance.parsyl_id} = ${temp_excursion_insurance_qa.shipment_id} ;;
   }
 
   join: company {
@@ -340,37 +340,37 @@ explore: insurance {
 
   join: stakeholder_mapping {
     relationship: one_to_many
-    sql_on: ${insurance.id} = ${stakeholder_mapping.shipment_id};;
+    sql_on: ${insurance.parsyl_id} = ${stakeholder_mapping.shipment_id};;
   }
 
   join: device_profile_shipment {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${device_profile_shipment.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${device_profile_shipment.shipment_id} ;;
   }
 
   join: shipment_boolean_quals {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_boolean_quals.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_boolean_quals.shipment_id} ;;
   }
 
   join: shipment_segment_work {
     relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_segment_work.device_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_segment_work.device_id} ;;
   }
 
   join: shipment_scoring {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_scoring.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_scoring.shipment_id} ;;
   }
 
   join: restaurant_depot_shipments {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${restaurant_depot_shipments.id} ;;
+    sql_on: ${insurance.parsyl_id} = ${restaurant_depot_shipments.id} ;;
   }
 
   join: shipment_data_status_company_info_revised {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
     view_label: "Shipment Data Status"
   }
 
@@ -381,7 +381,7 @@ explore: insurance {
 
   join: device_data {
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${device_data.device_id} ;;
+    sql_on:  ${insurance.parsyl_id} = ${device_data.device_id} ;;
   }
 
   join: device_upload {
@@ -391,7 +391,7 @@ explore: insurance {
 
   join: shipment_history {
     relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_history.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_history.shipment_id} ;;
   }
 
 }
