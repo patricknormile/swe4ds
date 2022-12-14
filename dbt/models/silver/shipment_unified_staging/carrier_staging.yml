@@ -119,5 +119,7 @@ models:
         tests:
           - accepted_values:
               values: ['carrier']
+      - name: market
+        description: "differentiates between cold chain and global health shipments." 
 
         

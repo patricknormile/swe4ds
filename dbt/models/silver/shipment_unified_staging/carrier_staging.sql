@@ -36,7 +36,8 @@ with base_columns as (
         has_temp_alarm,
         conveyance,
         model,
-        'carrier' as data_source
+        'carrier' as data_source,
+        'Cold Chain' as market
     from
         {{ ref('carrier_shipments') }}
 ),
@@ -80,7 +81,8 @@ renamed as (
         end as had_excursion,
         conveyance as conveyance_1,
         model as conveyance_model,
-        data_source 
+        data_source,
+        market 
     from
         base_columns
 )

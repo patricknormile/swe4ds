@@ -316,4 +316,7 @@ models:
   - name: conveyance_model
     data_type: string
     description: specific model info about conveyance where applicable. only in carrier data as of Dec. 2022. 
+
+  - name: market
+    description: "differentiates between cold chain and global health shipments." 
             

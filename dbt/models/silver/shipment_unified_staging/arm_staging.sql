@@ -17,7 +17,8 @@ with base_columns as (
         pod_region,
         conveyance,
         claim_opened_probability,
-        'arm' as data_source
+        'arm' as data_source,
+        'Cold Chain' as market
     from 
         {{ ref("arm_shipments") }}
 ),
@@ -46,7 +47,8 @@ renamed as (
         case
             when claim_opened_probability > 0 then true else false 
         end as had_claim,
-        data_source
+        data_source,
+        market
     from 
         base_columns
 )

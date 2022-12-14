@@ -216,3 +216,9 @@ models:
 
       - name: row_id
         description: ""
+        tests:
+          - unique
+          - not_null
+
+      - name: market
+        description: "differentiates between cold chain and global health shipments." 

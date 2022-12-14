@@ -11,7 +11,8 @@ with base_columns as (
         end_time,
         pct_internal_below_range,
         pct_internal_above_range,
-        'skycell' as data_source
+        'skycell' as data_source,
+        'Cold Chain' as market
     from
         {{ ref('skycell_shipment') }}
 ),
@@ -29,7 +30,8 @@ renamed as (
         case
             when pct_internal_above_range > 0 or pct_internal_below_range > 0 then true else false
         end as had_excursion,
-        data_source
+        data_source,
+        market
     from
         base_columns
         

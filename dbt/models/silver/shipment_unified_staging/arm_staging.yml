@@ -46,3 +46,5 @@ models:
         tests:
           - accepted_values:
               values: ['arm']
+      - name: market
+        description: "differentiates between cold chain and global health shipments." 
