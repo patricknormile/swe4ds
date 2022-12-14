@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: arm_chile_peru_lhf_technical_rate
+    description: ""
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "policy_limit > policy_deductible"
+    columns:
+      - name: id
+        description: "primary key based on product, pod_destination, deductible, and limit"
+        data_type: string
+        tests: 
+          - unique
+      - name: product
+        description: "type of fruit/commodity"
+        data_type: string
+
+      - name: pod_region
+        description: "Port of Destination Region"
+        data_type: string
+
+      - name: policy_deductible
+        description: "Policy container level deductible, 5,000 to 250,000"
+        data_type: bigint
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 5000
+              max_value: 250000
+              inclusive: true
+      - name: policy_limit
+        description: "Policy Container Level Limit, 5,000 to 250,000. Must be higher than deductible"
+        data_type: bigint
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 5000
+              max_value: 250000
+              inclusive: true
+
+      - name: frequency
+        description: "Predicted Frequency, from low hanging fruit frequency model"
+        data_type: double
+
+      - name: expected_loss_size
+        description: "Expected value of loss for product"
+        data_type: double
+
+      - name: exp_up_to_deductible
+        description: "Expected value of loss up to deductible"
+        data_type: double
+
+      - name: exp_up_to_limit
+        description: "Expected value of loss up to limit"
+        data_type: double
+
+      - name: expected_claim_severity
+        description: "Expected value of loss up to limit minus expected value of loss up to deductible (amount insurer pays)"
+        data_type: double
+
+      - name: expected_claim_per_container
+        description: "Frequency times severity"
+        data_type: double
+
+      - name: est_price_per_container
+        description: |
+          "Expected price of a container used in this model.
+            If the average price shared by Jose Manuel is higher than the predicted loss size, that amount is used.
+            If not, use 1.05 * the predicted loss size for a margin of conservatism.
+            Special cases are used for some fruits where the average container price is not known (avocado, citrus (mix of knowns), and mango)
+          "
+        data_type: double
+      
+      - name: per_container_claim_rate
+        description: "Per container claim rate based on predicted claims/container & price per container"
+        data_type: double
+      
+      - name: per_container_premium_rate
+        description: "Per container claim rate divided by 60% to get premium needed"
+        data_type: double

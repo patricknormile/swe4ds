@@ -1,0 +1,68 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: arm_chile_peru_lhf_loss_severity
+    description: |
+      "This table describes the predicted loss amount by commodity along with the ordinary deductible expected loss amount
+
+      Created in notebook: https://github.com/parsyl/data-team/blob/dev/insurance/ARM/tree_fruit_model/enhancements/lhf_01_severity_model.py
+      
+      Each commodity is fitted to a gamma distribution via a Gamma GLM where commodity (product) is the only predictor. 
+      Two models are fitted, one with no regularization, and one with a slight regularization (elastic net parameter 0.003).
+
+      The fitted regularized model gives us the parameters needed to uniquely define the gamma distribution (alhpa & theta).
+
+      The expected value of a gamma distribution (expected loss with no deductible/limit) is alpha * theta.
+
+      This table also includes the capped expected value for various cap values (5,000 to 250,000). The formula can be found in 
+      Klugman, Stuart et. al Loss Models; From Data to Decisions, 2nd Edition. John Wiley & Sons Inc., Hoboken, New Jersey, 2004
+
+      E[X ^ cap] = alpha * theta * gammainc(alpha + 1, cap / theta) + cap * (1 - gammainc(alpha, cap / theta))
+      
+      where gammainc is the incomplete gamma function. 
+
+      The expected claim amount given a severity distribution X and deductible d is E[X] - E[X ^ d].
+      The expected claim amount given a severity distribution X and limit l is E[X ^ l].
+      The expected claim amount given a severity distribution X and deductible d and limit l is E[X ^ l] - E[X ^ d].
+
+      The calculations in this table ignore trend effects."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product
+            - cap_value
+      - dbt_utils.expression_is_true:
+          expression: "prediction_regularized >= exp_x_wedge_d"
+    columns:
+    - name: product
+      description: "Type of product/commodity"
+      data_type: string
+      tests:
+        - accepted_values:
+            values: ['grape','citrus','blueberry','apple','avocado','cherry','other','pineapple','plum','pear','kiwifruit','mango']
+    - name: prediction_regularized
+      description: "Expected value of gamma distribution with fitted model, slight regularization applied in learning"
+      data_type: double
+    - name: prediction_not
+      description: "Expected value of gamma distribution with fitted model, no regularization applied. This field is not used"
+      data_type: double
+    - name: alpha
+      description: "alpha parameter learned from fitted distribution"
+      data_type: double
+    - name: theta
+      description: "theta parameter learned from fitted distribution"
+      data_type: double
+    - name: cap_value
+      description: "A value that can represent a container level deductible or limit"
+      data_type: bigint
+      tests:
+        - dbt_utils.accepted_range:
+            min_value: 5000
+            max_value: 250000
+            inclusive: true
+    - name: exp_x_wedge_d
+      description: "Expected loss value up to cap amount"
+      data_type: double

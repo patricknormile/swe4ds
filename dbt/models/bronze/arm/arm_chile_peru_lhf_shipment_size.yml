@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+
+- name: prod_bronze
+  tables:
+  - name: arm_chile_peru_lhf_shipment_size
+    description: "A table of shipment value averages shared by Mario Ross (UCC) to Julie McPherson. Uploaded December 2022"
+    columns:
+    - name: product
+      description: "Product, lower case & lemmatized where applicable"
+      data_type: string
+    - name: average
+      description: "Average value of a container of given product, $USD"
+      data_type: double
+    - name: maximum
+      description: "Maximum value of container of given product, $USD"
+      data_type: double
+    - name: ratio
+      description: "Ratio of average over maximum"
+      data_type: double
+    - name: time_period
+      description: "Time period of data"
+      data_type: string
+    - name: __ingested_at
+      description: "date/time ingested into data lake"    
+      data_type: timestamp
