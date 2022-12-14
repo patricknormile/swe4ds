@@ -20,7 +20,7 @@ renamed as (
         case when locacc <> '99999' then locacc::float end as location_accuracy,
         case when locacc <> '99999' then loclat::float end as location_latitude,
         case when locacc <> '99999' then loclon::float end as location_longitude,
-        from_unixtime(loctime::int) as last_gps_reading_at,
+        to_timestamp(loctime::int) as last_gps_reading_at,
         thing_id as device_id
 
     from source
