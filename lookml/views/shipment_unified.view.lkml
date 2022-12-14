@@ -200,6 +200,11 @@ view: shipment_unified {
     sql: concat(${origin}, " to ", ${destination}) ;;
   }
 
+  dimension: route_country {
+    type: string
+    sql: concat(${origin_country}, " to ", ${destination_country} ;;
+  }
+
   dimension: destination_country {
     type: string
     map_layer_name: countries
