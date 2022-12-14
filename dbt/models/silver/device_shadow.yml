@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: device_shadow
+    description: "IoT Device Shadow data reported by Passports"
+    columns:
+      - name: bootloader_esp
+        description: "ESP bootloader version"
+        data_type: string
+
+      - name: bootloader_nordic
+        description: "Nordic bootloader version"
+        data_type: string
+
+      - name: cell_apn
+        description: "Cell access point name"
+        data_type: string
+
+      - name: cell_carrier
+        description: "Name of the cellular service carrier"
+        data_type: string
+
+      - name: cell_firmware_version
+        description: "Cell firmware version"
+        data_type: string
+
+      - name: cell_operator
+        description: "Cell operator ID"
+        data_type: integer
+
+      - name: cell_sim
+        description: "SIM number (Integrated Circuit Card Identification Number)"
+        data_type: string
+
+      - name: firmware_version_esp
+        description: "ESP firmware version"
+        data_type: string
+
+      - name: firmware_version_nordic
+        description: "Nordic firmware version"
+        data_type: string
+
+      - name: hardware_version
+        description: "Hardware version"
+        data_type: string
+
+      - name: location_accuracy
+        description: "Location accuracy in meters"
+        data_type: float
+
+      - name: location_latitude
+        description: "Latitude of last GPS reading"
+        data_type: float
+
+      - name: location_longitude
+        description: "Longitude of last GPS reading"
+        data_type: float
+
+      - name: last_gps_reading_at
+        description: "Time last GPS reading was taken"
+        data_type: timestamp
+
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        data_type: string
+
