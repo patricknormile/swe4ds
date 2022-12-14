@@ -289,6 +289,7 @@ explore: insurance {
     insurance.row_id,
     insurance.stopped_by_gateway,
     insurance.world_region,
+    insurance.route_country,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
     shipment_boolean_quals.has_destination,
