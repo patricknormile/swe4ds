@@ -246,6 +246,7 @@ explore: insurance {
     insurance.had_excursion,
     insurance.has_commodity,
     insurance.name,
+    insurance.market,
     insurance.origin,
     insurance.route,
     insurance.shelf_life_lost,

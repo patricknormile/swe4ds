@@ -32,6 +32,11 @@ view: shipment_unified {
     sql: ${TABLE}.arrival_year ;;
   }
 
+  dimension: market {
+    type: string
+    sql: ${TABLE}.market ;;
+  }
+
   dimension_group: end_date {
     label: "Arrival"
     type: time
