@@ -286,7 +286,7 @@ explore: insurance {
     insurance.insured_value_id,
     insurance.data_source,
     insurance.has_stopped,
-    insurance.row_id,
+    insurance.id,
     insurance.stopped_by_gateway,
     insurance.world_region,
     insurance.route_country,

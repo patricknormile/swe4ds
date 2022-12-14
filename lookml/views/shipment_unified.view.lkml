@@ -3,8 +3,8 @@ view: shipment_unified {
   drill_fields: [id]
   suggestions: yes
 
-  dimension: id {
-    hidden: yes
+  dimension: parsyl_id {
+    label: "Parsyl Shipment ID"
     type: string
     sql: ${TABLE}.id ;;
   }
@@ -468,7 +468,7 @@ view: shipment_unified {
     sql: ${TABLE}.purchase_order ;;
   }
 
-  dimension: row_id {
+  dimension: id {
     type: string
     label: "Shipment ID"
     primary_key: yes
