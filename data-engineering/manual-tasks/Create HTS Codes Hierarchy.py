@@ -1,7 +1,14 @@
 # Databricks notebook source
+# MAGIC %md
+# MAGIC # Overview
+# MAGIC 
+# MAGIC This notebook reads from the `commodity_data.hts_raw` table that was created from uploading an export of all HTS codes from the [HTS website](https://hts.usitc.gov/current), cleans the data, and creates an explicit hierarchy from HTS codes using a [closure table](https://www.percona.com/blog/2011/02/14/moving-subtrees-in-closure-table/).
+
+# COMMAND ----------
+
 # MAGIC %sql
 # MAGIC select
-# MAGIC   trim(regexp_replace(htsno, '(\\.0+)+$', '')) as hts_code,
+# MAGIC   vars.hts_code as hts_code,
 # MAGIC   indent::tinyint as indent,
 # MAGIC   trim(superior) = 'true' as superior,
 # MAGIC   trim(additionalDuties) as additional_duties,
@@ -10,13 +17,20 @@
 # MAGIC   trim(other) as other,
 # MAGIC   trim(special) as special,
 # MAGIC   trim(quotaQuantity) as quota_quantity,
+# MAGIC   length(vars.hts_code) <= 7 as is_international_standard, -- six digits + single "." separator
 # MAGIC   footnotes,
 # MAGIC   units
-# MAGIC from prod_bronze.hts_data
+# MAGIC from
+# MAGIC   commodity_data.hts_raw
+# MAGIC   inner join lateral (
+# MAGIC     select
+# MAGIC       trim(regexp_replace(htsno, '(\\.0+)+$', '')) as hts_code
+# MAGIC   ) as vars
 
 # COMMAND ----------
 
 from pyspark.sql.functions import *
+import pandas as pd
 
 # COMMAND ----------
 
@@ -25,13 +39,34 @@ from pyspark.sql.functions import *
 # MAGIC 
 # MAGIC The data export of HTS codes provide the results in such an order that the `indent` column creates a natural hierarchy. However, since the ordering is implicit, we cannot rely on any column providing a sort order that can be used in window functions. The `hts_code` column is not suited for this purpose because there are rows (where `superior is true`) that represent a level in the hierarchy with _no corresponding HTS code_ - that is, they act as a category for the next indent, but they have a `null` `hts_code` value.
 # MAGIC 
-# MAGIC Next, we create an explicit `id` column that contains a sequential id that we can use later as a natural ordering in window functions.
+# MAGIC Next, we create an explicit `id` column that contains a sequential id that we can use later as a natural ordering.
 
 # COMMAND ----------
 
 _sqldf \
     .withColumn("id", monotonically_increasing_id()) \
-    .createOrReplaceTempView("hts_code_with_ids")
+    .write \
+    .mode('overwrite') \
+    .option('overwriteSchema', 'true') \
+    .saveAsTable("commodity_data.hts_data")
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select
+# MAGIC   id,
+# MAGIC   -- Since there are "superior" records that describe a subcategory witout designating an HTS code, we need to
+# MAGIC   -- carry the previous HTS code through to the superior records so that subsequent window computations work correctly.
+# MAGIC   case
+# MAGIC     when superior then lag(hts_code) over(order by id asc)
+# MAGIC     else hts_code
+# MAGIC   end as hts_code,
+# MAGIC   indent,
+# MAGIC   superior
+# MAGIC from
+# MAGIC   commodity_data.hts_data
+# MAGIC order by
+# MAGIC   id asc
 
 # COMMAND ----------
 
@@ -39,65 +74,81 @@ _sqldf \
 # MAGIC # Create Hierarchy
 # MAGIC 
 # MAGIC Build a closure table of HTS codes that can be used in subsequent steps as well as on its own for flexible querying.
+# MAGIC 
+# MAGIC This closure table will contain a triple, `(descendent_id, ancestor_id, distance)` for every reflexive (self relation), direct (parent-child relation), or transitive (ancestor-descendent) relation expressed in the hierarchy. This process effectively unrolls the recursive process of traversing the hierarchy from any point such that traversals may be performed non-recursively.
+
+# COMMAND ----------
+
+df = _sqldf.toPandas()
+tbl = df.to_dict('records')
+
+# COMMAND ----------
+
+# Keep track of the most recently-seen id for each level of the hierarchy.
+# This will be used to set the parent id whenever the indent decreases.
+last_id_per_indent = {}
+# Create a mapping of child id -> parent id. This dict can be recursively probed to walk up
+# the hierarchy. For top-level rows, an explicit parent id of `None` is used.
+parent_links = {} # map of child id -> parent id
+for row in tbl:
+    id = row['id']
+    indent = row['indent']
+    last_id_per_indent[indent] = id
+    if indent > 0:
+        prev_indent = indent-1
+        parent_links[id] = last_id_per_indent[prev_indent]
+    else:
+        parent_links[id] = None
+
+
+# COMMAND ----------
+
+# Recursively walk the parent chain, collecting ancestors of a given id.
+def walk(links, id, accum):
+    accum.append(id)
+    parent_id = links[id]
+    if parent_id is None:
+        return accum
+    return walk(links, parent_id, accum)
+
+# Given a list of ids expressing child, return a list of triples with (descendent_id, ancestor_id, distance).
+# A self-link is created to simplify queries that should include the descendent element.
+def heritage_links(ids):
+    descendent_id = ids[0]
+    links = [
+        (descendent_id, descendent_id, 0) # self-link
+    ]
+    distance = 1
+    for ancestor_id in ids[1:]:
+        links.append((descendent_id, ancestor_id, distance))
+        distance += 1
+    return links
+
+# COMMAND ----------
+
+closure = []
+for id in parent_links.keys():
+    closure += heritage_links(walk(parent_links, id, []))
+closure_df = pd.DataFrame(closure, columns =['descendent_id', 'ancestor_id', 'distance'])
+
+# COMMAND ----------
+
+spark.createDataFrame(closure_df) \
+    .write \
+    .mode('overwrite') \
+    .saveAsTable("commodity_data.hts_data_closure")
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC with with_ctr as (
-# MAGIC   select
-# MAGIC     * except (hts_code),
-# MAGIC     -- Since there are "superior" records that describe a subcategory witout designating an HTS code, we need to
-# MAGIC     -- carry the previous HTS code through to the superior records so that subsequent window computations work correctly.
-# MAGIC     case
-# MAGIC       when superior then lag(hts_code) over(order by id asc)
-# MAGIC       else hts_code
-# MAGIC     end as hts_code,
-# MAGIC     -- Create a flag that gets set every time the indent level changes.
-# MAGIC     case
-# MAGIC       when indent <> lag(indent) over(order by id asc) then 1
-# MAGIC       else 0
-# MAGIC     end as indent_ctr
-# MAGIC   from hts_code_with_ids
-# MAGIC ),
-# MAGIC -- with_group as (
-# MAGIC --   select
-# MAGIC --     * except(indent_ctr),
-# MAGIC --     -- Using the flag from the previous CTE, create a counter that gets incremented every
-# MAGIC --     -- time the indent level changes.
-# MAGIC --     sum(indent_ctr) over (order by id asc rows between unbounded preceding and current row) as indent_group
-# MAGIC --   from
-# MAGIC --     with_ctr
-# MAGIC -- ),
-# MAGIC with_parent as (
-# MAGIC   select
-# MAGIC     *,
-# MAGIC     last_value (
-# MAGIC       case
-# MAGIC         when indent = with_ctr.indent-1 then hts_code
-# MAGIC       end
-# MAGIC     , true) ignore nulls over (
-# MAGIC       order by id asc
-# MAGIC     ) as parent_code
-# MAGIC   from
-# MAGIC     with_ctr
-# MAGIC ),
-# MAGIC n_0 as (
-# MAGIC   select
-# MAGIC     *,
-# MAGIC     array(description) as desc_path
-# MAGIC   from with_parent
-# MAGIC   where indent = 0
-# MAGIC )
+# MAGIC -- Test the closure table we just created with a query to get the lineage of HTS Code "0302.71.11"
 # MAGIC select
-# MAGIC   -- *
-# MAGIC   hts_code, indent, parent_code
-# MAGIC from with_parent 
-# MAGIC order by id asc
-
-# COMMAND ----------
-
-
-
-# COMMAND ----------
-
-spark.catalog.dropTempView("hts_code_with_ids")
+# MAGIC   ancestor.hts_code,
+# MAGIC   ancestor.description,
+# MAGIC   ancestor.is_international_standard
+# MAGIC from
+# MAGIC   commodity_data.hts_data as child
+# MAGIC   inner join commodity_data.hts_data_closure as link on child.id = link.descendent_id
+# MAGIC   inner join commodity_data.hts_data as ancestor on link.ancestor_id = ancestor.id
+# MAGIC where child.hts_code = '0302.71.11'
+# MAGIC order by link.distance desc;
