@@ -40,4 +40,10 @@ models:
               values: ['skycell']
       - name: market
         description: "differentiates between cold chain and global health shipments." 
+
+      - name: origin_country
+        description: "Assigns countries to origin airports"
+
+      - name: destination_country
+        description: "Assigns countries to destination airports"
         

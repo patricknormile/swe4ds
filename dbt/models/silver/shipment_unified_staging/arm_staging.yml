@@ -48,3 +48,9 @@ models:
               values: ['arm']
       - name: market
         description: "differentiates between cold chain and global health shipments." 
+
+      - name: origin_country
+        description: "Assigns countries to origin ports"
+
+      - name: destination_country
+        description: "Assigns countries to destination ports"
