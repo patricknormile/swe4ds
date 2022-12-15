@@ -7,24 +7,27 @@ sources:
           A cleaned version of the HTS codes data set.
 
           Populated by [Create HTS Codes Hierarchy
-          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py)
+          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py).
 
         columns:
           - name: id
-            description: |
-              Unique ID that also provides an explicit ordering that was
-              implicit in the original data.
+            description: Unique hash-based key
             data_type: bigint
+            tests:
+              - unique
+              - not_null
 
           - name: hts_code
             description: Normalized HTS Code
             data_type: string
+            tests:
+              - unique
 
-          - name: indent
-            description: |
-              Indentation level of current row. When querying hierarchy, please
-              use the `hts_data_closure` table rather than this column.
-            data_type: tinyint
+          - name: root_hts_code
+            description: HTS Code for the top-level entry in this record's hierarchy.
+            data_type: string
+            tests:
+              - not_null
 
           - name: superior
             description: |
@@ -99,7 +102,7 @@ sources:
             description: The units in which a quantity is expressed
             data_type: array<string>
 
-      - name: hts_data_closure
+      - name: hts_closure
         description: |
           A [closure
           table](https://www.percona.com/blog/2011/02/14/moving-subtrees-in-closure-table/)
@@ -107,7 +110,7 @@ sources:
           that are connected via a hierarchical relationship.
 
           Populated by [Create HTS Codes Hierarchy
-          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py)
+          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py).
 
           ### Data Model
 
@@ -151,7 +154,7 @@ sources:
             ancestor.is_international_standard
           from
             commodity_data.hts_data as child
-            inner join commodity_data.hts_data_closure as link on child.id = link.descendent_id
+            inner join commodity_data.hts_closure as link on child.id = link.descendent_id
             inner join commodity_data.hts_data as ancestor on link.ancestor_id = ancestor.id
           where
             child.hts_code = '0302.71.11'
@@ -168,7 +171,7 @@ sources:
             child.superior
           from
             commodity_data.hts_data as parent
-            inner join commodity_data.hts_data_closure as link on parent.id = link.ancestor_id
+            inner join commodity_data.hts_closure as link on parent.id = link.ancestor_id
             inner join commodity_data.hts_data as child on link.descendent_id = child.id
           where
             parent.hts_code = '0302'
