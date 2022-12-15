@@ -78,6 +78,15 @@ _sqldf \
 # COMMAND ----------
 
 # MAGIC %md
+# MAGIC Next, we need to create a table mapping the integer ids to the `root_hts_code` so that we can join this temp table back in when creating our final tables so that we can provide a root_hts_code for superior records.
+
+# COMMAND ----------
+
+_sqldf.select("id", "root_hts_code").createOrReplaceTempView("id_root_hts_code_mapping")
+
+# COMMAND ----------
+
+# MAGIC %md
 # MAGIC # Create Hierarchy
 # MAGIC 
 # MAGIC Build a closure table of HTS codes that can be used in subsequent steps as well as on its own for flexible querying.
@@ -155,10 +164,12 @@ spark.createDataFrame(closure_df) \
 # MAGIC %sql
 # MAGIC create or replace table commodity_data.hts_data as (
 # MAGIC   select
-# MAGIC     xxhash64('hts_data:' || id::string) as id,
-# MAGIC     * except(id, indent)
+# MAGIC     xxhash64('hts_data:' || i.id::string) as id,
+# MAGIC     i.* except(id, indent, root_hts_code),
+# MAGIC     m.root_hts_code
 # MAGIC   from 
-# MAGIC     hts_data_intermediate
+# MAGIC     hts_data_intermediate as i
+# MAGIC     left outer join id_root_hts_code_mapping as m on i.id = m.id
 # MAGIC )
 
 # COMMAND ----------
@@ -180,8 +191,8 @@ spark.createDataFrame(closure_df) \
 # MAGIC select
 # MAGIC   ancestor.id,
 # MAGIC   ancestor.hts_code,
-# MAGIC   ancestor.description,
-# MAGIC   ancestor.is_international_standard
+# MAGIC   ancestor.root_hts_code,
+# MAGIC   ancestor.description
 # MAGIC from
 # MAGIC   commodity_data.hts_data as child
 # MAGIC   inner join commodity_data.hts_closure as link on child.id = link.descendent_id
@@ -192,5 +203,6 @@ spark.createDataFrame(closure_df) \
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC drop view if exists commodity_data.hts_data_intermediate;
-# MAGIC drop view if exists commodity_data.hts_closure_intermediate;
+# MAGIC drop view if exists hts_data_intermediate;
+# MAGIC drop view if exists hts_closure_intermediate;
+# MAGIC drop view if exists id_root_hts_code_mapping;
