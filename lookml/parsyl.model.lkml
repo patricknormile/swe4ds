@@ -336,7 +336,7 @@ explore: gavi_dos_devices {
 }
 
 explore: insurance {
-  from: shipment
+  from: shipment_unified
   label: "Shipments"
   fields: [
     company.name,
@@ -379,7 +379,6 @@ explore: insurance {
     shipment_segment_work.excursion_timing,
     shipment_scoring.main_severity,
     shipment_scoring.main_severity_measure,
-    shipment_device.device_id,
     insurance.id,
     insurance.description,
     insurance.destination,
@@ -394,8 +393,11 @@ explore: insurance {
     insurance.goods,
     insurance.goods_category_cleaned,
     insurance.goods_category_collapsed,
+    insurance.had_claim,
+    insurance.had_excursion,
     insurance.has_commodity,
     insurance.name,
+    insurance.market,
     insurance.origin,
     insurance.route,
     insurance.shelf_life_lost,
@@ -403,40 +405,42 @@ explore: insurance {
     insurance.start_date_date,
     insurance.start_date_month,
     insurance.start_date_quarter,
-    insurance.duration_days_measure,
     insurance.days_shipment_duration,
     insurance.hours_shipment_duration,
-    insurance.min_duration,
-    insurance.max_duration,
-    insurance.25_perc_duration,
-    insurance.75_perc_duration,
-    insurance.med_duration,
     insurance.origin_country,
     insurance.origin_lat_long,
     insurance.origin_street_address,
     insurance.origin_locality,
-    insurance.origin_region,
+    insurance.origin_region_full,
+    insurance.origin_region_code,
     insurance.origin_postal_code,
-    insurance.origin_country_abbrev,
+    insurance.origin_country_code,
     insurance.destination_country,
+    insurance.destination_type,
     insurance.destination_lat_long,
     insurance.destination_street_address,
     insurance.destination_locality,
-    insurance.destination_region,
+    insurance.destination_region_full,
+    insurance.destination_region_code,
     insurance.destination_postal_code,
-    insurance.destination_country_abbrev,
+    insurance.destination_country_code,
     insurance.created_month,
     insurance.conveyance_1,
+    insurance.conveyance_model,
     insurance.collapsed_conveyances,
     insurance.auto_generated,
     insurance.cdt_start_tod,
     insurance.cdt_end_tod,
-    insurance.cdt_arrival_hour,
-    insurance.stop_correction_attempted,
+    insurance.cdt_stop_hour,
     insurance.auto_origin,
     insurance.auto_destination,
     insurance.insured_value_id,
-    insurance.stop_correction_delta,
+    insurance.data_source,
+    insurance.has_stopped,
+    insurance.id,
+    insurance.stopped_by_gateway,
+    insurance.world_region,
+    insurance.route_country,
     shipment_boolean_quals.has_conveyance,
     shipment_boolean_quals.has_data,
     shipment_boolean_quals.has_destination,
@@ -455,10 +459,6 @@ explore: insurance {
     stakeholder_mapping.company_name,
     stakeholder_mapping.relationship_type,
     stakeholder_mapping.shipment_id,
-    shipment_segment_work.shipment_id,
-    shipment_segment_work.severity,
-    shipment_segment_work.exc_start_date_time,
-    shipment_segment_work.excursion_timing,
     temp_excursion_insurance.days_excursion_duration,
     temp_excursion_insurance.hours_excursion_duration,
     temp_excursion_insurance.minutes_excursion_duration,
@@ -479,17 +479,7 @@ explore: insurance {
   join: temp_excursion_insurance {
     view_label: "Temperature Excursion"
     relationship: one_to_many
-    sql_on:  ${insurance.id} = ${temp_excursion_insurance.shipment_id} ;;
-  }
-
-  join: shipment_segment_work {
-    relationship: one_to_many
-    sql_on:  ${insurance.id} = ${shipment_segment_work.shipment_id} ;;
-  }
-
-  join: shipment_device {
-    relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_device.shipment_id} ;;
+    sql_on:  ${insurance.parsyl_id} = ${temp_excursion_insurance.shipment_id} ;;
   }
 
   join: company {
@@ -500,32 +490,37 @@ explore: insurance {
 
   join: stakeholder_mapping {
     relationship: one_to_many
-    sql_on: ${insurance.id} = ${stakeholder_mapping.shipment_id};;
+    sql_on: ${insurance.parsyl_id} = ${stakeholder_mapping.shipment_id};;
   }
 
   join: device_profile_shipment {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${device_profile_shipment.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${device_profile_shipment.shipment_id} ;;
   }
 
   join: shipment_boolean_quals {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_boolean_quals.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_boolean_quals.shipment_id} ;;
+  }
+
+  join: shipment_segment_work {
+    relationship: one_to_many
+    sql_on: ${insurance.parsyl_id} = ${shipment_segment_work.device_id} ;;
   }
 
   join: shipment_scoring {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_scoring.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_scoring.shipment_id} ;;
   }
 
   join: restaurant_depot_shipments {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${restaurant_depot_shipments.id} ;;
+    sql_on: ${insurance.parsyl_id} = ${restaurant_depot_shipments.id} ;;
   }
 
   join: shipment_data_status_company_info_revised {
     relationship: one_to_one
-    sql_on: ${insurance.id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_data_status_company_info_revised.shipment_id} ;;
     view_label: "Shipment Data Status"
   }
 
@@ -536,7 +531,7 @@ explore: insurance {
 
   join: device_data {
     relationship: one_to_many
-    sql_on:  ${shipment_device.device_id} = ${device_data.device_id} ;;
+    sql_on:  ${device_profile_shipment.device_id} = ${device_data.device_id} ;;
   }
 
   join: device_upload {
@@ -546,10 +541,11 @@ explore: insurance {
 
   join: shipment_history {
     relationship: one_to_many
-    sql_on: ${insurance.id} = ${shipment_history.shipment_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_history.shipment_id} ;;
   }
 
 }
+
 
 explore: action {
   label: "Actions"
