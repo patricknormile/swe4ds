@@ -1,0 +1,190 @@
+version: 2
+sources:
+  - name: commodity_data
+    tables:
+      - name: hts_data
+        description: |
+          A cleaned version of the HTS codes data set.
+
+          Populated by [Create HTS Codes Hierarchy
+          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py)
+
+        columns:
+          - name: id
+            description: |
+              Unique ID that also provides an explicit ordering that was
+              implicit in the original data.
+            data_type: bigint
+
+          - name: hts_code
+            description: Normalized HTS Code
+            data_type: string
+
+          - name: indent
+            description: |
+              Indentation level of current row. When querying hierarchy, please
+              use the `hts_data_closure` table rather than this column.
+            data_type: tinyint
+
+          - name: superior
+            description: |
+              Flag indicating whether the row provides additional context for
+              subsequent rows without being associated with an HTS code itself.
+            data_type: boolean
+
+          - name: additional_duties
+            description: |
+              Additional duties imposed by temporary legislation. See [Chapter
+              99](https://hts.usitc.gov/view/Chapter%2099?release=2022HTSARev12)
+            data_type: string
+
+          - name: description
+            description:
+              Text of the exact line described by this HTS code. This
+              description typically needs the context of its parent code(s) to
+              make sense.
+            data_type: string
+
+          - name: general
+            description: |
+              General rate of duty. May be "Free", a percent, an amount per
+              unit, a percent plus an amount per unit, or the description of a
+              schedule of rates.
+            data_type: string
+
+          - name: other
+            description: |
+              Corresponds to "Rates of Duty - Column 2". Describes an additional
+              duty imposed on imports from the following countries: Republic of
+              Belarus, Cuba, North Korea, Russian Federation.
+            data_type: string
+
+          - name: special
+            description: |
+              Exceptions to the normal rate of duty. Specifies a different rate
+              (or "free") as well as the conditions under which the special rate
+              applies
+            data_type: string
+
+          - name: quota_quantity
+            description: |
+              Indicates the source of where a quota is specified. This is only
+              applicable to temporary legislation providing for additional
+              duties.
+            data_type: string
+
+          - name: is_international_standard
+            description: |
+              Flag indicating whether this HTS code is standardized
+              internationally. HTS codes that are 6 digits or less are agreed
+              upon internationally.
+            data_type: boolean
+
+          - name: footnotes
+            description: |
+              Each element describes a single footnote. The description of the
+              object's fields are given below.
+
+              - `columns` - names of the column(s) in this table to which the
+              footnote should be attached.
+              - `marker` - the text of the superscript used in the document.
+              This information is not relevant out of the context of the
+              document in which it appeared.
+              - `type` - footnote/endnote. This information is not relevant out
+              of the context of the document in which it appeared.
+              - `value` - the text of the footnote.
+            data_type: array<struct<columns:array<string>,marker:string,type:string,value:string>>
+
+          - name: units
+            description: The units in which a quantity is expressed
+            data_type: array<string>
+
+      - name: hts_data_closure
+        description: |
+          A [closure
+          table](https://www.percona.com/blog/2011/02/14/moving-subtrees-in-closure-table/)
+          that encodes the hierarchy of HTS Codes. For any pair of HTS Codes
+          that are connected via a hierarchical relationship.
+
+          Populated by [Create HTS Codes Hierarchy
+          notebook](https://github.com/parsyl/data-team/blob/dev/data-engineering/manual-tasks/Create%20HTS%20Codes%20Hierarchy.py)
+
+          ### Data Model
+
+          Imagine that we have the following hierarchy:
+
+          ```
+            (1)
+             |
+            (2)
+            / \
+          (3) (4)
+          ```
+
+          We can represent this hierarchy with the following table.
+
+          ```
+          ancestor_id  descendent_id  distance
+          1            1              0
+          1            2              1
+          1            3              2
+          1            4              2
+          2            2              0
+          2            3              1
+          2            4              1
+          3            3              0
+          4            4              0
+          ```
+
+          As we can see, there are nodes for the reflexive relationship
+          (e.g. `(1, 1, 0)`), direct relationships (e.g. `(1, 2, 1)`),
+          and transitive relationships (`1, 3, 2`).
+
+          ### Query Examples
+
+          #### Querying an HTS code and all of its ancestors:
+
+          ```sql
+          select
+            ancestor.hts_code,
+            ancestor.description,
+            ancestor.is_international_standard
+          from
+            commodity_data.hts_data as child
+            inner join commodity_data.hts_data_closure as link on child.id = link.descendent_id
+            inner join commodity_data.hts_data as ancestor on link.ancestor_id = ancestor.id
+          where
+            child.hts_code = '0302.71.11'
+          order by
+            link.distance desc
+          ```
+
+          #### Querying all direct children of an HTS code:
+
+          ```sql
+          select
+            child.hts_code,
+            child.description,
+            child.superior
+          from
+            commodity_data.hts_data as parent
+            inner join commodity_data.hts_data_closure as link on parent.id = link.ancestor_id
+            inner join commodity_data.hts_data as child on link.descendent_id = child.id
+          where
+            parent.hts_code = '0302'
+            and link.distance = 1
+          ```
+        columns:
+          - name: descendent_id
+            description: References the "lower" code in the hierarchy Foreign key to `commodity_data.hts_data.id`.
+            data_type: bigint
+
+          - name: ancestor_id
+            description: References the "higher" code in the hierarchy Foreign key to `commodity_data.hts_data.id`.
+            data_type: bigint
+
+          - name: distance
+            description: |
+              The number of edges between the ancestor and descendent. `0` means
+              that this is a reflexive relationship.
+            data_type: bigint

@@ -1,8 +1,8 @@
 version: 2
 sources:
-  - name: prod_bronze
+  - name: commodity_data
     tables:
-      - name: hts_data
+      - name: hts_raw
         description: |
           ## Harmonized Tariff Schedule
 
@@ -14,9 +14,9 @@ sources:
           using [this
           tool](https://github.com/parsyl/data-eng/blob/main/cmd/ndjsonify/main.go).
           Finally, we uploaded this file to Databricks as a new Delta table,
-          `prod_bronze.hts_data`.
+          `commodity_data.hts_raw`.
 
-          This process was last performed on 2022-11-30 by [Andrew
+          This process was last performed on 2022-12-15 by [Andrew
           Meredith](mailto:ameredith@parsyl.com).
 
         columns:
