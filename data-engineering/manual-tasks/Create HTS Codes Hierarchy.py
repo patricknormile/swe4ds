@@ -6,17 +6,26 @@
 
 # COMMAND ----------
 
+from pyspark.sql.functions import *
+import pandas as pd
+
+# COMMAND ----------
+
 # MAGIC %sql
 # MAGIC select
 # MAGIC   vars.hts_code as hts_code,
+# MAGIC   substring(vars.hts_code from 1 for 4) as root_hts_code,
 # MAGIC   indent::tinyint as indent,
-# MAGIC   trim(superior) = 'true' as superior,
-# MAGIC   trim(additionalDuties) as additional_duties,
-# MAGIC   trim(description) as description,
-# MAGIC   trim(general) as general,
-# MAGIC   trim(other) as other,
-# MAGIC   trim(special) as special,
-# MAGIC   trim(quotaQuantity) as quota_quantity,
+# MAGIC   case trim(superior)
+# MAGIC     when 'true' then true
+# MAGIC     else false
+# MAGIC   end as superior,
+# MAGIC   nullif(trim(additionalDuties), '') as additional_duties,
+# MAGIC   nullif(trim(description), '') as description,
+# MAGIC   nullif(trim(general), '') as general,
+# MAGIC   nullif(trim(other), '') as other,
+# MAGIC   nullif(trim(special), '') as special,
+# MAGIC   nullif(trim(quotaQuantity), '') as quota_quantity,
 # MAGIC   length(vars.hts_code) <= 7 as is_international_standard, -- six digits + single "." separator
 # MAGIC   footnotes,
 # MAGIC   units
@@ -26,11 +35,6 @@
 # MAGIC     select
 # MAGIC       trim(regexp_replace(htsno, '(\\.0+)+$', '')) as hts_code
 # MAGIC   ) as vars
-
-# COMMAND ----------
-
-from pyspark.sql.functions import *
-import pandas as pd
 
 # COMMAND ----------
 
@@ -45,10 +49,7 @@ import pandas as pd
 
 _sqldf \
     .withColumn("id", monotonically_increasing_id()) \
-    .write \
-    .mode('overwrite') \
-    .option('overwriteSchema', 'true') \
-    .saveAsTable("commodity_data.hts_data")
+    .createOrReplaceTempView("hts_data_intermediate")
 
 # COMMAND ----------
 
@@ -58,13 +59,19 @@ _sqldf \
 # MAGIC   -- Since there are "superior" records that describe a subcategory witout designating an HTS code, we need to
 # MAGIC   -- carry the previous HTS code through to the superior records so that subsequent window computations work correctly.
 # MAGIC   case
-# MAGIC     when superior then lag(hts_code) over(order by id asc)
+# MAGIC     -- We use `max` instead of `lag` because there are cases where there are multiple superior records in a row,
+# MAGIC     -- so a lag() on any superior record after the first in a series would return a null value.
+# MAGIC     when superior then max(hts_code) over(order by id asc rows between 9 preceding and current row)
 # MAGIC     else hts_code
 # MAGIC   end as hts_code,
+# MAGIC   case
+# MAGIC     when superior then max(root_hts_code) over(order by id asc rows between 9 preceding and current row)
+# MAGIC     else root_hts_code
+# MAGIC   end as root_hts_code,
 # MAGIC   indent,
 # MAGIC   superior
 # MAGIC from
-# MAGIC   commodity_data.hts_data
+# MAGIC   hts_data_intermediate
 # MAGIC order by
 # MAGIC   id asc
 
@@ -134,21 +141,56 @@ closure_df = pd.DataFrame(closure, columns =['descendent_id', 'ancestor_id', 'di
 # COMMAND ----------
 
 spark.createDataFrame(closure_df) \
-    .write \
-    .mode('overwrite') \
-    .saveAsTable("commodity_data.hts_data_closure")
+    .createOrReplaceTempView("hts_closure_intermediate")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC # Create Output Tables
+# MAGIC 
+# MAGIC Finally, we create delta lake tables from our `hts_data_intermediate` and `hts_closure_intermediate` views. The only change that we make is to convert from a monotonically-increasing id to a hash-based surrogate key for consistency. We also remove the `indent` column from the hts data, since all of the information it conveyed is now in the closure table.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC create or replace table commodity_data.hts_data as (
+# MAGIC   select
+# MAGIC     xxhash64('hts_data:' || id::string) as id,
+# MAGIC     * except(id, indent)
+# MAGIC   from 
+# MAGIC     hts_data_intermediate
+# MAGIC )
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC create or replace table commodity_data.hts_closure as (
+# MAGIC   select
+# MAGIC     xxhash64('hts_data:' || ancestor_id::string) as ancestor_id,
+# MAGIC     xxhash64('hts_data:' || descendent_id::string) as descendent_id,
+# MAGIC     distance
+# MAGIC   from 
+# MAGIC     hts_closure_intermediate
+# MAGIC )
 
 # COMMAND ----------
 
 # MAGIC %sql
 # MAGIC -- Test the closure table we just created with a query to get the lineage of HTS Code "0302.71.11"
 # MAGIC select
+# MAGIC   ancestor.id,
 # MAGIC   ancestor.hts_code,
 # MAGIC   ancestor.description,
 # MAGIC   ancestor.is_international_standard
 # MAGIC from
 # MAGIC   commodity_data.hts_data as child
-# MAGIC   inner join commodity_data.hts_data_closure as link on child.id = link.descendent_id
+# MAGIC   inner join commodity_data.hts_closure as link on child.id = link.descendent_id
 # MAGIC   inner join commodity_data.hts_data as ancestor on link.ancestor_id = ancestor.id
 # MAGIC where child.hts_code = '0302.71.11'
 # MAGIC order by link.distance desc;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC drop view if exists commodity_data.hts_data_intermediate;
+# MAGIC drop view if exists commodity_data.hts_closure_intermediate;
