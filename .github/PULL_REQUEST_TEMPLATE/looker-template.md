@@ -10,7 +10,7 @@ Provide a short summary in the Title above. Examples of good PR titles:
 Describe your changes, and why you're making them. One sentence or two is more than sufficient.
 -->
 
-## Explore Changes:
+## Explore Changes/Additions:
 <!---
 Populate this section if you are making changes that are modifying an existing explore, explain those here. If you’re making a new explore, just write : “New explore [NAME] created from table [LIST OF TABLES]. 
 -->
