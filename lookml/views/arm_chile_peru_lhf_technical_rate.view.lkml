@@ -10,32 +10,25 @@ view: arm_chile_peru_lhf_technical_rate {
   }
 
   dimension: est_price_per_container {
-
+    label: "Average Container Price"
     type: number
     sql: ${TABLE}.est_price_per_container ;;
   }
 
-  dimension: exp_up_to_deductible {
-    type: number
-    sql: ${TABLE}.exp_up_to_deductible ;;
-  }
-
-  dimension: exp_up_to_limit {
-    type: number
-    sql: ${TABLE}.exp_up_to_limit ;;
-  }
-
   dimension: expected_claim_per_container {
+    label: "Expected Claim Per Container"
     type: number
     sql: ${TABLE}.expected_claim_per_container ;;
   }
 
   dimension: expected_claim_severity {
+    label: "Expected Loss Per Container"
     type: number
     sql: ${TABLE}.expected_claim_severity ;;
   }
 
   dimension: expected_loss_size {
+    label: "Expected Loss Given Loss"
     type: number
     sql: ${TABLE}.expected_loss_size ;;
   }
