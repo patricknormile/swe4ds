@@ -15,6 +15,8 @@ explore: lineage_facility {
 
 explore: arm_chile_peru_lhf_cause {}
 
+explore: arm_chile_peru_lhf_technical_rate {}
+
 explore: arm_chile_peru_lhf_predictions {
   label: "ARM Chile Low-Hanging Fruit"
 
