@@ -6,12 +6,17 @@ models:
   columns:
     - name: set_at_fulfillment
       data_type: boolean
+      description: tracks whether a device's facility was assigned at the point of fulfillment or not. 
+
     - name: device_id
       data_type: string
       tests:
        - not_null
        - unique
+
     - name: arrived_at
       data_type: timestamp
-    - name: group_id
+
+    - name: place_id
       data_type: string
+      description: foreign key to place table

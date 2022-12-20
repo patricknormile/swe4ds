@@ -36,7 +36,7 @@ models:
 
   - name: associated_at
     data_type: timestamp
-    description: when device was associated with a country
+    description: timestamp at which a device was associated with a company. 
 
   - name: last_pinged_at
     data_type: timestamp
