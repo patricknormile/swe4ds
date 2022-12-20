@@ -22,7 +22,7 @@ view: arm_chile_peru_lhf_technical_rate {
   }
 
   dimension: expected_claim_severity {
-    label: "Expected Loss Per Container"
+    label: "Expected Insurer Loss Per Container"
     type: number
     sql: ${TABLE}.expected_claim_severity ;;
   }
