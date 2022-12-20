@@ -73,3 +73,11 @@ models:
   - name: elapsed_exc_days
     description: Number of days spent out of spec.
     data_type: double
+
+  - name: exc_start_date_time
+    description: timestamp marking start of excursion
+    data_type: timestamp
+  
+  - name: exc_stop_date_time
+    description: timestamp marking end of excursion
+    data_Type: timestamp
