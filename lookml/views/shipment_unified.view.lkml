@@ -117,7 +117,7 @@ view: shipment_unified {
   dimension: conveyance_1 {
     type: string
     label: "First Conveyance"
-    sql: ${TABLE}.conveyance_1 ;;
+    sql: case when ${TABLE}.conveyance_1 like "%boat%" then "ocean marine" when ${TABLE}.conveyance_1 like "%ship%" then "ocean marine" else  ${TABLE}.conveyance_1 end  ;;
   }
 
   dimension: collapsed_conveyances {
