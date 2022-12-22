@@ -33,7 +33,7 @@ import pandas as pd
 # MAGIC   commodity_data.hts_raw
 # MAGIC   inner join lateral (
 # MAGIC     select
-# MAGIC       trim(regexp_replace(htsno, '(\\.0+)+$', '')) as hts_code
+# MAGIC       nullif(trim(regexp_replace(htsno, '(\\.0+)+$', '')), '') as hts_code
 # MAGIC   ) as vars
 
 # COMMAND ----------
@@ -166,6 +166,7 @@ spark.createDataFrame(closure_df) \
 # MAGIC   select
 # MAGIC     xxhash64('hts_data:' || i.id::string) as id,
 # MAGIC     i.* except(id, indent, root_hts_code),
+# MAGIC     i.indent as level,
 # MAGIC     m.root_hts_code
 # MAGIC   from 
 # MAGIC     hts_data_intermediate as i
