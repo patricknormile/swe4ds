@@ -212,7 +212,7 @@ view: shipment_qa {
     label: "Origin Lat/Long"
     type: location
     sql_latitude: ${TABLE}.origin_lat;;
-    sql_longitude: ${TABLE}.origin_long ;;
+    sql_longitude: ${TABLE}.origin_lon ;;
   }
 
   dimension: origin_id {

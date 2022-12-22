@@ -116,8 +116,8 @@ models:
 
   - name: origin_lat
     data_type: float
-  
-  - name: origin_long
+
+  - name: origin_lon
     data_type: float
 
   - name: origin_street_address
@@ -129,11 +129,11 @@ models:
 
   - name: origin_subdivision_full
     data_type: string
-    description: usually refers to a state in the US, or a region outside of the US. 
+    description: usually refers to a state in the US, or a region outside of the US.
 
   - name: origin_postal_code
     data_type: int
-  
+
   - name: origin_country_code
     data_type: string
 
@@ -147,7 +147,7 @@ models:
 
   - name: destination_lat
     data_type: float
-  
+
   - name: destination_long
     data_type: float
 
@@ -160,11 +160,11 @@ models:
 
   - name: destination_subdivision_full
     data_type: string
-    description: usually refers to a state in the US, or a region outside of the US. 
+    description: usually refers to a state in the US, or a region outside of the US.
 
   - name: destination_postal_code
     data_type: int
-  
+
   - name: destination_country_code
     data_type: string
 
@@ -222,11 +222,11 @@ models:
 
   - name: auto_origin
     data_type: boolean
-    description: true if origin was auto-populated via backend client. 
+    description: true if origin was auto-populated via backend client.
 
   - name: auto_destination
     data_type: boolean
-    description: true if destination was auto-populated via backend client. 
+    description: true if destination was auto-populated via backend client.
 
   - name: has_data
     data_type: boolean
@@ -238,4 +238,4 @@ models:
     tests:
       - accepted_values:
           values: ['parsyl']
-            
+

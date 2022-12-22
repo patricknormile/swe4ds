@@ -10,7 +10,7 @@ with o_d_countries as (
     {{ origin_to_country('origin') }} as origin_country,
     {{ destination_to_country('destination') }} as destination_country
   from
-    {{ref('shipment_filtered')}} 
+    {{ref('shipment_filtered')}}
   {%- if is_incremental() %}
   where
     updated_at > (SELECT max(updated_at) FROM {{ this }})
@@ -355,11 +355,11 @@ auto_od as (
 ),
 commodity_check as (select
     s.id shipment_id,
-    case 
-      when (s.goods is not null 
-      or s.goods_category_cleaned is not null 
+    case
+      when (s.goods is not null
+      or s.goods_category_cleaned is not null
       or any(dp.profile_type is not null))
-      then true 
+      then true
       else false end as has_commodity
   from
     with_locations s
@@ -374,13 +374,13 @@ commodity_check as (select
   excursion_check as (
     select
       s.id shipment_id,
-      case 
-        when any(te.exc_id is not null) then true else false 
+      case
+        when any(te.exc_id is not null) then true else false
       end as had_excursion
     from
-      with_locations s 
-    join 
-      {{ ref('shipment_device') }} sd on s.id = sd.shipment_id 
+      with_locations s
+    join
+      {{ ref('shipment_device') }} sd on s.id = sd.shipment_id
     left join
       {{ ref('temperature_excursion') }} te on sd.device_id = te.device_id
     group by
@@ -396,16 +396,16 @@ select
     a.auto_destination,
     c.has_commodity,
     e.had_excursion,
-    'parsyl' as data_source  
+    'parsyl' as data_source
 from
     with_locations s
-left join has_temp_boolean h on s.id = h.shipment_id 
+left join has_temp_boolean h on s.id = h.shipment_id
 left join auto_od a on s.id = a.shipment_id
 left join commodity_check c on s.id = c.shipment_id
 left join excursion_check e on s.id = e.shipment_id
 )
 
-select 
+select
   *
-from 
+from
   join_boolean_fields

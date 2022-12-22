@@ -21,7 +21,7 @@ models:
       - name: origin_lat
         description: "called start_latitude in carrier_shipments"
 
-      - name: origin_long
+      - name: origin_lon
         description: "called start_longitude in carrier_shipments"
 
       - name: destination_lat
@@ -120,6 +120,5 @@ models:
           - accepted_values:
               values: ['carrier']
       - name: market
-        description: "differentiates between cold chain and global health shipments." 
+        description: "differentiates between cold chain and global health shipments."
 
-        

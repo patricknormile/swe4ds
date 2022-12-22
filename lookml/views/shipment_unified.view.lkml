@@ -409,7 +409,7 @@ view: shipment_unified {
     sql: ${TABLE}.origin_locality ;;
   }
 
-  dimension: origin_long {
+  dimension: origin_lon {
     type: number
     hidden: yes
     sql: ${TABLE}.origin_lon ;;
