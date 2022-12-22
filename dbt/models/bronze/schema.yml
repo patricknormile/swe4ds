@@ -1779,28 +1779,6 @@ sources:
     - name: test_name
       data_type: string
       description: Name of the configuration used for the test
-  - name: product
-    description: |
-      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/product/data).
-      It contains products that may be assigned to a company via the company_product table.
-    columns:
-    - name: id
-      data_type: string
-      description: Unique identifier (UUID)
-    - name: name
-      data_type: string
-      description: Product name
-  - name: company_product
-    description: |
-      This table is managed within the [datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/company_product/data).
-      Many-to-many link table between company and product.
-    columns:
-    - name: company_id
-      data_type: string
-      description: Foreign key to `<env>_bronze.company (id)`
-    - name: product_id
-      data_type: string
-      description: Foreign key to `<env>_bronze.product (id)`
 
   - name: container_commodity_location
     description: "provides limited commodity and location information for containers by their container id. derived from conversations with Customer Success team in May 2022, should be removed once upstream solution is in place."
