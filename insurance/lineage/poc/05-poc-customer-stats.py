@@ -604,9 +604,11 @@ cat_pct = 0.6
 #Assumed dwell time of CAT goods in days. Only for customers with some goods in CAT zones.
 dwell_time_avg = hurricane_cust.agg(f.percentile_approx("mean_cat_dwell", [0.5])).collect()[0][0][0]
 print(f"Assumed median dwell time per pallete in CAT zone = {dwell_time_avg}")
+dwell_time_avg = 30
 
 dwell_time_avg_everyone = all_cust.agg(f.percentile_approx("dwell_overall", [0.5])).collect()[0][0][0]
 print(f"Assumed median dwell time per pallete overall = {dwell_time_avg_everyone}")
+dwell_time_avg_everyone = 30
 
 #Assumed fraction of goods in CAT zones.
 cat_frac_avg = all_cust.agg(f.percentile_approx("cat_frac", [0.5])).collect()[0][0][0]

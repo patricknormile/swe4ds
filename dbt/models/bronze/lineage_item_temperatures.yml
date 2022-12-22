@@ -1,0 +1,37 @@
+version: 2
+sources:
+  - name: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_item_temperatures
+        description: Table created in Databricks notebook to provide weighted quantiles and
+          temperature categories for each unique item available in
+          prod_bronze.lineage_inventory. Weighted by quantity (number of
+          pallets). This table can be used to understand the average and 3 sigma
+          variation of temperatures for each lineage item. Can be joined back
+          to other lineage tables using the foreign key "item_id".
+        columns:
+          - name: item_id
+            description: "Unique ID for the item. Use to join to other Lineage tables."
+            tests:
+              - not_null
+              - unique
+          - name: quantile_15_9
+            description: "15.9% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
+              of pallets."
+          - name: quantile_50
+            description: "50% quantile (median) of the average incoming shipment temperature weighted by the quantity
+              of pallets."
+          - name: quantile_84_1
+            description: "84.1% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
+              of pallets."
+          - name: temp_category
+            description: "Temperature category of the goods based on avg_temperature. All
+              possible values - ultra cold, frozen, fresh, not refrigerated,
+              no_temp. Determined from product_temp_quantile_50 for all
+              shipments with the same item_id."
+            tests:
+              - not_null
+          - name: quantity
+            description: "Number of pallets for each unique product."
+

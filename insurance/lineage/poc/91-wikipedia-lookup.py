@@ -64,3 +64,16 @@ for i in customers :
 with open(os.path.join(lineage_project_dir,'wikipedia_customer_desc.pkl'), 'wb') as file : 
     pickle.dump(wiki_summary, file, protocol=pickle.HIGHEST_PROTOCOL)
 print(len(wiki_summary))
+
+# COMMAND ----------
+
+import pickle
+wiki_summary = pickle.load(open("/dbfs/FileStore/projects/users/pnormile/lineage/wikipedia_customer_desc.pkl","rb"))
+
+# COMMAND ----------
+
+wiki_summary
+
+# COMMAND ----------
+
+
