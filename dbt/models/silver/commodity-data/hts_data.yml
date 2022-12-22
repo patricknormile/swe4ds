@@ -23,6 +23,10 @@ sources:
             tests:
               - unique
 
+          - name: level
+            description: The level of the hierarchy at which this item is located. `0` = root.
+            data_type: tinyint
+
           - name: root_hts_code
             description: HTS Code for the top-level entry in this record's hierarchy.
             data_type: string
