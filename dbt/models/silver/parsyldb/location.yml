@@ -1,7 +1,20 @@
 version: 2
 models:
 - name: location
-  description: stores physical location information, frequently referenced by the group (now place) table
+  description: |
+    Stores physical location information, frequently referenced by the group (now place) table.
+
+    ### Transformations
+
+    This table extracts lat/lng from the `coordinates` column of the original
+    table. The database was using the EPSG:4326 projection, which maps the
+    x-coordinate to longitude and the y-coordinate to latitude. However, the
+    application has swapped this convention for most of the records in the
+    table. The only records that follow the convention are a batch of records
+    that were imported from the `waypoint` table on `2022-08-02`. This table
+    uses the standard mapping to lat/lng for this batch of rows and the inverted
+    mapping for the rest.
+
   columns:
   - name: id
     data_type: string
@@ -13,7 +26,7 @@ models:
     description: time of location addition? ask craig
   - name: source
     data_type: string
-    description: describes the method by which the location was added. 
+    description: describes the method by which the location was added.
   - name: method
     data_type: string
     description: describes location setting method.
@@ -33,7 +46,7 @@ models:
     data_type: float
   - name: location_type
     data_type: string
-    description: describes how location was encoded?? ask craig. 
+    description: describes how location was encoded?? ask craig.
   - name: course
     data_type: float
     description: describes direction of travel?? ask craig. and for units.
@@ -41,6 +54,6 @@ models:
     data_type: float
   - name: heading
     data_type: float
-    description: describes direction of travel?? ask craig, and for units. 
+    description: describes direction of travel?? ask craig, and for units.
   - name: speed
     data_type: float
