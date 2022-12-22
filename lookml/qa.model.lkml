@@ -6,7 +6,7 @@ include: "/dashboards/*qa.dashboard.lookml"
 
 explore: lineage_inventory_qa {
   join: lineage_facility{
-    relationship: one_to_one
+    relationship: one_to_many
     sql_on: ${lineage_facility.id} = ${lineage_inventory_qa.facility_id} ;;
   }
 }
