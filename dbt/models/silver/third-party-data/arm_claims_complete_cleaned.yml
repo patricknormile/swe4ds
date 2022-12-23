@@ -1,0 +1,202 @@
+version: 2
+
+models:
+  - name: arm_claims_complete_cleaned
+    config:
+      materialized: view
+    description: |
+      "A view of 
+      All claims from web source with cleaning performed in python
+      "
+    columns:
+    - name: parsyl_client
+      data_type: string
+    - name: parsyl_claim
+      data_type: string
+    - name: claim_id
+      data_type: integer
+      description: "index to be compared with other tables"
+      tests:
+        - unique
+    - name: id_arm
+      data_type: string
+      tests:
+        - not_null
+        - unique
+    - name: estado
+      data_type: string
+      description: |
+        "Status of the claim/loss - Judicial (in court), Pagado (paid), Finalizado (rejected/not paid), Recupero (in recuperation), Siniestro (claim in progress)"
+      tests:
+        - accepted_values:
+            values: ['Recupero','Judicial','Finalizado','Pagado','Siniestro']
+    - name: fecha_creacion
+      data_type: datetime
+      description: "Date the loss record was created in ARM portal"
+    - name: cliente
+      data_type: string
+      description: "Name of client"
+    - name: referencia_cliente
+      data_type: string
+      description: "ARM client reference number, if it exists"
+    - name: país
+      data_type: string
+      description: "Country"
+    - name: ref_aseguradora
+      data_type: string
+      description: "Referencing insurer number, if applicable"
+    - name: nave
+      data_type: string
+      description: "Boat name, uncleaned"
+    - name: operador
+      data_type: string
+      description: "Ship operator, uncleaned"
+    - name: monto_reclamado
+      data_type: float
+      description: "Amount claimed in the loss"
+    - name: monto_recuperado
+      data_type: float
+      description: "Amount recovered in loss"
+    - name: acciones
+      data_type: string
+      description: "Parsyl claim/client portion of folder path"
+    - name: source
+      data_type: string
+      description: "Main/Historical based on status of claim (Finalized/Paid are on historical, Recupero/Judicial/Siniestro are on main page)"
+      tests:
+        - accepted_values:
+            values: ['main','historical']
+    - name: full_link
+      data_type: string
+      description: "Link to ARM portal for this claim (login required)"
+    - name: abogado_lider
+      data_type: string
+      description: "Lead attorney for ARM"
+    - name: ayudante
+      data_type: string
+      description: "ARM Assistant"
+    - name: visita
+      data_type: string
+    - name: b_l_awd
+      data_type: string
+      description: "Bill of Lading or Air Waybill number"
+    - name: contenedor
+      data_type: string
+      description: "Container number"
+    - name: fecha_de_prescripcion
+      data_type: datetime
+      description: "Date ARM needs to settle?"
+    - name: pol_raw
+      data_type: string
+      description: "Port of lading, uncleaned"
+    - name: pod_raw
+      data_type: string
+      description: "Port of destination, uncleaned"
+    - name: naviera_aerolinea
+      data_type: string
+    - name: motonave_avion
+      data_type: string
+    - name: causa_probable
+      data_type: string
+      description: "Likely cause of loss/notification to ARM"
+    - name: aseguradora
+      data_type: string
+      description: "Insurance company, if applicable"
+    - name: no_de_poliza
+      data_type: string
+      description: "policy number, if applicable"
+    - name: referencia_aseguradora
+      data_type: string
+    - name: inspector
+      data_type: string
+      description: "Inspector (often blank)"
+    - name: recibidor
+      data_type: string
+      description: "Receiver of goods"
+    - name: tipo_de_transporte
+      data_type: string
+      description: "How were goods transported? (most often maratimo)"
+    - name: eta_pod
+      data_type: datetime
+      description: "Expected delivery date at port of destination"
+    - name: fecha_de_cierre
+      data_type: datetime
+      description: "Date closed"
+    - name: fruta
+      data_type: string
+      description: "Fruit/product/commodity (uncleaned)"
+    - name: variedad
+      data_type: string
+      description: "Variety of fruit (if exists)"
+    - name: cajas
+      data_type: float
+      description: "Cases/boxes"
+    - name: kilos
+      data_type: float
+      description: "Weight in kilograms (often not populated, maybe not accurate)"
+    - name: monto_siniestro
+      data_type: float
+      description: "Claim amount for insurance company"
+    - name: monto_recupero_cliente
+      data_type: float
+      description: "Claim amount for insured or client without insurance"
+    - name: monto_recupero_operador
+      data_type: float
+      description: "Claim amount from operator/shipper"
+    - name: costo_inspecion
+      data_type: float
+      description: "inspection cost"
+    - name: monto_operador
+      data_type: float
+      description: "Amount from operator"
+    - name: monto_aseguradora
+      data_type: float
+      description: "amount from insurer"
+    - name: costo_judicial
+      data_type: float
+      description: "Legal costs"
+    - name: espera_documento
+      data_type: string
+    - name: fecha_de_creacion
+      data_type: datetime
+      description: "Creation date"
+    - name: fecha_de_recupero
+      data_type: datetime
+      description: "Date of recuperation"
+    - name: fecha_de_judicial
+      data_type: datetime
+      description: "Date of court"
+    - name: autorizacion_de_oferta
+      data_type: string
+    - name: fecha_de_termino
+      data_type: datetime
+    - name: client_path
+      data_type: string
+      description: "Partial path in dbfs using '/clients/__' with client number in space"
+    - name: pod
+      data_type: string
+      description: "Port of destination, cleaned"
+    - name: pol
+      data_type: string
+      description: "Port of lading, cleaned but not limited"
+    - name: product
+      data_type: string
+      description: "Product, translated, cleaned, lemmatized"
+    - name: pol_clean
+      data_type: string
+      description: "Port of lading, cleaned & limited to top ports (other for ports with very little exposure in dataset, used in ML modeling to reduce dimensionality)"
+    - name: shipper_clean
+      data_type: string
+      description: "Shipper, cleaned & standardized"
+    - name: operator_clean
+      data_type: string
+      description: "Operator (same as shipper in most cases), cleaned & standardized"
+    - name: vessel_clean
+      data_type: string
+      description: "Name of boat, cleaned"
+    - name: client_member
+      data_type: string
+      description: "Membership/relationship with ARM. Can be either Socio ucc, cliente ucc, or tercero. Tercero clients do not have shipments in the shipments table shared with Parsyl so these are often excluded."
+      tests:
+        - accepted_values:
+            values: ['Socio ucc','Cliente ucc','Tercero']

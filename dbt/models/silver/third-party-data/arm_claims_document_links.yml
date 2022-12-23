@@ -1,0 +1,70 @@
+version: 2
+models:
+  - name: arm_claims_document_links
+    config:
+      materialized: view
+    description: |
+      "ARM claim metadata with links to files & where they are stored (in pnormile's dbfs). All files are stored in prod_bronze under /tables/prod_bronze/parsyl/prod_bronze/arm/web_portal/ with same structure.
+       can join to arm_claims_complete_cleaned on client & claim
+       use dbfs_link to retrieve and download document"
+    columns:
+    - data_type: bigint
+      name: index
+      description: "number of file on page"
+    - data_type: string
+      name: nombre_archivo
+      description: "Name of file"
+    - data_type: string
+      name: subido_por
+      description: "uploaded by"
+    - data_type: string
+      name: fecha
+      description: "Date"
+    - data_type: string
+      name: hora
+      description: "Time"
+    - data_type: string
+      name: link
+      description: "ARM specific link to retrieve file"
+    - data_type: bigint
+      name: section
+      description: "Which section of the webpage this link/file was found"
+    - data_type: string
+      name: section_name
+      description: "Name of section on webpage"
+    - data_type: string
+      name: client_name
+      description: "Client name"
+    - data_type: string
+      name: client
+      description: "Client number (Parsyl)"
+    - data_type: string
+      name: claim
+      description: "Client claim number (Parsyl)"
+    - data_type: string
+      name: save_path
+      description: "Location file is stored in dbfs"
+    - data_type: string
+      name: monto
+      description: "Amount, if available"
+    - data_type: string
+      name: extension
+      description: "File extension"
+    - data_type: string
+      name: file_temp
+      description: "File name attempted to save as, original name as it appears on ARM web portal"
+    - data_type: bigint
+      name: counter
+      description: "Count of files in ARM platform with exact same name"
+    - data_type: bigint
+      name: file_repeat
+      description: "Used when file name appears more than once, to suffix file name"
+    - data_type: string
+      name: file_final
+      description: "File name with suffix if repeated, for saving in dbfs"
+    - data_type: string
+      name: path_to_save
+      description: "Save path on Parsyl dbfs"
+    - name: dbfs_link
+      data_type: string
+      description: "dbfs save link to retrieve file"
