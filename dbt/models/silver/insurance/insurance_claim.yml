@@ -66,6 +66,7 @@ models:
             - Truck
             - Ocean
             - Storage
+            - Rail
 
       - name: insured_contact
         description: Name of contact at client
