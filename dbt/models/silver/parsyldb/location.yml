@@ -42,8 +42,18 @@ models:
     data_type: timestamp
   - name: latitude
     data_type: float
+    tests:
+    - dbt_utils.accepted_range:
+        min_value: -90
+        max_value: 90
+        inclusive: true
   - name: longitude
     data_type: float
+    tests:
+    - dbt_utils.accepted_range:
+        min_value: -180
+        max_value: 180
+        inclusive: true
   - name: location_type
     data_type: string
     description: describes how location was encoded?? ask craig.
