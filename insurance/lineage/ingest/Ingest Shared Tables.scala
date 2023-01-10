@@ -3,6 +3,8 @@ import net.snowflake.spark.snowflake.Utils.SNOWFLAKE_SOURCE_NAME
 
 import io.delta.tables._
 
+spark.conf.set("spark.databricks.delta.schema.autoMerge.enabled", true)
+
 // COMMAND ----------
 
 case class TableDef(src: String, dest: String, pkeyCol: Option[String], timestampCol: Option[String])
