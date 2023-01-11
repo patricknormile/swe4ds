@@ -507,7 +507,7 @@ explore: insurance {
 
   join: shipment_segment_work {
     relationship: one_to_many
-    sql_on: ${insurance.parsyl_id} = ${shipment_segment_work.device_id} ;;
+    sql_on: ${insurance.parsyl_id} = ${shipment_segment_work.shipment_id} ;;
   }
 
   join: shipment_scoring {
