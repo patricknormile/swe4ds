@@ -1,6 +1,6 @@
 view: storage_scoring {
-  sql_table_name: dbt_flierheimer_gold.storage_scoring ;;
-  suggestions: no
+  sql_table_name: prod_gold.storage_scoring ;;
+  suggestions: yes
 
   dimension: prim_key {
     type: string
