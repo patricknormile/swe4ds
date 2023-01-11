@@ -3,6 +3,17 @@ version: 2
 models:
   - name: device_shadow
     description: "IoT Device Shadow data reported by Passports"
+
+    config:
+      # pre_hook: 'msck repair table aws_device_shadow.device_shadow_incremental;'
+      materialized: incremental
+      unique_key: id
+      partition_by:
+        - year
+        - month
+      clustered_cols:
+        - ingested_at
+
     columns:
       - name: bootloader_esp
         description: "ESP bootloader version"

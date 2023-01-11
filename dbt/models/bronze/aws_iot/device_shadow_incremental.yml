@@ -1,0 +1,90 @@
+version: 2
+sources:
+  - name: aws_device_shadow
+    description: ""
+    tables:
+      - name: device_shadow_incremental
+        description: |
+          External (Parquet) table populated by the device-shadow pipeline.
+
+        freshness:
+          warn_after:
+            count: 2
+            period: hour
+          error_after:
+            count: 6
+            period: hour
+        loaded_at_field: 'to_timestamp(sns_received_at)'
+
+        columns:
+          - name: blEsp
+            description: "ESP bootloader version"
+            data_type: string
+
+          - name: blNordic
+            description: "Nordic bootloader version"
+            data_type: string
+
+          - name: cellApn
+            description: "Cell access point name"
+            data_type: string
+
+          - name: cellCarrier
+            description: "Name of the cellular service carrier"
+            data_type: string
+
+          - name: cellFw
+            description: "Cell firmware version"
+            data_type: string
+
+          - name: cellOperator
+            description: "Cell operator ID"
+            data_type: string
+
+          - name: cellSim
+            description: "SIM number (Integrated Circuit Card Identification Number)"
+            data_type: string
+
+          - name: gateway_esp
+            description: "ESP firmware version"
+            data_type: string
+
+          - name: gateway_nordic
+            description: "Nordic firmware version"
+            data_type: string
+
+          - name: hw
+            description: "Hardware version"
+            data_type: string
+
+          - name: locAcc
+            description: "Location accuracy in meters"
+            data_type: string
+
+          - name: locLat
+            description: "Location latitude"
+            data_type: string
+
+          - name: locLon
+            description: "Location longitude"
+            data_type: string
+
+          - name: locTime
+            description: "Time last GPS reading was taken"
+            data_type: string
+
+          - name: sns_received_at
+            description: Timestamp for when SNS received the shadow message from IoT.
+            data_type: string
+
+          - name: device_id
+            description: '{{ doc("device_id") }}'
+
+          - name: year
+            description: Year of ingestion. Partition component 1 of 2.
+            data_type: integer
+
+          - name: month
+            description: Month of ingestion. Partition component 2 of 2.
+            data_type: integer
+

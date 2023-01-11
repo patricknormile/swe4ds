@@ -12,11 +12,21 @@ DATABRICKS_SCHEMA_PRODUCTION="prod"
 DATABRICKS_SQL_ENDPOINT="4a5d4bb7a9d34d9a"
 PROFILE_NAME="parsyl"
 
-if hash "python3.8"; then
+# Look for the most recent supported version of python.
+# See https://docs.getdbt.com/faqs/core/install-python-compatibility.
+if hash "python3.10" 2>/dev/null; then
+    python="python3.10";
+elif hash "python3.9" 2>/dev/null; then
+    python="python3.9";
+elif hash "python3.8" 2>/dev/null; then
     python="python3.8";
-elif hash "python3"; then
+elif hash "python3.7" 2>/dev/null; then
+    python="python3.7";
+elif hash "python3.11" 2>/dev/null; then
+    echo "The installed version of Python is too new. Please install a supported version: https://docs.getdbt.com/faqs/core/install-python-compatibility"
+elif hash "python3" 2>/dev/null; then
     python="python3"
-elif hash "python"; then
+elif hash "python" 2>/dev/null; then
     python="python"
 else
     echo "Could not find python. Is it installed?"
