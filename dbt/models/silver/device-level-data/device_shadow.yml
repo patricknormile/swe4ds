@@ -15,6 +15,13 @@ models:
         - ingested_at
 
     columns:
+      - name: id
+        description: "Primary key. Derived from `(device_id, ingested_at)`."
+        data_type: string
+        tests:
+          - unique
+          - not_null
+
       - name: bootloader_esp
         description: "ESP bootloader version"
         data_type: string
@@ -74,4 +81,16 @@ models:
       - name: device_id
         description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
         data_type: string
+
+      - name: ingested_at
+        description: "Approximate ingestion timestamp"
+        data_type: timestamp
+
+      - name: year
+        description: "Partition column 1 of 2 - derived from ingested_at"
+        data_type: integer
+
+      - name: month
+        description: "Partition column 2 of 2 - derived from ingested_at"
+        data_type: integer
 

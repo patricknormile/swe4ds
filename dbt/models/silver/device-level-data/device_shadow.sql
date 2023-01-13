@@ -16,7 +16,7 @@ with initial_snapshot as (
         `locTime`,
         `thing_id` as device_id,
         to_timestamp('2023-01-11 00:00:00') as ingested_at
-    from {{ source('aws_device_shadow', 'device_shadow_snapshot_20230111') }}
+    from {{ source('aws_device_shadow', 'device_shadow_snapshot_20230112') }}
 ),
 
 incremental_updates as (
@@ -36,7 +36,7 @@ incremental_updates as (
         `locLon`,
         `locTime`,
         `device_id`,
-        sns_received_at as ingested_at
+        to_timestamp(sns_received_at) as ingested_at
     from {{ source('aws_device_shadow', 'device_shadow_incremental') }}
     {% if is_incremental() %}
         where

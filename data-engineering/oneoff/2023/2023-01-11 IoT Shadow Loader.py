@@ -48,8 +48,8 @@ def map_shadows(thing_id, access_key_id, secret_key, session_token):
 # COMMAND ----------
 
 logger.info(f"Creating AWS boto client")
-access_key_id = dbutils.secrets.get(scope="emakuh", key="aws_access_key_id")
-secret_key = dbutils.secrets.get(scope="emakuh", key="aws_secret_access_key")
+access_key_id = dbutils.secrets.get(scope="ameredith", key="aws_access_key_id")
+secret_key = dbutils.secrets.get(scope="ameredith", key="aws_secret_access_key")
 
 # create an STS client object that represents a live connection to the 
 # STS service
@@ -76,9 +76,9 @@ shadows_rdd.collect()
 df = spark.read.json(shadows_rdd)
 
 df.show(truncate=False)
-df.write.mode("overwrite").saveAsTable("aws_device_shadow.device_shadow_snapshot_20230111")
+df.write.mode("overwrite").saveAsTable("aws_device_shadow.device_shadow_snapshot_20230112")
 
 
 # COMMAND ----------
 
-# MAGIC %sql select * from aws_device_shadow.device_shadow_snapshot_20230111
+# MAGIC %sql select * from aws_device_shadow.device_shadow_snapshot_20230112

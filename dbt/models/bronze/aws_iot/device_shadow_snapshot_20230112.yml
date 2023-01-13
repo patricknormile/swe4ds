@@ -4,8 +4,8 @@ sources:
   - name: aws_device_shadow
     description: ""
     tables:
-      - name: device_shadow_snapshot_20230111
-        description: "IoT Device Shadow data reported by Passports. Snapshot taken on 2023-01-11."
+      - name: device_shadow_snapshot_20230112
+        description: "IoT Device Shadow data reported by Passports. Snapshot taken on 2023-01-12."
         columns:
           - name: blEsp
             description: "ESP bootloader version"
