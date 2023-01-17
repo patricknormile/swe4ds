@@ -36,7 +36,8 @@ incremental_updates as (
         `locLon`,
         `locTime`,
         `device_id`,
-        to_timestamp(sns_received_at) as ingested_at
+        to_timestamp(sns_received_at) as ingested_at,
+        row_number() over (partition by device_id, sns_received_at order by 1) as row_num
     from {{ source('aws_device_shadow', 'device_shadow_incremental') }}
     {% if is_incremental() %}
         where
@@ -51,12 +52,21 @@ incremental_updates as (
     {% endif %}
 ),
 
+incremental_updates_deduplicated as (
+    select
+        * except (row_num)
+    from
+        incremental_updates
+    where
+        row_num = 1
+),
+
 combined as (
     {% if not is_incremental() %}
     select * from initial_snapshot
     union all
     {% endif %}
-    select * from incremental_updates
+    select * from incremental_updates_deduplicated
 ),
 
 renamed as (
