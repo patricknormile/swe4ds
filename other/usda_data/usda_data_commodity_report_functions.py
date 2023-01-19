@@ -7,7 +7,7 @@ def get_words_from_ws(big_string) :
     """
     used below to get single or 2 pair words/dates from string with a lot of whitespace
     """
-    regex = "(\S+\s{1}\S+\s\S+)|(\S+\s{1}\S+)|(\S+)"
+    regex = "(\S+\s{1}\S+\s\S+\s\S+)|(\S+\s{1}\S+\s\S+)|(\S+\s{1}\S+)|(\S+)"
     match = [x.group() for x in re.finditer(regex, big_string)]
     return match
 
