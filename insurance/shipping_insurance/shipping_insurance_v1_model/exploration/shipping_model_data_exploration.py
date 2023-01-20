@@ -46,18 +46,18 @@ mapping_df[mapping_df['hubspot_id'].isin(hubspotDups['hubspot_id'])], mapping_df
 # COMMAND ----------
 
 # MAGIC %md ## Deal table
-# MAGIC 
+# MAGIC
 # MAGIC This may not be the right table, company could have multiple deals
 
 # COMMAND ----------
 
-def get_counts(df, field, limit=None) : 
+def get_counts(df, field, limit=None) :
     #function for counting up instances of values by field
-    aggdf = unique_idx_spark(df, field) 
+    aggdf = unique_idx_spark(df, field)
     aggpd = aggdf.toPandas()
-    if limit is not None : 
+    if limit is not None :
         aggpd = aggpd.head(limit)
-    
+
     print("\n"*3)
     print(f"Top values for {field}")
     print("\n")
@@ -69,51 +69,51 @@ spark_deal = sqlContext.sql("select * from hubspot.deal")
 def cat_fields_report(table, limit=20) :
     #repeat get_counts on all string/boolean type fields
     flds_you_want = [x.name for x in table.schema.fields if isinstance(x.dataType, StringType) or isinstance(x.dataType, BooleanType)]
-    for fld in flds_you_want : 
+    for fld in flds_you_want :
         get_counts(table, fld, limit=limit)
-        
+
 cat_fields_report(spark_deal, limit=20)
 
 # COMMAND ----------
 
-if display_all : 
+if display_all :
     spark_deal.display()
 
 # COMMAND ----------
 
 # MAGIC %md ## Deal Company
-# MAGIC 
+# MAGIC
 # MAGIC Key for deal/company hierarchy (but not unique, brokers might be attached to deal as well?)
 
 # COMMAND ----------
 
 spark_deal_company = sqlContext.sql('select * from hubspot.deal_company')
 dup_deals = unique_idx_spark(spark_deal_company, ['deal_id'])
-if display_all : 
+if display_all :
     dup_deals.display()
 
 # COMMAND ----------
 
 dup_comp = unique_idx_spark(spark_deal_company, ['company_id'])
-if display_all : 
+if display_all :
     dup_comp.display()
 
 # COMMAND ----------
 
-if display_all : 
+if display_all :
     spark_deal_company.join(dup_deals, 'deal_id').display()
 
 # COMMAND ----------
 
 # MAGIC %md ## Company Table
-# MAGIC 
+# MAGIC
 # MAGIC still not perfect, doesn't have goods that you need
 
 # COMMAND ----------
 
 spark_company = sqlContext.sql('select * from hubspot.company')
 unq_comp_id = unique_idx_spark(spark_company, ['id'])
-if display_all : 
+if display_all :
     unq_comp_id.display()
 
 # COMMAND ----------
@@ -122,38 +122,38 @@ unique_idx_spark(spark_company, ['property_parsyl_company_id']).display()
 
 # COMMAND ----------
 
-if display_all : 
+if display_all :
     spark_company.display()
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ## Parsyl data
 # MAGIC ### The data in hubspot is not populated for hardware sales, and we will need it
-# MAGIC 
+# MAGIC
 # MAGIC instead, rely on parsyl data for shipments
 
 # COMMAND ----------
 
-spark_shipment = sqlContext.sql("select * from prod_silver.shipment")
+spark_shipment = sqlContext.sql("select * from parsyl.prod_silver.shipment")
 
 cat_fields_report(spark_shipment)
 
 # COMMAND ----------
 
-if display_all : 
+if display_all :
     spark_shipment.display()
 
 # COMMAND ----------
 
 # MAGIC %md # Filter dataframes to only those with ID's in mapping
-# MAGIC 
+# MAGIC
 # MAGIC this filters out a lot of the data
 
 # COMMAND ----------
 
 # Company filter
-def filter_ids(spark_df, spark_field, mapping_field) : 
+def filter_ids(spark_df, spark_field, mapping_field) :
     filter_ids = mapping_df[mapping_field].values.tolist()
     df_filtered = (spark_df
                    .filter(col(spark_field).isin(filter_ids))
@@ -161,18 +161,18 @@ def filter_ids(spark_df, spark_field, mapping_field) :
     compare_filtered_count(spark_df, df_filtered)
     return df_filtered
 
-def compare_filtered_count(spark_df, df_filtered) : 
+def compare_filtered_count(spark_df, df_filtered) :
     print(spark_df.count())
     print(df_filtered.count())
-    
+
 company_filtered = filter_ids(spark_company, 'id', 'hubspot_id')
 
 # COMMAND ----------
 
 # Shipment filter
-try : 
+try :
     shipment_filtered.unpersist()
-except : 
+except :
     pass
 shipment_filtered = filter_ids(spark_shipment, 'company_id', 'parsyl_company_id').cache()
 
@@ -196,14 +196,14 @@ cat_fields_report(shipment_filtered, limit=15)
 
 # COMMAND ----------
 
-def reverse_sort_dict(in_dict) : 
+def reverse_sort_dict(in_dict) :
     # doesn't seem to be working well with spark fields even after passing it through udf
     out_dict = dict(sorted(in_dict.items(), key=lambda item: item[1])[::-1])
     return out_dict
 
 reverse_sort_dict_func = udf(reverse_sort_dict, MapType(keyType = StringType(), valueType = IntegerType()))
 
-def calc_field_counts_by_val(df, gf_outer : str, gf_inner : str, count_field = 'id') : 
+def calc_field_counts_by_val(df, gf_outer : str, gf_inner : str, count_field = 'id') :
     '''
     take in a spark dataframe and count how many instances of each value appear by grouping
     df - spark dataframe (for example, shipments)
@@ -212,12 +212,12 @@ def calc_field_counts_by_val(df, gf_outer : str, gf_inner : str, count_field = '
     count_field - needs to be entered so function knows what to count. can be any arbitrary field in dataframe other than grouping fields
     returns - summary of counts by group
     '''
-    
+
     gbdf0 = (df
              .groupBy(gf_outer, gf_inner)
              .agg(f.count(count_field).alias('count'))
             )
-    
+
     newcol = gf_inner + '_count'
     gbdf1 = (gbdf0
              .na.fill('na')
@@ -242,7 +242,7 @@ calc_field_counts_by_val(shipment_filtered, 'company_name', 'goods').display()
 # COMMAND ----------
 
 # MAGIC %md ### Company side
-# MAGIC 
+# MAGIC
 # MAGIC Just ignore for now that there may be 1-many joins :)
 
 # COMMAND ----------

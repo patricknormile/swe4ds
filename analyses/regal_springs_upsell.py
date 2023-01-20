@@ -41,10 +41,10 @@ def apply_SLL_formula(ser, time_interval=10): #time_interval should be in minute
 #      , s.start_date_time, s.end_date_time
 #      , s.origin, s.origin_country, s.destination, s.destination_country
 #      , sd.device_id
-# from prod_silver.shipment s
-# join prod_silver.company c
+# from parsyl.prod_silver.shipment s
+# join parsyl.prod_silver.company c
 #   on c.id = s.company_id
-# join prod_silver.shipment_device sd
+# join parsyl.prod_silver.shipment_device sd
 #   on sd.shipment_id = s.id
 # where c.name like "%Regal%"
 # ''')
@@ -55,12 +55,12 @@ def apply_SLL_formula(ser, time_interval=10): #time_interval should be in minute
 # # get time series data for relevant shipments
 # ts_sql = spark.sql('''
 # select sd.device_id, temperature, recorded_at, s.id, s.start_date_time, s.end_date_time
-# from prod_silver.shipment s
-# join prod_silver.company c
+# from parsyl.prod_silver.shipment s
+# join parsyl.prod_silver.company c
 #   on c.id = s.company_id
-# join prod_silver.shipment_device sd
+# join parsyl.prod_silver.shipment_device sd
 #   on sd.shipment_id = s.id
-# join prod_silver.device_data dd
+# join parsyl.prod_silver.device_data dd
 #   on dd.device_id = sd.device_id
 # where c.name like "%Regal%"
 # and year_month > '2021-6' -- this is when their shipments started

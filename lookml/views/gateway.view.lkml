@@ -1,5 +1,5 @@
 view: gateway {
-  sql_table_name: prod_silver.gateway ;;
+  sql_table_name: `parsyl`.`prod_silver`.gateway ;;
   drill_fields: [id]
   suggestions: no
 

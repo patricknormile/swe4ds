@@ -1,5 +1,5 @@
 view: shipment_device {
-  sql_table_name: prod_silver.shipment_device ;;
+  sql_table_name: `parsyl`.`prod_silver`.shipment_device ;;
   suggestions: no
 
   dimension: device_id {

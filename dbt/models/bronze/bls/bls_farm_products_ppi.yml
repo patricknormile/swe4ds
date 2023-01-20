@@ -3,6 +3,8 @@ version: 2
 sources:
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: bls_farm_products_ppi
     description: |
@@ -16,7 +18,7 @@ sources:
       error_after:
         count: 33
         period: day
-    loaded_at_field: __ingested_at 
+    loaded_at_field: __ingested_at
     columns:
     - name: year
       description: "Year of data point"

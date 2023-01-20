@@ -8,19 +8,19 @@
 # COMMAND ----------
 
 # MAGIC %md # Farm producer price index
-# MAGIC 
+# MAGIC
 # MAGIC Guide to PPI seriesid - https://www.bls.gov/help/hlpforma.htm
-# MAGIC 
+# MAGIC
 # MAGIC Guide to using API - https://www.bls.gov/developers/api_signature_v2.htm#all
-# MAGIC 
+# MAGIC
 # MAGIC Parsyl needs to be renewed annually (created 10/10/2022)
-# MAGIC 
+# MAGIC
 # MAGIC api key gets 500 requests per day
-# MAGIC 
+# MAGIC
 # MAGIC ### Producer Price Index
-# MAGIC 
+# MAGIC
 # MAGIC From : https://www.bls.gov/ppi/overview.htm
-# MAGIC 
+# MAGIC
 # MAGIC The Producer Price Index (PPI) is a family of indexes that measures the average change over time in selling prices received by domestic producers of goods and services. PPIs measure price change from the perspective of the seller. This contrasts with other measures, such as the Consumer Price Index (CPI), that measure price change from the purchaser's perspective. Sellers' and purchasers' prices may differ due to government subsidies, sales and excise taxes, and distribution costs.
 
 # COMMAND ----------
@@ -42,7 +42,7 @@ groupdf, itemdf = make_groupitem_tables()
 groupdf['__ingested_at'] = now
 itemdf['__ingested_at'] = now
 group_df_spark = spark.createDataFrame(groupdf)
-save_loc_group = 'prod_bronze.bls_group_mapping'
+save_loc_group = 'parsyl.prod_bronze.bls_group_mapping'
 (group_df_spark
  .write
  .format('delta')
@@ -52,7 +52,7 @@ save_loc_group = 'prod_bronze.bls_group_mapping'
 
 # item mapping
 item_df_spark = spark.createDataFrame(itemdf)
-save_loc_item = 'prod_bronze.bls_item_mapping'
+save_loc_item = 'parsyl.prod_bronze.bls_item_mapping'
 (item_df_spark
  .write
  .format('delta')
@@ -69,7 +69,7 @@ farm_df = api_series_query(series, 2016,2022)
 farm_df['__ingested_at'] = now
 farm_df.to_parquet(os.path.join(usda_table_path,'bls_time_series_farm'), index=False)
 farm_df_spark = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_farm').replace('/dbfs/','dbfs:/'))
-save_loc_farm = 'prod_bronze.bls_farm_products_ppi'
+save_loc_farm = 'parsyl.prod_bronze.bls_farm_products_ppi'
 (farm_df_spark
  .write
  .format('delta')
@@ -84,7 +84,7 @@ proc_df = api_series_query(series, 2016,2022)
 proc_df['__ingested_at'] = now
 proc_df.to_parquet(os.path.join(usda_table_path,'bls_time_series_processed'), index=False)
 proc_df_spark = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_processed').replace('/dbfs/','dbfs:/'))
-save_loc_proc = 'prod_bronze.bls_processed_products_ppi'
+save_loc_proc = 'parsyl.prod_bronze.bls_processed_products_ppi'
 (proc_df_spark
  .write
  .format('delta')
@@ -100,7 +100,7 @@ final_demand_food_exports = api_series_query(demand_series,2016,2022)
 final_demand_food_exports['__ingested_at'] = now
 final_demand_food_exports.to_parquet(os.path.join(usda_table_path,'bls_time_series_fd_food_exports'), index=False)
 fd_food_df = spark.read.parquet(os.path.join(usda_table_path,'bls_time_series_fd_food_exports').replace('/dbfs/','dbfs:/'))
-save_loc_fdfood = 'prod_bronze.bls_final_demand_food_exports_ppi'
+save_loc_fdfood = 'parsyl.prod_bronze.bls_final_demand_food_exports_ppi'
 (fd_food_df
  .write
  .format('delta')

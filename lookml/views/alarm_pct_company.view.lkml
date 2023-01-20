@@ -10,9 +10,9 @@ view: alarm_pct_company {
     else 0
   end alarm_bool
 from
-  prod_silver.temp_exc_info_shipments te
-  join prod_silver.shipment s on te.shipment_id = s.id
-  join prod_silver.company c on s.company_id = c.id
+  `parsyl`.`prod_silver`.temp_exc_info_shipments te
+  join `parsyl`.`prod_silver`.shipment s on te.shipment_id = s.id
+  join `parsyl`.`prod_silver`.company c on s.company_id = c.id
 group by
   shipment_id,
   ship_end_date_time,

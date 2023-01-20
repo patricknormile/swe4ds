@@ -13,7 +13,7 @@
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory").cache()
 
 # COMMAND ----------
 
@@ -46,7 +46,7 @@ inventory.filter(col("inbound_purchase_order_number")=='5000014767').display()
 
 # COMMAND ----------
 
-# MAGIC %md #Losses 
+# MAGIC %md #Losses
 # MAGIC Look at goods sent to dumpsters. We could use to determine loss rate. Do temperatures give a cause? Who is at fault?
 
 # COMMAND ----------

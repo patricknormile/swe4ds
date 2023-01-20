@@ -1,6 +1,6 @@
 # Databricks notebook source
-# MAGIC %md #General exploration of our device data 
-# MAGIC - Look for areas with rich context data that have potential insights for insurance / risk management. 
+# MAGIC %md #General exploration of our device data
+# MAGIC - Look for areas with rich context data that have potential insights for insurance / risk management.
 # MAGIC - Use alarms in the data to indicate losses.
 
 # COMMAND ----------
@@ -8,19 +8,19 @@
 import pandas as pd
 # Redo the query with one shipment per row
 df = spark.sql("""
-    select 
+    select
     c.name as customer_name,
     shipment.id as shipment_id,
     -- filter out bad durations including shipments that happened in the future.
-    case when duration_days < 0 
+    case when duration_days < 0
         or departure_year>year(getdate())
         or arrival_year>year(getdate())
         then null
-        else duration_days end as duration_days, 
+        else duration_days end as duration_days,
     start_date_time,
     end_date_time,
-    goods,  
-    goods_category_cleaned, 
+    goods,
+    goods_category_cleaned,
     profile_type,
     case when departure_year=1970 or departure_year>year(getdate()) then null
         else departure_month end as departure_month,
@@ -31,28 +31,28 @@ df = spark.sql("""
     case when arrival_year=1970 or arrival_year>year(getdate()) then null
         else arrival_year end as arrival_year,
     case when origin_country='No Origin Recorded' then null
-        else shipment.origin_country end as origin_country, 
+        else shipment.origin_country end as origin_country,
     case when destination_country='No Destination Recorded' then null
         else shipment.destination_country end as destination_country,
     case when conveyance_1='old' then null
-        else conveyance_1 end as conveyance_1, 
+        else conveyance_1 end as conveyance_1,
     case when conveyance_2='old' then null
-        else conveyance_2 end as conveyance_2, 
-    polarity, 
-    severity, 
-    exc.exc_stop_date_time, 
+        else conveyance_2 end as conveyance_2,
+    polarity,
+    severity,
+    exc.exc_stop_date_time,
     exc.exc_start_date_time,
     exc.polarity_string
-    from prod_silver.shipment as shipment
-    inner join prod_silver.company c
+    from parsyl.prod_silver.shipment as shipment
+    inner join parsyl.prod_silver.company c
         on shipment.company_id = c.id
-    LEFT JOIN prod_silver.shipment_device  AS shipment_device 
+    LEFT JOIN parsyl.prod_silver.shipment_device  AS shipment_device
         ON shipment_device.shipment_id = shipment.id
-    left join prod_silver.temp_excursion_insurance as exc
+    left join parsyl.prod_silver.temp_excursion_insurance as exc
         ON shipment_device.device_id = exc.device_id
-    LEFT JOIN prod_silver.device_profile_shipment as device_profile_shipment 
+    LEFT JOIN parsyl.prod_silver.device_profile_shipment as device_profile_shipment
         ON shipment.id = device_profile_shipment.shipment_id
-    where c.market='Cold Chain' 
+    where c.market='Cold Chain'
         and has_stopped=True
         and has_data=True
         and profile_type != 'test'
@@ -172,7 +172,7 @@ df.polarity_string.value_counts()
 # COMMAND ----------
 
 # MAGIC %md ## Customers with no alarms
-# MAGIC Faith also said that generally customers have at least some shipments with alarms. Just because they have a profile type selected doesn't mean that they've set up alarms. E.g., Cargill only uses our humidity sensors. Therefore it stands to reason that customers with no alarms are suspect and should be excluded. Look into this a bit more. 
+# MAGIC Faith also said that generally customers have at least some shipments with alarms. Just because they have a profile type selected doesn't mean that they've set up alarms. E.g., Cargill only uses our humidity sensors. Therefore it stands to reason that customers with no alarms are suspect and should be excluded. Look into this a bit more.
 
 # COMMAND ----------
 
@@ -214,7 +214,7 @@ df = spark.sql("""
 	max(severity) as severity,
 	shipment_id,
     device_id
-    from prod_silver.temp_excursion_insurance
+    from parsyl.prod_silver.temp_excursion_insurance
     where severity==0
 	group by shipment_id, device_id
 ),
@@ -224,26 +224,26 @@ device as (select
 	max(profile_type) as profile_type,
     max(severity) as severity,
 	count(distinct A.id) as num_device
-	from prod_silver.device_profile_shipment as A
+	from parsyl.prod_silver.device_profile_shipment as A
     left join alarms B
 		on A.device_id = B.device_id
 		and A.shipment_id = B.shipment_id
 	group by A.shipment_id,  company_market
  )
 
-select 
+select
     shipment.company_name as customer_name,
     shipment.id as shipment_id,
     -- filter out bad durations including shipments that happened in the future.
-    case when duration_days < 0 
+    case when duration_days < 0
         or departure_year>year(getdate())
         or arrival_year>year(getdate())
         then null
-        else duration_days end as duration_days, 
+        else duration_days end as duration_days,
     start_date_time,
     end_date_time,
-    goods,  
-    goods_category_cleaned, 
+    goods,
+    goods_category_cleaned,
     profile_type,
     case when departure_year=1970 or departure_year>year(getdate()) then null
         else departure_month end as departure_month,
@@ -254,18 +254,18 @@ select
     case when arrival_year=1970 or arrival_year>year(getdate()) then null
         else arrival_year end as arrival_year,
     case when origin_country='No Origin Recorded' then null
-        else shipment.origin_country end as origin_country, 
+        else shipment.origin_country end as origin_country,
     case when destination_country='No Destination Recorded' then null
         else shipment.destination_country end as destination_country,
     case when conveyance_1='old' then null
-        else conveyance_1 end as conveyance_1, 
+        else conveyance_1 end as conveyance_1,
     case when conveyance_2='old' then null
         else conveyance_2 end as conveyance_2,
     device.severity
-    from prod_silver.shipment as shipment
+    from parsyl.prod_silver.shipment as shipment
     LEFT JOIN device as device
     		on device.shipment_id = shipment.id
-    where company_market='Cold Chain' 
+    where company_market='Cold Chain'
         and has_stopped=True
         and has_data=True
         and profile_type != 'test'
@@ -337,7 +337,7 @@ df_onehot.corr()
 
 # COMMAND ----------
 
-from scipy.stats import chi2_contingency 
+from scipy.stats import chi2_contingency
 categories = ['conveyance_1', 'goods_cat', 'goods_category_cleaned',
        'profile_type', 'departure_month', 'departure_year', 'arrival_month',
        'arrival_year', 'origin_country', 'destination_country']
@@ -375,8 +375,8 @@ results_noalarm = {}
 for c in columns:
     results_alarm[c] = []
     results_noalarm[c] = []
-    
-    
+
+
 # Monte Carlo
 for i in range(trials):
     df_sample = df_onehot.sample(sample_size)
@@ -386,7 +386,7 @@ for i in range(trials):
         #Fraction of alarm and no alarm population that have this variable
         results_alarm[c].append(df_alarm[df_alarm[c]==1].shape[0]/df_alarm.shape[0])
         results_noalarm[c].append(df_noalarm[df_noalarm[c]==1].shape[0]/df_noalarm.shape[0])
-        
+
 
 def overlap(start1, end1, start2, end2):
     """how much does the range (start1, end1) overlap with (start2, end2)"""
@@ -400,9 +400,9 @@ import scipy.stats as st
 for c in columns:
     data_alarm = results_alarm[c]
     data_noalarm = results_noalarm[c]
-    with_alarm = st.t.interval(alpha=0.999, df=len(data_alarm)-1, loc=np.mean(data_alarm), scale=st.sem(data_alarm)) 
+    with_alarm = st.t.interval(alpha=0.999, df=len(data_alarm)-1, loc=np.mean(data_alarm), scale=st.sem(data_alarm))
     median_alarm = np.median(data_alarm)
-    without_alarm = st.t.interval(alpha=0.999, df=len(data_noalarm)-1, loc=np.mean(data_noalarm), scale=st.sem(data_noalarm)) 
+    without_alarm = st.t.interval(alpha=0.999, df=len(data_noalarm)-1, loc=np.mean(data_noalarm), scale=st.sem(data_noalarm))
     median_noalarm = np.median(data_noalarm)
     # Do confidence intervals overlap
     significant = overlap(with_alarm[0],with_alarm[1],without_alarm[0],without_alarm[1]) == 0
@@ -414,7 +414,7 @@ for c in columns:
     else:
         print("\t Difference is NOT significant")
     print("")
-    
+
 
 # COMMAND ----------
 
@@ -463,8 +463,8 @@ train_col = ['duration_days', 'departure_month', 'departure_year', 'arrival_mont
 #Downsample in training set
 df_train_maj = df_train[df_train.alarm==1].copy()
 df_train_min = df_train[df_train.alarm==0].copy()
-df_train_maj = resample(df_train_maj, 
-                                 replace=False,    
+df_train_maj = resample(df_train_maj,
+                                 replace=False,
                                  n_samples=df_train_min.shape[0])
 df_train = pd.concat([df_train_maj,df_train_min])
 
@@ -503,7 +503,7 @@ shap.plots.beeswarm(shap_values)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC - Customer influence on these features?
 # MAGIC - Look at specific commodity, apply our own internal alarm. Not dependent on customer's custom product profiles.
 # MAGIC - target variable to fraction out of spec time.

@@ -1,10 +1,10 @@
 # Databricks notebook source
 # MAGIC %md # Clean products then similarities for categories
 # MAGIC Based on Andrew Meredith's Hack Day Project <br>
-# MAGIC 
+# MAGIC
 # MAGIC The goal of this is to build a reference table to classify certain goods in common categories so you may compare warehouse customers that deal with similar goods. <br>
 # MAGIC The strategy in this section is to clean the descriptions by looking for the word in a general list of products that has the nearest replacement distance to the abbreviated word. Then the category that is most similar to the cleaned product description is assigned.
-# MAGIC 
+# MAGIC
 # MAGIC This uses spaCy's English Language model 'en_core_web_sm'
 
 # COMMAND ----------
@@ -32,7 +32,7 @@ lineage_project_dir_spark = lineage_project_dir.replace('/dbfs','dbfs:')
 
 nlp = spacy.load('en_core_web_lg')
 
-desc_df = spark.sql("select distinct warehouse_customer_name, product_description from prod_bronze.lineage_inventory")
+desc_df = spark.sql("select distinct warehouse_customer_name, product_description from parsyl.prod_bronze.lineage_inventory")
 df = desc_df.toPandas()
 
 # COMMAND ----------
@@ -101,12 +101,12 @@ special_cases = {
 # Split words that are run together without spaces but have capitalization to indicate word breaks.
 # E.g., ChesPza = Ches Pza
 def split_runons(tok):
-    # Only want words with mixed capitalization. 
+    # Only want words with mixed capitalization.
     if bool(re.search(r'[A-Z][a-z]', tok)):
         return re.findall(r'([A-Z][a-z]*)',tok)
     else:
         return [tok]
-        
+
 
 # Gets the closest word (or phrase) in the dictionary to a possibly-abbreviated word.
 def closest_words(tok):
@@ -116,11 +116,11 @@ def closest_words(tok):
     tok = tok.lower()
     if not tok[0].isalpha():
         return []
-    
+
     tok = re.sub(r'[^a-z]+', '', tok)
     if len(tok) == 0:
         return []
-    
+
     if tok in special_cases:
         return [special_cases[tok]]
     # TODO: Add special cases, e.g. "xl" -> ['extra', 'large']
@@ -141,15 +141,15 @@ def closest_words(tok):
     ]
     edit_sorted_candidates = sorted(candidates_with_edit_dist, key = lambda x: x[1])[:10]
     candidates = [candidate[0] for candidate in edit_sorted_candidates]
-    
+
     if len(candidates) == 0:
         return []
-    
+
     # Of the remaining candidates, select the one with the highest frequency of occurrence.
     candidates = sort_by_freq(candidates)
     if len(candidates) == 0:
         return [tok]
-    
+
     return candidates[0:1]
 
 def flatten(l):
@@ -321,11 +321,11 @@ def tsne_plot(cat_names):
     "Creates a TSNE model and plots it"
     labels = []
     tokens = []
-    
+
     all_vecs = flatten(vectors):
         tokens.append(model[word])
         labels.append(word)
-    
+
     tsne_model = TSNE(perplexity=40, n_components=2, init='pca', n_iter=2500, random_state=23)
     new_values = tsne_model.fit_transform(tokens)
 
@@ -334,8 +334,8 @@ def tsne_plot(cat_names):
     for value in new_values:
         x.append(value[0])
         y.append(value[1])
-        
-    plt.figure(figsize=(16, 16)) 
+
+    plt.figure(figsize=(16, 16))
     for i in range(len(x)):
         plt.scatter(x[i],y[i])
         plt.annotate(labels[i],
@@ -483,7 +483,7 @@ def classify_edit_dist(desc, candidates, thresh = 20):
         (candidate, edit_distance(candidate, desc))
         for candidate in candidates]
     edit_sorted_candidates = sorted(candidates_with_edit_dist, key = lambda x: x[1])
-    
+
     if len(edit_sorted_candidates) == 0:
         return None
     if edit_sorted_candidates[0][1] > thresh:

@@ -25,7 +25,6 @@ with_corrected_stop as (
     null::integer as stop_correction_delta
   from
     shipment_current s
-    left join {{ source('prod_bronze', 'shipment_corrected_stop') }} cs on s.id = cs.shipment_id
 ),
 shipment_silver_inner as (
   select

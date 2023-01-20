@@ -2,6 +2,8 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
+    database: parsyl
+    schema: prod_bronze
     tables:
       - name: lineage_item_temperatures
         description: Table created in Databricks notebook to provide weighted quantiles and

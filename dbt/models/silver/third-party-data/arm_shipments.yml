@@ -1,5 +1,10 @@
 models:
 - name: arm_shipments
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: "Shipments of tree fruit shared by ARM. Uses ensemble model to predict if claim matches shipment."
   columns:
   - name: shipment_id
@@ -61,7 +66,7 @@ models:
   - name: claim_opened_probability
     data_type: float
     description: |
-        "Indicator if claim was opened. Note that a claim can map to several identical shipments, so in that 
+        "Indicator if claim was opened. Note that a claim can map to several identical shipments, so in that
         case the claim is distributed accross the relevant shipments by loads"
   - name: claim_paid_probability
     data_type: float

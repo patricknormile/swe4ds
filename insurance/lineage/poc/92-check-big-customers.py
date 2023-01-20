@@ -3,7 +3,7 @@
 
 # COMMAND ----------
 
-inventory = sql('select * from prod_bronze.lineage_inventory')
+inventory = sql('select * from parsyl.prod_bronze.lineage_inventory')
 top_customers = (inventory
                  .withColumn('warehouse_customer_name',
                              f.when(col('warehouse_customer_name').like('General Mills%'), lit('General Mills, Inc.'))
@@ -38,21 +38,21 @@ def lev_dist(a, b):
     '''
     This function will calculate the levenshtein distance between two input
     strings a and b
-    
+
     params:
         a (String) : The first string you want to compare
         b (String) : The second string you want to compare
-        
+
     returns:
         This function will return the distnace between string a and b.
-        
+
     example:
         a = 'stamp'
         b = 'stomp'
         lev_dist(a,b)
         >> 1.0
     '''
-    
+
     @lru_cache(None)  # for memorization
     def min_dist(s1, s2):
 

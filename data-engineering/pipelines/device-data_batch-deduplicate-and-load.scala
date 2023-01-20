@@ -1,11 +1,12 @@
 // Databricks notebook source
+val catalog = "parsyl"
 val schema = "prod_bronze"
 val stagingTable = "device_data_staging"
 val targetTable = "device_data"
 
 // COMMAND ----------
 
-spark.sql(s"truncate table $schema.$stagingTable")
+spark.sql(s"truncate table $catalog.$schema.$stagingTable")
 
 // COMMAND ----------
 
@@ -20,7 +21,7 @@ if (truncateVersion <= 1) {
 
 import org.apache.spark.sql.functions._
 
-val snapshot = spark.sql(s"select * from $schema.$stagingTable version as of ${truncateVersion-1}")
+val snapshot = spark.sql(s"select * from $catalog.$schema.$stagingTable version as of ${truncateVersion-1}")
 val snapshotRecordCount = snapshot.count()
 
 if (snapshotRecordCount == 0) {
@@ -38,9 +39,9 @@ val partitionSpec = "(" + partitions.collect.map(row => "\"" + row.getString(0) 
 
 import io.delta.tables._
 
-val target = DeltaTable.forName(spark, s"$schema.$targetTable")
+val target = DeltaTable.forName(spark, s"$catalog.$schema.$targetTable")
 
-def getTargetRecordCount(): Long = spark.sql(s"select count(*) from $schema.$targetTable").head().getLong(0)
+def getTargetRecordCount(): Long = spark.sql(s"select count(*) from $catalog.$schema.$targetTable").head().getLong(0)
 
 val prevRecordCount = getTargetRecordCount()
 
@@ -60,8 +61,8 @@ val duplicateRecordCount = snapshotRecordCount - insertedRecordCount
 
 // COMMAND ----------
 
-spark.sql(s"optimize $schema.$stagingTable")
-spark.sql(s"vacuum $schema.$stagingTable retain 168 hours")
+spark.sql(s"optimize $catalog.$schema.$stagingTable")
+spark.sql(s"vacuum $catalog.$schema.$stagingTable retain 168 hours")
 
 // COMMAND ----------
 

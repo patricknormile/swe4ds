@@ -6,11 +6,17 @@ DBT_DIR="$DT_ROOT_DIR/dbt"
 VENV_DIR="${DBT_DIR}/dbt-env"
 DBT_PROFILES="${HOME}/.dbt/profiles.yml"
 
-DATABRICKS_HOST="dbc-52ae8aa6-0ea9.cloud.databricks.com"
+DATABRICKS_HOST="parsyl-dev.cloud.databricks.com"
 DATABRICKS_SCHEMA_DEV="dbt_$(git config user.email | sed 's/@.*//g')"
-DATABRICKS_SCHEMA_PRODUCTION="prod"
-DATABRICKS_SQL_ENDPOINT="4a5d4bb7a9d34d9a"
+DATABRICKS_SQL_WAREHOUSE_ID="fdd65f8933e36460"
 PROFILE_NAME="parsyl"
+
+if [[ "$DATABRICKS_SCHEMA_DEV" == "dbt_" ]] ; then
+    echo "Cannot get username. Please set your email address in Git config then run this script again."
+    echo "Example:"
+    echo "    git config --global user.email 'janalyst@parsyl.com"
+    exit 1
+fi
 
 # Look for the most recent supported version of python.
 # See https://docs.getdbt.com/faqs/core/install-python-compatibility.
@@ -66,19 +72,13 @@ create_dbt_profile()
 ${PROFILE_NAME}:
   outputs:
     dev:
+      type: databricks
       host: "${DATABRICKS_HOST}"
-      http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
+      http_path: "/sql/1.0/warehouses/${DATABRICKS_SQL_WAREHOUSE_ID}"
+      catalog: parsyl_dev
       schema: "$DATABRICKS_SCHEMA_DEV"
-      threads: 4
+      threads: $(getconf _NPROCESSORS_ONLN)
       token: ${databricks_token}
-      type: databricks
-    prod:
-      host: "${DATABRICKS_HOST}"
-      http_path: "/sql/1.0/endpoints/${DATABRICKS_SQL_ENDPOINT}"
-      schema: "$DATABRICKS_SCHEMA_PRODUCTION"
-      threads: 4
-      token: ${databricks_token}
-      type: databricks
   target: dev
 EOF
 }

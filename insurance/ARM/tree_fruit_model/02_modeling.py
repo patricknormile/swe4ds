@@ -12,15 +12,15 @@ match_pd['clm_line_counter_All'].value_counts(normalize=True).sort_index().cumsu
 # COMMAND ----------
 
 # MAGIC %md # modeling frequency
-# MAGIC 
+# MAGIC
 # MAGIC This first model uses the aggregated shipment dataset (aggregated by exact matches on POL, POD, ETA, Product, Shipper, Vessel)
-# MAGIC 
+# MAGIC
 # MAGIC It aims to estimate the clm_line_counter_All (any reported loss, whether paid or not) field based on product type (one-hot encoded), Destination region (one-hot encoded), and time (continuous)
-# MAGIC 
+# MAGIC
 # MAGIC The claim line counter is assumed a poisson variable, scaled by number of embarques
-# MAGIC 
+# MAGIC
 # MAGIC The aggregated dataset has about 10k records, with a few hundred losses
-# MAGIC 
+# MAGIC
 # MAGIC The models used are a linear poisson regressor glm and the HistGradientBoostingRegressor with a poisson loss function
 
 # COMMAND ----------
@@ -43,7 +43,7 @@ freq_test = y_test / exp_test
 
 # COMMAND ----------
 
-def kfold_loss(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,X_train=X_train, y_train=y_train, sample_weight=None) : 
+def kfold_loss(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,X_train=X_train, y_train=y_train, sample_weight=None) :
     """
     run repeated kfold cross validation & output average loss
     """
@@ -72,7 +72,7 @@ def log_eval_model(model, best_params,X_train, y_train, X_test, y_test, train_we
     """
     use best parameters to fit a new model and save as mlflow run
     """
-    if 'run_name' in kwargs : 
+    if 'run_name' in kwargs :
         run_name = kwargs['run_name']
     else :
         run_name is None
@@ -103,20 +103,20 @@ sp_pois_translate = {
     'fit_intercept':{0:True,1:False}
 }
 
-def translate_best_params(best_params, translate) : 
+def translate_best_params(best_params, translate) :
     """
     extract cleaned up version from search space
     if key is in translate dictionary, its value must either be
     a lookup dictionary, or a function - such as int()
     """
     outdict = {}
-    for k,v in best_params.items() : 
-        if k in translate : 
-            if isinstance(translate[k],dict) : 
+    for k,v in best_params.items() :
+        if k in translate :
+            if isinstance(translate[k],dict) :
                 add = translate[k][v]
             else : #function
                 add = translate[k](v)
-        else : 
+        else :
             add = v
         outdict[k] = add
     return outdict
@@ -126,9 +126,9 @@ search_space_pois = {
     'fit_intercept':hp.choice('fit_intercept',[True,False])
 }
 
-def train_model_pois(params) : 
+def train_model_pois(params) :
     return train_model(PoissonRegressor, params, X_train, freq_train,sample_weight=exp_train,
-                       n_repeats=4, 
+                       n_repeats=4,
                        n_splits=6,
                        loss=mean_poisson_deviance)
 
@@ -164,15 +164,15 @@ search_space_gbt = {
     'max_bins':hp.quniform('max_bins',2,255,1)
 }
 
-def train_model_gbt(params) : 
+def train_model_gbt(params) :
     params = translate_best_params(params, sp_translate_gbt)
     params['loss'] = 'poisson'
     return train_model(HistGradientBoostingRegressor, params, X_train, freq_train,sample_weight=exp_train,
-                       n_repeats=4, 
+                       n_repeats=4,
                        n_splits=6,
                        loss=mean_poisson_deviance)
 redo = False #this takes some time for hyperparameter tuning
-if redo : 
+if redo :
     best_params_gbt = fmin(fn=train_model_gbt,
                             space=search_space_gbt,
                             algo=tpe.suggest,
@@ -182,7 +182,7 @@ if redo :
     best_params_translated_gbt = translate_best_params(best_params_gbt, sp_translate_gbt)
     best_params_translated_gbt['loss'] = 'poisson'
     gbt = log_eval_model(HistGradientBoostingRegressor, best_params_translated_gbt,X_train,freq_train,X_test,freq_test,exp_train,exp_test,run_name='GBT Regression')
-else : 
+else :
     logged_model = 'runs:/ec94f463e12e40aabe3b895e11c3c009/model'
     # Load model as a PyFuncModel.
     gbt = mlflow.pyfunc.load_model(logged_model)
@@ -213,7 +213,7 @@ prods = ['product_grape', 'product_apple', 'product_pineapple',
        'product_kiwifruit', 'product_pear', 'product_stone fruit',
        'product_avocado', 'product_kion',
        'product_cassava (spanish common name yuca)', 'product_cherry','product_plum']
-for c in prods : 
+for c in prods :
     data=test[test[c]==1]
     plt.figure(figsize=(20,8))
     plt.scatter(data['time'],data['y_true_freq'])
@@ -230,7 +230,7 @@ regs = ['region_Europa', 'region_Asia', 'region_USA Costa Este',
        'region_USA Costa Oeste', 'region_Medio Oriente', 'region_Rusia',
        'region_Costa Este Sud America','region_India','region_Canada Este',
        'region_Caribe']
-for c in regs : 
+for c in regs :
     data=test[test[c]==1]
     plt.figure(figsize=(20,8))
     plt.scatter(data['time'],data['y_true_freq'])
@@ -282,9 +282,9 @@ def _mean_frequency_by_risk_group(y_true, y_pred, sample_weight=None, n_bins=100
     y_true_bin = np.zeros(n_bins)
 
     for n, sl in enumerate(gen_even_slices(len(y_true), n_bins)):
-        if sample_weight is None : 
+        if sample_weight is None :
             weights=None
-        else : 
+        else :
             weights = sample_weight[idx_sort][sl]
         y_pred_bin[n] = np.average(y_pred[idx_sort][sl], weights=weights)
         y_true_bin[n] = np.average(y_true[idx_sort][sl], weights=weights)
@@ -322,9 +322,9 @@ plt.tight_layout()
 # COMMAND ----------
 
 # MAGIC %md #### Poisson GLM underpredicts due to overdispersion
-# MAGIC 
+# MAGIC
 # MAGIC glm under/overpredicts sometimes. mostly overpredicts for low risks & severely underpredicts for high risks
-# MAGIC 
+# MAGIC
 # MAGIC boosted trees do a little better accross the board
 
 # COMMAND ----------
@@ -377,7 +377,7 @@ ax.legend(loc="upper left")
 
 # COMMAND ----------
 
-for c in prods : 
+for c in prods :
     data=test[test[c]==1]
     print(f"{c}, test size {data.shape[0]}")
     print(data[['y_true_freq','y_pred_pois','y_pred_gbt']].mean())
@@ -386,7 +386,7 @@ for c in prods :
 # COMMAND ----------
 
 # train & test are not balanced in terms of fruit exposure
-for c in prods : 
+for c in prods :
     y_train
     data=freq_train[X_train[c]==1]
     print(f"{c}, train size {data.shape[0]}")
@@ -403,24 +403,24 @@ freq_train.max()
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Use Bigger dataset
-# MAGIC 
+# MAGIC
 # MAGIC This model uses the expanded dataset, where each shipment row is translated back to the original data set (see insurance/ARM/data_ingestion/ingest_04_shipment_match_supplement)
-# MAGIC 
+# MAGIC
 # MAGIC It uses one-hot encoded categorical features for product & region as before, but also includes equipo (container size), atmosphere, and if the journey is direct or not. Time is also a continuous feature.
-# MAGIC 
-# MAGIC The underwriter probably won't know the added features, but it gives us opportunity to explore a wider range of predictions from the model. 
-# MAGIC 
+# MAGIC
+# MAGIC The underwriter probably won't know the added features, but it gives us opportunity to explore a wider range of predictions from the model.
+# MAGIC
 # MAGIC A disadvantage to this approach is I do not know which container a claim ties to (only its exact matches) so the claim(s) is spread accross identical shipments (identical based on POL,POD,time, etc., but not necessarily container, atmosphere, etc.)
-# MAGIC 
+# MAGIC
 # MAGIC The results are similar & the additional features do not provide much lift in terms of accuracy, but we gain prediction intervals by varying container size, atmosphere, etc.
-# MAGIC 
+# MAGIC
 # MAGIC ## TODO - Use the silver table
 
 # COMMAND ----------
 
-match_expand = spark.read.table('prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
+match_expand = spark.read.table('parsyl.prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
 match_pd_big = match_expand.toPandas()
 
 from sklearn.pipeline import make_pipeline, Pipeline
@@ -455,7 +455,7 @@ poisson_pipe = Pipeline(
 gbt_pipe = Pipeline(
     [
         ('preprocessor',processor),
-        ('regressor',HistGradientBoostingRegressor(learning_rate=0.0289,l2_regularization=0.07,max_bins=244,max_depth=35,max_iter=142,max_leaf_nodes=6,min_samples_leaf=20,loss='poisson'))        
+        ('regressor',HistGradientBoostingRegressor(learning_rate=0.0289,l2_regularization=0.07,max_bins=244,max_depth=35,max_iter=142,max_leaf_nodes=6,min_samples_leaf=20,loss='poisson'))
     ]
 ).fit(df_train, df_train['clm_line_counter_All_rate'], regressor__sample_weight=df_train['Emb_line'])
 
@@ -490,12 +490,12 @@ print(
     gbrt_mpd
 )
 
-with mlflow.start_run(run_name='poisson_bigger') : 
+with mlflow.start_run(run_name='poisson_bigger') :
     mlflow.log_metrics({'mse':pois_mse,'mae':pois_mae,'mpd':pois_mpd})
     mlflow.log_params({'alpha':0.01})
     mlflow.sklearn.log_model(poisson_pipe,'model')
-    
-with mlflow.start_run(run_name='gbrt_bigger') : 
+
+with mlflow.start_run(run_name='gbrt_bigger') :
     mlflow.log_metrics({'mse':gbrt_mse,'mae':gbrt_mae,'mpd':gbrt_mpd})
     mlflow.log_params({'learning_rate':0.0289,
                        'l2_regularization':0.07,
@@ -651,7 +651,7 @@ df_test.groupby(['Region_POD'])[['clm_line_counter_All_rate','pred_pois','pred_g
 # COMMAND ----------
 
 products = [x[8:] for x in prods]
-for c in products : 
+for c in products :
     data=df_test[df_test['product']==c]
     plt.figure(figsize=(20,8))
     plt.scatter(data['POD_ETA'],data['clm_line_counter_All_rate'])
@@ -664,7 +664,7 @@ for c in products :
 # COMMAND ----------
 
 regions = [x[7:] for x in regs]
-for c in regions : 
+for c in regions :
     data=df_test[df_test['Region_POD']==c]
     plt.figure(figsize=(20,8))
     plt.scatter(data['POD_ETA'],data['clm_line_counter_All_rate'])
@@ -676,9 +676,9 @@ for c in regions :
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ### See if you can build a better Keras model
-# MAGIC 
+# MAGIC
 # MAGIC I used a small NN just to see how the keras API would work with this kind of regression problem and it actually performed quite similar to the boosted trees. The output layer needs an exponential activation function for there to be decent accuracy. Because of this, it slightly underpredicts low risks, but does a good job predicting medium/high risks. The ensemble of the small NN & the boosted trees is well calibrated, but has poor explainability.
 
 # COMMAND ----------
@@ -721,7 +721,7 @@ mpd, mse, mae
 
 df_test['pred_nn'] = y_pred_nn
 df_test['pred_ens'] = (df_test['pred_gbt']+df_test['pred_nn'])/2.
-with mlflow.start_run(run_name='neuralnet') : 
+with mlflow.start_run(run_name='neuralnet') :
     mlflow.log_metrics({'mean_poisson_deviance':mpd,'mean_absolute_error':mae,'mean_squared_error':mse})
     mlflow.keras.log_model(model, 'model')
 

@@ -2,6 +2,11 @@ version: 2
 models:
 - name: shipment_unified
   description: '{{ doc("table_shipment_unified") }}'
+
+  config:
+    tags:
+    - selectstar_poc
+
   columns:
   - name: id
     data_type: string
@@ -13,7 +18,7 @@ models:
 
   - name: description
     data_type: string
-    description: long description, not always populated. only in parsyl shipment as of Dec. 2022. 
+    description: long description, not always populated. only in parsyl shipment as of Dec. 2022.
 
   - name: start
     data_type: bigint
@@ -41,11 +46,11 @@ models:
 
   - name: goods
     data_type: string
-    description: goods on shipment. in parsyl shipment and arm as of Dec. 2022. 
+    description: goods on shipment. in parsyl shipment and arm as of Dec. 2022.
 
   - name: goods_category
     data_type: string
-    description: one of 10 possible broad goods categories assigned by a seed for better reporting. in parsyl shipment and arm as of Dec. 2022. 
+    description: one of 10 possible broad goods categories assigned by a seed for better reporting. in parsyl shipment and arm as of Dec. 2022.
 
   - name: company_id
     data_type: string
@@ -57,11 +62,11 @@ models:
 
   - name: auto_generated
     data_type: boolean
-    description: true if shipment was auto-generated, false if not. only in parsyl shipment as of Dec. 2022. 
+    description: true if shipment was auto-generated, false if not. only in parsyl shipment as of Dec. 2022.
 
   - name: departed_at
     data_type: timestamp
-    description: departure time. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022. 
+    description: departure time. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022.
 
   - name: start_hour_utc
     data_type: integer
@@ -73,8 +78,8 @@ models:
 
   - name: arrived_at
     data_type: timestamp
-    description: arrival time. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022. 
-  
+    description: arrival time. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022.
+
   - name: stop_hour_utc
     data_type: integer
     description: extracted stop hour only from stop column, UTC time. only in parsyl shipment as of Dec. 2022.
@@ -101,11 +106,11 @@ models:
 
   - name: origin
     data_type: string
-    description: name of shipment origin. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022. 
+    description: name of shipment origin. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022.
 
   - name: destination
     data_type: string
-    description: name of shipment destination. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022. 
+    description: name of shipment destination. in parsyl, arm, carrier, and skycell shipment as of Dec. 2022.
 
   - name: bill_of_lading
     data_type: string
@@ -121,7 +126,7 @@ models:
 
   - name: air_waybill
     data_type: string
-    description: Optional external identifier. in parsyl shipment and skycell shipment as of Dec. 2022. 
+    description: Optional external identifier. in parsyl shipment and skycell shipment as of Dec. 2022.
 
   - name: advanced_ship_notice
     data_type: string
@@ -137,15 +142,15 @@ models:
 
   - name: origin_country
     data_type: string
-    description: shipment origin country. in parsyl shipment and carrier shipment as of Dec. 2022. 
+    description: shipment origin country. in parsyl shipment and carrier shipment as of Dec. 2022.
 
   - name: destination_country
     data_type: string
-    description: shipment origin country. in parsyl shipment and carrier shipment as of Dec. 2022. 
+    description: shipment origin country. in parsyl shipment and carrier shipment as of Dec. 2022.
 
   - name: conveyance_1
     data_type: string
-    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet. may have "old" as signifier to designate an account whose conveyance is unknown and will not be known because the account is no longer active with Parsyl. in skycell, arm, parsyl, and carrier shipment as of Dec. 2022. 
+    description: Chronologically first means of conveyance used in shipment. populated from cs/sales input spreadsheet. may have "old" as signifier to designate an account whose conveyance is unknown and will not be known because the account is no longer active with Parsyl. in skycell, arm, parsyl, and carrier shipment as of Dec. 2022.
 
   - name: cdt_start_tod
     data_type: string
@@ -157,12 +162,12 @@ models:
 
   - name: goods_category_cleaned
     data_type: string
-    description: final, cleaned version of goods_category column. in parsyl shipment and arm shipment as of Dec. 2022. 
+    description: final, cleaned version of goods_category column. in parsyl shipment and arm shipment as of Dec. 2022.
 
   - name: origin_lat
     data_type: float
-    description: in parsyl shipment and carrier shipment as of Dec. 2022. 
-  
+    description: in parsyl shipment and carrier shipment as of Dec. 2022.
+
   - name: origin_lon
     data_type: float
     description: in parsyl shipment and carrier shipment as of Dec. 2022.
@@ -182,19 +187,19 @@ models:
   - name: origin_postal_code
     data_type: int
     description: in parsyl shipment and carrier shipment as of Dec. 2022.
-  
+
   - name: origin_country_code
     data_type: string
     description: 2 letter ISO-3166-1 country code. in parsyl shipment and carrier shipment as of Dec. 2022.
 
-  - name: origin_type 
+  - name: origin_type
     data_type: string
     description: marks an origin as a shipping facility or not. only in parsyl shipment as of Dec. 2022.
 
   - name: destination_lat
     data_type: float
     description: in parsyl shipment and carrier shipment as of Dec. 2022.
-  
+
   - name: destination_lon
     data_type: float
     description: in parsyl shipment and carrier shipment as of Dec. 2022.
@@ -214,14 +219,14 @@ models:
   - name: destination_postal_code
     data_type: int
     destination: in parsyl shipment and carrier shipment as of Dec. 2022.
-  
+
   - name: destination_country_code
     data_type: string
     description: 2 letter ISO-3166-1 country code. in parsyl shipment and carrier shipment as of Dec. 2022.
 
   - name: destination_type
     data_type: string
-    description: marks a destination as being a shipping facility or not. only in parsyl shipment as of Dec. 2022. 
+    description: marks a destination as being a shipping facility or not. only in parsyl shipment as of Dec. 2022.
 
   - name: has_data
     data_type: boolean
@@ -238,10 +243,10 @@ models:
   - name: has_commodity
     data_type: boolean
     description: true if a shipment has goods OR goods category OR profile type. only in parsyl shipment as of Dec. 2022.
- 
+
   - name: had_excursion
     data_type: boolean
-    description: true if there is at least one valid excursion id associated with the shipment. in parsyl, carrier, and skycell shipment as of Dec. 2022.  
+    description: true if there is at least one valid excursion id associated with the shipment. in parsyl, carrier, and skycell shipment as of Dec. 2022.
 
   - name: data_source
     data_type: string
@@ -252,71 +257,71 @@ models:
 
   - name: row_id
     data_type: string
-    description: surrogate primary key, in all component tables. 
+    description: surrogate primary key, in all component tables.
     tests:
       - not_null
-      - unique 
+      - unique
 
   - name: world_region
     data_type: string
-    description: derived from region column in arm data set. describes broad world region, ex Pacific. only in arm shipment as of Dec. 2022. 
+    description: derived from region column in arm data set. describes broad world region, ex Pacific. only in arm shipment as of Dec. 2022.
 
   - name: had_claim
     data_type: boolean
-    description: true if shipment had documented claim. only in arm data as of Dec. 2022. 
+    description: true if shipment had documented claim. only in arm data as of Dec. 2022.
 
   - name: origin_region_code
     data_type: string
-    description: ISO 3166-2 code for origin region, only in carrier data as of Dec. 2022. 
+    description: ISO 3166-2 code for origin region, only in carrier data as of Dec. 2022.
 
   - name: origin_county
     data_type: string
-    description: one level of location organization above city. only in carrier data as of Dec. 2022. 
+    description: one level of location organization above city. only in carrier data as of Dec. 2022.
 
   - name: origin_street
     data_type: string
-    description: one level of organization above house no. only in carrier data as of Dec. 2022. 
+    description: one level of organization above house no. only in carrier data as of Dec. 2022.
 
   - name: origin_house_no
     data_type: string
-    description: house identifier for origin where applicable. only in carrier data as of Dec. 2022. 
+    description: house identifier for origin where applicable. only in carrier data as of Dec. 2022.
 
-  - name: origin_town 
-    data_type: string 
-    description: one level of organization above neighborhood. only in carrier data as of Dec. 2022. 
+  - name: origin_town
+    data_type: string
+    description: one level of organization above neighborhood. only in carrier data as of Dec. 2022.
 
   - name: origin_neighborhood
     data_type: string
-    description: one level of organization above street/house no. only in carrier data as of Dec. 2022. 
+    description: one level of organization above street/house no. only in carrier data as of Dec. 2022.
 
   - name: destination_region_code
     data_type: string
-    description: ISO 3166-2 code for destination region. only in carrier data as of Dec. 2022. 
+    description: ISO 3166-2 code for destination region. only in carrier data as of Dec. 2022.
 
   - name: destination_county
     data_type: string
-    description: one level of location organization above city. only in carrier data as of Dec. 2022. 
+    description: one level of location organization above city. only in carrier data as of Dec. 2022.
 
   - name: destination_street
     data_type: string
-    description: one level of organization above house no. only in carrier data as of Dec. 2022. 
+    description: one level of organization above house no. only in carrier data as of Dec. 2022.
 
   - name: destination_house_no
     data_type: string
-    description: house identifier for destination where applicable. only in carrier data as of Dec. 2022. 
+    description: house identifier for destination where applicable. only in carrier data as of Dec. 2022.
 
-  - name: destination_town 
-    data_type: string 
-    description: one level of organization above neighborhood. only in carrier data as of Dec. 2022. 
+  - name: destination_town
+    data_type: string
+    description: one level of organization above neighborhood. only in carrier data as of Dec. 2022.
 
   - name: destination_neighborhood
     data_type: string
-    description: one level of organization above street/house no. only in carrier data as of Dec. 2022. 
+    description: one level of organization above street/house no. only in carrier data as of Dec. 2022.
 
   - name: conveyance_model
     data_type: string
-    description: specific model info about conveyance where applicable. only in carrier data as of Dec. 2022. 
+    description: specific model info about conveyance where applicable. only in carrier data as of Dec. 2022.
 
   - name: market
-    description: "differentiates between cold chain and global health shipments." 
-            
+    description: "differentiates between cold chain and global health shipments."
+

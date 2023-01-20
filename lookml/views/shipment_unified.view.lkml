@@ -1,5 +1,5 @@
 view: shipment_unified {
-  sql_table_name: prod_silver.shipment_unified ;;
+  sql_table_name: `parsyl`.`prod_silver`.shipment_unified ;;
   drill_fields: [id]
   suggestions: yes
 

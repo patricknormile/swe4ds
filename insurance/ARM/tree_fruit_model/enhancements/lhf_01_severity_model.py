@@ -19,10 +19,10 @@
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC 
+# MAGIC %md
+# MAGIC
 # MAGIC # Model Estimating Produce Loss Severity
-# MAGIC 
+# MAGIC
 # MAGIC #### Goals :
 # MAGIC   - Fix data issues for censored data (☑️ by filtering data)
 # MAGIC   - Fit a gamma distribution model for fruit (☑️ GLM model)
@@ -92,9 +92,9 @@ plt.show()
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ## Assume
-# MAGIC Assume the finalized with non-zero amount represent the left censored values. They have small values. Plus the other statuses often have small values 
+# MAGIC Assume the finalized with non-zero amount represent the left censored values. They have small values. Plus the other statuses often have small values
 
 # COMMAND ----------
 
@@ -218,8 +218,8 @@ scale = model_reg.model.scale
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC 
+# MAGIC %md
+# MAGIC
 # MAGIC # Gamma
 # MAGIC Get gamma coefficients from expected value
 
@@ -240,11 +240,11 @@ assert abs(1 / scale / dist.args[0] - 1) < 0.0000001
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ## Formula
-# MAGIC 
+# MAGIC
 # MAGIC \\(E[X\wedge d] = \alpha\theta\Gamma(\alpha+1;d/\theta) + d(1-\Gamma(\alpha;d/\theta))\\) (double check if that is right)
-# MAGIC 
+# MAGIC
 # MAGIC where \\(\Gamma(x;t)\\) is the incomplete gamma function
 
 # COMMAND ----------
@@ -308,7 +308,7 @@ if dbutils.widgets.get("Upload Table") == "y":
     (
         output_df_spark.write.format("delta")
         .mode("overwrite")
-        .saveAsTable("prod_bronze.arm_chile_peru_lhf_loss_severity")
+        .saveAsTable("parsyl.prod_bronze.arm_chile_peru_lhf_loss_severity")
     )
 
 # COMMAND ----------

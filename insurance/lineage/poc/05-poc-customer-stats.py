@@ -26,9 +26,9 @@ sov = (spark
 
 # COMMAND ----------
 
-with open(os.path.join("/dbfs/FileStore/projects/users/pnormile/lineage/", 'customer_comparison_stats.pkl'), 'rb') as file : 
+with open(os.path.join("/dbfs/FileStore/projects/users/pnormile/lineage/", 'customer_comparison_stats.pkl'), 'rb') as file :
     customer_stats = pickle.load(file)
-    
+
 cleaned_inventory = (
     spark
     .read
@@ -45,9 +45,9 @@ customer_facility_metrics = (
     .load(os.path.join("dbfs:/FileStore/projects/users/pnormile/lineage/", 'customer_by_facility_metrics'))
 )
 
-with open(os.path.join("/dbfs/FileStore/projects/users/pnormile/lineage/", 'wikipedia_customer_desc.pkl'), 'rb') as file : 
+with open(os.path.join("/dbfs/FileStore/projects/users/pnormile/lineage/", 'wikipedia_customer_desc.pkl'), 'rb') as file :
     wiki_summary = pickle.load(file)
-    
+
 
 # COMMAND ----------
 
@@ -55,9 +55,9 @@ with open(os.path.join("/dbfs/FileStore/projects/users/pnormile/lineage/", 'wiki
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory").cache()
-facility = sqlContext.sql("select * from prod_bronze.lineage_facility ").cache()
-temp = sqlContext.sql("select * from prod_bronze.lineage_device_data").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory").cache()
+facility = sqlContext.sql("select * from parsyl.prod_bronze.lineage_facility ").cache()
+temp = sqlContext.sql("select * from parsyl.prod_bronze.lineage_device_data").cache()
 
 
 # COMMAND ----------
@@ -81,21 +81,21 @@ try : inv_not_null.unpersist()
 except : pass
 inv_not_null = (
     inventory
-    .withColumn('all_null', 
+    .withColumn('all_null',
                 f.when(
-                    (col('average_temperature').isNull()) & 
-                    (col('front_temperature').isNull()) & 
-                    (col('middle_temperature').isNull()) & 
+                    (col('average_temperature').isNull()) &
+                    (col('front_temperature').isNull()) &
+                    (col('middle_temperature').isNull()) &
                     (col('back_temperature').isNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
-    .withColumn('at_least_one_not_null', 
+    .withColumn('at_least_one_not_null',
                 f.when(
-                    (col('average_temperature').isNotNull()) | 
-                    (col('front_temperature').isNotNull()) | 
-                    (col('middle_temperature').isNotNull()) | 
-                    (col('back_temperature').isNotNull()),   
+                    (col('average_temperature').isNotNull()) |
+                    (col('front_temperature').isNotNull()) |
+                    (col('middle_temperature').isNotNull()) |
+                    (col('back_temperature').isNotNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
@@ -246,7 +246,7 @@ tot_dwell = (cust_cat_tot
                  .filter(col("lcm")==1)
                  .select("median_dwell_custlcm")
                  .collect()[0][0])
-    
+
 for c in poc_names:
     try:
         cust_dwell = (cust_cat
@@ -258,7 +258,7 @@ for c in poc_names:
         print(f"Customer {c} has median dwell times in cat zone that are {dwell_diff_pct}% lower than the average customer")
     except:
         print(f"Customer {c} has no facilities in a cat zone.")
-    
+
 
 # COMMAND ----------
 
@@ -274,7 +274,7 @@ retr = lambda x ,field ,lcm : (inv_new
                                     .ravel()
                                    )
 
-def get_subset_dists(compare_custs: list, lcm:int, field='dwell_time') : 
+def get_subset_dists(compare_custs: list, lcm:int, field='dwell_time') :
     """
     get the distribution of field by customers & compare to overall for cat vs non-cat risk.
     """
@@ -282,8 +282,8 @@ def get_subset_dists(compare_custs: list, lcm:int, field='dwell_time') :
     out = [retr(c,field, lcm) for c in compare_custs]
     out.append(dist_all)
     return out
-    
-def compare_dists(compare_custs : list, poc_list : list, lcm : int, field='dwell_time') : 
+
+def compare_dists(compare_custs : list, poc_list : list, lcm : int, field='dwell_time') :
     """
     make a density plot of the different distributions
     """
@@ -299,13 +299,13 @@ def compare_dists(compare_custs : list, poc_list : list, lcm : int, field='dwell
     plt.legend(leg)
     plt.show()
 
-def plot_dwell_in_cat(lcm, df) : 
+def plot_dwell_in_cat(lcm, df) :
     """
     plot the dwell times in and out of cat zones
-    compare dwell times 
+    compare dwell times
     """
     cust_list = [*df[df['lcm']==lcm]['warehouse_customer_name'].values]
-    poc_list = [*df[(df['lcm']==lcm) & 
+    poc_list = [*df[(df['lcm']==lcm) &
                     (df['warehouse_customer_name'].isin(poc_names))]['warehouse_customer_name'].values]
     compare_dists(cust_list, poc_list, lcm, 'dwell_time')
 
@@ -351,7 +351,7 @@ inv_hurricane = (inv_new
                                         .when(col('middle_temperature') >= lit(40), lit('not refrigerated'))
                                         .otherwise(lit('unknown')))).cache()
 
-                    
+
 
 
 # COMMAND ----------
@@ -363,7 +363,7 @@ inv_hurricane.display()
 # MAGIC %md ##Statement of Value
 # MAGIC Value of goods within each facility. Translate to estimated $ per unit within facilities. Then can translate to $ per customer across all facilities. <br>
 # MAGIC How to translate this to premium per customer? <br>
-# MAGIC Get a premium per $ value of good. 
+# MAGIC Get a premium per $ value of good.
 
 # COMMAND ----------
 
@@ -442,12 +442,12 @@ facility_map = {156:8,
 def fill_facility_id(facility_id, row_id):
     # Function to fill in missing facility ids using the dictionary key.
     if not facility_id:
-        try: 
+        try:
             facility_id = facility_map[row_id]
             return facility_id
         except:
             return None
-        
+
     return facility_id
 
 fill_facility_spark = f.udf(fill_facility_id)
@@ -463,7 +463,7 @@ sov_final = (sov_agg
 # COMMAND ----------
 
 """def choose_id(id1, id2):
-    # Function to choose which facility id to use. 
+    # Function to choose which facility id to use.
     # Found facility ids via two methods: Matching by street address and matching using the facility's city as the facility name.
     final = None
     if id1:
@@ -509,7 +509,7 @@ sov_clean.to_csv("/dbfs/FileStore/projects/users/amcdougal/lineage/statements_of
 
 # MAGIC %md ## Risk Reduction
 # MAGIC The new approach is to calculate the percent reduction in expected losses due to the additional information we have via Lineage. We do not know the expected losses but we can assume the median of the overall Lineage dataset for any qunatity represents the condition that results in the expected number of losses when UWs are calculating their premiums / overal policies. <br>
-# MAGIC The reduction can be broken into two halves: CAT losses and non-CAT losses. 
+# MAGIC The reduction can be broken into two halves: CAT losses and non-CAT losses.
 # MAGIC - CAT loss risk reduction can be split into:
 # MAGIC   - lower dwell times in CAT zones compared to the industry standard
 # MAGIC   - lower fraciton of goods stored in CAT zones compared to the industry standard.
@@ -533,7 +533,7 @@ general_stats_byfacility =  (inv_hurricane
                     (f.sum("dwell_quantity")/f.sum("quantity")).alias("dwell"))
                  .join(general_stats, on="warehouse_customer_name", how="inner")
                   .withColumn("frac_pallets", col("quantity")/col("quantity_tot"))).cache()
-                   
+
 
 # COMMAND ----------
 
@@ -571,8 +571,8 @@ ultrafrozen_cust = (inv_hurricane
                   .agg(
                       f.sum("quantity").alias("ultrafrozen_quantity"),
                       (f.sum("dwell_quantity")/f.sum("quantity")).alias("mean_ultrafrozen_dwell")))
-                  
-                   
+
+
 all_cust =  (inv_hurricane
                 .filter(col("received_datetime") >= f.to_timestamp(lit('01-01-2021'),'MM-dd-yyyy'))
                 .withColumn("dwell_quantity", col("quantity")*col("dwell_time"))
@@ -587,8 +587,8 @@ all_cust =  (inv_hurricane
                 .fillna(0, subset=["quantity_cat_tot"])
                 .withColumn("cat_frac", col("quantity_cat_tot")/col("quantity_tot"))
                 .withColumn("ultra_v_frozen", col("ultrafrozen_quantity")/(col("ultrafrozen_quantity")+col("frozen_quantity"))))
-                   
-              
+
+
 
 # COMMAND ----------
 
@@ -686,7 +686,7 @@ top_customers = [x[0] for x in top_customers]
 # COMMAND ----------
 
 # MAGIC %md ### Total Market
-# MAGIC For now we're just using the dwell times in CAT zones. 
+# MAGIC For now we're just using the dwell times in CAT zones.
 # MAGIC Lnew = 0.4 * Lold (this portion is for nonCAT loses) + .6 * Lold * (average dwell time / overall Lineage median dwell time)
 
 # COMMAND ----------
@@ -722,9 +722,9 @@ loss_top25.display()
 # COMMAND ----------
 
 # MAGIC %md ## Premiums
-# MAGIC New premium = original premium * percent of premium attributed to CAT * (fraction of goods in CAT zone / expected fraction of goods in dwell zone) * (total dwell time of shipments in CAT zone / expected dwell time of all shipments) + original premium * (1 - percent of premium attributed to CAT) <br> 
+# MAGIC New premium = original premium * percent of premium attributed to CAT * (fraction of goods in CAT zone / expected fraction of goods in dwell zone) * (total dwell time of shipments in CAT zone / expected dwell time of all shipments) + original premium * (1 - percent of premium attributed to CAT) <br>
 # MAGIC **or** <br>
-# MAGIC Based on conversation with Jon, the typical process is to calculate a premium and then apply discounts or percent increases to that premium based on various factors that impact the exposure risk. Instead, I could just calculate a percent and make no assumptions about initial premium. <br> 
+# MAGIC Based on conversation with Jon, the typical process is to calculate a premium and then apply discounts or percent increases to that premium based on various factors that impact the exposure risk. Instead, I could just calculate a percent and make no assumptions about initial premium. <br>
 # MAGIC The formula for premium above is likely a bit too aggressive given that we're assuming 30 days. Instead, lets assume that it is instead a modifier for some maximum discount that Parsyl is willing to give for cat risk.<br><br>
 # MAGIC **TO DO** <br>
 # MAGIC - Confirm assumptions
@@ -751,7 +751,7 @@ premium = 1e6
 max_discount = 0.15
 
 #Alternate to include later:
-#Calculate premium assuming an average rate of 0.34% of the total value of goods. 
+#Calculate premium assuming an average rate of 0.34% of the total value of goods.
 premium_rate = 0.0034
 
 
@@ -769,7 +769,7 @@ cust_adj = (inv_hurricane
                    f.when(col("lcm") == 1, f.sum("n_hurricane")).otherwise(lit(0)).alias("n_hurricane"))
                .withColumn("dwell_diff", col("expected_dwell") - col("dwell_tot"))
                .withColumn("cat_frac", col("quantity_cat")/col("quantity_tot")))
-                   
+
 cust_adj_2021 = (inv_hurricane
                .filter(col("received_datetime") >= f.to_timestamp(lit('01-01-2021'),'MM-dd-yyyy'))
                .groupBy("warehouse_customer_name","lcm")
@@ -895,7 +895,7 @@ ax.set_xlabel("Premium (in thousands of USD)")
 
 # COMMAND ----------
 
-# MAGIC %md ### High premium customers. 
+# MAGIC %md ### High premium customers.
 # MAGIC Why so much higher? -> Higher because have longer dwell times than expected and all / most products in CAT zone warehouses. <br>
 # MAGIC What do we do about insurance in these cases?
 
@@ -949,7 +949,7 @@ def customer_premiums(customer):
     fig.legend()
     count_range = range(0,7000)
     ax.plot([dwell_time]*len(count_range),count_range)
-    
+
 
 # COMMAND ----------
 
@@ -990,13 +990,13 @@ ax.set_xlabel("Dwell Times (days)")
 fig.legend()
 count_range = range(0,500000)
 ax.plot([dwell_time]*len(count_range),count_range)
-    
+
 
 # COMMAND ----------
 
 # MAGIC %md ## Lineage Savings
 # MAGIC Ideally an estimate of percentage of customer business that is with Lineage vs not with Lineage. <br> <br>
-# MAGIC 
+# MAGIC
 # MAGIC Can we back into this for Jasper Wyman & Son using the quantities of products and estimated whole-sale prices?
 
 # COMMAND ----------
@@ -1018,10 +1018,10 @@ ax.plot([dwell_time]*len(count_range),count_range)
 
 # MAGIC %md ## Total Addressable Market Number
 # MAGIC Estimate total premium being paid by Lineage customers. Use to make an estimate of the total opportunity if we win e.g., 80% of all customers who are overpaying for CAT by at least 20% <br>
-# MAGIC 
+# MAGIC
 # MAGIC Calculate premium assuming an average rate of 0.34% of the total value of goods. <br>
 # MAGIC Total value of goods per facility can be calculated based on the SOV. SOV gives the point in time replacement cost of all goods for 2021. <br> <br>
-# MAGIC 
+# MAGIC
 # MAGIC Based on plots below, I'm not sure if there's much support for using SOV as proxy for cost of commodity. There isn't much of a correlation between average daily contents quantity and replacement costs.
 
 # COMMAND ----------
@@ -1266,7 +1266,7 @@ customer_stats = (inventory_bucket
                  )
 customer_stats_pd = customer_stats.toPandas().set_index(['focus_customer','cat_zone','facility_storage_class'])
 customer_stats_pd = customer_stats_pd.sort_index()
-def get_customer_stats(customer) : 
+def get_customer_stats(customer) :
     """
     get all statistics from previously made table & compare to other
     """
@@ -1282,12 +1282,12 @@ from itertools import product
 buckets = ['fresh','frozen','not refrigerated','ultra cold','unknown']
 compare_h_stats = ['dwell_time','back_temperature','middle_temperature','front_temperature']
 
-def get_arrays(customer, bucket, cat, statistic) : 
+def get_arrays(customer, bucket, cat, statistic) :
     """
     get arrays for customer & other in same bucket
     to be compared on kruskal H test
     """
-    
+
     arrays_table = (inventory_bucket
                     .filter(col('focus_customer').isin([customer,'other']))
                     .filter(col('facility_storage_class')==bucket)
@@ -1297,8 +1297,8 @@ def get_arrays(customer, bucket, cat, statistic) :
     array_cust = arrays_table.filter(col('focus_customer')==customer).select(statistic).toPandas()[statistic].values
     array_other = arrays_table.filter(col('focus_customer')=='other').select(statistic).toPandas()[statistic].values
     return array_cust, array_other
-def get_stat(customer, bucket, cat, statistic) : 
-    array_cust, array_other = get_arrays(customer, bucket, cat, statistic) 
+def get_stat(customer, bucket, cat, statistic) :
+    array_cust, array_other = get_arrays(customer, bucket, cat, statistic)
     H,p = kruskal(array_cust, array_other)
     return H,p
 
@@ -1314,10 +1314,10 @@ collected_arrays = (inventory_bucket
                     )
                    ).cache()
 
-def get_stat_from_agg(customer, bucket, cat, statistic) : 
+def get_stat_from_agg(customer, bucket, cat, statistic) :
     x = (collected_arrays
-         .filter((col('focus_customer').isin([customer,'other'])) & 
-                 (col('facility_storage_class')==bucket) & 
+         .filter((col('focus_customer').isin([customer,'other'])) &
+                 (col('facility_storage_class')==bucket) &
                  (col('cat_zone')==cat))
          .select(statistic)
          .collect()
@@ -1328,35 +1328,35 @@ def get_stat_from_agg(customer, bucket, cat, statistic) :
     U,p1 = mannwhitneyu(x_0, x_1)
     return H,p0,U,p1
 
-  
-stats_again = False 
-if stats_again : 
+
+stats_again = False
+if stats_again :
     stat_dict = {}
     # this would be so much faster if you could parallelize it w/ spark
     # alternatively, you could try to bring all 8M rows to pandas & filter in pandas & loop through
-    for cust, bucket, cat, stat in product(customers, buckets, [0,1], compare_h_stats) : 
-        key = (cust, bucket, cat, stat) 
-        try : 
+    for cust, bucket, cat, stat in product(customers, buckets, [0,1], compare_h_stats) :
+        key = (cust, bucket, cat, stat)
+        try :
             H, p0, U, p1 = get_stat_from_agg(*key)
             stat_dict[key] = [H, p0, U, p1]
-        except AssertionError : 
+        except AssertionError :
             pass
-        except ValueError : 
+        except ValueError :
             pass
-    with open(os.path.join(lineage_project_dir,'stats_dict.pkl'), 'wb') as file : 
+    with open(os.path.join(lineage_project_dir,'stats_dict.pkl'), 'wb') as file :
         pickle.dump(stat_dict, file, protocol=pickle.HIGHEST_PROTOCOL)
-else : 
-    with open(os.path.join( '/dbfs/FileStore/projects/users/pnormile/lineage/stats_dict.pkl','stats_dict.pkl'), 'rb') as file : 
+else :
+    with open(os.path.join( '/dbfs/FileStore/projects/users/pnormile/lineage/stats_dict.pkl','stats_dict.pkl'), 'rb') as file :
         stat_dict = pickle.load(file)
-        
+
 temp_classes = ['ultra cold','frozen','fresh','not refrigerated','unknown']
-def retrieve_stat(series, value) : 
-    try : 
+def retrieve_stat(series, value) :
+    try :
         out = series.loc[value]
-    except KeyError : 
+    except KeyError :
         out = 0
     return out
-def compare_arrays(customer, other, temps = temp_classes) : 
+def compare_arrays(customer, other, temps = temp_classes) :
     """
     make arrays with same index on comparison fields to compare statistics & dist
     """
@@ -1371,57 +1371,57 @@ def compare_arrays(customer, other, temps = temp_classes) :
 # COMMAND ----------
 
 temp_classes = ['ultra cold','frozen','fresh','not refrigerated','unknown']
-class CustomerReport() : 
-    def __init__(self, customer) : 
+class CustomerReport() :
+    def __init__(self, customer) :
         assert customer in customers, f"{customer} is not one of the valid customers"
         self.customer = customer
         self.stats = get_customer_stats(self.customer)
-        
-    def _get_temp_dist_all(self, field = 'quantity') : 
+
+    def _get_temp_dist_all(self, field = 'quantity') :
         return self.stats.loc[field,self.customer].sort_values(ascending=False)
-    
+
     def get_temp_dist_cat(self, idx=None) :
         assert idx in [0,1, None]
         start = self._get_temp_dist_all('quantity')
         total = start.sum()
-        if idx is not None : 
+        if idx is not None :
             start = start.loc[idx,:]
             prop = round((start.sum() / total)*100,1)
-            if idx == 1 : 
-                self.name = f"Cat Zones ({repr(prop)}% of total)" 
-            else : 
+            if idx == 1 :
+                self.name = f"Cat Zones ({repr(prop)}% of total)"
+            else :
                 self.name = f"Non-Cat Zones ({repr(prop)}% of total)"
-            
-        else : 
+
+        else :
             self.name= 'Cat & Non-Cat Zones'
         self.distribution = (start/start.sum())
-        
-    def show_temp_dist_cat(self, idx=None) : 
+
+    def show_temp_dist_cat(self, idx=None) :
         self.get_temp_dist_cat(idx)
         print(f"{self.customer} Quantity Distribution by {self.name}", "\n")
         print((self.distribution).apply(lambda x : f"{round(x*100,1)} %"))
         print("="*80)
-    
-    def get_compare_stats(self,stat,cat,fresh) : 
+
+    def get_compare_stats(self,stat,cat,fresh) :
         assert stat in self.stats.index
         assert cat in [0,1, None]
         assert fresh in ['fresh','frozen','not refrigerated','ultra cold','unknown']
         stat_cust = self.stats.loc[stat].loc[self.customer].loc[cat].loc[fresh]
         stat_other = self.stats.loc[stat].loc['other'].loc[cat].loc[fresh]
         return stat_cust, stat_other
-    
-    def show_compare_stats_top(self, stat, top=3) : 
+
+    def show_compare_stats_top(self, stat, top=3) :
         stats_cust, stats_other, cats, freshs, hstat, p0, ustat, p1 = [],[],[],[],[],[],[],[]
-        for i in range(top) : 
+        for i in range(top) :
             cat, fresh = self.distribution.index[i]
             cats.append(cat)
             freshs.append(fresh)
             stat_cust, stat_other = self.get_compare_stats(stat,cat,fresh)
             stats_cust.append(stat_cust)
             stats_other.append(stat_other)
-            try : 
+            try :
                 statistic = stat_dict[(self.customer,fresh,cat,stat[7:])]
-            except : 
+            except :
                 statistic = [np.nan]*4
             hstat.append(statistic[0])
             p0.append(statistic[1])
@@ -1439,19 +1439,19 @@ class CustomerReport() :
                 'U_stat':ustat,
                 'p_value_u':p1
                }
-        
+
         return pd.DataFrame(data)
     def show_mult_compare_stats_top(self, stats=['median_dwell_time',
                                                  'median_middle_temperature',
                                                  'median_front_temperature',
-                                                 'median_back_temperature'], 
-                                    top=3) : 
+                                                 'median_back_temperature'],
+                                    top=3) :
         dfs = []
-        for s in stats : 
+        for s in stats :
             dfs.append(self.show_compare_stats_top(s, top))
         return pd.concat(dfs, axis=0)
-      
-    def compare_fresh_frozen_dist(self, cat=None, temps = temp_classes) : 
+
+    def compare_fresh_frozen_dist(self, cat=None, temps = temp_classes) :
         """
         compare distribution vs all other customers
         either cat/non-cat or all (cat==None)
@@ -1463,14 +1463,14 @@ class CustomerReport() :
         if cat in [0,1] :
             customer_stats = customer_stats.loc[cat]
             other_stats = other_stats.loc[cat]
-        else : 
+        else :
             customer_stats = customer_stats.groupby(pd.Grouper(level='facility_storage_class')).sum()
             other_stats = other_stats.groupby(pd.Grouper(level='facility_storage_class')).sum()
         self.temp_classes = temps
         self.customer_quantity, self.other_quantity = compare_arrays(customer_stats, other_stats, temps)
         return self.customer_quantity, self.other_quantity
-    
-    def show_fresh_frozen_dist(self, cat=None, temps=temp_classes) : 
+
+    def show_fresh_frozen_dist(self, cat=None, temps=temp_classes) :
         """ get stats and compare """
         _, _ = self.compare_fresh_frozen_dist(cat, temps)
         compare_df = pd.DataFrame(zip(self.temp_classes, self.customer_quantity, self.other_quantity),
@@ -1478,14 +1478,14 @@ class CustomerReport() :
         obs = self.customer_quantity
         exp = self.customer_quantity.sum() * (self.other_quantity / self.other_quantity.sum())
         chi2_stat, p_value = chisquare(obs, exp)
-        compare_scale = compare_df.copy() 
+        compare_scale = compare_df.copy()
         compare_scale['customer_quantity'] = compare_scale['customer_quantity']/compare_scale['customer_quantity'].sum()
         compare_scale['other_quantity'] = compare_scale['other_quantity']/compare_scale['other_quantity'].sum()
-        if cat == 0 : 
+        if cat == 0 :
             top_message = "Non-CAT Only"
-        elif cat == 1 : 
+        elif cat == 1 :
             top_message = "CAT Only"
-        else : 
+        else :
             top_message = "All Exposures (CAT & Non-CAT)"
         print(top_message)
         print( compare_df)
@@ -1495,9 +1495,9 @@ class CustomerReport() :
         print("="*80)
         print('Frequencies')
         print(compare_scale)
-        
+
 default_stats = ['median_dwell_time','median_middle_temperature','median_front_temperature','median_back_temperature']
-interested_stats = default_stats + ['quantity_more_than_60_days'] 
+interested_stats = default_stats + ['quantity_more_than_60_days']
 
 # COMMAND ----------
 

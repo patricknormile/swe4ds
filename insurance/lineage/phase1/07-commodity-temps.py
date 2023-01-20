@@ -10,15 +10,15 @@
 
 inventory = spark.sql("""with inventory as (select
       item.item_id,
-      cast(quantity as float) as quantity, 
+      cast(quantity as float) as quantity,
       case when inbound.average_temperature = '' then null else cast(inbound.average_temperature as float) end as average_temperature,
       case when inbound.front_temperature = '' then null else cast(inbound.front_temperature as float) end as front_temperature,
       case when inbound.middle_temperature = '' then null else cast(inbound.middle_temperature as float) end as middle_temperature,
       case when inbound.back_temperature = '' then null else cast(inbound.back_temperature as float) end as back_temperature
       from
-        prod_bronze.lineage_inbound_order_details as inbound
-        inner join prod_bronze.lineage_item as item
-            on inbound.item_id = item.item_id                                  
+        parsyl.prod_bronze.lineage_inbound_order_details as inbound
+        inner join parsyl.prod_bronze.lineage_item as item
+            on inbound.item_id = item.item_id
 ),
 temp_fill as (select
       *,
@@ -86,7 +86,7 @@ final_temp as (select
   (front_temp +	back_temp +	middle_temp + avg_temp) / (front_fill+middle_fill+back_fill+avg_fill) as `avg_temperature`
   from temp_corrected
 )
-select item_id, quantity, avg_temperature from 
+select item_id, quantity, avg_temperature from
 final_temp where avg_temperature is not null""")
 
 # COMMAND ----------
@@ -103,7 +103,7 @@ inventory.dtypes
 
 # COMMAND ----------
 
-def weighted_quantile(values, sample_weight, 
+def weighted_quantile(values, sample_weight,
                       values_sorted=False, old_style=False):
     """ Very close to numpy.percentile, but supports weights.
     NOTE: quantiles should be in [0, 1]!
@@ -119,10 +119,10 @@ def weighted_quantile(values, sample_weight,
     values = np.array(values)
     quantiles = np.array([0.159,.5,.841])
     sample_weight = np.array(sample_weight)
-    
+
     if values.shape[0] == 0 or sample_weight.shape[0] == 0:
         return [None] * 3
-    
+
     assert np.all(quantiles >= 0) and np.all(quantiles <= 1), \
         'quantiles should be in [0, 1]'
 
@@ -197,8 +197,8 @@ temps.display()
 # COMMAND ----------
 
 overwrite = True
-if overwrite : 
-    tbl_name = "prod_bronze.lineage_item_temperatures"
+if overwrite :
+    tbl_name = "parsyl.prod_bronze.lineage_item_temperatures"
     (temps
      .write
      .format('delta')

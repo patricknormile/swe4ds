@@ -1,5 +1,5 @@
 view: carrier_shipments {
-  sql_table_name: prod_silver.carrier_shipments ;;
+  sql_table_name: `parsyl`.`prod_silver`.carrier_shipments ;;
   suggestions: no
   dimension: conveyance {
     type: string

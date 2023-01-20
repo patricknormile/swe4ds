@@ -13,8 +13,8 @@ with alarms as (select
 	severity,
 	(bigint(exc_stop_date_time) - bigint(exc_start_date_time))/60 as exc_time_min,
 	shipment_id
-  from prod_silver.temp_excursion_insurance as A
-  inner join prod_silver.shipment as B
+  from parsyl.prod_silver.temp_excursion_insurance as A
+  inner join parsyl.prod_silver.shipment as B
   	on A.shipment_id = B.id
   where severity=0
   -- exclude alarms from first 10 min of shipment
@@ -32,23 +32,23 @@ device as (select
 	company_market,
 	max(profile_type) as profile_type,
 	count(distinct id) as num_device
-	from prod_silver.device_profile_shipment as A
+	from parsyl.prod_silver.device_profile_shipment as A
 	group by A.shipment_id,  company_market
  )
 
-select 
+select
     shipment.company_name as customer_name,
     shipment.id as shipment_id,
     -- filter out bad durations including shipments that happened in the future.
-    case when duration_days < 0 
+    case when duration_days < 0
         or departure_year>year(getdate())
         or arrival_year>year(getdate())
         then null
-        else duration_days end as duration_days, 
+        else duration_days end as duration_days,
     start_date_time,
     end_date_time,
-    goods,  
-    goods_category_cleaned, 
+    goods,
+    goods_category_cleaned,
     profile_type,
     case when departure_year=1970 or departure_year>year(getdate()) then null
         else departure_month end as departure_month,
@@ -59,21 +59,21 @@ select
     case when arrival_year=1970 or arrival_year>year(getdate()) then null
         else arrival_year end as arrival_year,
     case when origin_country='No Origin Recorded' then null
-        else shipment.origin_country end as origin_country, 
+        else shipment.origin_country end as origin_country,
     case when destination_country='No Destination Recorded' then null
         else shipment.destination_country end as destination_country,
     case when conveyance_1='old' then null
-        else conveyance_1 end as conveyance_1, 
+        else conveyance_1 end as conveyance_1,
     case when conveyance_2='old' then null
         else conveyance_2 end as conveyance_2,
     severity,
     exc_time_min
-    from prod_silver.shipment as shipment
+    from parsyl.prod_silver.shipment as shipment
     LEFT JOIN device as device
     		on device.shipment_id = shipment.id
     LEFT JOIN summed_alarms
             on summed_alarms.shipment_id = shipment.id
-    where company_market='Cold Chain' 
+    where company_market='Cold Chain'
         and has_stopped=True
         and has_data=True
         and profile_type != 'test'
@@ -86,7 +86,7 @@ assert df.drop_duplicates(subset=['shipment_id']).shape==df.shape
 
 # COMMAND ----------
 
-# MAGIC %md ## Elapsed Alarm Time 
+# MAGIC %md ## Elapsed Alarm Time
 # MAGIC It'd be better to use this instead of a boolean since it gives more information about the alarm. However, there are sometimes multiple overlapping alarms per shipment. In that case, it doesn't work to sum the time per alarm for the entire shipment because some time is counted more than once.
 
 # COMMAND ----------
@@ -188,7 +188,7 @@ ks_2samp(df_onehot[df_onehot['conveyance_1_ocean marine']==1].duration_days,df_o
 
 # COMMAND ----------
 
-from scipy.stats import chi2_contingency 
+from scipy.stats import chi2_contingency
 categories = ['conveyance_1', 'goods_cat', 'goods_category_cleaned',
        'profile_type', 'departure_month', 'departure_year', 'arrival_month',
        'arrival_year', 'origin_country', 'destination_country']
@@ -222,8 +222,8 @@ columns = [ 'conveyance_1_Unknown',
        'goods_cat_Seafood', 'goods_cat_Unknown', 'profile_type_ambient',
        'profile_type_fresh', 'profile_type_frozen', 'profile_type_live',
        'profile_type_vaccine']
-    
-    
+
+
 # Monte Carlo
 def monte_carlo(columns,split_col,trials):
     results_alarm = {}
@@ -255,9 +255,9 @@ import scipy.stats as st
 for c in columns:
     data_alarm = results_alarm[c]
     data_noalarm = results_noalarm[c]
-    with_alarm = st.t.interval(alpha=0.999, df=len(data_alarm)-1, loc=np.mean(data_alarm), scale=st.sem(data_alarm)) 
+    with_alarm = st.t.interval(alpha=0.999, df=len(data_alarm)-1, loc=np.mean(data_alarm), scale=st.sem(data_alarm))
     median_alarm = np.median(data_alarm)
-    without_alarm = st.t.interval(alpha=0.999, df=len(data_noalarm)-1, loc=np.mean(data_noalarm), scale=st.sem(data_noalarm)) 
+    without_alarm = st.t.interval(alpha=0.999, df=len(data_noalarm)-1, loc=np.mean(data_noalarm), scale=st.sem(data_noalarm))
     median_noalarm = np.median(data_noalarm)
     # Do confidence intervals overlap
     significant = overlap(with_alarm[0],with_alarm[1],without_alarm[0],without_alarm[1]) == 0
@@ -270,7 +270,7 @@ for c in columns:
     else:
         print("\t Difference is NOT significant")
     print("")
-    
+
 
 # COMMAND ----------
 
@@ -284,7 +284,7 @@ c = 'duration_days'
 split_col = 'conveyance_1_ocean marine'
 results_yes = []
 results_no = []
-    
+
 for i in range(trials):
     df_sample = df_onehot.sample(sample_size)
     df_yes  = df_sample[df_sample[split_col]==1].copy()
@@ -292,11 +292,11 @@ for i in range(trials):
     #Median duration
     results_yes.append(np.median(df_yes[[c]]))
     results_no.append(np.median(df_no[[c]]))
-    
 
-yes = st.t.interval(alpha=0.999, df=len(results_yes)-1, loc=np.mean(results_yes), scale=st.sem(results_yes)) 
+
+yes = st.t.interval(alpha=0.999, df=len(results_yes)-1, loc=np.mean(results_yes), scale=st.sem(results_yes))
 median_yes = np.median(results_yes)
-no = st.t.interval(alpha=0.999, df=len(results_no)-1, loc=np.mean(results_no), scale=st.sem(results_no)) 
+no = st.t.interval(alpha=0.999, df=len(results_no)-1, loc=np.mean(results_no), scale=st.sem(results_no))
 median_no = np.median(results_no)
 
 print(f"{c}:")
@@ -359,8 +359,8 @@ train_col = ['duration_days', 'departure_month', 'departure_year', 'arrival_mont
 #Downsample in training set
 df_train_maj = df_train[df_train.alarm==1].copy()
 df_train_min = df_train[df_train.alarm==0].copy()
-df_train_maj = resample(df_train_maj, 
-                                 replace=False,    
+df_train_maj = resample(df_train_maj,
+                                 replace=False,
                                  n_samples=df_train_min.shape[0])
 df_train = pd.concat([df_train_maj,df_train_min])
 
@@ -399,7 +399,7 @@ shap.plots.beeswarm(shap_values)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC - Customer influence on these features?
 # MAGIC - Look at specific commodity, apply our own internal alarm. Not dependent on customer's custom product profiles.
 # MAGIC - target variable to fraction out of spec time.

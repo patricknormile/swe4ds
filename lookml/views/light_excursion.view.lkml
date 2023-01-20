@@ -1,5 +1,5 @@
 view: light_excursion {
-  sql_table_name: prod_silver.light_excursion ;;
+  sql_table_name: `parsyl`.`prod_silver`.light_excursion ;;
   suggestions: no
   label: "Excursions - Light"
 

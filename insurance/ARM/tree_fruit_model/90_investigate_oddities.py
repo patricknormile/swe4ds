@@ -4,7 +4,7 @@
 # COMMAND ----------
 
 from dbenv import public_url
-def retrieve_files(client, claim) : 
+def retrieve_files(client, claim) :
     """
     client + claim
     """
@@ -12,14 +12,14 @@ def retrieve_files(client, claim) :
     path_out = os.path.join(base_path, f'client_{client}',f'siniestro_{claim}')
     dbpaths = dbutils.fs.ls(path_out.replace('/dbfs','dbfs:'))
     return [x.name for x in dbpaths]
-# urls 
+# urls
 
-def file_urls(client, claim) : 
+def file_urls(client, claim) :
     files = retrieve_files(client,claim)
     return [public_url('arm',f"client_{client}",f"siniestro_{claim}",x).replace('%2B','+') for x in files]
 
-clms_in = spark.read.format('delta').table('prod_bronze.arm_claims_complete_cleaned')
-ship_in = spark.read.format('delta').table('prod_bronze.arm_shipments_excel_source_cleaned')
+clms_in = spark.read.format('delta').table('parsyl.prod_bronze.arm_claims_complete_cleaned')
+ship_in = spark.read.format('delta').table('parsyl.prod_bronze.arm_shipments_excel_source_cleaned')
 
 # COMMAND ----------
 

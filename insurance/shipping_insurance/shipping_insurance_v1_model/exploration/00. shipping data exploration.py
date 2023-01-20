@@ -11,7 +11,7 @@ mapping_df.sample(10)
 # COMMAND ----------
 
 spark_shipment = (sqlContext
-                  .sql("select * from prod_silver.shipment")
+                  .sql("select * from parsyl.prod_silver.shipment")
                   .filter(col('company_id').isin([*mapping_df['parsyl_company_id'].values]))
                  )
 
@@ -43,9 +43,9 @@ spark_hubspot_company.count(), spark_hubspot_deal_company.count()
 
 # MAGIC %md
 # MAGIC # Choose the right deal
-# MAGIC 
+# MAGIC
 # MAGIC most recent deal
-# MAGIC 
+# MAGIC
 # MAGIC should this be filtered to insurance? if they have insurance?
 
 # COMMAND ----------
@@ -72,31 +72,31 @@ spark_hubspot_deal.display()
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC # Need to make a table like this : 
-# MAGIC 
+# MAGIC %md
+# MAGIC # Need to make a table like this :
+# MAGIC
 # MAGIC Name
-# MAGIC 
+# MAGIC
 # MAGIC Id
-# MAGIC 
+# MAGIC
 # MAGIC Country
-# MAGIC 
+# MAGIC
 # MAGIC deal type(s?)
-# MAGIC 
+# MAGIC
 # MAGIC deal date
-# MAGIC 
+# MAGIC
 # MAGIC shipments by gooods
-# MAGIC 
+# MAGIC
 # MAGIC shipments by origin
-# MAGIC 
+# MAGIC
 # MAGIC shipments by destination
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC # Company table
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
 # MAGIC Pull important fields from that table
 
 # COMMAND ----------
@@ -114,7 +114,7 @@ company[company['property_parsyl_company_id'] =='84b6ef62-165a-11ec-bac2-2b73aae
 
 # MAGIC  %md
 # MAGIC # Deal table
-# MAGIC 
+# MAGIC
 # MAGIC  Pull relevant fields from there
 
 # COMMAND ----------
@@ -132,9 +132,9 @@ deal.sample(10)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Merge deal and company
-# MAGIC  
+# MAGIC
 # MAGIC Combine those two to get what you have so far
 
 # COMMAND ----------

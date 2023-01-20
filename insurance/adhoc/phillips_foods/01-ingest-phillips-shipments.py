@@ -35,8 +35,8 @@ df_towrite = spark.createDataFrame(df[['attachments', 'Title', 'Customs_Entry_Nu
 
 dbutils.widgets.dropdown('Rewrite table','n',['n','y'])
 redo = dbutils.widgets.get('Rewrite table')=='y'
-if redo: 
-    tbl_name = "prod_bronze.phillips_food_marine_shipments"
+if redo:
+    tbl_name = "parsyl.prod_bronze.phillips_food_marine_shipments"
     (df_towrite
      .write
      .format('delta')

@@ -3,11 +3,11 @@
 
 # COMMAND ----------
 
-tables = ['prod_bronze.arm_match_df_based_on_svm_probas',
-'prod_bronze.arm_match_df_based_on_lr_probas',
-'prod_bronze.arm_match_df_based_on_dt_probas',
-'prod_bronze.arm_match_df_based_on_average_proba']
-table = 'prod_bronze.arm_match_df_consolidated'
+tables = ['parsyl.prod_bronze.arm_match_df_based_on_svm_probas',
+'parsyl.prod_bronze.arm_match_df_based_on_lr_probas',
+'parsyl.prod_bronze.arm_match_df_based_on_dt_probas',
+'parsyl.prod_bronze.arm_match_df_based_on_average_proba']
+table = 'parsyl.prod_bronze.arm_match_df_consolidated'
 names = ['svm_probas','lr_probas','dt_probas','average_proba']
 tbls_raw = {nm:spark.read.format('delta').table(table).filter(col('model')==lit(nm)) for nm in names}
 
@@ -45,7 +45,7 @@ def gb_display(lookup, gb_fields, ) :
     )
     return outdf
 dfs=[]
-for nm in names : 
+for nm in names :
     df = gb_display(nm,['product'])
     dfs.append(df)
     df.display()
@@ -53,31 +53,31 @@ for nm in names :
 # COMMAND ----------
 
 # MAGIC %md # observations
-# MAGIC 
+# MAGIC
 # MAGIC Plum should be a stone fruit 😑
-# MAGIC 
+# MAGIC
 # MAGIC fixed nectarine issue (one claim :| )
-# MAGIC 
-# MAGIC Ideal stone fruit breakdown : 
+# MAGIC
+# MAGIC Ideal stone fruit breakdown :
 # MAGIC  - Cherries (low ethylene producing & low sensitivity)
 # MAGIC  - Nectarines (high ethylene producing & low sensitivity)
 # MAGIC  - All others (high ethylene producing & high sensitivity)
 # MAGIC    - peaches
 # MAGIC    - plums
 # MAGIC    - etc.
-# MAGIC 
-# MAGIC But due to clarity of data, this is the best you can get: 
+# MAGIC
+# MAGIC But due to clarity of data, this is the best you can get:
 # MAGIC  - cherries
-# MAGIC  - plums 
-# MAGIC  - all other 
+# MAGIC  - plums
+# MAGIC  - all other
 # MAGIC    - peaches
 # MAGIC    - nectarines
 # MAGIC    - etc.
-# MAGIC 
+# MAGIC
 # MAGIC what about avocado/frozen avocado? do they match? (separate category for Avocados, frozen avocados in shipments (small) but only "avocados" in claims)
-# MAGIC 
+# MAGIC
 # MAGIC what about citrus? do they all match? (CLEMENTINES, LEMONS, ORANGES, TANGERINES), shipment is citrus (except a few frozen orange pulp, claims broken out by fruit)
-# MAGIC 
+# MAGIC
 # MAGIC Less common products have fewer claims - are their claims stolen by bigger categories? Melons, kiwis, cabbage, etc.
 
 # COMMAND ----------
@@ -91,14 +91,14 @@ compare_df = reduce(lambda x,y : x.join(y, 'product','inner'), new_dfs).toPandas
 
 # COMMAND ----------
 
-for nm in names : 
+for nm in names :
     df = gb_display(nm,['POL_clean'])
     #dfs.append(df)
     df.display()
 
 # COMMAND ----------
 
-for nm in names : 
+for nm in names :
     df = gb_display(nm,['shipper_clean'])
     dfs.append(df)
     df.display()
@@ -110,12 +110,12 @@ for nm in names :
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC 
+# MAGIC
 # MAGIC select R.Fruta_, L.ESTADO, L.CLIENTE, L.NAVE, L.OPERADOR, R2.MIEMBRO, L.ID_ARM
-# MAGIC from prod_bronze.arm_claims_web_basic_raw L 
-# MAGIC join prod_bronze.arm_claims_web_adtl_raw R 
+# MAGIC from parsyl.prod_bronze.arm_claims_web_basic_raw L
+# MAGIC join parsyl.prod_bronze.arm_claims_web_adtl_raw R
 # MAGIC   on L.full_link = R.index
-# MAGIC join prod_bronze.arm_clients_raw R2
+# MAGIC join parsyl.prod_bronze.arm_clients_raw R2
 # MAGIC   on split(substr(L.full_link,26,length(L.full_link)-26 -1 -12),'/')[2] = split(R2.ACCIONES, '/')[2]
 # MAGIC where R.ETA_POD_ between '01/25/2021' and '12/31/2021'
 # MAGIC and (upper(Fruta_) like '%KION%' or upper(Fruta_) like '%MANGO%' or upper(Fruta_) like '%MELON%')
@@ -124,5 +124,5 @@ for nm in names :
 # COMMAND ----------
 
 # MAGIC %md none of the mango shipments seem to match to any of those claims
-# MAGIC 
+# MAGIC
 # MAGIC could do more work on cantaloupes but not a very big category so not much to gain

@@ -1,6 +1,8 @@
 version: 2
 sources:
   - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
     tables:
     - name: lineage_inventory
       description: Lineage inventory information. One row per "shipment", which is defined as a unique combination of

@@ -1,5 +1,5 @@
 view: gavi_dos_offload_issues {
-  sql_table_name: prod_silver.gavi_dos_offload_issues ;;
+  sql_table_name: `parsyl`.`prod_silver`.gavi_dos_offload_issues ;;
   suggestions: yes
 
   dimension: country_grant {

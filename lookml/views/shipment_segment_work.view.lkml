@@ -1,5 +1,5 @@
 view: shipment_segment_work {
-  sql_table_name: prod_silver.shipment_segment_alarms ;;
+  sql_table_name: `parsyl`.`prod_silver`.shipment_segment_alarms ;;
   suggestions: no
 
   dimension: prim_key {

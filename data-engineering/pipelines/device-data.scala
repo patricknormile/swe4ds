@@ -24,9 +24,9 @@ import org.apache.spark.sql.types.{StructType, IntegerType, LongType, FloatType,
 val kinesisStreamName = "device-data"
 val kinesisRegion = "us-east-1"
 
+val tableCatalog = "parsyl"
 val tableSchema = "prod_bronze"
 val tableName = "device_data_staging"
-val saveLocation = s"dbfs:/tables/$tableSchema/parsyl/$tableName/"
 val checkpointLocation = s"dbfs:/checkpoints/$tableSchema/parsyl/$tableName-$kinesisStreamName/"
 
 // The schema is based on the Record struct in https://github.com/parsyl/parqifi/blob/master/parquet/v4/record.go
@@ -163,24 +163,5 @@ decoded.writeStream
   .format("delta")
   .outputMode("append")
   .option("mergeSchema", "true")
-  .option("path", saveLocation)
   .option("checkpointLocation", checkpointLocation)
-  .start()
-
-// COMMAND ----------
-
-def pathExists(tablePath: String): Boolean = {
-  try{
-    dbutils.fs.ls(tablePath)
-    return true
-  } catch {
-    case e: java.io.FileNotFoundException => {}
-    return false
-  }
-}
-
-while (!pathExists(saveLocation)) {
-  println(s"Waiting for path to exist: $saveLocation")
-  Thread.sleep(10*1000)
-}
-spark.sql(s"CREATE TABLE IF NOT EXISTS `$tableSchema`.`$tableName` USING DELTA LOCATION '$saveLocation'")
+  .toTable(s"$tableCatalog.$tableSchema.$tableName")

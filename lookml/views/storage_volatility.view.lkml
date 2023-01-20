@@ -1,5 +1,5 @@
 view: storage_volatility {
-  sql_table_name: prod_gold.storage_volatility ;;
+  sql_table_name: `parsyl`.`prod_gold`.`storage_volatility` ;;
   drill_fields: [id]
   suggestions: yes
 

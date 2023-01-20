@@ -1,5 +1,5 @@
 view: device {
-  sql_table_name: prod_silver.device ;;
+  sql_table_name: `parsyl`.`prod_silver`.device ;;
   drill_fields: [id]
   suggestions: yes
   label: "Devices"

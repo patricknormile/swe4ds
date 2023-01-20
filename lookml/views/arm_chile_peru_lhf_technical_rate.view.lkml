@@ -1,5 +1,5 @@
 view: arm_chile_peru_lhf_technical_rate {
-  sql_table_name: prod_silver.arm_chile_peru_lhf_technical_rate ;;
+  sql_table_name: `parsyl`.`prod_silver`.arm_chile_peru_lhf_technical_rate ;;
   drill_fields: [id]
   suggestions: yes
 

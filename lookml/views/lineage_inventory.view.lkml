@@ -1,5 +1,5 @@
 view: lineage_inventory {
-  sql_table_name: prod_silver.lineage_inventory ;;
+  sql_table_name: `parsyl`.`prod_silver`.lineage_inventory ;;
   suggestions: yes
 
   dimension: avg_temperature {

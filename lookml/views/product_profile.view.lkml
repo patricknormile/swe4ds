@@ -1,5 +1,5 @@
 view: product_profile {
-  sql_table_name: prod_silver.product_profile ;;
+  sql_table_name: `parsyl`.`prod_silver`.product_profile ;;
   drill_fields: [id]
   suggestions: yes
 

@@ -1,5 +1,5 @@
 view: containers_non_carriers {
-  sql_table_name: prod_silver.containers_non_carriers ;;
+  sql_table_name: `parsyl`.`prod_silver`.containers_non_carriers ;;
   drill_fields: [id]
   suggestions: yes
 

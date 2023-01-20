@@ -1,5 +1,5 @@
 view: humidity_excursion {
-  sql_table_name: prod_silver.humidity_excursion ;;
+  sql_table_name: `parsyl`.`prod_silver`.humidity_excursion ;;
   drill_fields: [id]
   suggestions: no
 

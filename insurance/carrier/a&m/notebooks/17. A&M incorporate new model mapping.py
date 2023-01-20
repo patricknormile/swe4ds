@@ -10,7 +10,7 @@ pat_df_raw = spark.read.parquet(base_dbfs_path[5:] + '/carrier_pat_df_updt_may23
 model_mapping = sqlContext.sql(
     '''
     select *
-    from prod_bronze.carrier_model_info
+    from parsyl.prod_bronze.carrier_model_info
     '''
 ).toPandas()
 
@@ -120,7 +120,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import log_loss, f1_score, precision_score, recall_score, accuracy_score, roc_auc_score
 from sklearn.feature_selection import SelectKBest, mutual_info_classif
 
-gf, sf = ['model_clean'], ['MechTempAlarm','LeadMechAlarm', 'NotLeadMechAlarm', 'ShutDownAlarm', 'TempAlarm'] 
+gf, sf = ['model_clean'], ['MechTempAlarm','LeadMechAlarm', 'NotLeadMechAlarm', 'ShutDownAlarm', 'TempAlarm']
 features_to_use = ['model_clean','length_hours','start_SwitchOnHours']
 features_to_use_ctrl = ['model_clean','start_SwitchOnHours_quartile','length_quartile']
 y_variables = sf
@@ -165,8 +165,8 @@ test_y = [y_mechtemp_test,y_leading_test,y_notlead_test,y_sd_test,y_temp_test]
 
 cv = KFold(n_splits=4, random_state=1, shuffle=True)
 def cv_output(X, ys:list, ynames:list) :
-    assert len(ys) == len(ynames) 
-    for i, y in enumerate(ys) : 
+    assert len(ys) == len(ynames)
+    for i, y in enumerate(ys) :
         print(f"*************** Scores for {ynames[i]} ***************", "\n")
         for C in [.0001,.001,.01,.1,.25,1,10,100,500,1000]:
             model = LogisticRegression(penalty='l2',C=C, class_weight='balanced')
@@ -175,7 +175,7 @@ def cv_output(X, ys:list, ynames:list) :
             print(C)
             print('mean neg log loss:',np.mean(scores)) #auc not same as log loss is my understanding
         print("\n"*4)
-            
+
 cv_output(X_0_train_scl, train_y, y_variables)
 
 # COMMAND ----------
@@ -183,7 +183,7 @@ cv_output(X_0_train_scl, train_y, y_variables)
 y_vecs_dict = dict(zip(y_variables, train_y))
 y_vecs_test_dict = dict(zip(y_variables, test_y))
 lr_0_ests = dict(zip(y_variables,[LogisticRegression(penalty='l2',C=500, class_weight='balanced') for x in range(len(y_variables))]))
-def fit_score_model(model, X_train, X_test, y_train, y_test) : 
+def fit_score_model(model, X_train, X_test, y_train, y_test) :
     model.fit(X_train, y_train)
     preds = model.predict(X_test)
     probas = model.predict_proba(X_test)[:,1]
@@ -204,10 +204,10 @@ for k,v in lr_0_ests.items() :
 # COMMAND ----------
 
 print("ODDS RATIO")
-for k in lr_0_ests : 
+for k in lr_0_ests :
     print(k)
     coef_dict = dict(zip([*X_0_train.columns],lr_0_ests[k].coef_.ravel()))
-    for k,v in coef_dict.items() : 
+    for k,v in coef_dict.items() :
         print("\t",k,":",np.exp(v))
     print("\n")
 
@@ -240,7 +240,7 @@ poly_feature_names = pf.get_feature_names(X_cols_in)
 scaler_0 = MinMaxScaler()
 
 def selector_function(X) :
-    df = pd.DataFrame(X, columns=poly_feature_names) 
+    df = pd.DataFrame(X, columns=poly_feature_names)
     df = df[cols_want]
     return df
 
@@ -278,10 +278,10 @@ for k,v in lr_int_ests.items() :
 # COMMAND ----------
 
 print("ODDS RATIO")
-for k in lr_int_ests : 
+for k in lr_int_ests :
     print(k)
     coef_dict = dict(zip(cols_want,lr_int_ests[k].coef_.ravel()))
-    for k,v in coef_dict.items() : 
+    for k,v in coef_dict.items() :
         print("\t",k,":",np.exp(v))
     print("\n")
 
@@ -330,10 +330,10 @@ for k,v in lr_1_ests.items() :
 # COMMAND ----------
 
 print("ODDS RATIO")
-for k in lr_1_ests : 
+for k in lr_1_ests :
     print(k)
     coef_dict = dict(zip([*X_1_train.columns],lr_1_ests[k].coef_.ravel()))
-    for k,v in coef_dict.items() : 
+    for k,v in coef_dict.items() :
         print("\t",k,":",np.exp(v))
     print("\n")
 
@@ -344,7 +344,7 @@ from skopt.space import Real, Integer, Categorical
 from xgboost import XGBClassifier
 from sklearn.metrics import make_scorer
 
-def get_tuned_clf(classifier, search_space, cv, scorer, X_train, y_train) : 
+def get_tuned_clf(classifier, search_space, cv, scorer, X_train, y_train) :
     bayes_search = BayesSearchCV(
         estimator=classifier,
         search_spaces=search_space,
@@ -364,7 +364,7 @@ scorer = make_scorer(log_loss)
 def sample_weight_array(y_train) :
     sample_weight = len(y_train) / (len(np.unique(y_train)) * np.bincount(y_train))
     weight_array = np.ones(len(y_train), dtype='float')
-    for i, x in enumerate(y_train) : 
+    for i, x in enumerate(y_train) :
         weight_array[i] = sample_weight[x]
     return weight_array
 
@@ -394,7 +394,7 @@ def create_xgb(X_train, y_train) :
         'lambda': Real(0.01, 10, prior='log-uniform'),
         'colsample_bytree': Real(1e-6, 1),
         'importance_type': Categorical(['gain', 'weight', 'cover', 'total_gain', 'total_cover'])
-    }    
+    }
     cv = KFold(n_splits=3, random_state=1, shuffle=True)
     xgb_bayes_search = get_tuned_clf(
         xgb,
@@ -502,8 +502,8 @@ xgb_sd = create_xgb_params(X_0_train_scl, y_sd_train, **xgb_mt_param_set)
 
 # COMMAND ----------
 
-def score_model(fittedmodel, X_test, y_test) : 
-    
+def score_model(fittedmodel, X_test, y_test) :
+
     preds = fittedmodel.predict(X_test)
     probas = fittedmodel.predict_proba(X_test)[:,1]
     print(f"Class Positive percent: {round(y_test.mean()*100,2)}%")
@@ -548,7 +548,7 @@ time_sample = sorted(X_0['start_SwitchOnHours'].sample(50))
 length_identity_matrix = np.identity(4, dtype='int')
 length_feat_dict = {'length_q' + repr(i+1) : length_identity_matrix[i] for i in range(4)}
 
-def _assemble_inputs_0(model_vals, time, length_vals) : 
+def _assemble_inputs_0(model_vals, time, length_vals) :
     assert len(model_vals) == len(model_dummies.columns), 'model vals wrong length'
     assert sum(model_vals) == 1, 'please choose exactly one model'
     assert len(length_vals) == 4, 'length vals wrong length'
@@ -558,9 +558,9 @@ def _assemble_inputs_0(model_vals, time, length_vals) :
     out = pd.DataFrame(row, columns=in_cols)
     return out
 
-def create_dataframe_0() : 
+def create_dataframe_0() :
     df = pd.DataFrame()
-    for m, t, l in product(model_feat_dict.values(), time_sample, length_feat_dict.values()) : 
+    for m, t, l in product(model_feat_dict.values(), time_sample, length_feat_dict.values()) :
         df = pd.concat([df, _assemble_inputs_0(m,t,l)])
     return df
 df_0 = create_dataframe_0()
@@ -583,7 +583,7 @@ df_0
 
 # COMMAND ----------
 
-def pricing_matrix_plot(matrix, model, proba_field) : 
+def pricing_matrix_plot(matrix, model, proba_field) :
     """
     matrix - pricing matrix
     model - one of fridge models
@@ -592,7 +592,7 @@ def pricing_matrix_plot(matrix, model, proba_field) :
     submatrix = matrix[matrix[model]==1]
     plt.figure()
     lgnd = ['length_q'+repr(i) for i in range(1,5)]
-    for i, val in enumerate(lgnd) : 
+    for i, val in enumerate(lgnd) :
         newsub = submatrix[submatrix[val] == 1]
         x = newsub['start_SwitchOnHours']
         y = newsub[proba_field]
@@ -601,14 +601,14 @@ def pricing_matrix_plot(matrix, model, proba_field) :
     plt.xlabel('Mechanical Age (hours)')
     plt.title(f"{model} failure probability by segment length ({proba_field})" )
     plt.show()
-    
 
-for x in model_dummies.columns : 
+
+for x in model_dummies.columns :
     pricing_matrix_plot(df_0, x, 'LogReg_proba')
 
 # COMMAND ----------
 
-for x in model_dummies.columns : 
+for x in model_dummies.columns :
     pricing_matrix_plot(df_0, x, 'XGB_proba')
 
 # COMMAND ----------
@@ -619,7 +619,7 @@ for x in model_dummies.columns :
 
 from sklearn.calibration import calibration_curve
 
-prob_true, proba_lr_means = calibration_curve(y_mechtemp_test, 
+prob_true, proba_lr_means = calibration_curve(y_mechtemp_test,
                                               lr_0_ests['MechTempAlarm'].predict_proba(X_0_test_scl)[:,1],
                                               n_bins=8,
                                               strategy='uniform'
@@ -634,7 +634,7 @@ plt.show()
 
 # COMMAND ----------
 
-prob_true, proba_xgb_means = calibration_curve(y_mechtemp_test, 
+prob_true, proba_xgb_means = calibration_curve(y_mechtemp_test,
                                               xgb_mt.predict_proba(X_0_test_scl)[:,1],
                                               n_bins=8,
                                               strategy='uniform'
@@ -656,7 +656,7 @@ model_dir = "/dbfs/FileStore/shared_uploads/pnormile@parsyl.com/carrier_models"
 
 # COMMAND ----------
 
-def gbdf_func(df, gf, sf, aggs:list) : 
+def gbdf_func(df, gf, sf, aggs:list) :
     gbdf = df[gf+sf].groupby(gf).agg(aggs)
     gbdf.columns = [x + '_' + y for y in sf for x in aggs]
     return gbdf
@@ -673,11 +673,11 @@ gbdf_mean(pat_df, ['model_clean'], ['MechTempAlarm']).reset_index().to_csv(model
 # COMMAND ----------
 
 save_control = True
-def save_model(model, model_type, path) : 
+def save_model(model, model_type, path) :
     assert model_type in ['xgboost','sklearn']
-    if model_type == 'xgboost' : 
+    if model_type == 'xgboost' :
         mlflow.xgboost.save_model(model, path)
-    else : 
+    else :
         mlflow.sklearn.save_model(model, path)
 date = 'sep13'
 if save_control :
@@ -734,7 +734,7 @@ age_dist
 
 save_dict = {k : v * X_0_train['start_SwitchOnHours'].max() for k,v in age_dist.items()}
 import pickle
-with open(model_dir + '/age_dict_aug31.pickle', 'wb') as fl : 
+with open(model_dir + '/age_dict_aug31.pickle', 'wb') as fl :
     pickle.dump(save_dict, fl, protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
@@ -744,13 +744,13 @@ age_lookup = lambda model, id0 : age_dist[model][id0]
 
 out_matrix = pd.DataFrame()
 
-for m_k, m_v in model_feat_dict.items() : 
-    for a_k, a_v in age_lookup_idxs.items() : 
-        for bound, idx in zip( ('lowerbound','upperbound'), a_v) : 
+for m_k, m_v in model_feat_dict.items() :
+    for a_k, a_v in age_lookup_idxs.items() :
+        for bound, idx in zip( ('lowerbound','upperbound'), a_v) :
             age_input = age_lookup(m_k, idx)
             row_dict = {'model' : [m_k], 'age' : [a_k], 'bound' : [bound]}
             row_df = pd.DataFrame().from_dict(row_dict, orient='columns')
-            for l_k, l_v in length_feat_dict.items() : 
+            for l_k, l_v in length_feat_dict.items() :
                 pred_row = _assemble_inputs_0(m_v, age_input, l_v)
                 pred_proba = xgb_mt.predict_proba(pred_row)[:,1]
                 row_df[f'{l_k}_prob'] = pred_proba
@@ -758,7 +758,7 @@ for m_k, m_v in model_feat_dict.items() :
         #do average
         row_dict = {'model' : [m_k], 'age' : [a_k], 'bound' : 'average'}
         row_df = pd.DataFrame().from_dict(row_dict, orient='columns')
-        for l_k, l_v in length_feat_dict.items() : 
+        for l_k, l_v in length_feat_dict.items() :
             age_inputs = np.linspace(age_dist[m_k][a_v[0]],age_dist[m_k][a_v[1]],num=10)
             pred_probas = [xgb_mt.predict_proba(_assemble_inputs_0(m_v, age_input, l_v))[:,1] for age_input in age_inputs]
             pred_proba = np.mean(pred_probas)
@@ -773,15 +773,15 @@ out_matrix
 
 # out_matrix = pd.DataFrame()
 
-# for m_k, m_v in model_feat_dict.items() : 
-#     for a_k, a_v in age_lookup_idxs.items() : 
-#         for bound, idx in zip( ('lowerbound','upperbound'), a_v) : 
+# for m_k, m_v in model_feat_dict.items() :
+#     for a_k, a_v in age_lookup_idxs.items() :
+#         for bound, idx in zip( ('lowerbound','upperbound'), a_v) :
 #             age_input = age_lookup(m_k, idx)
 #             if age_input == 0:
 #                 age_input = 0.01
 #             row_dict = {'model' : [m_k], 'age' : [a_k], 'bound' : [bound]}
 #             row_df = pd.DataFrame().from_dict(row_dict, orient='columns')
-#             for l_k, l_v in length_feat_dict.items() : 
+#             for l_k, l_v in length_feat_dict.items() :
 #                 pred_row = _assemble_inputs_0(m_v, age_input, l_v)
 #                 pred_proba = xgb_mt.predict_proba(pred_row)[:,1]
 #                 row_df[f'{l_k}_prob'] = pred_proba

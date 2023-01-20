@@ -25,7 +25,7 @@ cat_long = [
     'meat beef cow veal bison lamb sheep mutton pork pig venison deer poultry chicken turkey duck qauil ham sausage bacon prosciutto',
     'eggs',
     'dairy butter milk cheese yogurt cream',
-    'fruit avocado kiwi watermelon banana canteloupe grape mango melon papaya peach pear plum blackberry blueberry berry cherry cranberry grapefruit lemon lime nectarine orange pineapple raspberry strawberry tangerine apple apricot pineapple', 
+    'fruit avocado kiwi watermelon banana canteloupe grape mango melon papaya peach pear plum blackberry blueberry berry cherry cranberry grapefruit lemon lime nectarine orange pineapple raspberry strawberry tangerine apple apricot pineapple',
     'vegetable beets broccoli cabbage carrot cauliflower bean leek lettuce potato pumpkin squash tomato',
     'processed dried canned meals ready sandwich dip pizza bread donut cookies rolls candy chocolate brownie cake pasta',
     'beverage coffee tea juice alcohol'
@@ -37,13 +37,13 @@ cat_long = [
 # COMMAND ----------
 
 # MAGIC %md ## Generate initial labels
-# MAGIC Use the first technique created in 08-nlp-goods-classification to auto generate some high accuracy labels. 
+# MAGIC Use the first technique created in 08-nlp-goods-classification to auto generate some high accuracy labels.
 # MAGIC <br>
 # MAGIC Then randomly generate some other goods to label by hand.
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory").cache()
 
 # COMMAND ----------
 
@@ -61,7 +61,7 @@ from nltk.metrics.distance import edit_distance
 
 nlp = spacy.load('en_core_web_lg')
 
-desc_df = spark.sql("select distinct warehouse_customer_name, product_description, product_code from prod_bronze.lineage_inventory")
+desc_df = spark.sql("select distinct warehouse_customer_name, product_description, product_code from parsyl.prod_bronze.lineage_inventory")
 df = desc_df.toPandas()
 
 # COMMAND ----------
@@ -92,7 +92,7 @@ for word in word_freqs['term'].tolist():
     if init not in words_by_init:
         words_by_init[init] = []
     words_by_init[init].append(word)
-    
+
 def get_frequencies(terms):
     return word_freqs[word_freqs['term'].isin(terms)]
 
@@ -128,12 +128,12 @@ special_cases = {
 # Split words that are run together without spaces but have capitalization to indicate word breaks.
 # E.g., ChesPza = Ches Pza
 def split_runons(tok):
-    # Only want words with mixed capitalization. 
+    # Only want words with mixed capitalization.
     if bool(re.search(r'[A-Z][a-z]', tok)):
         return re.findall(r'([A-Z][a-z]*)',tok)
     else:
         return [tok]
-        
+
 
 # Gets the closest word (or phrase) in the dictionary to a possibly-abbreviated word.
 def closest_words(tok):
@@ -143,11 +143,11 @@ def closest_words(tok):
     tok = tok.lower()
     if not tok[0].isalpha():
         return []
-    
+
     tok = re.sub(r'[^a-z]+', '', tok)
     if len(tok) == 0:
         return []
-    
+
     if tok in special_cases:
         return [special_cases[tok]]
     # TODO: Add special cases, e.g. "xl" -> ['extra', 'large']
@@ -168,15 +168,15 @@ def closest_words(tok):
     ]
     edit_sorted_candidates = sorted(candidates_with_edit_dist, key = lambda x: x[1])[:10]
     candidates = [candidate[0] for candidate in edit_sorted_candidates]
-    
+
     if len(candidates) == 0:
         return []
-    
+
     # Of the remaining candidates, select the one with the highest frequency of occurrence.
     candidates = sort_by_freq(candidates)
     if len(candidates) == 0:
         return [tok]
-    
+
     return candidates[0:1]
 
 def flatten(l):
@@ -375,7 +375,7 @@ for i in scores:
     if len(temp)>0:
         accuracy.append(temp[temp.commodity_x==temp.commodity_y].shape[0]/temp.shape[0])
         completeness.append(temp.shape[0]/df_labeled.shape[0])
-    
+
 
 # COMMAND ----------
 
@@ -506,7 +506,7 @@ import math
 def count_notnull(x):
     if pd.isna(x):
         return 0
-    else: 
+    else:
         return 1
 count_notnull = f.udf(count_notnull)
 
@@ -517,7 +517,7 @@ def sum_notnull(x):
         return x
 sum_notnull = f.udf(sum_notnull)
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory")
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory")
 inv_clean = (inventory
                  .filter((col("shipped_datetime")>='2021-01-01') & (col("shipped_datetime")<'2022-01-01'))
                 .withColumn("num_notnull",
@@ -543,7 +543,7 @@ inv_goods = (inv_clean
 
 # COMMAND ----------
 
-#Assume cut off where accuracy and completeness trade off. 
+#Assume cut off where accuracy and completeness trade off.
 df_cutoff = df.copy()
 df_cutoff.loc[df_cutoff.score<0.55,'commodity'] = None
 
@@ -563,8 +563,8 @@ def cust_commodity(customer):
         print(commodity_group.head(20))
     else:
         print(commodity_group)
-                       
-                        
+
+
 
 # COMMAND ----------
 

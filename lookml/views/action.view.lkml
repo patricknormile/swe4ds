@@ -1,5 +1,5 @@
 view: action {
-  sql_table_name: prod_silver.action_cause_resolution ;;
+  sql_table_name: `parsyl`.`prod_silver`.action_cause_resolution ;;
   drill_fields: [id]
   suggestions: no
 

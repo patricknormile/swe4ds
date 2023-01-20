@@ -1,5 +1,5 @@
 view: shipment_boolean_quals {
-  sql_table_name: prod_gold.shipment_boolean_quals ;;
+  sql_table_name: `parsyl`.`prod_gold`.`shipment_boolean_quals` ;;
   suggestions: yes
 
   dimension: has_conveyance {

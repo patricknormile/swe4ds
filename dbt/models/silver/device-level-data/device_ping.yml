@@ -27,6 +27,7 @@ models:
 
       - name: gateway_id
         description: ""
+        data_type: bigint
 
       - name: longest_network_outage
         description: ""

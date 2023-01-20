@@ -2,6 +2,11 @@ version: 2
 
 models:
   - name: device_profile_shipment
+
+    config:
+      tags:
+      - selectstar_poc
+
     description: |
       Joins the modified `product_profile` table with `device_data` to surface a
       list of devices, their associated shipments, and the type of profile being

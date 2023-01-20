@@ -22,7 +22,7 @@ nn_keras_model = mlflow.keras.load_model(nn_logged_model)
 
 # COMMAND ----------
 
-match_expand = spark.read.table('prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
+match_expand = spark.read.table('parsyl.prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
 match_pd_big = match_expand.toPandas()
 import re
 from sklearn.pipeline import make_pipeline, Pipeline
@@ -49,7 +49,7 @@ equipos = [re.sub('categorical_oh__Equipo_','',x) for x in col_names if 'categor
 atmosferas = [re.sub('categorical_oh__Atmosfera_','',x) for x in col_names if 'categorical_oh__Atmosfera_' in x]
 directs = [0,1]
 mintime, maxtime = match_pd_big['POD_ETA'].min(),match_pd_big['POD_ETA'].max()
-def create_data(product=None, region=None, equipo=None, atmosfera=None, direct=None, time=None) : 
+def create_data(product=None, region=None, equipo=None, atmosfera=None, direct=None, time=None) :
     """
     create record with all values filled to predict on dataframe
     """
@@ -132,9 +132,9 @@ plots('pineapple',None)
 
 # COMMAND ----------
 
-importance = False 
+importance = False
 
-if importance : 
+if importance :
     import mlflow.pyfunc
     from sklearn.inspection import permutation_importance
     gbrt_sk_model = mlflow.sklearn.load_model(gbrt_logged_model)
@@ -166,7 +166,7 @@ if importance :
     ax.set_xlabel("decrease in mean poisson deviance")
     #ax.figure.tight_layout()
     plt.show()
-    
+
     nn_keras_model = mlflow.keras.load_model(nn_logged_model)
     nnimportance = permutation_importance(nn_keras_model, X_test, df_test['clm_line_counter_All_rate'],
                                         scoring='neg_mean_poisson_deviance',
@@ -188,25 +188,25 @@ if importance :
 # COMMAND ----------
 
 # MAGIC %md # Model Demo 1 - Data & Insights Output
-# MAGIC 
-# MAGIC This first example shows how the tree fruit model can be used to deliver quick insights to underwriters for Chile/Peru fruit exporters. 
-# MAGIC 
+# MAGIC
+# MAGIC This first example shows how the tree fruit model can be used to deliver quick insights to underwriters for Chile/Peru fruit exporters.
+# MAGIC
 # MAGIC *Inputs*
-# MAGIC - A fruit product (or list of fruit products) & destination (or list of destinations) 
-# MAGIC 
+# MAGIC - A fruit product (or list of fruit products) & destination (or list of destinations)
+# MAGIC
 # MAGIC *Outputs*
 # MAGIC - A range of estimates of loss rate per shipment by product
 # MAGIC - Loss rate is based on all *opened* claims, regardless of cause or if it was paid/rejected
 # MAGIC   - Plan design agnostic
-# MAGIC 
+# MAGIC
 # MAGIC ![image](https://user-images.githubusercontent.com/69253025/192392583-b024bb37-36a6-4bf9-9f4d-9046f0f98f60.png)
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC 
+# MAGIC %md
+# MAGIC
 # MAGIC ### Example 1
-# MAGIC 
+# MAGIC
 # MAGIC A fruit producer that sends blueberries, pineapples, & citrus to the US & Europe
 
 # COMMAND ----------
@@ -215,7 +215,7 @@ insight_output(['blueberry','pineapple','citrus'],['USA Costa Oeste','USA Costa 
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ### Example 2
 # MAGIC A fruit producer that sends cherries to unknown destinations
 
@@ -225,9 +225,9 @@ insight_output('cherry',None)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ### Example 3
-# MAGIC 
+# MAGIC
 # MAGIC A fruit producer that sends Grapes to a variety of locations
 
 # COMMAND ----------
@@ -240,22 +240,22 @@ insight_output('kiwifruit',None)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Model Demo 2 - Claims Cost estimation & Premium development
-# MAGIC 
+# MAGIC
 # MAGIC In this example, the UW can input a goods & destinations & get the 90% confidence interval for premium needed. The confidence intervals assume total loss when there is a claim, so they can be seen as an upper bound to real premium. The estimates may have wide ranges and could be greatly improved from the simple set of assumptions used here.
-# MAGIC 
-# MAGIC Potential iterations & Improvements include : 
+# MAGIC
+# MAGIC Potential iterations & Improvements include :
 # MAGIC  - Allowing non-static losses & estimating distribution of losses
 # MAGIC    - include deductible for realistic pricing
-# MAGIC  - Breakdown by container/shipment 
+# MAGIC  - Breakdown by container/shipment
 # MAGIC  - Realistic partial loss
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ### Example 1
-# MAGIC 
+# MAGIC
 # MAGIC A shipper sending blueberries & pineapple to the East Coast of USA and Europe
 
 # COMMAND ----------
@@ -264,8 +264,8 @@ pricing_input(['blueberry','pineapple'],['USA Costa Este','Europa'], 1e5,1e6, 0.
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC ### Example 2 
+# MAGIC %md
+# MAGIC ### Example 2
 # MAGIC A producer sending cherries to Asia
 
 # COMMAND ----------
@@ -274,9 +274,9 @@ pricing_input(['cherry'],['Asia'], 9*1e5,9*1e6, 0.7)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ### Example 3
-# MAGIC 
+# MAGIC
 # MAGIC A grape producer shipping to the mediteranian
 
 # COMMAND ----------

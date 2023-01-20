@@ -1,5 +1,5 @@
 view: company {
-  sql_table_name: prod_silver.company ;;
+  sql_table_name: `parsyl`.`prod_silver`.company ;;
   drill_fields: [id]
   suggestions: yes
   label: "Companies"

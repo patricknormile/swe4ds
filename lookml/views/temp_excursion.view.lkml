@@ -1,5 +1,5 @@
 view: temperature_excursion {
-  sql_table_name: prod_silver.temperature_excursion ;;
+  sql_table_name: `parsyl`.`prod_silver`.temperature_excursion ;;
   suggestions: yes
   label: "Excursions - Temperature"
 

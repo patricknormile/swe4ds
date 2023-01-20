@@ -7,7 +7,7 @@
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_silver.lineage_inventory").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_silver.lineage_inventory").cache()
 
 # COMMAND ----------
 
@@ -15,8 +15,8 @@ inventory.display()
 
 # COMMAND ----------
 
-dumped = inventory.filter(f.lower(col("destination_location_name")).like('%dump%') | 
-                          f.lower(col("destination_location_code")).like("%dump%") | 
+dumped = inventory.filter(f.lower(col("destination_location_name")).like('%dump%') |
+                          f.lower(col("destination_location_code")).like("%dump%") |
                           f.lower(col("outbound_sales_order_number")).like("%dump%") |
                           f.lower(col("destination_address_line1")).like("%dump%"))
 print(dumped.count())
@@ -86,7 +86,7 @@ dumped_mean.select("mean_dwell","mean_temp").display()
 tot_mean = (inventory
                   .withColumn("dwell_quant", col("dwell_time")*col("quantity"))
                   .withColumn("temp_quant", col("avg_temperature")*col("quantity"))
-                  .agg(f.sum("dwell_quant").alias("dwell_scale"),      
+                  .agg(f.sum("dwell_quant").alias("dwell_scale"),
                        f.sum("temp_quant").alias("temp_scale"),
                        f.sum("quantity").alias("tot_quantity"))
                   .withColumn("mean_dwell", col("dwell_scale")/col("tot_quantity"))
@@ -117,8 +117,8 @@ print(math.sqrt(dwell_var))
 
 # COMMAND ----------
 
-returned = inventory.filter(f.lower(col("destination_location_name")).like("%return%") | 
-                            f.lower(col("destination_location_code")).like("%return%") | 
+returned = inventory.filter(f.lower(col("destination_location_name")).like("%return%") |
+                            f.lower(col("destination_location_code")).like("%return%") |
                           f.lower(col("outbound_sales_order_number")).like("%return%") |
                           f.lower(col("destination_address_line1")).like("%return%"))
 
@@ -186,7 +186,7 @@ returned_mean.select("mean_dwell","mean_temp").display()
 tot_mean = (inventory
                   .withColumn("dwell_quant", col("dwell_time")*col("quantity"))
                   .withColumn("temp_quant", col("avg_temperature")*col("quantity"))
-                  .agg(f.sum("dwell_quant").alias("dwell_scale"),      
+                  .agg(f.sum("dwell_quant").alias("dwell_scale"),
                        f.sum("temp_quant").alias("temp_scale"),
                        f.sum("quantity").alias("tot_quantity"))
                   .withColumn("mean_dwell", col("dwell_scale")/col("tot_quantity"))

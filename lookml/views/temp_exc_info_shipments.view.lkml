@@ -1,5 +1,5 @@
 view: temp_exc_info_shipments {
-  sql_table_name: prod_silver.temp_exc_info_shipments ;;
+  sql_table_name: `parsyl`.`prod_silver`.temp_exc_info_shipments ;;
   suggestions: yes
 
   dimension: prim_key {

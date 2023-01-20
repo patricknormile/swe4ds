@@ -1,5 +1,5 @@
 view: carrier_storage {
-  sql_table_name: prod_silver.carrier_storage ;;
+  sql_table_name: `parsyl`.`prod_silver`.carrier_storage ;;
   suggestions: no
 
   dimension: country {

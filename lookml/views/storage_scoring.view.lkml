@@ -1,5 +1,5 @@
 view: storage_scoring {
-  sql_table_name: prod_gold.storage_scoring ;;
+  sql_table_name: `parsyl`.`prod_gold`.`storage_scoring` ;;
   suggestions: yes
 
   dimension: prim_key {

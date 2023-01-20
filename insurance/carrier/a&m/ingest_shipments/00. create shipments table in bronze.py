@@ -32,18 +32,18 @@ for fld in shipment_schema.fields :
 # COMMAND ----------
 
 # MAGIC %md # Convert shipment DF to something with similar schema
-# MAGIC 
+# MAGIC
 # MAGIC Also, from <a href="https://parsyl.koan.co/team/da0f4c41-49fe-43ec-9ca7-f91a64fb52b6/goals/f/goals/28fc8944-a70a-4a96-80c8-c6372674ae8c?inviteModal=false&view=nested&modal=&status=active&columns=leads%2CdueDate%2Cparent%2Cmetrics%2Cconfidence%2CcloseOutDetails&rosterModal=false"> OKR 4 </a>
-# MAGIC 
+# MAGIC
 # MAGIC Shipments must have
 # MAGIC - Accurate start & stop
 # MAGIC - Origin & destination
 # MAGIC - Commodity OR ideal temperature band
 # MAGIC - A quality outcome indicator
 # MAGIC - Mode of conveyance
-# MAGIC 
+# MAGIC
 # MAGIC Quality outcome indicators include, but are not limited to
-# MAGIC - Claim status 
+# MAGIC - Claim status
 # MAGIC - Excursion status
 
 # COMMAND ----------
@@ -52,10 +52,10 @@ for fld in shipment_schema.fields :
 
 # COMMAND ----------
 
-permanent_table_name = "prod_bronze.carrier_agged_shipments"
+permanent_table_name = "parsyl.prod_bronze.carrier_agged_shipments"
 shipment_df.write.format("delta").mode('overwrite').saveAsTable(permanent_table_name)
 
 # COMMAND ----------
 
-permanent_ts_name = "prod_bronze.carrier_raw_ts"
+permanent_ts_name = "parsyl.prod_bronze.carrier_raw_ts"
 shipment_ts.write.format("delta").mode('overwrite').saveAsTable(permanent_ts_name)

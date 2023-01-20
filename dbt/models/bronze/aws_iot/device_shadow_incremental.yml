@@ -1,6 +1,8 @@
 version: 2
 sources:
   - name: aws_device_shadow
+    database: parsyl
+    schema: aws_device_shadow
     description: ""
     tables:
       - name: device_shadow_incremental

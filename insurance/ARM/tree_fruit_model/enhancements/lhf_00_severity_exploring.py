@@ -9,7 +9,7 @@
 
 # MAGIC %md
 # MAGIC # Exploration Notebook
-# MAGIC 
+# MAGIC
 # MAGIC Not meant to be repeated
 
 # COMMAND ----------
@@ -17,7 +17,7 @@
 fields = ['ESTADO','CLIENTE','MONTO_RECLAMADO','MONTO_RECUPERADO','source','Causa_Probable_','Cajas_','Kilos_','Monto_Siniestro_','Monto_Recupero_Cliente_','Monto_Recupero_Operador_',
          'Costo_Inspeción_','Monto_Operador_','Monto_Aseguradora_','Costo_Judicial_','client_path','ACCIONES','POD','POL_clean','product','shipper_clean','operator_clean',
          'vessel_clean','client_member']
-df_spark = sql('select * from prod_bronze.arm_claims_complete_cleaned').select(fields)
+df_spark = sql('select * from parsyl.prod_bronze.arm_claims_complete_cleaned').select(fields)
 num_fields = [x[0] for x in df_spark.dtypes if x[1] == 'double']
 num_fields.remove('Cajas_')
 num_fields.remove('Kilos_')
@@ -97,12 +97,12 @@ from nltk.stem import WordNetLemmatizer
 lemmat = WordNetLemmatizer()
 import re
 fn_container_value = "average_commodity_container_value.rtf"
-with open(os.path.join(tables_dir,fn_container_value), 'rb') as file : 
+with open(os.path.join(tables_dir,fn_container_value), 'rb') as file :
     text = bytes.decode(file.read())
 clean_list = [re.sub('[\$,]','',re.sub('\.',',',re.sub(r"\\f0|\\fs24|\\cf0|\\|\s|}|$|50120",'',x))).lower()
               for x in text.split('\n')[7::2]]
 data = pd.DataFrame(
-    [(clean_list[i], clean_list[i+1], clean_list[i+2]) 
+    [(clean_list[i], clean_list[i+1], clean_list[i+2])
      for i in range(3,len(clean_list),3)]
 )
 data.columns = [re.sub("m'e1ximo","maximum",x).lower() for x in clean_list[:3]]
@@ -120,7 +120,7 @@ shipment_size_spark = spark.createDataFrame(data).withColumn('time_period',lit('
     .write
     .format('delta')
     .mode('overwrite')
-    .saveAsTable('prod_bronze.arm_chile_peru_lhf_shipment_size')
+    .saveAsTable('parsyl.prod_bronze.arm_chile_peru_lhf_shipment_size')
 )
 
 # COMMAND ----------
@@ -141,13 +141,13 @@ df['client_member']
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Get a dataset
 
 # COMMAND ----------
 
 default_fields = fields
-def get_a_dataset(fields:list, start_df, member, *filters) : 
+def get_a_dataset(fields:list, start_df, member, *filters) :
     """
     fields - list of fields that you want
     start_df in [df, dfalt] (dfalt has filled na values with 0)
@@ -155,22 +155,22 @@ def get_a_dataset(fields:list, start_df, member, *filters) :
     filters - list of filters you want to apply to dataset (like status, field is not null, etc.)
     """
     assert member in ['ucc','all','tercero'] or member is None, 'invalid member'
-    if member == 'ucc' : 
+    if member == 'ucc' :
         member_filter = (start_df['client_member'] != 'Tercero')
-    elif member == 'all' or member is None : 
+    elif member == 'all' or member is None :
         member_filter = (np.zeros_like(start_df['client_member'])==0)
-    elif member == 'tercero' : 
+    elif member == 'tercero' :
         member_filter = (start_df['client_member'] == 'Tercero')
-    else : 
+    else :
         raise ValueError('???')
     logical_and = lambda u, v : (u) & (v)
-    if len(filters) > 0 : 
+    if len(filters) > 0 :
         other_filters = reduce(logical_and, filters)
-    else : 
+    else :
         other_filters = (np.zeros_like(start_df['client_member'])==0)
     df = start_df.copy()[(member_filter) & (other_filters)][fields]
     return df
-    
+
 get_a_dataset(default_fields, df, 'all',)
 
 # COMMAND ----------
@@ -183,16 +183,16 @@ dbutils.widgets.dropdown("member","ucc",["ucc","tercero","all"])
 dbutils.widgets.dropdown("product_limit","y",["y","n"])
 membership = dbutils.widgets.get("member")
 limit_products = dbutils.widgets.get("product_limit")=="y"
-if limit_products : 
+if limit_products :
     dataset = get_a_dataset(default_fields, dfalt, membership,dfalt['product'].isin(loss_compare['product']))
-else : 
+else :
     dataset = get_a_dataset(default_fields, dfalt, membership)
 dataset
 
 # COMMAND ----------
 
-def nonzero_percent(series) : 
-    n = len(series) 
+def nonzero_percent(series) :
+    n = len(series)
     zeros = np.sum(series!=0)
     return float(zeros) / float(n)
 dataset.groupby('ESTADO')[['MONTO_RECLAMADO','MONTO_RECUPERADO','Monto_Siniestro_','Monto_Recupero_Cliente_','Monto_Recupero_Operador_']].agg(nonzero_percent)
@@ -212,20 +212,20 @@ groupd=dataset.groupby(['product','ESTADO'])[['MONTO_RECLAMADO','MONTO_RECUPERAD
 # COMMAND ----------
 
 avg_lookup = data[['product','average']].set_index('product').to_dict()['average']
-def plot_dists(df, product, statuses) : 
-    if product in avg_lookup : 
+def plot_dists(df, product, statuses) :
+    if product in avg_lookup :
         vline = avg_lookup[product]
     n_plots = len(statuses)
     fig, ax = plt.subplots(ncols=1, nrows=n_plots, figsize=(10, 10+8*(n_plots-1)), sharex=True, )
     plot_df = df[df['product']==product]\
     [['product','ESTADO','MONTO_RECLAMADO','MONTO_RECUPERADO','Monto_Siniestro_','Monto_Recupero_Cliente_','Monto_Recupero_Operador_']]\
     .melt(id_vars=['product','ESTADO'])
-    for i, s in enumerate(statuses) : 
+    for i, s in enumerate(statuses) :
         subplot_df = plot_df[plot_df['ESTADO']==s]
         sns.kdeplot(data=subplot_df, x='value', hue='variable', ax=ax[i],bw_adjust=0.5)
         ax[i].tick_params(labelbottom=True)
         ax[i].set_title(s)
-        if product in avg_lookup : 
+        if product in avg_lookup :
             ax[i].vlines(vline,0,ax[i].get_ylim()[1])
     plt.suptitle(product)
     plt.show()
@@ -258,17 +258,17 @@ all_piv['total_n_losses'] = all_piv[all_status].sum(axis=1)
 all_piv['total_n_losses_not_siniestro'] = all_piv[all_but_sin_status].sum(axis=1)
 all_piv['total_n_losses_not_siniestrojudicial'] = all_piv[all_but_sinjud_status].sum(axis=1)
 all_piv
-for s in all_status : 
+for s in all_status :
     new_status = f'pct_all_{s.lower()}'
     all_piv[new_status] = all_piv[s] / all_piv['total_n_losses']
 
-for s in all_but_sin_status : 
+for s in all_but_sin_status :
     new_status = f'pct_not_siniestro_{s.lower()}'
     all_piv[new_status] = all_piv[s] / all_piv['total_n_losses_not_siniestro']
 
-for s in all_but_sinjud_status : 
+for s in all_but_sinjud_status :
     new_status = f'pct_not_siniestrojudicial_{s.lower()}'
-    all_piv[new_status] = all_piv[s] / all_piv['total_n_losses_not_siniestrojudicial']  
+    all_piv[new_status] = all_piv[s] / all_piv['total_n_losses_not_siniestrojudicial']
 all_piv
 
 # COMMAND ----------
@@ -276,7 +276,7 @@ all_piv
 #'dbfs/tables/prod_bronze/parsyl/prod_bronze/arm/web_portal'
 #dbutils.fs.ls('/tables/')
 #dbutils.fs.ls(os.path.join('/tables/prod_bronze/parsyl/prod_bronze/arm/web_portal','client_100','siniestro_1199','AoR.docx'))
-#with open(os.path.join('/dbfs/tables/prod_bronze/parsyl/prod_bronze/arm/web_portal','client_100','siniestro_1199','AoR.docx'), 'rb') as file : 
+#with open(os.path.join('/dbfs/tables/prod_bronze/parsyl/prod_bronze/arm/web_portal','client_100','siniestro_1199','AoR.docx'), 'rb') as file :
 #    x=file.read()
 #x
 
@@ -291,25 +291,25 @@ data
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Methods for pricing severity
-# MAGIC 
-# MAGIC - option 1 : tweedie regressor (is paid, if so how much?) 
+# MAGIC
+# MAGIC - option 1 : tweedie regressor (is paid, if so how much?)
 # MAGIC   - this probably underestimates
 # MAGIC - option 2 : Gamma regressor on paid
 # MAGIC   - this probably overestimates
-# MAGIC   
+# MAGIC
 # MAGIC using these only b.c. the math is easy not necessarily because goodness of fit. but it is reasonable to use gamma
-# MAGIC 
+# MAGIC
 # MAGIC alternatively could use emperical dist, but not a lot of data to assume it should be like that in future
-# MAGIC 
+# MAGIC
 # MAGIC neglected - TREND
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC # Potential pricing scheme - Tweedie
-# MAGIC 
+# MAGIC
 # MAGIC  - known fruit, get probability of paid and average value
 # MAGIC    - average loss may be different (lower) than average value
 # MAGIC  - average claims is loss rate * (p(paid | fruit) * average loss + p(not paid | fruit) * 0) + (1- loss rate) * 0 (or just use gamma regressor)
@@ -317,11 +317,11 @@ data
 # MAGIC    - use nasty loss model formulas to calculate insurance paid portion
 # MAGIC  - for those that do not have statisitical significance, blend toward middle
 # MAGIC  - test if you can do a regressor (dummy regressor) or fit a compound model & if it any different or better
-# MAGIC  
-# MAGIC  
-# MAGIC  for LHF, need these: 
+# MAGIC
+# MAGIC
+# MAGIC  for LHF, need these:
 # MAGIC  ```'grape'✅,'pineapple'✅,'apple'✅,'blueberry'✅,'cherry'✅,'citrus'(sorta),'walnut'❌,'avocado'❌,'pear'✅,'kiwifruit'✅,'stone fruit'(sorta),'plum'✅,'mango'❌```
-# MAGIC  
+# MAGIC
 
 # COMMAND ----------
 
@@ -344,7 +344,7 @@ mod_dataset = dataset[dataset['product'].isin(lhf_fruits)].merge(data[['product'
 
 # COMMAND ----------
 
-def make_analytics_dataset(df) : 
+def make_analytics_dataset(df) :
     out_df = df[df['ESTADO'].isin(['Pagado','Recupero','Finalizado'])].copy()
     out_df['loss_amount'] = np.where(
         out_df['ESTADO']=='Finalizado',
@@ -371,14 +371,14 @@ df_basic = make_analytics_dataset(mod_dataset)
 
 # COMMAND ----------
 
-# MAGIC %md 
-# MAGIC 
+# MAGIC %md
+# MAGIC
 # MAGIC figure out what p should be.
-# MAGIC  
+# MAGIC
 # MAGIC it should be more than 1.5 because the CV > 1 (most often) but less than 2
-# MAGIC 
+# MAGIC
 # MAGIC how to calculate p? hyperparameter optimization? resampling MCM?
-# MAGIC 
+# MAGIC
 # MAGIC also need to extract gamma coefficients to apply deductible - how to do in this model"??>>>
 
 # COMMAND ----------
@@ -402,25 +402,25 @@ product_cat_test = oh.transform(df_test[['product',]])
 y_train = df_train['loss_amount'].values
 y_test = df_test['loss_amount'].values
 
-def kfold_score(model, n_repeats=5, n_splits=8, loss=mean_squared_error,df_train=None, y_train=None, sample_weight=None) : 
+def kfold_score(model, n_repeats=5, n_splits=8, loss=mean_squared_error,df_train=None, y_train=None, sample_weight=None) :
     scores = []
     kfold = RepeatedKFold(n_repeats=n_repeats, n_splits=n_splits)
     for train_id, val_id in kfold.split(df_train,y_train) :
         x_t, y_t = df_train[train_id], y_train[train_id]
         x_v, y_v = df_train[val_id], y_train[val_id]
-        if sample_weight is not None : 
+        if sample_weight is not None :
             train_weight, val_weight = sample_weight.iloc[train_id], sample_weight.iloc[val_id]
             model.fit(x_t, y_t, sample_weight=train_weight)
             y_pred = np.clip(model.predict(x_v),1e-12,1e12)
             score = loss(y_v, y_pred, sample_weight=val_weight)
-        else : 
+        else :
             model.fit(x_t, y_t, sample_weight=None)
             y_pred = np.clip(model.predict(x_v),1e-12,1e12)
-            score = loss(y_v, y_pred,)            
+            score = loss(y_v, y_pred,)
         scores.append(score)
     return np.mean(scores)
 
-def train_model(model,params, df_train, y_train, **kwargs) : 
+def train_model(model,params, df_train, y_train, **kwargs) :
     modelToUse = model(**params)
     loss = kfold_score(model=modelToUse, df_train=df_train,y_train=y_train, **kwargs)
     return loss
@@ -445,7 +445,7 @@ search_space_tweedie = {
     'alpha':hp.loguniform('alpha',-6,6),
 }
 
-def train_model_tweedie(params) : 
+def train_model_tweedie(params) :
     """same power (might force it up to get better score)"""
     power = params['power']
     return train_model(model=TweedieRegressor,
@@ -471,7 +471,7 @@ search_space_tweedie = {
     'eval_power' : hp.uniform('eval_power', 1.4, 1.999)
 }
 
-def train_model_tweedie(params) : 
+def train_model_tweedie(params) :
     """random power (uses high eval p and low model p)"""
     power = params['eval_power']
     params.pop('eval_power')
@@ -546,7 +546,7 @@ def suggest(new_ids, domain, trials, seed, nbMaxSucessiveFailures=1000):
             else:
                 # Duplicated sample, ignore
                 nbSucessiveFailures += 1
-            
+
             if nbSucessiveFailures > nbMaxSucessiveFailures:
                 # No more samples to produce
                 return []
@@ -575,16 +575,16 @@ best = fmin(fn=objective,
 trial_vals = trials.vals
 
 
-def train_model_tweedie_group(params) : 
+def train_model_tweedie_group(params) :
     "iterate over p"
-    
+
     loss_ps = {
         p : train_model(model=TweedieRegressor,
                          params=params,
                          df_train=product_cat_train,
                          y_train=y_train,
                          **{'loss':partial(mean_tweedie_deviance, power=p)})
-        
+
         for p in eval_p_space
     }
     return loss_ps
@@ -593,7 +593,7 @@ for a, p in zip(trial_vals['alpha'], trial_vals['power']) :
     out_dict[(a,p)] = train_model_tweedie_group({'alpha':a,'power':p})
 out_dict"""
 
-def train_model_tweedie_group(params) : 
+def train_model_tweedie_group(params) :
     '''"iterate over p"'''
     alpha = params['alpha']
     power = params['power']
@@ -612,11 +612,11 @@ def train_model_tweedie_group(params) :
     df['alpha'] = alpha
     df['model_p'] = power
     return df
-def grid_search() : 
+def grid_search() :
     """
     loop through all alpha & power & log score with each eval_p
     """
-    dfs = [train_model_tweedie_group({'alpha':a,'power':p}) 
+    dfs = [train_model_tweedie_group({'alpha':a,'power':p})
           for a,p in product(eval_a_space,eval_p_space)]
     outdf = pd.concat(dfs, axis=0)
     return outdf
@@ -631,11 +631,11 @@ gs_results
 
 # goal - plot x -> eval p, y -> loss with curves representing param set
 # looks like it doesn't matter 😞
-matplotlib.rcParams['axes.prop_cycle'] = matplotlib.cycler(color=['c', 'b', 'm', 'r', 'y', 'g', 'k']) 
-def plot_loss_curves(data) : 
+matplotlib.rcParams['axes.prop_cycle'] = matplotlib.cycler(color=['c', 'b', 'm', 'r', 'y', 'g', 'k'])
+def plot_loss_curves(data) :
     chunks = [*data.groupby(['alpha','model_p']).count().index]
     fig, ax = plt.subplots(figsize=(16,13))
-    for x in chunks : 
+    for x in chunks :
         subdata = data[(data['alpha']==x[0]) & (data['model_p']==x[1])]
         ax.plot(subdata['eval_p'],subdata['tweedie_deviance'])
         ax.set_yscale('log')
@@ -663,7 +663,7 @@ oh.categories_[0]
 # COMMAND ----------
 
 with mlflow.start_run() :
-    
+
     tweedie = TweedieRegressor(power=best_params['model_p'],alpha=best_params['alpha'])
     tweedie.fit(product_cat_train, y_train)
     y_pred = np.clip(tweedie.predict(product_cat_test),1e-12,1e12)
@@ -689,7 +689,7 @@ coefs, bias
 
 # COMMAND ----------
 
-for i,k in enumerate(coefs.keys()) : 
+for i,k in enumerate(coefs.keys()) :
     row = oh.transform(pd.DataFrame([k]))
     pred = tweedie.predict(row)
     print(f"prediction for {k} : \n\t{pred}\n")
@@ -700,7 +700,7 @@ print(f"prediction for other : \n\t{pred}\n")
 # COMMAND ----------
 
 out = []
-for i,k in enumerate(coefs.keys()) : 
+for i,k in enumerate(coefs.keys()) :
     row = oh.transform(pd.DataFrame([k]))
     pred = tweedie.predict(row)
     out.append((k,pred[0]))
@@ -708,28 +708,28 @@ pred = tweedie.predict(np.array([np.zeros(12)]))
 out.append(('other',pred[0]))
 pred_df = pd.DataFrame(out, columns=['product','expected_loss_given_loss'])
 pred_df.to_parquet(os.path.join(asset_path,'commodity_expected_loss_amount_given_loss'))
-with open(os.path.join(asset_path,'commodity_loss_given_loss_model_coef.pkl'), 'wb') as file : 
+with open(os.path.join(asset_path,'commodity_loss_given_loss_model_coef.pkl'), 'wb') as file :
     pickle.dump(coefs,file, protocol=pickle.HIGHEST_PROTOCOL)
-with open(os.path.join(asset_path,'commodity_loss_given_loss_model_bias.pkl'),'wb') as file : 
+with open(os.path.join(asset_path,'commodity_loss_given_loss_model_bias.pkl'),'wb') as file :
     pickle.dump(bias,file, protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Next
-# MAGIC 
+# MAGIC
 # MAGIC Figure out how to modify expected claims from loss distribution given tweedie coefficients (need gamma coefficients) (or just simulate it)
-# MAGIC 
+# MAGIC
 # MAGIC do with gamma from ground-up
 
 # COMMAND ----------
 
 # MAGIC %md # Gamma
-# MAGIC 
+# MAGIC
 # MAGIC for this one I'm just going to take the losses with a claimed amount and fit a gamma and see if it works good 🤷‍♂️
-# MAGIC 
+# MAGIC
 # MAGIC it might not but it will be simpler & a better reflection of reality (unpaid losses depend on plan design)
-# MAGIC 
+# MAGIC
 # MAGIC just take claims with nonzero amount
 
 # COMMAND ----------
@@ -746,7 +746,7 @@ mod_dataset[mod_dataset['product']=='grape']['MONTO_RECLAMADO'].hist(bins=50)
 
 # COMMAND ----------
 
-def make_gamma_dataset(df) : 
+def make_gamma_dataset(df) :
     out_df = df[(df['ESTADO'].isin(['Pagado','Recupero','Finalizado']))&(df['MONTO_RECLAMADO']>0.)].copy()
     out_df['loss_amount'] = out_df['MONTO_RECLAMADO']
     out_df['amount_to_client'] = out_df['Monto_Recupero_Cliente_']
@@ -776,7 +776,7 @@ y_test = df_test['loss_amount'].values
 
 gammaglm = sm.GLM(y_train, product_cat_train, family=sm.families.Gamma()).fit()
 print(gammaglm.scale) # make sure predictions are the same too
-gamma = GammaRegressor() 
+gamma = GammaRegressor()
 gamma.fit(product_cat_train,y_train)
 preds = gamma.predict(product_cat_test)
 mean_gamma_deviance(y_test, preds)
@@ -789,7 +789,7 @@ gamma.coef_, gamma.intercept_
 
 
 with mlflow.start_run() :
-    
+
     gamma = GammaRegressor(max_iter=1000)
     gamma.fit(product_cat_train, y_train)
     y_pred = np.clip(gamma.predict(product_cat_test),1e-12,1e12)
@@ -808,7 +808,7 @@ with mlflow.start_run() :
 
 # COMMAND ----------
 
-for i,k in enumerate(coefs.keys()) : 
+for i,k in enumerate(coefs.keys()) :
     row = oh.transform(pd.DataFrame([k]))
     pred = gamma.predict(row)
     print(f"prediction for {k} : \n\t{pred}\n")
@@ -819,7 +819,7 @@ print(f"prediction for other : \n\t{pred}\n")
 # COMMAND ----------
 
 out = []
-for i,k in enumerate(coefs.keys()) : 
+for i,k in enumerate(coefs.keys()) :
     row = oh.transform(pd.DataFrame([k]))
     pred = gamma.predict(row)
     out.append((k,pred[0]))
@@ -827,62 +827,62 @@ pred = gamma.predict(np.array([np.zeros(12)]))
 out.append(('other',pred[0]))
 pred_df = pd.DataFrame(out, columns=['product','expected_loss_gamma'])
 pred_df.to_parquet(os.path.join(asset_path,'commodity_expected_loss_gamma'))
-with open(os.path.join(asset_path,'commodity_loss_given_gamma.pkl'), 'wb') as file : 
+with open(os.path.join(asset_path,'commodity_loss_given_gamma.pkl'), 'wb') as file :
     pickle.dump(coefs,file, protocol=pickle.HIGHEST_PROTOCOL)
-with open(os.path.join(asset_path,'commodity_loss_gamma_model_bias.pkl'),'wb') as file : 
+with open(os.path.join(asset_path,'commodity_loss_gamma_model_bias.pkl'),'wb') as file :
     pickle.dump(bias,file, protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
 # MAGIC %md #Gamma Deductible/Minimum translation
-# MAGIC 
-# MAGIC for Gamma distribution 
+# MAGIC
+# MAGIC for Gamma distribution
 # MAGIC \\(X \\sim \\Gamma(\\alpha,\\theta)\\)
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
 # MAGIC \\( E[X^k] =  \\frac{\\theta ^k \\Gamma(\\alpha + k)}{\\Gamma(\\alpha)} = \\theta ^ k (\\alpha + k - 1)...\\alpha , \\text{ if k is integer} \\)
-# MAGIC 
-# MAGIC 
-# MAGIC and 
-# MAGIC 
-# MAGIC \\(E[\(X \wedge d\)^k]  = \\frac{\\theta ^k \\Gamma(\\alpha + k)}{\\Gamma(\\alpha)} \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)]  =\\alpha(\\alpha+1)...(\\alpha+k-1)\\theta^k  \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)] \\text{ if k is integer} \\) 
-# MAGIC 
+# MAGIC
+# MAGIC
+# MAGIC and
+# MAGIC
+# MAGIC \\(E[\(X \wedge d\)^k]  = \\frac{\\theta ^k \\Gamma(\\alpha + k)}{\\Gamma(\\alpha)} \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)]  =\\alpha(\\alpha+1)...(\\alpha+k-1)\\theta^k  \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)] \\text{ if k is integer} \\)
+# MAGIC
 # MAGIC \\(E[X ; ded, lim] = E[X \wedge ded] - E[X \wedge lim]\\) or something like that
-# MAGIC 
-# MAGIC 
-# MAGIC 
-# MAGIC How do you take the E[Gamma] & find coefficients \\(\\alpha, \\theta\\)? MME? MLE? 
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
+# MAGIC
+# MAGIC How do you take the E[Gamma] & find coefficients \\(\\alpha, \\theta\\)? MME? MLE?
+# MAGIC
+# MAGIC
 # MAGIC Can do for tweedie ,find \\( \\alpha \\text{ \\& } \\theta \\) https://en.wikipedia.org/wiki/Compound_Poisson_distribution#Compound_Poisson_Gamma_distribution
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
 # MAGIC fill in unpaid, how much plan vs severity?
-# MAGIC 
+# MAGIC
 # MAGIC read on low deductible in p&c
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
 # MAGIC ^ rate, not container level - can that be done? loss per value
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC 
+# MAGIC
 # MAGIC # What to do next
-# MAGIC 
-# MAGIC Given frequency from LHF, use severity from gamma model & make predictions based on this: 
+# MAGIC
+# MAGIC Given frequency from LHF, use severity from gamma model & make predictions based on this:
 # MAGIC   - total loss = frequency * severity
 # MAGIC   - inputs commodity, destination, container deductible, container limit ; output technical rate per container
 # MAGIC   - create table with space of predictions, UW can access them in looker dashboard by using required filters
-# MAGIC   
-# MAGIC   
-# MAGIC Fill in unpaid 
+# MAGIC
+# MAGIC
+# MAGIC Fill in unpaid
 # MAGIC   - all 0, all $5,000, randon number in between that fits dist.
 # MAGIC   - see how this affects pricing
 # MAGIC Spot check some claims to see if unpaid reason is mostly due to low cost
-# MAGIC 
+# MAGIC
 # MAGIC Can you make a per exposure rate? (assume container exposure is roughly same)
-# MAGIC 
+# MAGIC
 # MAGIC Get \\(\\alpha,\\theta\\) from expected value - is CV just <a href="https://dept.stat.lsa.umich.edu/~kshedden/Courses/Stat504/posts/glm/">\\(\\sqrt\\phi\\) </a> so need to find scale parameter
 
 # COMMAND ----------
@@ -897,7 +897,7 @@ fig, ax = plt.subplots(nrows=1, ncols=2, figsize=(25,10))
 middle_tweedie = both[both['product']=='other']['expected_loss_given_loss'].values[0]
 middle_gamma = both[both['product']=='other']['expected_loss_gamma'].values[0]
 
-st, sg = both[both['product']!='other']['expected_loss_given_loss'],both[both['product']!='other']['expected_loss_gamma'] 
+st, sg = both[both['product']!='other']['expected_loss_given_loss'],both[both['product']!='other']['expected_loss_gamma']
 labt, labg = both[both['product']!='other']['product'], both[both['product']!='other']['product']
 ax[0].bar(range(len(labt)),st)
 #ax[0].set_xticks([*range(len(labt))], labels=labt)

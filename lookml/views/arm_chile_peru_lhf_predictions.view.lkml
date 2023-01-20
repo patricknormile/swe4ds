@@ -1,5 +1,5 @@
 view: arm_chile_peru_lhf_predictions {
-  sql_table_name: prod_silver.arm_chile_peru_lhf_predictions ;;
+  sql_table_name: `parsyl`.`prod_silver`.arm_chile_peru_lhf_predictions ;;
   suggestions: yes
 
 

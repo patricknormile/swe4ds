@@ -3,11 +3,13 @@ version: 2
 sources:
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: usda_commodity_volume_report
     description: |
-      "Weekly commodity volume of select fruits & vegetables shipped inside USA & imported to USA. 
-      Tables are snapshots taken from 
+      "Weekly commodity volume of select fruits & vegetables shipped inside USA & imported to USA.
+      Tables are snapshots taken from
       https://www.ams.usda.gov/market-news/fruit-and-vegetable-weekly-us-commodity-shipment-reports-commodity
       All links in that page are .txt files that are human readable.
       Some basic parsing is done to turn the raw data into a table & store in this bronze table.
@@ -39,7 +41,7 @@ sources:
         ytd_this_year -> amount of volume for current year of data
         ytd_last_year -> amount of volume for previous year of data up to current time
         total_last_year -> amount of volume for total previous year
-        
+
         The length of the range is determined by the start/end_time fields below.
         The USDA populates most recent week, previous week, most recent week the year before,
         current ytd, previous ytd, and total previous year for each commodity/mode/origin."
@@ -71,5 +73,5 @@ sources:
     - name: __ingested_at
       description: "Time the file was uploaded, but stored as an actual datetime"
       data_type: timestamp
-      tests: 
+      tests:
         - not_null

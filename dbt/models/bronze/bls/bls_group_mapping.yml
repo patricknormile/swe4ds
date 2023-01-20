@@ -3,6 +3,8 @@ version: 2
 sources:
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: bls_group_mapping
     description: |
@@ -15,7 +17,7 @@ sources:
       error_after:
         count: 33
         period: day
-    loaded_at_field: __ingested_at    
+    loaded_at_field: __ingested_at
     columns:
     - name: group_code
       description: "two or three digit code, primary key"

@@ -2,14 +2,16 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
+    database: parsyl
+    schema: prod_bronze
     tables:
       - name: lineage_temperatures
-        description: "Depracated, use lineage_item_temperatures instead. Table created in Databricks notebook to provide 
+        description: "Depracated, use lineage_item_temperatures instead. Table created in Databricks notebook to provide
           weighted quantiles and temperature categories for each unique product available in
           prod_bronze.lineage_inventory. Weighted by quantity (number of
           cases). This table can be used to understand the average and 3 sigma
           variation of temperatures for each lineage product. Can be joined back
-          to lineage_inventory with the following example join: 
+          to lineage_inventory with the following example join:
           ```select * from lineage_inventory a
           inner join lineage_temperatures b
           on

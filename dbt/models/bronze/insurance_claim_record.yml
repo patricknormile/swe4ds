@@ -2,6 +2,8 @@ version: 2
 sources:
   - name: google_sheets
     description: ""
+    database: parsyl
+    schema: google_sheets
     loader: Fivetran
     tables:
       - name: insurance_claim_record

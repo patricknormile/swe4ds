@@ -1,5 +1,5 @@
 view: location {
-  sql_table_name: prod_silver.location ;;
+  sql_table_name: `parsyl`.`prod_silver`.location ;;
   drill_fields: [id]
   suggestions: yes
 

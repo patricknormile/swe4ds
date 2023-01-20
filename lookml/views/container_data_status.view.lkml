@@ -1,5 +1,5 @@
 view: container_data_status {
-  sql_table_name: prod_silver.container_data_status ;;
+  sql_table_name: `parsyl`.`prod_silver`.container_data_status ;;
   suggestions: no
   label: "Container Data Status"
 

@@ -5,7 +5,7 @@
 
 ppi_table_spark = sql('select * from dbt_pnormile_silver.bls_producer_price_index')
 ppi_table = ppi_table_spark.toPandas()
-item_table = sql('select * from prod_bronze.bls_item_mapping').toPandas()
+item_table = sql('select * from parsyl.prod_bronze.bls_item_mapping').toPandas()
 
 # COMMAND ----------
 
@@ -44,7 +44,7 @@ compare_line_plot(food_tables[food_tables['item_name'].isin(citrus_names)],hue='
 # COMMAND ----------
 
 food_groups = food_tables[~food_tables['item_code_4'].isna()]['item_code_4'].unique()
-for g in food_groups : 
+for g in food_groups :
     subdf = food_tables[(food_tables['hierarchy_level']=='6')&(food_tables['item_code_4']==g)]
     compare_line_plot(subdf)
 

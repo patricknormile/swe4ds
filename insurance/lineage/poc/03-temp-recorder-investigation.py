@@ -5,7 +5,7 @@
 
 try : temperature.unpersist()
 except : pass
-temperature = sqlContext.sql('select * from prod_bronze.lineage_device_data').withColumn('month', f.last_day('recorded_at')).cache()
+temperature = sqlContext.sql('select * from parsyl.prod_bronze.lineage_device_data').withColumn('month', f.last_day('recorded_at')).cache()
 
 # COMMAND ----------
 
@@ -13,21 +13,21 @@ temp_bounds = [-99999, -20,-15,-10,-5,0,5,10,15,20,25,30,35,40,45,50,99999]
 
 bound_name = lambda x : repr(int(x)) if x >= 0 else f"minus{repr(int(abs(x)))}"
 
-def get_names(lb,ub,temp_col) : 
+def get_names(lb,ub,temp_col) :
     """
     get the names to keep track
     """
     lb_name, ub_name = map(bound_name, [lb,ub])
-    if lb <= -99999 : 
+    if lb <= -99999 :
         col_name = f"{temp_col}_less_than_{ub_name}"
-    elif ub >= 99999 : 
+    elif ub >= 99999 :
         col_name = f"{temp_col}_at_least_{lb_name}"
-    else : 
+    else :
         col_name = f"{temp_col}_between_{lb_name}_{ub_name}"
     col_name_q = f"{col_name}_quantity"
     return col_name, col_name_q
 
-def add_tb_col(df, lb, ub, temp_col) : 
+def add_tb_col(df, lb, ub, temp_col) :
     """
     add indicator for temp probe if in range
     return df with new column
@@ -40,14 +40,14 @@ def add_tb_col(df, lb, ub, temp_col) :
     return df
 
 
-def add_names_bounds(df, bounds, temp_col) : 
+def add_names_bounds(df, bounds, temp_col) :
     """
     add_tb_col for all bounds
     """
     fields_added = []
-    for i, ub in enumerate(bounds[1:], 1) : 
+    for i, ub in enumerate(bounds[1:], 1) :
         lb = bounds[i-1]
-        cn, cnq = get_names(lb, ub, temp_col) 
+        cn, cnq = get_names(lb, ub, temp_col)
         fields_added.append(cn)
         df = add_tb_col(df, lb, ub, temp_col)
     return fields_added, df
@@ -73,10 +73,10 @@ temp_agg_device = (temp
 
 temp_agg_facility = (temp
                      .groupBy('facility_id','month')
-                     .agg(*(f.mean(c).alias(c) for c in added), 
+                     .agg(*(f.mean(c).alias(c) for c in added),
                           f.count('recorded_at').alias('number_of_readings'),
                           f.countDistinct('label').alias('number_devices'),
-                          f.mean('temperature').alias('average_temp'), 
+                          f.mean('temperature').alias('average_temp'),
                           f.stddev('temperature').alias('stddev_temp'),
                           f.expr('percentile(temperature, 0.025)').alias('pctl_2_5_temp'),
                           f.expr('percentile(temperature, 0.975)').alias('pctl_97_5_temp'),
@@ -87,7 +87,7 @@ temp_agg_facility = (temp
 
 save_again = True
 
-if save_again : 
+if save_again :
 
     (
         temp_agg_device
@@ -130,7 +130,7 @@ temp_fac_df
 
 name_map = {'25':'Mira Loma', '27':'Manteca', '28':'Louisville - Winstead','41':'Sunnyvale','42':'Geneva','47':'Allentown'}
 
-def error_plot_facility(facility) : 
+def error_plot_facility(facility) :
     """
     plot 95% CI for temp readings by facility
     """
@@ -148,13 +148,13 @@ def error_plot_facility(facility) :
     return ybars
 
 facs = temp_fac_df['facility_id'].unique()
-for fac in facs : 
+for fac in facs :
     error_plot_facility(fac)
 
 # COMMAND ----------
 
 # MAGIC %md # By device
-# MAGIC 
+# MAGIC
 # MAGIC it looks like there are different zones
 
 # COMMAND ----------
@@ -164,7 +164,7 @@ temp_device_fac
 
 # COMMAND ----------
 
-def error_plot_device(facility) : 
+def error_plot_device(facility) :
     """
     plot 95% CI for temp readings by facility/device
     """
@@ -172,7 +172,7 @@ def error_plot_device(facility) :
     flt = (temp_device_fac['facility_id']==facility)
     subdf = temp_device_fac[flt]
     devices = subdf['label'].unique()
-    for d in devices : 
+    for d in devices :
         subdf2 = subdf[subdf['label']==d]
         x = subdf2['month'].values
         y = subdf2['pctl_50_temp'].values
@@ -184,5 +184,5 @@ def error_plot_device(facility) :
     #plt.legend(devices) #nooooo
     plt.show()
     return ybars
-for fac in facs : 
+for fac in facs :
     error_plot_device(fac)

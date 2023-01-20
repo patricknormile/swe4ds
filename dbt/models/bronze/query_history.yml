@@ -2,7 +2,8 @@ version: 2
 
 sources:
   - name: databricks_query_history
-
+    database: parsyl
+    schema: databricks_query_history
     description: |
       Databricks query history loaded from the [Databricks Query History API](https://docs.databricks.com/sql/api/query-history.html).
 

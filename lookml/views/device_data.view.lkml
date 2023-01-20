@@ -6,7 +6,7 @@ view: device_data {
       SELECT
         *
       FROM
-        prod_silver.device_data
+        `parsyl`.`prod_silver`.device_data
       WHERE
         CASE
           WHEN {% date_start datetime_filter %} IS NOT NULL THEN

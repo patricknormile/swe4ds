@@ -1,5 +1,5 @@
 view: data_density_shipment_counts {
-  sql_table_name: prod_gold.data_density_shipment_count ;;
+  sql_table_name: `parsyl`.`prod_gold`.`data_density_shipment_count` ;;
   suggestions: yes
   label: "Shipment Data Density Funnel"
 

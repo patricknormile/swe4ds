@@ -37,13 +37,13 @@ groups_with_lineage_df = build_groups_hierarchy(top_level_groups, top_level_grou
 
 # COMMAND ----------
 
-groups_with_lineage_df.write.saveAsTable('prod_bronze.group_with_lineage')
+groups_with_lineage_df.write.saveAsTable('parsyl.prod_bronze.group_with_lineage')
 
 # COMMAND ----------
 
 # MAGIC %sql
 # MAGIC SELECT *
-# MAGIC FROM prod_bronze.group_with_lineage
+# MAGIC FROM parsyl.prod_bronze.group_with_lineage
 
 # COMMAND ----------
 

@@ -1,5 +1,5 @@
 view: shipment {
-  sql_table_name: prod_silver.shipment ;;
+  sql_table_name: `parsyl`.`prod_silver`.shipment ;;
   drill_fields: [id]
   suggestions: yes
   label: "Shipments"

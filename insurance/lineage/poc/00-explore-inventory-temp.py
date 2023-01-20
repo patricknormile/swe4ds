@@ -4,14 +4,14 @@
 # COMMAND ----------
 
 # MAGIC %md # Load Lineage Bronze Data
-# MAGIC 
+# MAGIC
 # MAGIC Due to the size of the data & dependence on spark, use ds-default cluster
 
 # COMMAND ----------
 
-inventory = sqlContext.sql('select * from prod_bronze.lineage_inventory').cache()
-temperature = sqlContext.sql('select * from prod_bronze.lineage_device_data').cache()
-facility = sqlContext.sql('select * from prod_bronze.lineage_facility').cache()
+inventory = sqlContext.sql('select * from parsyl.prod_bronze.lineage_inventory').cache()
+temperature = sqlContext.sql('select * from parsyl.prod_bronze.lineage_device_data').cache()
+facility = sqlContext.sql('select * from parsyl.prod_bronze.lineage_facility').cache()
 
 # COMMAND ----------
 
@@ -59,13 +59,13 @@ temp_comb = temp_count.join(inv_count,'facility_id','inner').cache()
 # COMMAND ----------
 
 # MAGIC %md # Lineage questions
-# MAGIC 
+# MAGIC
 # MAGIC - Which facilities maintain temps well & when? Can we give a discount to customers using well-maintained facilities
 # MAGIC - Find customers that have consistently good probe temps
 # MAGIC - Are there customers that are in a facility that move through quickly & consistently
-# MAGIC - can we use product # or do we need names? 
+# MAGIC - can we use product # or do we need names?
 # MAGIC    - commodity to ideal temp range
-# MAGIC  
+# MAGIC
 
 # COMMAND ----------
 
@@ -85,21 +85,21 @@ aggdict = {
 }
 
 probe_investigation = (inventory
-                       .withColumn('all_null', 
+                       .withColumn('all_null',
                                    f.when(
-                                       (col('average_temperature').isNull()) & 
-                                       (col('front_temperature').isNull()) & 
-                                       (col('middle_temperature').isNull()) & 
+                                       (col('average_temperature').isNull()) &
+                                       (col('front_temperature').isNull()) &
+                                       (col('middle_temperature').isNull()) &
                                        (col('back_temperature').isNull()),
                                        lit(1.)
                                    ).otherwise(lit(0.))
                                   )
-                       .withColumn('at_least_one_not_null', 
+                       .withColumn('at_least_one_not_null',
                                    f.when(
-                                       (col('average_temperature').isNotNull()) | 
-                                       (col('front_temperature').isNotNull()) | 
-                                       (col('middle_temperature').isNotNull()) | 
-                                       (col('back_temperature').isNotNull()),   
+                                       (col('average_temperature').isNotNull()) |
+                                       (col('front_temperature').isNotNull()) |
+                                       (col('middle_temperature').isNotNull()) |
+                                       (col('back_temperature').isNotNull()),
                                        lit(1.)
                                    ).otherwise(lit(0.))
                                   )
@@ -178,21 +178,21 @@ aggdict = {
 }
 inventory_customer_count = (
     inventory
-    .withColumn('all_null', 
+    .withColumn('all_null',
                 f.when(
-                    (col('average_temperature').isNull()) & 
-                    (col('front_temperature').isNull()) & 
-                    (col('middle_temperature').isNull()) & 
+                    (col('average_temperature').isNull()) &
+                    (col('front_temperature').isNull()) &
+                    (col('middle_temperature').isNull()) &
                     (col('back_temperature').isNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
-    .withColumn('at_least_one_not_null', 
+    .withColumn('at_least_one_not_null',
                 f.when(
-                    (col('average_temperature').isNotNull()) | 
-                    (col('front_temperature').isNotNull()) | 
-                    (col('middle_temperature').isNotNull()) | 
-                    (col('back_temperature').isNotNull()),   
+                    (col('average_temperature').isNotNull()) |
+                    (col('front_temperature').isNotNull()) |
+                    (col('middle_temperature').isNotNull()) |
+                    (col('back_temperature').isNotNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
@@ -279,12 +279,12 @@ bigpiv.loc['Algona',]['Poultry; Fruits & Vegetables']
 # COMMAND ----------
 
 # MAGIC %md ### Plot distribution of average by commodity type/facility
-# MAGIC 
+# MAGIC
 # MAGIC each point in the series is the average of average per good over a customer's experience in that facility, so not that great
 
 # COMMAND ----------
 
-def boxplot(commodity, ax) : 
+def boxplot(commodity, ax) :
     series = bigpiv[~bigpiv[commodity].isna()][commodity]
     n = len(series)
     series = series.reset_index()
@@ -294,7 +294,7 @@ def boxplot(commodity, ax) :
     nobs = [str(x) for x in nobs.tolist()]
     nobs = ["n: " + i for i in nobs]
     pos = range(len(nobs))
-    if len(ax.get_xticklabels()) > 1 : 
+    if len(ax.get_xticklabels()) > 1 :
         ax.set_xticklabels(ax.get_xticklabels(), rotation = 38)
     for tick,label in zip(pos,ax.get_xticklabels()):
         ax.text(pos[tick],
@@ -303,7 +303,7 @@ def boxplot(commodity, ax) :
                 horizontalalignment='center',
                 size='x-small',
                 color='black',
-                weight='semibold')    
+                weight='semibold')
     #plt.show()
 fig,ax = plt.subplots()
 boxplot('Poultry; Fruits & Vegetables', ax)
@@ -312,7 +312,7 @@ plt.show()
 # COMMAND ----------
 
 fig, axs = plt.subplots(figsize=(24,35), ncols=3, nrows=6)
-for i, x in enumerate(bigpiv.columns) : 
+for i, x in enumerate(bigpiv.columns) :
     row, colm = i // 3, i % 3
     boxplot(x, axs[row,colm])
 plt.show()
@@ -323,21 +323,21 @@ try : inv_not_null.unpersist()
 except : pass
 inv_not_null = (
     inventory
-    .withColumn('all_null', 
+    .withColumn('all_null',
                 f.when(
-                    (col('average_temperature').isNull()) & 
-                    (col('front_temperature').isNull()) & 
-                    (col('middle_temperature').isNull()) & 
+                    (col('average_temperature').isNull()) &
+                    (col('front_temperature').isNull()) &
+                    (col('middle_temperature').isNull()) &
                     (col('back_temperature').isNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
-    .withColumn('at_least_one_not_null', 
+    .withColumn('at_least_one_not_null',
                 f.when(
-                    (col('average_temperature').isNotNull()) | 
-                    (col('front_temperature').isNotNull()) | 
-                    (col('middle_temperature').isNotNull()) | 
-                    (col('back_temperature').isNotNull()),   
+                    (col('average_temperature').isNotNull()) |
+                    (col('front_temperature').isNotNull()) |
+                    (col('middle_temperature').isNotNull()) |
+                    (col('back_temperature').isNotNull()),
                     lit(1.)
                 ).otherwise(lit(0.))
                )
@@ -379,7 +379,7 @@ mira_loma_tubs.groupby(['product_description'])['dwell_days'].agg(['mean','std',
 # COMMAND ----------
 
 # MAGIC %md ## IS SOME OF THIS IN FAHRENHEIT AND CELSIUS?!
-# MAGIC 
+# MAGIC
 # MAGIC I believe it is all in Fahrenheit, but ice cream temps should be really cold (-20 to -15 F in transit, no more than 0 F)
 
 # COMMAND ----------
@@ -451,17 +451,17 @@ wc_compare = {c:ecdf(mira_loma_tops[mira_loma_tops['warehouse_customer_name']==c
              for c in top_wc_ml}
 plt.figure(figsize=(18,10))
 plt.plot(all_x,all_y)
-for k,v in wc_compare.items() : 
+for k,v in wc_compare.items() :
     plt.plot(v[0], v[1], alpha=0.3)
-plt.title('distribution of dwell days by customer in mira loma')    
+plt.title('distribution of dwell days by customer in mira loma')
 plt.show()
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC 
+# MAGIC
 # MAGIC # Metrics wanted
-# MAGIC 
+# MAGIC
 # MAGIC By customer & facility
 # MAGIC - median dwell time, 80th percentile dwell time, 90th percentile dwell time
 # MAGIC   - same metrics for facility overall
@@ -566,8 +566,8 @@ customer_metric_table = (cust_fac_0
                          .withColumn('median_rank', f.row_number().over(w1).cast(DoubleType()) / col('unq_customers'))
                          .withColumn('pctl80_rank', f.row_number().over(w2).cast(DoubleType()) / col('unq_customers'))
                          .withColumn('pctl90_rank', f.row_number().over(w3).cast(DoubleType()) / col('unq_customers'))
-                         .withColumn('dwell_better_med', 
-                                     f.when(col('median_dwell_custfac') < col('median_dwell_fac'), 
+                         .withColumn('dwell_better_med',
+                                     f.when(col('median_dwell_custfac') < col('median_dwell_fac'),
                                             lit(1))
                                      .otherwise(lit(0))
                                     )
@@ -595,7 +595,7 @@ customer_metric_table = (cust_fac_0
 
 # COMMAND ----------
 
-def get_subset_dists(compare_custs: list, facility:int, field='dwell_time') : 
+def get_subset_dists(compare_custs: list, facility:int, field='dwell_time') :
     """
     get the distribution of field by customers & compare to overall for facility
     """
@@ -604,8 +604,8 @@ def get_subset_dists(compare_custs: list, facility:int, field='dwell_time') :
     out = [retr(c) for c in compare_custs]
     out.append(dist_all)
     return out
-    
-def compare_dists(compare_custs : list, facility : int, field='dwell_time') : 
+
+def compare_dists(compare_custs : list, facility : int, field='dwell_time') :
     """
     make a density plot of the different distributions
     """
@@ -615,7 +615,7 @@ def compare_dists(compare_custs : list, facility : int, field='dwell_time') :
     for i in dists[:-1] :
         sns.kdeplot(i, ax=ax)
     leg = compare_custs + [f'All for facility {facility}']
-    if ax.get_xlim()[1] > 1500 : 
+    if ax.get_xlim()[1] > 1500 :
         ax.set_xlim((-10, 150))
     ax.set_xlabel(field)
     plt.legend(leg)
@@ -638,14 +638,14 @@ compare_dists(['Harlan Bakeries LLC','Jackson Hutch Dairy','Nordic Ice'],12)
 
 ###### NORDIC ICE
 facs_ni = [12,19,60,167,201,347]
-for fac in facs_ni : 
+for fac in facs_ni :
     compare_dists(['Nordic Ice'], fac)
 
 # COMMAND ----------
 
 ###### NORDIC ICE
 facs_ni = [12,19,60,167,201,347]
-for fac in facs_ni : 
+for fac in facs_ni :
     compare_dists(['Nordic Ice'], fac, 'temp_column')
 
 # COMMAND ----------
@@ -656,14 +656,14 @@ for fac in facs_ni :
 
 ###### LRD Intercompany
 facs_lrd = [18,23,25,28,42,201]
-for fac in facs_lrd : 
+for fac in facs_lrd :
     compare_dists(['LRD Intercompany'],fac)
 
 # COMMAND ----------
 
 ###### LRD Intercompany
 facs_lrd = [18,23,25,28,42,201]
-for fac in facs_lrd : 
+for fac in facs_lrd :
     compare_dists(['LRD Intercompany'],fac, 'temp_column')
 
 # COMMAND ----------
@@ -676,7 +676,7 @@ customer_stats = customer_metric_table.groupby('warehouse_customer_name').agg(
     median_better_pct = pd.NamedAgg('dwell_better_med',np.mean),
     pctl80_better_pct = pd.NamedAgg('dwell_better_80', np.mean),
     pctl90_better_pct = pd.NamedAgg('dwell_better_90', np.mean),
-    better_volatility = pd.NamedAgg('incoming_temp_volatility_better', np.mean),     
+    better_volatility = pd.NamedAgg('incoming_temp_volatility_better', np.mean),
     lower_incoming_mean = pd.NamedAgg('incoming_temp_mean_lower', np.mean),
     customer_facilities = pd.NamedAgg('cust_facilities','first'),
     product_codes = pd.NamedAgg('distinct_product_code_cust', 'first'),
@@ -694,7 +694,7 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.cluster import KMeans
 mm = MinMaxScaler()
 X = mm.fit_transform(customer_stats)
-km = KMeans(5, random_state=299) 
+km = KMeans(5, random_state=299)
 km.fit(X)
 customer_stats['label_5'] = km.labels_
 customer_stats.label_5.value_counts()
@@ -734,21 +734,21 @@ customer_metric_table[customer_metric_table['warehouse_customer_name']=='J&J Sna
 # COMMAND ----------
 
 # MAGIC %md ##Goods
-# MAGIC 
+# MAGIC
 # MAGIC Want to find companies that ship "similar" goods based on a hierarchy
-# MAGIC 
-# MAGIC Examples: 
+# MAGIC
+# MAGIC Examples:
 # MAGIC - Ice cream
-# MAGIC - Meat 
-# MAGIC   - Meat - Poultry 
-# MAGIC     - Meat - Poultry - Frozen 
-# MAGIC   - Meat - Beef 
+# MAGIC - Meat
+# MAGIC   - Meat - Poultry
+# MAGIC     - Meat - Poultry - Frozen
+# MAGIC   - Meat - Beef
 # MAGIC - Finished Meals
-# MAGIC 
+# MAGIC
 # MAGIC etc.
-# MAGIC 
+# MAGIC
 # MAGIC With Hierarchy, want ideal temperature ranges to see how often goods arrive in ideal range
-# MAGIC 
+# MAGIC
 # MAGIC This is in the ideation stage & is continued in the next notebook. Key tables are saved so you don't have to run this script all over again.
 
 # COMMAND ----------
@@ -773,9 +773,9 @@ df.desc.value_counts()
 
 #run_commodities = False
 
-#if run_commodities : 
+#if run_commodities :
 #    dbutils.notebook.run("./90-nlp-goods-classification", timeout_seconds=60*30,) # run this on single-node or single-node-large
-    
+
 goods = (spark
          .read
          .format('delta')
@@ -832,14 +832,14 @@ goods_by_cust[goods_by_cust['warehouse_customer_name']=='J&J Snack Foods Corp.']
 # COMMAND ----------
 
 lineage_customers = [*goods_piv.index]
-resave = False 
-if resave : 
-    with open(os.path.join(lineage_project_dir, 'lineage_customers.pkl'), 'wb') as file : 
+resave = False
+if resave :
+    with open(os.path.join(lineage_project_dir, 'lineage_customers.pkl'), 'wb') as file :
         pickle.dump(lineage_customers, file, protocol=pickle.HIGHEST_PROTOCOL)
 
 # COMMAND ----------
 
-with open(os.path.join(lineage_project_dir, 'wikipedia_customer_desc.pkl'), 'rb') as file : 
+with open(os.path.join(lineage_project_dir, 'wikipedia_customer_desc.pkl'), 'rb') as file :
     wiki_summary = pickle.load(file)
 
 # COMMAND ----------
@@ -866,9 +866,9 @@ tokens = list(set(nltk.word_tokenize(words)))
 
 # COMMAND ----------
 
-for k,v in wiki_summary.items() : 
-    
-    if np.array([True if tok in v else False for tok in tokens]).any() : 
+for k,v in wiki_summary.items() :
+
+    if np.array([True if tok in v else False for tok in tokens]).any() :
         newtok = list(set(nltk.word_tokenize(v)))
         foundwords = set(newtok).intersection(set(tokens))
         foundwods = [tok for tok in tokens if tok in v]
@@ -910,15 +910,15 @@ compare_dists([psg],44, 'dwell_time')
 # COMMAND ----------
 
 # MAGIC %md # Save work
-# MAGIC 
-# MAGIC Save most important tables to continue working on 
+# MAGIC
+# MAGIC Save most important tables to continue working on
 
 # COMMAND ----------
 
 save_again = True
 
-if save_again : 
-    with open(os.path.join(lineage_project_dir, 'customer_comparison_stats.pkl'), 'wb') as file : 
+if save_again :
+    with open(os.path.join(lineage_project_dir, 'customer_comparison_stats.pkl'), 'wb') as file :
         pickle.dump(customer_stats,file, protocol=pickle.HIGHEST_PROTOCOL)
 
     (

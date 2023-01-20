@@ -15,7 +15,7 @@ with profiles as (
     profile : temperatureInterval temperature_interval,
 
     profile : thresholds[0].id id_lower,
-    (profile : thresholds[0].duration)::int duration_lower,
+    (profile : thresholds[0].duration)::bigint duration_lower,
     case (profile : thresholds[0].duration_type)::smallint
       when 0 then 'Cumulative'
       else 'Continuous'
@@ -26,7 +26,7 @@ with profiles as (
     (profile : thresholds[0].value)::float value_lower,
 
     profile : thresholds[1].id id_middle,
-    (profile : thresholds[1].duration)::int duration_middle,
+    (profile : thresholds[1].duration)::bigint duration_middle,
     case (profile : thresholds[1].duration_type)::smallint
       when 0 then 'Cumulative'
       else 'Continuous'
@@ -37,7 +37,7 @@ with profiles as (
     (profile : thresholds[1].value)::float value_middle,
 
     profile : thresholds[2].id id_upper,
-    (profile : thresholds[2].duration)::int duration_upper,
+    (profile : thresholds[2].duration)::bigint duration_upper,
     case (profile : thresholds[2].duration_type)::smallint
       when 0 then 'Cumulative'
       else 'Continuous'

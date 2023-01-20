@@ -6,7 +6,7 @@ view: avg_exc_per_dev {
   severity,
   count(exc_id) / count(distinct device_id) exc_per_dev
 from
-  prod_silver.temp_exc_info_shipments
+  `parsyl`.`prod_silver`.temp_exc_info_shipments
 where
     ship_end_date_time is not null
 and severity is not null

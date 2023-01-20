@@ -2,7 +2,8 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
-    database: prod_bronze
+    database: parsyl
+    schema: prod_bronze
     tables:
       - name: phillips_food_marine_shipments
         description: "Record of seafood shipments by Phillips Foods from 2020-2022. Provided as part of their UW quoting process. One row per container."

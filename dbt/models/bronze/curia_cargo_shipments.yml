@@ -2,7 +2,8 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
-    database: prod_bronze
+    database: parsyl
+    schema: prod_bronze
     tables:
       - name: curia_cargo_shipments
         description:  "Record of pharmaceutical / biotech shipments by Curia from 2021(?)-2022. Provided as part of their UW quoting process.  It is unclear which year is which in the data provided. One row per shipment, although the exact definition of a shipment is unclear."

@@ -1,5 +1,5 @@
 view: waypoint {
-  sql_table_name: prod_silver.waypoint ;;
+  sql_table_name: `parsyl`.`prod_silver`.waypoint ;;
   drill_fields: [id]
   suggestions: yes
 

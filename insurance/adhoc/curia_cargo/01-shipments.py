@@ -30,8 +30,8 @@ df_towrite = spark.createDataFrame(df)
 # Upload to dbt
 dbutils.widgets.dropdown('Rewrite table','n',['n','y'])
 redo = dbutils.widgets.get('Rewrite table')=='y'
-if redo : 
-    tbl_name = "prod_bronze.curia_cargo_shipments"
+if redo :
+    tbl_name = "parsyl.prod_bronze.curia_cargo_shipments"
     (df_towrite
      .write
      .format('delta')
@@ -52,9 +52,9 @@ df.head(10)
 #Manually fix some values
 df.loc[df['Ship To State'].isin(['(Blank)', 'United States of America','(blank)']), 'Ship To State'] = None
 df.loc[df['Ship To State']=='New York', 'Ship To State'] = 'NY'
-df.loc[df['Ship To State']=='Texas', 'Ship To State'] = 'TX'        
-df.loc[df['Ship To State']=='Missoula', 'Ship To State'] = 'MT'        
-df.loc[df['Ship To State']=='Indiana', 'Ship To State'] = 'IN'        
+df.loc[df['Ship To State']=='Texas', 'Ship To State'] = 'TX'
+df.loc[df['Ship To State']=='Missoula', 'Ship To State'] = 'MT'
+df.loc[df['Ship To State']=='Indiana', 'Ship To State'] = 'IN'
 
 # COMMAND ----------
 

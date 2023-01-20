@@ -1,5 +1,5 @@
 view: device_temp_recording_runs_storage {
-  sql_table_name: prod_silver.device_temp_recording_runs_storage ;;
+  sql_table_name: `parsyl`.`prod_silver`.device_temp_recording_runs_storage ;;
   suggestions: no
 
 

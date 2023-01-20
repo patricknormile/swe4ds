@@ -1,5 +1,5 @@
 view: gavi_dos_devices {
-  sql_table_name: prod_silver.gavi_dos_device ;;
+  sql_table_name: `parsyl`.`prod_silver`.gavi_dos_device ;;
   suggestions: yes
 
   dimension: country_grant {

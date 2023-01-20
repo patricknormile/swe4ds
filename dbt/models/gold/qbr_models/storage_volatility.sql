@@ -62,15 +62,15 @@ weekly_perc_changes as (
     dt1.year_month,
     dt1.recorded_date,
     round(
-      ((first(dt2.min_temp)- first(dt1.min_temp) /(first(dt1.min_temp)))) * 100,
+      ((first(dt2.min_temp)- try_divide(first(dt1.min_temp), (first(dt1.min_temp))))) * 100,
       2
     ) weekly_perc_change_min_temp,
     round(
-      ((first(dt2.max_temp) - first(dt1.max_temp)) /(first(dt1.max_temp))) * 100,
+      ((first(dt2.max_temp) - try_divide(first(dt1.max_temp), (first(dt1.max_temp))))) * 100,
       2
     ) weekly_perc_change_max_temp,
     round(
-      ((first(dt2.avg_temp) - first(dt1.avg_temp)) /(first(dt1.avg_temp))) * 100,
+      ((first(dt2.avg_temp) - try_divide(first(dt1.avg_temp), (first(dt1.avg_temp))))) * 100,
       2
     ) weekly_perc_change_avg_temp
   from

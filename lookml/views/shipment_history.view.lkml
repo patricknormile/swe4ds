@@ -1,5 +1,5 @@
 view: shipment_history {
-  sql_table_name: prod_silver.shipment_history ;;
+  sql_table_name: `parsyl`.`prod_silver`.shipment_history ;;
   suggestions: no
 
   dimension: prim_key {

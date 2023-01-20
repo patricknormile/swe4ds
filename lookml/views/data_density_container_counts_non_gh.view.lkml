@@ -1,5 +1,5 @@
 view: data_density_container_counts_non_gh {
-  sql_table_name: prod_gold.data_density_container_counts_non_gh ;;
+  sql_table_name: `parsyl`.`prod_gold`.`data_density_container_counts_non_gh` ;;
   suggestions: yes
   label: "Shipment Data Density Funnel"
 

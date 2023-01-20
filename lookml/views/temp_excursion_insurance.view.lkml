@@ -1,5 +1,5 @@
 view: temp_excursion_insurance {
-  sql_table_name: prod_silver.temp_excursion_insurance ;;
+  sql_table_name: `parsyl`.`prod_silver`.temp_excursion_insurance ;;
   suggestions: yes
 
   dimension: degree_minutes {

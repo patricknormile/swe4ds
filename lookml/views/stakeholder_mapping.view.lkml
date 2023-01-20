@@ -1,5 +1,5 @@
 view: stakeholder_mapping {
-  sql_table_name: prod_silver.stakeholder_mapping ;;
+  sql_table_name: `parsyl`.`prod_silver`.stakeholder_mapping ;;
   drill_fields: [id]
   suggestions: yes
 

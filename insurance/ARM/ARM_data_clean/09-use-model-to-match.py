@@ -8,10 +8,10 @@
 # COMMAND ----------
 
 import mlflow
-recalc = False 
+recalc = False
 active_dir = public_dir('arm/assets/active_learning')
-if recalc : 
-    
+if recalc :
+
     save_path = os.path.join(asset_path, 'fuzzy', 'claim_shipment_cluster_compare.parquet')
     save_path = os.path.join(asset_path, 'fuzzy', 'claim_shipment_all_compare.parquet')
     lookup = pd.read_parquet(os.path.join(asset_path,'arm_claim_membership_lookup'))
@@ -20,12 +20,12 @@ if recalc :
     #manually fix nectarine claim
     data.loc[(2449,4003),'prod_distance']=0.
 
-    
+
     ############### SVM
     svm_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/87c568caeeee4ab2ba3223bb84b5bdb1/artifacts/model"
     svm_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/87bc44166a1d4bdf95c56695c13ce006/artifacts/model"
     svm_logged_model = 'runs:/87bc44166a1d4bdf95c56695c13ce006/model'#,'runs:/87c568caeeee4ab2ba3223bb84b5bdb1/model'
-    with open(os.path.join(active_dir,'svm_model.pkl'), 'rb') as file : 
+    with open(os.path.join(active_dir,'svm_model.pkl'), 'rb') as file :
         svm_pkl = pickle.load(file)
     svm_loaded_model = mlflow.pyfunc.load_model(svm_logged_model)
     svm_predictions = svm_loaded_model.predict(data)
@@ -35,7 +35,7 @@ if recalc :
     lr_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/2d2276227a404e9098496ff6c98beab6/artifacts/model"
     lr_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/447a45dbc6f64b6d897bb3ab42e4e556/artifacts/model"
     lr_logged_model = 'runs:/447a45dbc6f64b6d897bb3ab42e4e556/model'#,'runs:/2d2276227a404e9098496ff6c98beab6/model'
-    with open(os.path.join(active_dir,'lr_model.pkl'), 'rb') as file : 
+    with open(os.path.join(active_dir,'lr_model.pkl'), 'rb') as file :
         lr_pkl = pickle.load(file)
     lr_loaded_model = mlflow.pyfunc.load_model(lr_logged_model)
     lr_predictions = lr_loaded_model.predict(data)
@@ -45,7 +45,7 @@ if recalc :
     dt_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/237d86b66fcf4a97bb98cfd1d96850a5/artifacts/model"
     dt_model_dir  = "dbfs:/databricks/mlflow-tracking/bfa4bc9e2c39459fa253496aa3e6f3ab/00f9d3242d304ccb9a9e94c2c76ec9f9/artifacts/model"
     dt_logged_model = 'runs:/00f9d3242d304ccb9a9e94c2c76ec9f9/model'#,'runs:/237d86b66fcf4a97bb98cfd1d96850a5/model'
-    with open(os.path.join(active_dir,'dt_model.pkl'), 'rb') as file : 
+    with open(os.path.join(active_dir,'dt_model.pkl'), 'rb') as file :
         dt_pkl = pickle.load(file)
     dt_loaded_model = mlflow.pyfunc.load_model(dt_logged_model)
     dt_predictions = dt_loaded_model.predict(data)
@@ -72,7 +72,7 @@ shipments_in['type'] = 'ship'
 # COMMAND ----------
 
 compare_data = spark.read.parquet(os.path.join(active_dir,'claim_shipment_compare_w_predictions.parquet').replace('/dbfs','dbfs:'))
-def naive_match_probmax(data, field) : 
+def naive_match_probmax(data, field) :
     """
     using naive maximum likelihood to match shipments
     """
@@ -91,11 +91,11 @@ naive_matches_pd = {fld:sparkfunc_pd(naive_match_probmax,compare_data,fld) for f
 
 # COMMAND ----------
 
-def prob_dist_sample(n=100, model='lr_probas', compare_data=compare_data) : 
+def prob_dist_sample(n=100, model='lr_probas', compare_data=compare_data) :
     """
     get a random sample of claims and probability of match predicted by model on all shipments
     """
-    random_claims = np.random.choice(compare_data.select('claim_idx').distinct().toPandas()['claim_idx'].values, 
+    random_claims = np.random.choice(compare_data.select('claim_idx').distinct().toPandas()['claim_idx'].values,
                                      size=n,
                                      replace=False)
     compares = (compare_data
@@ -106,19 +106,19 @@ def prob_dist_sample(n=100, model='lr_probas', compare_data=compare_data) :
               for cn in random_claims}
     return outdict
 
-def plot_random_dist(indict, bins=np.arange(0,1.1,0.1)) : 
+def plot_random_dist(indict, bins=np.arange(0,1.1,0.1)) :
     """
     count up how many at each probability threshold
     """
     highest = bins[-1]
     nexthighest = bins[-2]
     in_max, in_next = [],[]
-    for k,v in indict.items() : 
+    for k,v in indict.items() :
         dist = pd.cut(v,bins=bins).value_counts()
         in_max.append(dist.at[highest])
         in_next.append(dist.at[nexthighest])
     return dict(zip(indict.keys(), list(zip(in_max, in_next))))
-    
+
 x=plot_random_dist(prob_dist_sample(211,'lr_probas'),np.arange(0.,1.25,0.25))
 plt.hist([y[1] for y in [*x.values()]],bins=np.arange(50))
 plt.show()
@@ -130,7 +130,7 @@ naive_matches_pd['average_proba']['ship_idx'].value_counts().head(60)
 # COMMAND ----------
 
 # MAGIC %md ### Notes
-# MAGIC 
+# MAGIC
 # MAGIC  - 461 - all the matches are from Dec 2020, so they should be thrown out
 # MAGIC  - 17247 - shipment has 14 Embases, so this checks out
 # MAGIC  - 17587 - shipment has 13 Embases
@@ -169,7 +169,7 @@ compare_data.filter((col('claim_idx').isin(mango)) & (col('average_proba')>0.02)
 # COMMAND ----------
 
 def filter_equal(data, location,
-                match_fields=['product','POL_clean','shipper_clean','vessel_clean','Destino_final','POD_ETA']) : 
+                match_fields=['product','POL_clean','shipper_clean','vessel_clean','Destino_final','POD_ETA']) :
     """
     filter dataframe to records with equivalent matchfields
     use on shipments since many shipments have multiple containers with same data
@@ -201,13 +201,13 @@ print(public_url('arm','assets','active_learning','interesting_examples',f'claim
 # COMMAND ----------
 
 # MAGIC %md # Filter out bad matches with edge-dates
-# MAGIC 
+# MAGIC
 # MAGIC Suspicion that the majority of bad matches are on edge-case dates based on findings above
 
 # COMMAND ----------
 
 from datetime import datetime
-def filter_out_bad_matches(data_lookup, max_proba, date_lb, date_ub, data_dictionary = naive_matches_pd) : 
+def filter_out_bad_matches(data_lookup, max_proba, date_lb, date_ub, data_dictionary = naive_matches_pd) :
     """
     repeat steps below & create dataframe with filtered out bad matches based on low probability & dates
     """
@@ -221,7 +221,7 @@ filter_out_bad_matches('average_proba',0.2,datetime(2021,1,31),datetime(2021,12,
 proba_fields = ['svm_probas','lr_probas','dt_probas','average_proba']
 filter_new_data = {fld : filter_out_bad_matches(fld, 0.2, datetime(2021,1,31),datetime(2021,12,31))
                   for fld in proba_fields}
-for k,v in filter_new_data.items() : 
+for k,v in filter_new_data.items() :
     print(k, v.shape[0])
 
 # COMMAND ----------
@@ -259,7 +259,7 @@ data_new.shape
 
 # COMMAND ----------
 
-def create_shipment_claim_match_df(match_lookup, match_dictionary=filter_new_data) : 
+def create_shipment_claim_match_df(match_lookup, match_dictionary=filter_new_data) :
     """
     create a potential shipment/claim match dataframe
     aggregate over common shipments
@@ -282,17 +282,17 @@ def create_shipment_claim_match_df(match_lookup, match_dictionary=filter_new_dat
                    fill_value=0.,
                    margins=True
                   )
-    clms_agged_by_ship.columns = ['_'.join(x) for x in clms_agged_by_ship.columns] 
+    clms_agged_by_ship.columns = ['_'.join(x) for x in clms_agged_by_ship.columns]
     #claim shipments
     clms_shipments = clms_info_all.groupby('ship_idx')['claim_idx'].agg('unique')
     clms_agged_by_ship = clms_agged_by_ship.merge(clms_shipments,
-                                                  left_index=True, 
+                                                  left_index=True,
                                                   right_index=True
                                                  ).rename({'claim_idx':'claims_included'},
                                                           axis=1)
     # bring all together & aggregate
     shipments_with_claims = shipments_in.merge(clms_agged_by_ship, left_index=True, right_index=True, how='left')
-    
+
     clms_func = lambda z : reduce(lambda x,y : ([*x] if not x is np.nan else [np.nan]) + ([*y] if not y is np.nan else [np.nan]), z)
     agg_dict = dict(**{'Emb':np.sum, 'YEAR':'count','index':'unique','claims_included':clms_func},
                     **{x:np.sum for x in clms_agged_by_ship.columns[:-1]})
@@ -311,25 +311,25 @@ match_dfs = {fld : create_shipment_claim_match_df(fld) for fld in proba_fields}
 from pyspark.sql.types import *
 
 
-def create_df(lookup) : 
+def create_df(lookup) :
     """
     create a pyspark dataframe to be saved to prod_bronze
     """
     dtypes_tbl = match_dfs[lookup].dtypes
-    def schema_field(field) : 
+    def schema_field(field) :
         dtp = dtypes_tbl.loc[field].type
-        if dtp is np.int64 : 
+        if dtp is np.int64 :
             return StructField(field, IntegerType())
-        elif dtp is np.float64 : 
+        elif dtp is np.float64 :
             return StructField(field, FloatType())
-        elif dtp is np.datetime64 : 
+        elif dtp is np.datetime64 :
             return StructField(field, TimestampType())
-        elif dtp is np.object_ : 
+        elif dtp is np.object_ :
             if field not in ['shipments_included','claims_included'] :
                 return StructField(field, StringType())
-            else : 
+            else :
                 return StructField(field, ArrayType(IntegerType(),True))
-        else : 
+        else :
             return None
     schema = StructType([schema_field(x) for x in dtypes_tbl.index])
     in_df = match_dfs[lookup].copy()
@@ -346,10 +346,10 @@ def create_df(lookup) :
 
 # COMMAND ----------
 
-overwrite = False 
-if overwrite : 
+overwrite = False
+if overwrite :
     dfs = []
-    for fld in proba_fields : 
+    for fld in proba_fields :
         df = create_df(fld)
         df = df.select([col(x).alias(x.replace(' ','_').replace(':','')) for x in df.columns])
         tbl_name = f"match_df_based_on_{fld}"
@@ -374,7 +374,7 @@ if overwrite :
      .option('header','true')
      .save(os.path.join(active_dir,tbl_name))
     )
-    print(f"saved {tbl_name}")    
+    print(f"saved {tbl_name}")
 
 # COMMAND ----------
 
@@ -383,12 +383,12 @@ if overwrite :
 # COMMAND ----------
 
 overwrite = False
-if overwrite : 
+if overwrite :
     dfs = []
-    for fld in proba_fields : 
+    for fld in proba_fields :
         df = create_df(fld)
         df = df.select([col(x).alias(x.replace(' ','_').replace(':','')) for x in df.columns])
-        tbl_name = f"prod_bronze.arm_match_df_based_on_{fld}"
+        tbl_name = f"parsyl.prod_bronze.arm_match_df_based_on_{fld}"
         (df
          .write
          .format('delta')
@@ -399,7 +399,7 @@ if overwrite :
         )
         dfs.append(df.withColumn('model',lit(fld)))
         print(f"saved {tbl_name}")
-    tbl_name = "prod_bronze.arm_match_df_consolidated"
+    tbl_name = "parsyl.prod_bronze.arm_match_df_consolidated"
     df = reduce(DataFrame.unionAll, dfs)
     (df
      .write

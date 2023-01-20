@@ -3,9 +3,9 @@
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Refined model
-# MAGIC 
+# MAGIC
 # MAGIC Update model based on feedback
 # MAGIC  - use silver table for model ✅
 # MAGIC    - store predictions ✅
@@ -36,9 +36,9 @@ from keras import Model, Sequential
 from keras.layers import Dense, Dropout
 
 ########## Data ###########
-shipments = sql('select * from prod_silver.arm_shipments').toPandas()
+shipments = sql('select * from parsyl.prod_silver.arm_shipments').toPandas()
 
-def kfold_loss(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,df_train=None, y_train=None, sample_weight=None) : 
+def kfold_loss(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,df_train=None, y_train=None, sample_weight=None) :
     """
     run repeated kfold cross validation & output average loss
     """
@@ -71,7 +71,7 @@ def log_eval_model(model, preprocessor, best_params,df_train, y_train, df_test, 
     """
     use best parameters to fit a new model and save as mlflow run
     """
-    if 'run_name' in kwargs : 
+    if 'run_name' in kwargs :
         run_name = kwargs['run_name']
     else :
         run_name is None
@@ -95,33 +95,33 @@ def log_eval_model(model, preprocessor, best_params,df_train, y_train, df_test, 
         mlflow.sklearn.log_model(best_model,'model')
         print(mean_pd, mean_ae, mean_se)
         return best_model
-def translate_best_params(best_params, translate) : 
+def translate_best_params(best_params, translate) :
     """
     extract cleaned up version from search space
     if key is in translate dictionary, its value must either be
     a lookup dictionary, or a function - such as int()
     """
     outdict = {}
-    for k,v in best_params.items() : 
-        if k in translate : 
-            if isinstance(translate[k],dict) : 
+    for k,v in best_params.items() :
+        if k in translate :
+            if isinstance(translate[k],dict) :
                 add = translate[k][v]
             else : #function
                 add = translate[k](v)
-        else : 
+        else :
             add = v
         outdict[k] = add
     return outdict
-    
 
-def get_rel_time(time:datetime) : 
+
+def get_rel_time(time:datetime) :
     yr = time.year
     lowest, highest = datetime(yr, 1,1,0,0).toordinal(), datetime(yr,12,31,0,0).toordinal()
     ord_time = time.toordinal()
     rel = (ord_time - lowest) / (highest - lowest)
     return rel
 #get_rel_time_col = np.vectorize(get_rel_time)
-def get_rel_time_col(df) : 
+def get_rel_time_col(df) :
     return df.apply(lambda x : pd.to_datetime(x).apply(get_rel_time),axis=1)
 timetransform = FunctionTransformer(get_rel_time_col)
 
@@ -168,16 +168,16 @@ y_test = df_test['claim_opened_probability']
 exp_train = df_train['loads_shipments']
 exp_test = df_test['loads_shipments']
 
-def train_model_gbt(params) : 
+def train_model_gbt(params) :
     params = translate_best_params(params, sp_translate_gbt)
     params['loss'] = 'poisson'
-    return train_model(model=HistGradientBoostingRegressor, 
-                       preprocessor=processor, 
-                       params=params, 
-                       df_train=df_train, 
+    return train_model(model=HistGradientBoostingRegressor,
+                       preprocessor=processor,
+                       params=params,
+                       df_train=df_train,
                        y_train=y_train,
                        sample_weight=exp_train,
-                       n_repeats=4, 
+                       n_repeats=4,
                        n_splits=6,
                        loss=mean_poisson_deviance)
 
@@ -191,9 +191,9 @@ if redo :
                            )
     best_params_translated_gbt = translate_best_params(best_params_gbt, sp_translate_gbt)
     best_params_translated_gbt['loss'] = 'poisson'
-    gbt = log_eval_model(HistGradientBoostingRegressor, 
-                         processor, 
-                         best_params_translated_gbt, 
+    gbt = log_eval_model(HistGradientBoostingRegressor,
+                         processor,
+                         best_params_translated_gbt,
                          df_train,
                          y_train,
                          df_test,
@@ -201,7 +201,7 @@ if redo :
                          exp_train,
                          exp_test,
                          run_name='GBT Regression silver')
-else : 
+else :
     gbt = mlflow.sklearn.load_model('runs:/c5d92808e7d740caaab8c51cb59d937e/model')
 
 # COMMAND ----------
@@ -240,7 +240,7 @@ sp_translate_nn = {
 processor = gbt[0]
 X_train = processor.transform(df_train)
 ndim=X_train.shape[1]
-def make_nn_model(params) : 
+def make_nn_model(params) :
     """
     input dictionary of params & return compiled model
     """
@@ -253,16 +253,16 @@ def make_nn_model(params) :
     final_activation = params['final_activation']
     model = Sequential()
     model.add(Dense(l1_n, input_shape=(ndim,),activation=inner_activation))
-    if l2_n > 0 : 
+    if l2_n > 0 :
         model.add(Dense(l2_n,activation=inner_activation))
-    if l3_n > 0 : 
+    if l3_n > 0 :
         model.add(Dense(l3_n,activation=inner_activation))
     model.add(Dense(1,activation=final_activation))
     model.compile(loss='poisson', optimizer=optimizer(learning_rate=lr),
                  metrics=[tf.keras.metrics.Poisson(),tf.keras.metrics.MeanSquaredError(),tf.keras.metrics.MeanAbsoluteError()])
     return model
 
-def kfold_loss_keras(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,df_train=None, y_train=None, sample_weight=None) : 
+def kfold_loss_keras(model, n_repeats=5, n_splits=8, loss=mean_absolute_error,df_train=None, y_train=None, sample_weight=None) :
     """
     run repeated kfold cross validation & output average loss
     """
@@ -297,7 +297,7 @@ def log_eval_model_keras(preprocessor, best_params,df_train, y_train, df_test, y
     """
     use best parameters to fit a new model and save as mlflow run
     """
-    if 'run_name' in kwargs : 
+    if 'run_name' in kwargs :
         run_name = kwargs['run_name']
     else :
         run_name is None
@@ -325,25 +325,25 @@ def log_eval_model_keras(preprocessor, best_params,df_train, y_train, df_test, y
         print(mean_pd, mean_ae, mean_se)
         return best_model
 
-def train_model_nn(params) : 
-    try : 
+def train_model_nn(params) :
+    try :
         params = translate_best_params(params, sp_translate_nn)
-    except : 
+    except :
         pass
     params['loss'] = 'poisson'
     model = make_nn_model(params)
-    return train_model_keras(model=model, 
-                       preprocessor=processor, 
-                       params=params, 
-                       df_train=df_train, 
+    return train_model_keras(model=model,
+                       preprocessor=processor,
+                       params=params,
+                       df_train=df_train,
                        y_train=y_train,
                        sample_weight=exp_train,
-                       n_repeats=4, 
+                       n_repeats=4,
                        n_splits=6,
                        loss=mean_poisson_deviance)
-    
+
 redo = False
-if redo : 
+if redo :
     best_params_nn = fmin(fn=train_model_nn,
                             space=search_space_nn,
                             algo=tpe.suggest,
@@ -359,22 +359,22 @@ if redo :
                               y_test,
                               exp_train,exp_test,
                               run_name='Neural Network Regression silver')
-else : 
+else :
     nn = mlflow.keras.load_model('runs:/e1c0b903e0bc4596b65981418f264df8/nn_model')
 
 # COMMAND ----------
 
-if redo : 
+if redo :
     y_pred_nn = nn.predict(df_test)
     df_test['y_pred_nn'] = np.clip(y_pred_nn,1e-12,1e12)
-else : 
+else :
     y_pred_nn = nn.predict(processor.transform(df_test))
     df_test['y_pred_nn'] = np.clip(y_pred_nn,1e-12,1e12)
 
 # COMMAND ----------
 
 # MAGIC %md ## Ensemble model
-# MAGIC 
+# MAGIC
 # MAGIC just storing averages
 
 # COMMAND ----------
@@ -422,9 +422,9 @@ def _mean_frequency_by_risk_group(y_true, y_pred, sample_weight=None, n_bins=100
     y_true_bin = np.zeros(n_bins)
 
     for n, sl in enumerate(gen_even_slices(len(y_true), n_bins)):
-        if sample_weight is None : 
+        if sample_weight is None :
             weights=None
-        else : 
+        else :
             weights = sample_weight[idx_sort][sl]
         y_pred_bin[n] = np.average(y_pred[idx_sort][sl], weights=weights)
         y_true_bin[n] = np.average(y_true[idx_sort][sl], weights=weights)
@@ -516,7 +516,7 @@ plt.show()
 # COMMAND ----------
 
 save_again = False
-if save_again : 
+if save_again :
     tables_path = project_dir('arm/model_tables')
     Path(tables_path).mkdir(exist_ok=True)
     df_train.to_parquet(os.path.join(tables_path,'df_train'))
@@ -539,7 +539,7 @@ atmospheres = ['Daikin CA', 'EXTRAFRESH', 'Extrafresh Plus', 'LIVENTUS', 'Maxten
 directs = [0,1]
 
 
-def create_data(product=None, region=None, container_l=None, container_t=None, atmosphere=None, direct=None, time0=None, time1=None) : 
+def create_data(product=None, region=None, container_l=None, container_t=None, atmosphere=None, direct=None, time0=None, time1=None) :
     """
     create record with all values filled to predict on dataframe
     """
@@ -549,13 +549,13 @@ def create_data(product=None, region=None, container_l=None, container_t=None, a
     assert container_t in container_ts or container_t is None, f"container_t must be one of {', '.join(container_ts)}, not {container_t}"
     assert atmosphere in atmospheres or atmosphere is None, f"atmosphere must be one of {', '.join(atmospheres)}, not {atmosphere}"
     assert direct in directs or direct is None, f"Direct must be 0 (transhipment) or 1 (direct)"
-    
+
     data_dict = {'product':[product],'pod_region':[region],'container_40ft':[container_l],
                  'container_type':[container_t],'atmosphere_control':[atmosphere],
                  'direct_or_transhipment':[direct],'pol_etd':[time0],'pod_eta':[time1]}
     return pd.DataFrame(data_dict)
 
-def create_data_with_unknowns(product=None, region=None, container_l=None, container_t=None, 
+def create_data_with_unknowns(product=None, region=None, container_l=None, container_t=None,
                               atmosphere=None, direct=None, time=None,
                               n_samples=1000, data=None) :
     """
@@ -564,48 +564,48 @@ def create_data_with_unknowns(product=None, region=None, container_l=None, conta
     you could super speed this thing up
     """
     assert product is not None or region is not None
-    if product is not None : 
+    if product is not None :
         product_df = data[data['product']==product]
-    else : 
+    else :
         product_df = data.copy()
-    if region is not None : 
+    if region is not None :
         region_df = data[data['pod_region']==region]
-    else : 
+    else :
         region_df = data.copy()
     prod_reg_df = data[(data['product']==product)&(data['pod_region']==region)]
     dfs = []
-    if container_l is None : 
+    if container_l is None :
         container_l_sample = product_df['container_40ft'].sample(n_samples, replace=True).values
     else :
         container_l_sample = np.array([container_l]*n_samples)
-    if container_t is None : 
+    if container_t is None :
         container_t_sample = product_df['container_type'].sample(n_samples, replace=True).values
     else :
         container_t_sample = np.array([container_t]*n_samples)
-    if atmosphere is None : 
+    if atmosphere is None :
         atmosphere_sample = product_df['atmosphere_control'].sample(n_samples, replace=True).values
-    else : 
+    else :
         atmosphere_sample = np.array([atmosphere]*n_samples)
-    if direct is None : 
+    if direct is None :
         direct_sample = region_df['direct_or_transhipment'].sample(n_samples, replace=True).values
-    else : 
+    else :
         direct_sample = np.array([direct]*n_samples)
-    if time is None : 
+    if time is None :
         time_sample = product_df[['pol_etd','pod_eta']].sample(n_samples, replace=True).values
         time_sample0, time_sample1 = time_sample[:,0], time_sample[:,1]
-    else : 
+    else :
         time_sample0, time_sample1 = np.array([time]*n_samples),np.array([time]*n_samples)
-    if region is None : 
+    if region is None :
         region_use = product_df['pod_region'].sample(n_samples, replace=True).values
-    else : 
+    else :
         region_use = np.array([region]*n_samples)
-    if product is None : 
+    if product is None :
         product_use = region_df['product'].sample(n_samples, replace=True).values
-    else : 
+    else :
         product_use = np.array([product]*n_samples)
-    
-    data_func = pd.concat([create_data(*x) for x in zip(product_use, region_use, container_l_sample, 
-                                                        container_t_sample, atmosphere_sample, direct_sample, 
+
+    data_func = pd.concat([create_data(*x) for x in zip(product_use, region_use, container_l_sample,
+                                                        container_t_sample, atmosphere_sample, direct_sample,
                                                         time_sample0, time_sample1)],
                          axis=0)
     return data_func
@@ -613,10 +613,10 @@ def create_data_with_unknowns(product=None, region=None, container_l=None, conta
 # COMMAND ----------
 
 from itertools import product
-save_loc = 'prod_bronze.arm_chile_peru_fruit_predictions'
+save_loc = 'parsyl.prod_bronze.arm_chile_peru_fruit_predictions'
 save_again = False
 
-if save_again : 
+if save_again :
     dfs = []
     for frt, reg in product(products,regions) : # slow af
         dfs.append(create_data_with_unknowns(frt,reg,data=shipments))
@@ -633,8 +633,8 @@ if save_again :
         .mode('overwrite')
         .saveAsTable(save_loc)
     )
-else : 
-    spark_df = sql('select * from prod_bronze.arm_chile_peru_fruit_predictions')
+else :
+    spark_df = sql('select * from parsyl.prod_bronze.arm_chile_peru_fruit_predictions')
 
 # COMMAND ----------
 
@@ -650,7 +650,7 @@ full_threshold = int((emperical_std/emperical_mean)**2 * (1.645/0.1)**2)
 # COMMAND ----------
 
 volume = shipments['product'].value_counts().to_dict()
-def credibility_blend_predictions(df, prediction_field, product_field, credibility_thresh, volume, default) : 
+def credibility_blend_predictions(df, prediction_field, product_field, credibility_thresh, volume, default) :
     """
     take a vector of predictions & blend to credibility threshold
     """
@@ -667,8 +667,8 @@ df = credibility_blend_predictions(df, 'prediction_ensemble', 'product', full_th
 # COMMAND ----------
 
 update_credibility_blend = True
-save_loc = 'prod_bronze.arm_chile_peru_fruit_predictions'
-if update_credibility_blend : 
+save_loc = 'parsyl.prod_bronze.arm_chile_peru_fruit_predictions'
+if update_credibility_blend :
     save_cred_df = spark.createDataFrame(df)
     (
         save_cred_df
@@ -682,10 +682,10 @@ if update_credibility_blend :
 # COMMAND ----------
 
 # MAGIC %md # Global model
-# MAGIC 
+# MAGIC
 # MAGIC Make a "global" model that doesn't assume origin/destination is Chile/Peru
-# MAGIC 
-# MAGIC Features would include : 
+# MAGIC
+# MAGIC Features would include :
 # MAGIC  - Direct/Transhipment
 # MAGIC  - Fruit
 # MAGIC  - Length of trip

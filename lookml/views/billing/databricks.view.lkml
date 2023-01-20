@@ -1,5 +1,5 @@
 view: billing_databricks {
-  sql_table_name: prod_silver_billing.databricks ;;
+  sql_table_name: `parsyl`.`prod_silver_billing`.databricks ;;
   suggestions: yes
 
   dimension: cluster {

@@ -11,7 +11,7 @@
 
 # COMMAND ----------
 
-products = sqlContext.sql("select * from prod_bronze.lineage_item").cache()
+products = sqlContext.sql("select * from parsyl.prod_bronze.lineage_item").cache()
 
 # COMMAND ----------
 
@@ -52,30 +52,30 @@ products.groupby("ITEM_CATEGORY_DESCRIPTION").agg(f.count(lit(1))).display()
 
 # COMMAND ----------
 
-codes = sqlContext.sql("select item_code, count(*) as cnt from prod_bronze.lineage_item group by item_code")
+codes = sqlContext.sql("select item_code, count(*) as cnt from parsyl.prod_bronze.lineage_item group by item_code")
 codes.sort(col("cnt").desc()).display()
 
 # COMMAND ----------
 
-codes = sqlContext.sql("select item_id, count(*) as cnt from prod_bronze.lineage_item group by item_id")
+codes = sqlContext.sql("select item_id, count(*) as cnt from parsyl.prod_bronze.lineage_item group by item_id")
 codes.sort(col("cnt").desc()).display()
 
 # COMMAND ----------
 
-codes = sqlContext.sql("select product_code, count(*) as cnt from prod_bronze.lineage_item group by product_code")
+codes = sqlContext.sql("select product_code, count(*) as cnt from parsyl.prod_bronze.lineage_item group by product_code")
 codes.sort(col("cnt").desc()).display()
 
 # COMMAND ----------
 
-sqlContext.sql("select * from prod_bronze.lineage_item where item_code='100000759_0004504_0004504_OF_100000759'").display()
+sqlContext.sql("select * from parsyl.prod_bronze.lineage_item where item_code='100000759_0004504_0004504_OF_100000759'").display()
 
 # COMMAND ----------
 
-sqlContext.sql("select * from prod_bronze.lineage_item where item_code='85147072A_0017296_0017296_OF_0147072000'").display()
+sqlContext.sql("select * from parsyl.prod_bronze.lineage_item where item_code='85147072A_0017296_0017296_OF_0147072000'").display()
 
 # COMMAND ----------
 
-sqlContext.sql("select * from prod_bronze.lineage_item where product_code='100000759'").display()
+sqlContext.sql("select * from parsyl.prod_bronze.lineage_item where product_code='100000759'").display()
 
 # COMMAND ----------
 
@@ -121,7 +121,7 @@ products.filter(col("FREIGHT_TYPE")=='85').display()
 
 # COMMAND ----------
 
-inbound = sqlContext.sql("select * from prod_bronze.lineage_inbound_order_details")
+inbound = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inbound_order_details")
 
 # COMMAND ----------
 
@@ -130,17 +130,17 @@ inbound = sqlContext.sql("select * from prod_bronze.lineage_inbound_order_detail
 
 # COMMAND ----------
 
-counts = sqlContext.sql("select ods_inbound_order_id,count(*) as cnt from prod_bronze.lineage_inbound_order_details group by ods_inbound_order_id")
+counts = sqlContext.sql("select ods_inbound_order_id,count(*) as cnt from parsyl.prod_bronze.lineage_inbound_order_details group by ods_inbound_order_id")
 counts.sort(col("cnt").desc()).display()
 
 # COMMAND ----------
 
-counts = sqlContext.sql("select inbound_order_detail_id,count(*) as cnt from prod_bronze.lineage_inbound_order_details group by inbound_order_detail_id")
+counts = sqlContext.sql("select inbound_order_detail_id,count(*) as cnt from parsyl.prod_bronze.lineage_inbound_order_details group by inbound_order_detail_id")
 counts.sort(col("cnt").desc()).display()
 
 # COMMAND ----------
 
-sqlContext.sql("select * from prod_bronze.lineage_inbound_order_details where ods_inbound_order_id = 'I_7_2590285'").display()
+sqlContext.sql("select * from parsyl.prod_bronze.lineage_inbound_order_details where ods_inbound_order_id = 'I_7_2590285'").display()
 
 # COMMAND ----------
 
@@ -156,7 +156,7 @@ inbound.groupby("facility_id").agg(f.count(lit(1))).display()
 
 # COMMAND ----------
 
-facilities = sqlContext.sql("select * from prod_bronze.lineage_facility")
+facilities = sqlContext.sql("select * from parsyl.prod_bronze.lineage_facility")
 
 facilities_match = (facilities
                       .withColumnRenamed("id","facility_id")
@@ -206,9 +206,9 @@ facilities_match.filter(f.lower(col("city")).like("%los%angeles%")).display()
 overlap = sqlContext.sql("""
     select old.facility_id as old_id, new.facility_id as new_id
     from
-        ((select distinct facility_id from prod_bronze.lineage_inventory) as old
-        full outer join 
-        (select distinct facility_id from prod_bronze.lineage_inbound_order_details) as new
+        ((select distinct facility_id from parsyl.prod_bronze.lineage_inventory) as old
+        full outer join
+        (select distinct facility_id from parsyl.prod_bronze.lineage_inbound_order_details) as new
         on old.facility_id = new.facility_id)""")
 overlap.display()
 
@@ -225,9 +225,9 @@ print(f"Number of removed facilities = {overlap.filter(col('old_id').isNotNull()
 # COMMAND ----------
 
 sqlContext.sql("""
-select distinct f.* from prod_silver.lineage_facility f 
-inner join 
-prod_bronze.lineage_inbound_order_details i 
+select distinct f.* from parsyl.prod_silver.lineage_facility f
+inner join
+parsyl.prod_bronze.lineage_inbound_order_details i
     on f.id = i.facility_id
 where f.latitude is null or f.longitude is null""").display()
 
@@ -235,21 +235,21 @@ where f.latitude is null or f.longitude is null""").display()
 
 # Export facility lat long for google maps overlay
 coords = sqlContext.sql("""
-select distinct f.latitude, f.longitude from prod_silver.lineage_facility f 
-inner join 
-prod_bronze.lineage_inbound_order_details i 
+select distinct f.latitude, f.longitude from parsyl.prod_silver.lineage_facility f
+inner join
+parsyl.prod_bronze.lineage_inbound_order_details i
     on f.id = i.facility_id
 where f.latitude is not null and f.longitude is not null""")
 
 # COMMAND ----------
 
 # Fraction of warehouses that we have in the US
-all_us = sqlContext.sql("""select count(*) from prod_silver.lineage_facility f 
+all_us = sqlContext.sql("""select count(*) from parsyl.prod_silver.lineage_facility f
     where state is not null and timezoneName like 'America%'""")
-warehouses = sqlContext.sql("""select count(*) from 
-    (select distinct name from prod_silver.lineage_facility f 
-    inner join 
-    prod_bronze.lineage_inbound_order_details i 
+warehouses = sqlContext.sql("""select count(*) from
+    (select distinct name from parsyl.prod_silver.lineage_facility f
+    inner join
+    parsyl.prod_bronze.lineage_inbound_order_details i
         on f.id = i.facility_id
     where state is not null and timezoneName like 'America%')""")
 print(f"US facilities = {all_us.collect()[0][0]}, facilities with data = {warehouses.collect()[0][0]}, fraction of facilities with data = {warehouses.collect()[0][0]/all_us.collect()[0][0]}")
@@ -260,7 +260,7 @@ print(f"US facilities = {all_us.collect()[0][0]}, facilities with data = {wareho
 
 # COMMAND ----------
 
-outbound = sqlContext.sql("select * from prod_bronze.lineage_outbound_order_details")
+outbound = sqlContext.sql("select * from parsyl.prod_bronze.lineage_outbound_order_details")
 
 # COMMAND ----------
 

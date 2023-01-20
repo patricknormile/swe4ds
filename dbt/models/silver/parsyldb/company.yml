@@ -2,6 +2,11 @@ version: 2
 
 models:
 - name: company
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: |
     Companies that use Parsyl's risk management application.
 

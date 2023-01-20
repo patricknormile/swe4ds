@@ -1,5 +1,5 @@
 view: gavi_dos_shipment_2_8_time {
-  sql_table_name: prod_gold.gavi_dos_shipment_2_8_time ;;
+  sql_table_name: `parsyl`.`prod_gold`.`gavi_dos_shipment_2_8_time` ;;
   drill_fields: [id]
   suggestions: yes
   label: "Time in 2-8C Temp Range: Shipments"

@@ -1,6 +1,6 @@
 view: consolidated_billing_and_usage {
   label: "All Line Items"
-  sql_table_name: prod_gold_billing.consolidated_billing_and_usage ;;
+  sql_table_name: `parsyl`.`prod_gold_billing`.`consolidated_billing_and_usage` ;;
   suggestions: no
 
   dimension: vendor {

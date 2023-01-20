@@ -10,8 +10,8 @@ view: goods_or_profile {
       else false
     end commodity_check
   from
-    prod_silver.shipment s
-    join prod_silver.device_profile_shipment dps on s.id = dps.shipment_id;;
+    `parsyl`.`prod_silver`.shipment s
+    join `parsyl`.`prod_silver`.device_profile_shipment dps on s.id = dps.shipment_id;;
   }
 
   #shipment id.

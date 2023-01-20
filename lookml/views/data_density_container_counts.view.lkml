@@ -1,5 +1,5 @@
 view: data_density_container_counts {
-  sql_table_name: prod_gold.data_density_container_counts ;;
+  sql_table_name: `parsyl`.`prod_gold`.`data_density_container_counts` ;;
   suggestions: yes
 
   dimension: asset_count_dim {

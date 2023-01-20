@@ -129,10 +129,10 @@ temp_fill as (select
 -- calculate averages
 temp_averages as (select
     `id`,
-    (front_temp +	back_temp +	middle_temp) / (front_fill+middle_fill+back_fill) as `front_middle_back`,
-    (front_temp +	back_temp +	avg_temp) / (front_fill+middle_fill+avg_fill) as `front_back_avg`,
-    (front_temp +	avg_temp +	middle_temp) / (front_fill+avg_fill+back_fill) as `front_middle_avg`,
-    (avg_temp +	back_temp +	middle_temp) / (avg_fill+middle_fill+back_fill) as `avg_middle_back`
+    try_divide((front_temp +	back_temp +	middle_temp), (front_fill+middle_fill+back_fill)) as `front_middle_back`,
+    try_divide((front_temp +	back_temp +	avg_temp), (front_fill+middle_fill+avg_fill)) as `front_back_avg`,
+    try_divide((front_temp +	avg_temp +	middle_temp), (front_fill+avg_fill+back_fill)) as `front_middle_avg`,
+    try_divide((avg_temp +	back_temp +	middle_temp), (avg_fill+middle_fill+back_fill)) as `avg_middle_back`
   from temp_fill
 ),
 -- remove excessively high averages. Set excesses to 0 to prep for calculating the final average. Update fill counts.
@@ -181,7 +181,7 @@ temp_corrected as (select
 final_temp as (select
   temp_corrected.*,
   coalesce(temp_category, 'no_temp') as temp_category,
-  (front_temp +	back_temp +	middle_temp + avg_temp) / (front_fill+middle_fill+back_fill+avg_fill) as `avg_temperature`
+  try_divide((front_temp +	back_temp +	middle_temp + avg_temp), (front_fill+middle_fill+back_fill+avg_fill)) as `avg_temperature`
   from temp_corrected
   inner join {{ source('prod_bronze', 'lineage_temperatures') }} as temp_bands
     on temp_bands.product_description = temp_corrected.product_description

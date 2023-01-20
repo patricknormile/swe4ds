@@ -26,7 +26,7 @@ cat_long = [
     'meat beef cow veal bison lamb sheep mutton pork pig venison deer poultry chicken turkey duck qauil ham sausage bacon prosciutto',
     'eggs',
     'dairy butter milk cheese yogurt cream',
-    'fruit avocado kiwi watermelon banana canteloupe grape mango melon papaya peach pear plum blackberry blueberry berry cherry cranberry grapefruit lemon lime nectarine orange pineapple raspberry strawberry tangerine apple apricot pineapple', 
+    'fruit avocado kiwi watermelon banana canteloupe grape mango melon papaya peach pear plum blackberry blueberry berry cherry cranberry grapefruit lemon lime nectarine orange pineapple raspberry strawberry tangerine apple apricot pineapple',
     'vegetable beets broccoli cabbage carrot cauliflower bean leek lettuce potato pumpkin squash tomato',
     'processed dried canned meals ready sandwich dip pizza bread donut cookies rolls candy chocolate brownie cake pasta',
     'beverage coffee tea juice alcohol'
@@ -38,7 +38,7 @@ cat_long = [
 # COMMAND ----------
 
 # MAGIC %md ## Generate initial labels
-# MAGIC Use the first technique created in 08-nlp-goods-classification to auto generate some high accuracy labels. 
+# MAGIC Use the first technique created in 08-nlp-goods-classification to auto generate some high accuracy labels.
 
 # COMMAND ----------
 
@@ -56,7 +56,7 @@ from nltk.metrics.distance import edit_distance
 
 nlp = spacy.load('en_core_web_lg')
 
-desc_df = spark.sql("select item_code, warehouse_facility_id, description, item_category_description from prod_bronze.lineage_product_code_key")
+desc_df = spark.sql("select item_code, warehouse_facility_id, description, item_category_description from parsyl.prod_bronze.lineage_product_code_key")
 df = desc_df.toPandas()
 
 # COMMAND ----------
@@ -91,7 +91,7 @@ for word in word_freqs['term'].tolist():
     if init not in words_by_init:
         words_by_init[init] = []
     words_by_init[init].append(word)
-    
+
 def get_frequencies(terms):
     return word_freqs[word_freqs['term'].isin(terms)]
 
@@ -127,12 +127,12 @@ special_cases = {
 # Split words that are run together without spaces but have capitalization to indicate word breaks.
 # E.g., ChesPza = Ches Pza
 def split_runons(tok):
-    # Only want words with mixed capitalization. 
+    # Only want words with mixed capitalization.
     if bool(re.search(r'[A-Z][a-z]', tok)):
         return re.findall(r'([A-Z][a-z]*)',tok)
     else:
         return [tok]
-        
+
 
 # Gets the closest word (or phrase) in the dictionary to a possibly-abbreviated word.
 def closest_words(tok):
@@ -142,11 +142,11 @@ def closest_words(tok):
     tok = tok.lower()
     if not tok[0].isalpha():
         return []
-    
+
     tok = re.sub(r'[^a-z]+', '', tok)
     if len(tok) == 0:
         return []
-    
+
     if tok in special_cases:
         return [special_cases[tok]]
     # TODO: Add special cases, e.g. "xl" -> ['extra', 'large']
@@ -167,15 +167,15 @@ def closest_words(tok):
     ]
     edit_sorted_candidates = sorted(candidates_with_edit_dist, key = lambda x: x[1])[:10]
     candidates = [candidate[0] for candidate in edit_sorted_candidates]
-    
+
     if len(candidates) == 0:
         return []
-    
+
     # Of the remaining candidates, select the one with the highest frequency of occurrence.
     candidates = sort_by_freq(candidates)
     if len(candidates) == 0:
         return [tok]
-    
+
     return candidates[0:1]
 
 def flatten(l):
@@ -286,7 +286,7 @@ for row in df_tolabel.iterrows():
     json_i = {
         "data": {
             "description" : str(row[1]['description']) + ' ' + str(row[1]['item_category_description']),
-            "ref_id": row[1]["item_code"] 
+            "ref_id": row[1]["item_code"]
             },
         "predictions": [{
             "result": [{
@@ -364,7 +364,7 @@ for i in scores:
     if len(temp)>0:
         accuracy.append(temp[temp.commodity_x==temp.commodity_y].shape[0]/temp.shape[0])
         completeness.append(temp.shape[0]/df_labeled.shape[0])
-    
+
 
 # COMMAND ----------
 

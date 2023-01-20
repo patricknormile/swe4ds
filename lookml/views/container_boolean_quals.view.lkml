@@ -1,5 +1,5 @@
 view: container_boolean_quals {
-  sql_table_name: prod_gold.container_boolean_quals ;;
+  sql_table_name: `parsyl`.`prod_gold`.`container_boolean_quals` ;;
   suggestions: yes
 
   dimension: container_id {

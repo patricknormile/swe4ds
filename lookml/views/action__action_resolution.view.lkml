@@ -1,5 +1,5 @@
 view: action__action_resolution {
-  sql_table_name: prod_silver.action__action_resolution ;;
+  sql_table_name: `parsyl`.`prod_silver`.action__action_resolution ;;
   suggestions: no
 
   dimension: action_id {

@@ -1,5 +1,5 @@
 view: device_container {
-  sql_table_name: prod_silver.device_container ;;
+  sql_table_name: `parsyl`.`prod_silver`.device_container ;;
   suggestions: yes
   label: "Device/Container Associations"
 

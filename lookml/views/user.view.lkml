@@ -1,5 +1,5 @@
 view: user {
-  sql_table_name: prod_silver.`user` ;;
+  sql_table_name: `parsyl`.`prod_silver`.`user` ;;
   drill_fields: [id]
   suggestions: no
 

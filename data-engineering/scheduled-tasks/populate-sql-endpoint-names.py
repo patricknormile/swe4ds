@@ -14,14 +14,14 @@ res = requests.get(url, auth=HTTPBasicAuth('token', api_token))
 
 if not res.ok:
     dbutils.notebook.exit("Could not list endpoints")
-    
+
 endpoints = json.loads(res.content)['endpoints']
 df = spark.createDataFrame(endpoints)
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC CREATE TABLE IF NOT EXISTS prod_bronze.databricks_sql_endpoint (
+# MAGIC CREATE TABLE IF NOT EXISTS parsyl.prod_bronze.databricks_sql_endpoint (
 # MAGIC   id STRING,
 # MAGIC   auto_resume BOOLEAN,
 # MAGIC   auto_stop_mins BIGINT,
@@ -46,7 +46,7 @@ df = spark.createDataFrame(endpoints)
 
 # COMMAND ----------
 
-existing = DeltaTable.forName(spark, "prod_bronze.databricks_sql_endpoint")
+existing = DeltaTable.forName(spark, "parsyl.prod_bronze.databricks_sql_endpoint")
 
 existing.alias("existing").merge(
     df.alias("updated"),

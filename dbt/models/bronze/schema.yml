@@ -13,6 +13,8 @@ sources:
 # Base databases.
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: arm_chile_peru_fruit_predictions
     description: |
@@ -1267,17 +1269,6 @@ sources:
       The data are not intended to determine lead times or total landed cost because a single order may have different freight costs, points of origin, or delivery dates (e.g., emergency orders).
       Not all orders include cost of freight and/or insurance.
       None of the data include costs of customs clearance, security, or in-country distribution costs.
-  - name: shipment_corrected_stop
-    description: |
-      This table is created by the [End Time Predictions Notebook](https://dbc-52ae8aa6-0ea9.cloud.databricks.com/?o=817889694835938#notebook/3677781703480996/command/3677781703481019)
-      with more accurate inferred shipment end times.
-    columns:
-    - name: shipment_id
-      data_type: string
-      description: Foreign key to `shipment.id`
-    - name: corrected_stop
-      data_type: bigint
-      description: Inferred shipment stop time as Unix timestamp, millisecond granularity
   - name: shipment__goods_mapping
     description: |
       This table is managed [within the datatools application](https://tools.data.parsyl.com/datatables/prod_bronze/shipment__goods_mapping/data).
@@ -2954,6 +2945,8 @@ sources:
 # Billing databases.
 
 - name: prod_bronze_billing
+  database: parsyl
+  schema: prod_bronze_billing
   tables:
   - name: databricks_skus
     description: |
@@ -3225,8 +3218,6 @@ sources:
       data_type: string
     - name: product_pre_installed_sw
       data_type: string
-    - name: product_pricingplan
-      data_type: string
     - name: product_proactive_guidance
       data_type: string
     - name: product_processor_architecture
@@ -3238,8 +3229,6 @@ sources:
     - name: product_programmatic_case_management
       data_type: string
     - name: product_protocol
-      data_type: string
-    - name: product_provider
       data_type: string
     - name: product_queue_type
       data_type: string
@@ -3273,8 +3262,6 @@ sources:
       data_type: string
     - name: product_subscription_type
       data_type: string
-    - name: product_subservice
-      data_type: string
     - name: product_technical_support
       data_type: string
     - name: product_tenancy
@@ -3290,8 +3277,6 @@ sources:
     - name: product_training
       data_type: string
     - name: product_transfer_type
-      data_type: string
-    - name: product_type
       data_type: string
     - name: product_usagetype
       data_type: string
@@ -3572,8 +3557,6 @@ sources:
       data_type: string
     - name: product_pre_installed_sw
       data_type: string
-    - name: product_pricingplan
-      data_type: string
     - name: product_proactive_guidance
       data_type: string
     - name: product_processor_architecture
@@ -3585,8 +3568,6 @@ sources:
     - name: product_programmatic_case_management
       data_type: string
     - name: product_protocol
-      data_type: string
-    - name: product_provider
       data_type: string
     - name: product_queue_type
       data_type: string
@@ -3620,8 +3601,6 @@ sources:
       data_type: string
     - name: product_subscription_type
       data_type: string
-    - name: product_subservice
-      data_type: string
     - name: product_technical_support
       data_type: string
     - name: product_tenancy
@@ -3637,8 +3616,6 @@ sources:
     - name: product_training
       data_type: string
     - name: product_transfer_type
-      data_type: string
-    - name: product_type
       data_type: string
     - name: product_usagetype
       data_type: string

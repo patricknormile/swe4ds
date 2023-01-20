@@ -63,14 +63,14 @@ public_url2 = lambda *x : public_url(*x).replace('%2B','+')
 import PyPDF2
 bronze_path_root = '/dbfs/tables/prod_bronze/parsyl/prod_bronze/arm/web_portal'
 
-def read_pdf_text(client,siniestro,file_name) : 
+def read_pdf_text(client,siniestro,file_name) :
     """
     read pdf text
     client - string like 'client_###'
     siniestro - string (claim) like 'siniestro_###'
     file_name - string like 'Survey+report.pdf'
     """
-    with open(os.path.join(bronze_path_root,client,siniestro,file_name), 'rb') as file : 
+    with open(os.path.join(bronze_path_root,client,siniestro,file_name), 'rb') as file :
         pdf = PyPDF2.PdfFileReader(file)
         n = pdf.numPages
         pgs = [pdf.getPage(i).extractText() for i in range(n)]
@@ -81,7 +81,7 @@ len(x)
 public_url2('arm','client_143','siniestro_1763','Survey+report.pdf')
 public_url2('arm','client_99','siniestro_1392','Survey+.pdf')
 public_url2('arm','client_105','siniestro_1354','Preliminary+report+NAM23920LS.pdf'),public_url2('arm','client_105','siniestro_1354','Trip+Report+MSDU9049001.pdf')
-# this kind of survey is not being captured 
+# this kind of survey is not being captured
 #public_url2('arm','client_14','siniestro_83','Survey+report.pdf')
 
 
@@ -93,57 +93,57 @@ keras_ocr.tools.read(os.path.join(bronze_path_root,'client_105','siniestro_1354'
 
 # MAGIC %md # Goal
 # MAGIC Build a classifier on "ESTADO" based on survey report conclusion text
-# MAGIC 
+# MAGIC
 # MAGIC  - find survey report if exists
 # MAGIC  - find conclusion if exists
 # MAGIC  - use conclusion text to generate feature space
-# MAGIC  - train classifier (transformer?) on text 
+# MAGIC  - train classifier (transformer?) on text
 # MAGIC  - use SHAP to find important features in conclusion (keywords) that influence prediction
 
 # COMMAND ----------
 
-def find_conclusion_pages(text_list) : 
+def find_conclusion_pages(text_list) :
     """
     given a list from `read_pdf_text`, find what page the conclusion is on & try to find the paragraph following
     """
-    conc_pages = [i 
-                  for i,x in enumerate(text_list) 
+    conc_pages = [i
+                  for i,x in enumerate(text_list)
                   if 'conclusion' in x.lower()
                   or 'claim by consignee' in x.lower()
                  ]
     return conc_pages
 
-def find_conclusion_text(text_list) : 
+def find_conclusion_text(text_list) :
     """
-    find text after conclusion but up to "signed by" or "this report" 
-    (may need more keywords for stopping) 
+    find text after conclusion but up to "signed by" or "this report"
+    (may need more keywords for stopping)
     """
     pages = find_conclusion_pages(text_list)
-    n = len(pages) 
-    if n == 1 : 
+    n = len(pages)
+    if n == 1 :
         text = text_list[pages[0]]
         text_after_conc = text[re.search(r'(conclusion)|(claim by consignee)',text.lower()).end():]
         stops = r"(signed by)|(this report)|(\nattachment:  \n \n1.)"
         ends = re.search(stops,text_after_conc.lower())
-        if ends is None : 
+        if ends is None :
             ind = -1
-        else : 
+        else :
             ind = ends.start()
         text_out = text_after_conc[:ind]
         return text_out
 
-def get_all_text(text_list) : 
+def get_all_text(text_list) :
     """
     just grab all the text
     """
     return '\n'.join(text_list)
 
 
-def find_survey_report(client, siniestro,) : 
+def find_survey_report(client, siniestro,) :
     """
     search file path to see if a file matches "survey report"
     """
-    pdf_files = [x.name 
+    pdf_files = [x.name
                  for x in dbutils.fs.ls(os.path.join(bronze_path_root[5:],client,siniestro))
                  if x.name.endswith('.pdf')]
     report_files = [x for x in pdf_files if 'report' in x.lower() or 'survey' in x.lower()]
@@ -153,41 +153,41 @@ t=find_conclusion_text(x)
 t
 
 
-def get_text(client, siniestro, files) : 
+def get_text(client, siniestro, files) :
     """
     function merging all functionality above to take client & claim, then find the pdf, read the text,
     and find the conclusion (hopefully). ideally there will be a lot of usable examples at the end
     then wrap this in a spark udf to apply to dataframe
     """
     survey_list = files
-    if survey_list is None : 
+    if survey_list is None :
         return
-    if len(survey_list) == 1 : 
+    if len(survey_list) == 1 :
         survey_file = survey_list[0]
-    else : 
+    else :
         survey_files = [x for x in survey_list if ('survey' in x.lower() or 'prelim' in x.lower()) and 'fotos' not in x.lower() and 'sales' not in x.lower()]
-        if survey_files is None : 
+        if survey_files is None :
             return
-        if len(survey_files) == 1 : 
+        if len(survey_files) == 1 :
             survey_file = survey_files[0]
-        elif len(survey_files) > 1 : 
+        elif len(survey_files) > 1 :
             # sorted, so just take first, why not
-            survey_file = survey_files[0]          
+            survey_file = survey_files[0]
             #old
             #err = f"Multiple survey reports possible. {', '.join(survey_files)}"
             #raise ValueError(err)
-        else : 
+        else :
             return
-    
-    try : 
+
+    try :
         pdf_texts = read_pdf_text(client, siniestro, survey_file)
-    except : 
+    except :
         pdf_texts = None
-    if pdf_texts is not None : 
-        try : 
+    if pdf_texts is not None :
+        try :
             #out_text = find_conclusion_text(pdf_texts)
             out_text = get_all_text(pdf_texts)
-        except : 
+        except :
             raise ValueError(f"Problem with {client,siniestro,survey_file}")
         return out_text
 find_survey_spark = udf(find_survey_report, ArrayType(StringType()))
@@ -195,12 +195,12 @@ get_text_spark = udf(get_text, StringType())
 
 # COMMAND ----------
 
-def string_split(x, i) : 
+def string_split(x, i) :
     return x.split('/')[i]
 ss_udf = udf(string_split, StringType())
 """pdfs = {
-    (c, s) :  
-    [x.name 
+    (c, s) :
+    [x.name
      for x in dbutils.fs.ls(os.path.join(bronze_path_root[5:],c,s))
      if x.name.endswith('.pdf')]
     for c in [clnt.name for clnt in dbutils.fs.ls(bronze_path_root[5:])]
@@ -209,7 +209,7 @@ ss_udf = udf(string_split, StringType())
 pdfs"""
 docs_ref = (
     sql("""
-        select * from prod_bronze.arm_claims_document_links_raw where extension = '.pdf'
+        select * from parsyl.prod_bronze.arm_claims_document_links_raw where extension = '.pdf'
         and (lower(file_final) like '%survey%' or lower(file_final) like '%report%')
     """)
     .withColumn('client', f.concat(lit('client_'),col('client')))
@@ -225,17 +225,17 @@ docs_ref.display()
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ## Get pdf text for each claim (if possible)
 
 # COMMAND ----------
 
 dbutils.widgets.dropdown('Re-create claims','n',['n','y'])
 redo = dbutils.widgets.get('Re-create claims')=='y'
-if redo : 
+if redo :
     fields = ['client_member','vessel_clean','operator_clean','POL_clean','product','POD','Causa_Probable_','Contenedor_','B_L___AWD_','Cliente_','ACCIONES','CLIENTE','ESTADO']
     claims_df = (
-        sql('select * from prod_bronze.arm_claims_complete_cleaned')
+        sql('select * from parsyl.prod_bronze.arm_claims_complete_cleaned')
         .select(fields)
         .withColumn('client', f.concat(lit('client_'),ss_udf(col('ACCIONES'),lit(2))))
         .withColumn('siniestro', f.concat(lit('siniestro_'),ss_udf(col("ACCIONES"),lit(4))))
@@ -247,7 +247,7 @@ claims_df = spark.read.parquet(os.path.join(tables_dir,'claim_survey_summary_tex
 
 # COMMAND ----------
 
-def public_url3(*args) : 
+def public_url3(*args) :
     larg = args[-1]
     farg = args[:-1]
     return [public_url2(*farg,x) for x in larg]
@@ -268,16 +268,16 @@ except: pass
 dataset = (claims_df
            .filter((col('conclusion_text').isNotNull())&(f.regexp_extract(col('conclusion_text'),"\w{4,}",0) != ''))
            .withColumn('conclusion_text', f.regexp_replace('conclusion_text','\d',''))
-           .cache() 
+           .cache()
           )
 dataset.count()
 
 # COMMAND ----------
 
 # MAGIC %md # Simple model
-# MAGIC 
+# MAGIC
 # MAGIC Fit simple model on text data to see if you can find features (words) meaningful to status
-# MAGIC 
+# MAGIC
 # MAGIC Use TF IDF features
 
 # COMMAND ----------
@@ -309,7 +309,7 @@ featurized1_df = (pipeline_model
                   .transform(dataset)
                   .select("client","siniestro", "conclusion_text", "features", "ESTADO")
                   #.withColumn("features", tolist_udf("features"))
-                  .withColumn("label", 
+                  .withColumn("label",
                               f.when(col('ESTADO')=='Finalizado',lit(0)).\
                               when(col('ESTADO')=='Judicial',lit(1)).\
                               when(col('ESTADO')=='Siniestro',lit(2)).\
@@ -359,7 +359,7 @@ featurized_df = (pipeline_model
                   .transform(dataset)
                   .select("client","siniestro", "conclusion_text", "features", "ESTADO")
                   .withColumn("features", tolist_udf("features"))
-                  .withColumn("label", 
+                  .withColumn("label",
                               f.when(col('ESTADO')=='Finalizado',lit(0)).\
                               when(col('ESTADO')=='Judicial',lit(1)).\
                               when(col('ESTADO')=='Siniestro',lit(2)).\
@@ -369,7 +369,7 @@ featurized_df = (pipeline_model
                  )
 train, test = featurized_df.randomSplit([0.65, 0.35],seed=881449)
 train_pd, test_pd = train.select('features','label').toPandas(), test.select('features','label').toPandas()
-#def 
+#def
 np.stack(train_pd['features'].to_numpy()).shape
 
 # COMMAND ----------
@@ -378,9 +378,9 @@ import shap
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Topic Modeling
-# MAGIC 
+# MAGIC
 # MAGIC https://towardsdatascience.com/topic-modeling-with-bert-779f7db187e6
 # MAGIC use this as a guide, topic model with c-tf-idf on each class (5). no need to cluster
 
@@ -395,7 +395,7 @@ model = SentenceTransformer('distilbert-base-nli-mean-tokens')
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 from sklearn.preprocessing import MinMaxScaler
-df = dataset.withColumn("label", 
+df = dataset.withColumn("label",
                               f.when(col('ESTADO')=='Finalizado',lit(0)).\
                               when(col('ESTADO')=='Judicial',lit(1)).\
                               when(col('ESTADO')=='Siniestro',lit(2)).\
@@ -420,7 +420,7 @@ df = dataset.withColumn("label",
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Class level tfidf
 
 # COMMAND ----------
@@ -440,10 +440,10 @@ def c_tf_idf(documents, m, ngram_range=(1, 1)):
     tf_idf = np.multiply(tf, idf)
 
     return tf_idf, count
-  
+
 tf_idf, count = c_tf_idf(docs_per_topic.conclusion_text.values, m=len(df))
 #vecs = [TfidfVectorizer(stop_words=stopwords)]*5
-#for i, vec in enumerate(vecs) : 
+#for i, vec in enumerate(vecs) :
 #    data = df[df['label']==i]
 #    vec.fit(df['conclusion_text'])
 def extract_top_n_words_per_topic(tf_idf, count, docs_per_topic, n=20):
@@ -464,10 +464,10 @@ def extract_topic_sizes(df):
     return topic_sizes
 
 top_n_words = extract_top_n_words_per_topic(tf_idf, count, docs_per_topic, n=20)
-#topic_sizes = extract_topic_sizes(df); 
-for k in top_n_words : 
+#topic_sizes = extract_topic_sizes(df);
+for k in top_n_words :
     print(k, top_n_words[k][:10],'\n')
-# what are all these nonsense words? 
+# what are all these nonsense words?
 
 # COMMAND ----------
 
@@ -513,7 +513,7 @@ vecs = {i:TfidfVectorizer(stop_words=stopwords).fit(df[df['label']==i]['conclusi
 # COMMAND ----------
 
 mapping = {0:'finalized',1:'judicial',2:'claim in process',3:'recuperation',4:'paid'}
-for j in range(5) : 
+for j in range(5) :
     y=vecs[j].idf_.argsort()[:12]
     x=vecs[j].get_feature_names()
     #y=[3246, 10528,  2795,  4183,  9343,  7348]
@@ -522,7 +522,7 @@ for j in range(5) :
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ideas 
+# MAGIC ideas
 # MAGIC - Bill of lading, augment data we have
 # MAGIC - get time temperature graphs so we have more
 # MAGIC - cause of loss
@@ -557,7 +557,7 @@ sample = X_test_v[ids,:]
 explainer = shap.KernelExplainer(nb.predict, sample)
 shap_values = explainer.shap_values(sample)
 shap.plots.beeswarm(shap_values)
-#Fatal error: The Python kernel is unresponsive. 
+#Fatal error: The Python kernel is unresponsive.
 #maybe do 5?
 
 # COMMAND ----------

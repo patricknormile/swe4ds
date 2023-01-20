@@ -22,10 +22,10 @@ df_claim_basic_spark = spark.createDataFrame(clm_basic)
 df_claim_adtl_spark = spark.createDataFrame(clm_adtl)
 df_claim_paths_spark = spark.createDataFrame(df_file_paths)
 
-clients_name = 'prod_bronze.arm_clients_raw'
-claim_basic_name = 'prod_bronze.arm_claims_web_basic_raw'
-claim_adtl_name = 'prod_bronze.arm_claims_web_adtl_raw'
-claim_files_name = 'prod_bronze.arm_claims_document_links_raw'
+clients_name = 'parsyl.prod_bronze.arm_clients_raw'
+claim_basic_name = 'parsyl.prod_bronze.arm_claims_web_basic_raw'
+claim_adtl_name = 'parsyl.prod_bronze.arm_claims_web_adtl_raw'
+claim_files_name = 'parsyl.prod_bronze.arm_claims_document_links_raw'
 
 
 # save tables to prod_bronze

@@ -3,26 +3,28 @@ version: 2
 sources:
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: arm_chile_peru_lhf_loss_severity
     description: |
       "This table describes the predicted loss amount by commodity along with the ordinary deductible expected loss amount
 
       Created in notebook: https://github.com/parsyl/data-team/blob/dev/insurance/ARM/tree_fruit_model/enhancements/lhf_01_severity_model.py
-      
-      Each commodity is fitted to a gamma distribution via a Gamma GLM where commodity (product) is the only predictor. 
+
+      Each commodity is fitted to a gamma distribution via a Gamma GLM where commodity (product) is the only predictor.
       Two models are fitted, one with no regularization, and one with a slight regularization (elastic net parameter 0.003).
 
       The fitted regularized model gives us the parameters needed to uniquely define the gamma distribution (alhpa & theta).
 
       The expected value of a gamma distribution (expected loss with no deductible/limit) is alpha * theta.
 
-      This table also includes the capped expected value for various cap values (5,000 to 250,000). The formula can be found in 
+      This table also includes the capped expected value for various cap values (5,000 to 250,000). The formula can be found in
       Klugman, Stuart et. al Loss Models; From Data to Decisions, 2nd Edition. John Wiley & Sons Inc., Hoboken, New Jersey, 2004
 
       E[X ^ cap] = alpha * theta * gammainc(alpha + 1, cap / theta) + cap * (1 - gammainc(alpha, cap / theta))
-      
-      where gammainc is the incomplete gamma function. 
+
+      where gammainc is the incomplete gamma function.
 
       The expected claim amount given a severity distribution X and deductible d is E[X] - E[X ^ d].
       The expected claim amount given a severity distribution X and limit l is E[X ^ l].

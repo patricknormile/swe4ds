@@ -27,12 +27,12 @@ select
    cast(pack_price as float) as pack_price,
    cast(unit_price as float) as unit_price,
    cast(line_item_insurance_usd as float) as line_item_insurance_usd,
-   cast(weight_kilograms as int) as weight_kilograms,
-   cast(freight_included_in_commodity_cost as float) as freight_included_in_commodity_cost,
+   try_cast(weight_kilograms as int) as weight_kilograms,
+   try_cast(freight_included_in_commodity_cost as float) as freight_included_in_commodity_cost,
    first_line_designation = 'Yes' as first_line_designation,
-   to_date(scheduled_delivery_date) as scheduled_delivery_date,
-   to_date(delivered_to_client_date) as delivered_to_client_date,
-   to_date(pq_first_sent_to_client_date) as pq_first_sent_to_client_date,
-   to_date(po_sent_to_vendor_date) as po_sent_to_vendor_date
+   try_cast(scheduled_delivery_date as date) as scheduled_delivery_date,
+   try_cast(delivered_to_client_date as date) as delivered_to_client_date,
+   try_cast(pq_first_sent_to_client_date as date) as pq_first_sent_to_client_date,
+   try_cast(po_sent_to_vendor_date as date) as po_sent_to_vendor_date
 from
     {{source('prod_bronze', 'usaid_delivery_history')}}

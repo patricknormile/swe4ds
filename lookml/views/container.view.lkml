@@ -1,5 +1,5 @@
 view: container {
-  sql_table_name: prod_silver.container ;;
+  sql_table_name: `parsyl`.`prod_silver`.container ;;
   drill_fields: [id]
   suggestions: yes
   label: "Container/Storage Asset Info"

@@ -1,5 +1,5 @@
 view: address {
-  sql_table_name: prod_silver.address ;;
+  sql_table_name: `parsyl`.`prod_silver`.address ;;
   drill_fields: [id]
   suggestions: yes
 

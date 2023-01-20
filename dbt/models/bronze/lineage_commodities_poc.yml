@@ -2,20 +2,25 @@ version: 2
 sources:
   - name: prod_bronze
     description: ""
+    database: parsyl
+    schema: prod_bronze
     tables:
       - name: lineage_commodities_poc
-        description: "Proof of concept version of lineage_commodities. Generated using the first Lineage data share and
-        an NLP vector similarity technique in python to categorize commodities based on their text descriptions. Commodity
-        categorizations for each unique combination of product_description and warehouse_customer_name.
+        description: |
+          Proof of concept version of lineage_commodities. Generated using the first Lineage data share and
+          an NLP vector similarity technique in python to categorize commodities based on their text descriptions. Commodity
+          categorizations for each unique combination of product_description and warehouse_customer_name.
 
-        Example join with lineage_inventory: 
-        ```select * from lineage_inventory a
-        inner join lineage_commodities_poc b
-        on 
-        a.product_description = b.product_description and
-        a.warehouse_customer_name = b.warehouse_customer_name
-        ```"
-        
+          Example join with lineage_inventory:
+
+          ```sql
+          select * from lineage_inventory a
+          inner join lineage_commodities_poc b
+          on
+          a.product_description = b.product_description and
+          a.warehouse_customer_name = b.warehouse_customer_name
+          ```
+
         columns:
           - name: product_description
             description:  "Product description. Use with warehouse_customer_name to join with
@@ -26,8 +31,9 @@ sources:
           - name: product_description_cleaned
             description: "Cleaned combination of product_description and warehouse_customer_name."
           - name: commodity
-            description: "Commodity categorization. All possible values: seafood, meat, fruit, vegetable, processed,
-            dairy, egg, beverage, durable, null."
+            description: |
+              Commodity categorization. All possible values: seafood, meat, fruit, vegetable, processed,
+              dairy, egg, beverage, durable, null.
           - name: score
             description: "Similarity score for commodity categorization. Higher score indicates higher confidence of
               categorization. Can be used to threshold and select only high confidence commodity categorizations."

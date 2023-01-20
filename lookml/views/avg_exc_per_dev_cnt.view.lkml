@@ -7,7 +7,7 @@ view: avg_exc_per_dev_cnt {
           count(exc_id)/count(distinct device_id) exc_per_dev,
           case when count(exc_id)/count(distinct device_id) > 0.5 then 1 else 0 end exc_bool
         from
-          prod_silver.temp_exc_info_storage
+          `parsyl`.`prod_silver`.temp_exc_info_storage
         group by container_id, exc_start_date_time, severity;;
   }
 

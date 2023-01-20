@@ -1,5 +1,5 @@
 view: billing_aws {
-  sql_table_name: prod_silver_billing.aws ;;
+  sql_table_name: `parsyl`.`prod_silver_billing`.aws ;;
   suggestions: no
 
   dimension: bill_bill_type {
@@ -563,11 +563,6 @@ view: billing_aws {
     sql: ${TABLE}.product_pre_installed_sw ;;
   }
 
-  dimension: product_pricingplan {
-    type: string
-    sql: ${TABLE}.product_pricingplan ;;
-  }
-
   dimension: product_proactive_guidance {
     type: string
     sql: ${TABLE}.product_proactive_guidance ;;
@@ -601,11 +596,6 @@ view: billing_aws {
   dimension: product_protocol {
     type: string
     sql: ${TABLE}.product_protocol ;;
-  }
-
-  dimension: product_provider {
-    type: string
-    sql: ${TABLE}.product_provider ;;
   }
 
   dimension: product_queue_type {
@@ -688,11 +678,6 @@ view: billing_aws {
     sql: ${TABLE}.product_subscription_type ;;
   }
 
-  dimension: product_subservice {
-    type: string
-    sql: ${TABLE}.product_subservice ;;
-  }
-
   dimension: product_technical_support {
     type: string
     sql: ${TABLE}.product_technical_support ;;
@@ -731,11 +716,6 @@ view: billing_aws {
   dimension: product_transfer_type {
     type: string
     sql: ${TABLE}.product_transfer_type ;;
-  }
-
-  dimension: product_type {
-    type: string
-    sql: ${TABLE}.product_type ;;
   }
 
   dimension: product_usagetype {

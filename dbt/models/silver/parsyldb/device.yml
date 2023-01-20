@@ -1,6 +1,11 @@
 version: 2
 models:
 - name: device
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: |
     revises bronze device table and labels the device ids logically as detailed
     below. Parsyl devices have 3 ids associated with them, this table
@@ -36,7 +41,7 @@ models:
 
   - name: associated_at
     data_type: timestamp
-    description: timestamp at which a device was associated with a company. 
+    description: timestamp at which a device was associated with a company.
 
   - name: last_pinged_at
     data_type: timestamp

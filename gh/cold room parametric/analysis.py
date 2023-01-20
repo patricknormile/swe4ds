@@ -7,13 +7,13 @@ sql_query = """
 with container_days_recording as (
 select dc.container_id
 			, datediff(max(dtrr.stopped_at), min(dtrr.started_at)) days_recording
-from prod_silver.device_container dc 
-left join prod_silver.device_temp_recording_runs dtrr 
+from parsyl.prod_silver.device_container dc
+left join parsyl.prod_silver.device_temp_recording_runs dtrr
 on dtrr.device_id = dc.device_id
-where 
+where
   dtrr.started_at > dc.associated_at --only device data after association
   AND
-  (dtrr.stopped_at < dc.disassociated_at 
+  (dtrr.stopped_at < dc.disassociated_at
   OR dc.disassociated_at is null
   )
 group by dc.container_id
@@ -35,18 +35,18 @@ SELECT
   dpc.profile_type device_profile_type,
   te.polarity exc_polarity,
   te.severity te_severity,
-  te.exc_start_date_time te_start, 
+  te.exc_start_date_time te_start,
   te.exc_stop_date_time te_stop,
   cdr.days_recording
-  
+
 FROM
-  prod_silver.container cnt
-  LEFT JOIN prod_silver.device_container dc ON cnt.id = dc.container_id
-  LEFT JOIN prod_silver.device d ON dc.device_id = d.id
-  LEFT JOIN prod_silver.container_place cp ON dc.container_id = cp.container_id
-  LEFT JOIN prod_silver.device_profile_container dpc  ON dc.device_id = dpc.device_id
-  LEFT JOIN prod_silver.company c ON cnt.company_id = c.id
-  LEFT JOIN prod_silver.temperature_excursion te on te.device_id = dc.device_id
+  parsyl.prod_silver.container cnt
+  LEFT JOIN parsyl.prod_silver.device_container dc ON cnt.id = dc.container_id
+  LEFT JOIN parsyl.prod_silver.device d ON dc.device_id = d.id
+  LEFT JOIN parsyl.prod_silver.container_place cp ON dc.container_id = cp.container_id
+  LEFT JOIN parsyl.prod_silver.device_profile_container dpc  ON dc.device_id = dpc.device_id
+  LEFT JOIN parsyl.prod_silver.company c ON cnt.company_id = c.id
+  LEFT JOIN parsyl.prod_silver.temperature_excursion te on te.device_id = dc.device_id
   LEFT JOIN container_days_recording cdr on cdr.container_id = dc.container_id
 WHERE
   cp.container_type = 'coldroom'
@@ -78,7 +78,7 @@ df.head()
 # rough goal is to get stats on
 # X number of cold rooms
 # monitored for Y number of days on average
-# Z number of alarms 
+# Z number of alarms
 
 # COMMAND ----------
 

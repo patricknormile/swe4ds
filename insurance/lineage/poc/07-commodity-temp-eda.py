@@ -28,11 +28,11 @@
             ['Shrimp', 'Crab', 'Lobster'],
         'Mollusks':
             ['Clams', 'Mussels', 'Oysters', 'Scallops', 'Octopus', 'Squid', 'Snail', 'Escargot']],
-    'ROP Seafood': 
+    'ROP Seafood':
             ['Pasteurized',
             'Not Pasteurized'],
     'Processed Seafood':
-            ['General', 
+            ['General',
             'Cured']],
 'Meat':
     ['Beef',
@@ -48,7 +48,7 @@
     'Processed Meat':
         ['Ham',
         'Sausage',
-        'Bacon',	
+        'Bacon',
         'Cured Meat':
             ['Jerky',
             'Deli Meats',
@@ -68,8 +68,8 @@
 		['Fresh',
 		'Frozen']],
 'Produce':
-    ['Fruit':	
-        ['Ethylene Producing': 
+    ['Fruit':
+        ['Ethylene Producing':
             ['Apples (H)', 'Apricots (H)', 'Ripe Avocados (H)', 'Unripe Avocados (L)', 'Green Bananas (L)', 'Ripe Bananas (M)', 'Blackberries (VL)', 'Blueberries (VL)', 'Cantaloupe (M)', 'Cherries (VL)', 'Grapefruit (VL)', 'Grapes (VL)', 'Ripe Kiwifruit (H)', 'Unripe Kiwifruit (L)', 'Lemonds (VL)', 'Limes (VL)', 'Mangoes (M)', 'Melons', 'Honeydew (M)', 'Nectarines (H)', 'Oranges (VL)', 'Papayas (M)', 'Peaches (H)', 'Pears (H)', 'Pineapples (VL)', 'Plums (H)', 'Raspberries (VL)', 'Strawberries (VL)', 'Tangerines (VL)'],
          'Not Ethylene Producing':
             ['Cherries', 'Cranberries', 'Pomegranate'],
@@ -77,14 +77,14 @@
             ['Ripe Avocados', 'Unripe Avocados (Very)', 'Bananas Green', 'Cantaloupe', 'Grapes', 'Ripe Kiwi', 'Unripe Kiwi (Very)', 'Mangoes', 'Honey Dew', 'Papayas', 'Peaches', 'Pears', 'Plums', 'Watermelon (Very)'],
         'Not Ethylene Sensitive':
             ['Ripe Bananas', 'Blackberries', 'Blueberries', 'Cherries', 'Cranberries', 'Grapefruit', 'Lemons', 'Limes', 'Nectarines', 'Oranges', 'Pineapples', 'Raspberries', 'Strawberries', 'Tangerines'],
-        'Processed': 
+        'Processed':
                 ['Juice',
                 'Cut Fruit',
                 'Dried fruit/Spices']],
     'Vegetables':
             ['Ethylene Producing':
                 ['Tomatoes Green (L)', 'Tomatoes Ripe (M)'],
-            'Not Ethylene Producing': 
+            'Not Ethylene Producing':
                 ['Corn', 'Garlic', 'Ginger', 'Onions'],
             'Ethylene Sensitive':
                 ['Beets', 'Broccoli', 'Cabbage', 'Carrots', 'Cauliflower', 'Green Beans', 'Herbs', 'Leeks', 'Lettuce', 'Potatoes', 'Pumpkins', 'Winter and Summer Squash', 'Sweet Potatoes', 'Green Tomatoes'],
@@ -164,7 +164,7 @@ df.manufacturer.value_counts()
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory").cache()
 
 # COMMAND ----------
 
@@ -222,7 +222,7 @@ for result in response:
 
 # COMMAND ----------
 
-inventory = sqlContext.sql("select * from prod_bronze.lineage_inventory").cache()
+inventory = sqlContext.sql("select * from parsyl.prod_bronze.lineage_inventory").cache()
 
 # COMMAND ----------
 
@@ -247,14 +247,14 @@ retr = lambda field: (inventory
                             .ravel()
                            )
 
-def get_subset_dists(temps: list) : 
+def get_subset_dists(temps: list) :
     """
     get the distribution of each temperature column
     """
     out = [retr(t) for t in temps]
     return out
-    
-def compare_dists(temp_list) : 
+
+def compare_dists(temp_list) :
     """
     make a density plot of the different distributions
     """
@@ -282,7 +282,7 @@ import math
 def count_notnull(x):
     if pd.isna(x):
         return 0
-    else: 
+    else:
         return 1
 count_notnull = f.udf(count_notnull)
 
@@ -347,7 +347,7 @@ inv_goods.filter((col("storage_class").isin(["not refrigerated"])) & (col("num_r
 # MAGIC %md ### Fresh
 # MAGIC This is the most complicated category. It includes most of the produce, a lot of the meat. It is generally the riskiest category. <br>
 # MAGIC Perhaps the best strategy is to separate out goods by temp and then focus most of our efforts on categorizing the fresh products. <br> <br>
-# MAGIC 
+# MAGIC
 # MAGIC - Produce: the most important becaues it is significantly more risky than other refrigerated goods because of the potential ethylene sensitivity.
 # MAGIC   - Break into sub groups based on ethylene sensitivity.
 # MAGIC   - Low humidity produce?

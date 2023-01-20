@@ -1,4 +1,4 @@
-{% set device_upload_relations = get_relations_like('prod_bronze', 'device_upload_20*') %}
+{% set device_upload_relations = get_relations_like('prod_bronze', 'device_upload_20%') %}
 with source as (
     {% for relation in device_upload_relations if '_staged_' not in relation.identifier -%}
         select * from {{ relation }}

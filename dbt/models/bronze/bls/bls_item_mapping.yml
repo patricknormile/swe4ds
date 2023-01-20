@@ -3,6 +3,8 @@ version: 2
 sources:
 
 - name: prod_bronze
+  database: parsyl
+  schema: prod_bronze
   tables:
   - name: bls_item_mapping
     description: |

@@ -1,5 +1,5 @@
 view: skycell_shipment {
-  sql_table_name: prod_silver.skycell_shipment ;;
+  sql_table_name: `parsyl`.`prod_silver`.skycell_shipment ;;
   suggestions: no
 
   dimension: air_line_name {

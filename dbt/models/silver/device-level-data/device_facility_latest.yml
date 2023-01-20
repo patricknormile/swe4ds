@@ -2,11 +2,16 @@ version: 2
 
 models:
 - name: device_facility_latest
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: "Tracks device ids and whether they were assigned to a facility at fulfillment, and when that assignment happened."
   columns:
     - name: set_at_fulfillment
       data_type: boolean
-      description: tracks whether a device's facility was assigned at the point of fulfillment or not. 
+      description: tracks whether a device's facility was assigned at the point of fulfillment or not.
 
     - name: device_id
       data_type: string

@@ -1,5 +1,5 @@
 view: device_profile {
-  sql_table_name: prod_silver.device_profile_container ;;
+  sql_table_name: `parsyl`.`prod_silver`.device_profile_container ;;
   drill_fields: [id]
   suggestions: yes
 

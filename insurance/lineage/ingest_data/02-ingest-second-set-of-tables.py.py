@@ -3,10 +3,10 @@
 
 # COMMAND ----------
 
-def to_float(x) : 
-    try : 
+def to_float(x) :
+    try :
         return float(x)
-    except : 
+    except :
         pass
 
 # COMMAND ----------
@@ -22,5 +22,5 @@ if __name__ == '__main__' :
     str_cols = df_all.select_dtypes('object').columns
     df_all[str_cols] = df_all[str_cols].astype(str)
     spark_df = spark.createDataFrame(df_all)
-    permanent_table_name = "prod_bronze.lineage_inventory"
+    permanent_table_name = "parsyl.prod_bronze.lineage_inventory"
     spark_df.write.format("delta").mode('overwrite').option('overwriteSchema', 'true').saveAsTable(permanent_table_name)

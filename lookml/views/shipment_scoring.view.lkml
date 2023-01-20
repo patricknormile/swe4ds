@@ -1,5 +1,5 @@
 view: shipment_scoring {
-  sql_table_name: prod_gold.shipment_scoring ;;
+  sql_table_name: `parsyl`.`prod_gold`.`shipment_scoring` ;;
   suggestions: no
 
   dimension: main_severity {

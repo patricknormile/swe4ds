@@ -2,6 +2,11 @@ version: 2
 
 models:
 - name: temp_excursion_insurance
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: |
     A filtered version of
     [temperature_excursion](/#!/model/model.parsyl.temperature_excursion)
@@ -77,7 +82,7 @@ models:
   - name: exc_start_date_time
     description: timestamp marking start of excursion
     data_type: timestamp
-  
+
   - name: exc_stop_date_time
     description: timestamp marking end of excursion
     data_Type: timestamp

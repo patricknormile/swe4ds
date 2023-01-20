@@ -5,9 +5,9 @@
 
 model_use = 'average_proba'
 # use silver table
-match_df = spark.read.format('delta').table('prod_bronze.arm_match_df_consolidated')
-clms_in = spark.read.format('delta').table('prod_bronze.arm_claims_complete_cleaned')
-ship_in = spark.read.format('delta').table('prod_bronze.arm_shipments_excel_source_cleaned')
+match_df = spark.read.format('delta').table('parsyl.prod_bronze.arm_match_df_consolidated')
+clms_in = spark.read.format('delta').table('parsyl.prod_bronze.arm_claims_complete_cleaned')
+ship_in = spark.read.format('delta').table('parsyl.prod_bronze.arm_shipments_excel_source_cleaned')
 
 # COMMAND ----------
 
@@ -49,7 +49,7 @@ aggs = ([sumname('Emb'),sumname('ship_line_count'),cnt('ship_line_count')] +
       f.sum('clm_line_counter_Pagado_gt0'),f.sum('clm_line_counter_Recupero_gt0'),
       f.sum('Emb'),f.sum('ship_line_count'),f.sum('row_count'))
  .collect()
-) 
+)
 # 244 / 9472 ~= 2.5%
 # 104 / 9472 ~= 1.1% (pagado y recupero)
 # 180 / 9472 ~= 1.9% (not finalizado) # note could have multiple values
@@ -62,10 +62,10 @@ ship_pd['Atmosfera'].value_counts(dropna=False)
 
 # COMMAND ----------
 
-def float_convert(x) : 
-    try : 
+def float_convert(x) :
+    try :
         return float(x)
-    except : 
+    except :
         return None
 ship_pd['tempnew'] = ship_pd['Temp'].apply(float_convert)
 
@@ -91,20 +91,20 @@ match_pd = (match_df
             .withColumn('clm_insurance_paid', f.when((col('clm_paid')>0)|(col('clm_recoup')>0),lit(1)).otherwise(lit(0)))
             .withColumn('clm_not_rej',
                         f.when((
-                            (col('clm_line_counter_Recupero')>0) | 
-                            (col('clm_line_counter_Pagado')>0) | 
-                            (col('clm_line_counter_Judicial')>0) | 
+                            (col('clm_line_counter_Recupero')>0) |
+                            (col('clm_line_counter_Pagado')>0) |
+                            (col('clm_line_counter_Judicial')>0) |
                             (col('clm_line_counter_Siniestro')>0)
-                        ), 
+                        ),
                             lit(1)
                         ).otherwise(lit(0))
                        )
             .withColumn('clm_any',
                         f.when((
-                            (col('clm_line_counter_Recupero')>0) | 
-                            (col('clm_line_counter_Pagado')>0) | 
-                            (col('clm_line_counter_Judicial')>0) | 
-                            (col('clm_line_counter_Siniestro')>0) | 
+                            (col('clm_line_counter_Recupero')>0) |
+                            (col('clm_line_counter_Pagado')>0) |
+                            (col('clm_line_counter_Judicial')>0) |
+                            (col('clm_line_counter_Siniestro')>0) |
                             (col('clm_line_counter_Finalizado')>0)
                         ),
                             lit(1)
@@ -148,20 +148,20 @@ match_pd = (match_df
             .withColumn('clm_insurance_paid', f.when((col('clm_paid')>0)|(col('clm_recoup')>0),lit(1)).otherwise(lit(0)))
             .withColumn('clm_not_rej', #binary indicator if paid or still in process
                         f.when((
-                            (col('clm_line_counter_Recupero')>0) | 
-                            (col('clm_line_counter_Pagado')>0) | 
-                            (col('clm_line_counter_Judicial')>0) | 
+                            (col('clm_line_counter_Recupero')>0) |
+                            (col('clm_line_counter_Pagado')>0) |
+                            (col('clm_line_counter_Judicial')>0) |
                             (col('clm_line_counter_Siniestro')>0)
-                        ), 
+                        ),
                             lit(1)
                         ).otherwise(lit(0))
                        )
             .withColumn('clm_any',#binary indicator if claim opened at all
                         f.when((
-                            (col('clm_line_counter_Recupero')>0) | 
-                            (col('clm_line_counter_Pagado')>0) | 
-                            (col('clm_line_counter_Judicial')>0) | 
-                            (col('clm_line_counter_Siniestro')>0) | 
+                            (col('clm_line_counter_Recupero')>0) |
+                            (col('clm_line_counter_Pagado')>0) |
+                            (col('clm_line_counter_Judicial')>0) |
+                            (col('clm_line_counter_Siniestro')>0) |
                             (col('clm_line_counter_Finalizado')>0)
                         ),
                             lit(1)
@@ -181,7 +181,7 @@ match_pd
 
 # COMMAND ----------
 
-def mean_of_product(product, data=match_pd) : 
+def mean_of_product(product, data=match_pd) :
     """
     calcualte mean of frequency for given product
     """
@@ -189,14 +189,14 @@ def mean_of_product(product, data=match_pd) :
     mean = (data[fltr]['clm_line_counter_All'].sum() / data[fltr]['Emb'].astype(float).sum())
     #previous (data[fltr]['clm_line_counter_All'] / data[fltr]['Emb'].astype(float)).mean()
     return mean
-    
-def estimate_of_mean_resample(product, data, n=1000) : 
+
+def estimate_of_mean_resample(product, data, n=1000) :
     """
     resample values of certain product and calculate mean to see distribution of mean
     """
     outs = np.zeros(n)
     data_new = data[data['product']==product]
-    for i in range(n) : 
+    for i in range(n) :
         data_resample = data_new.sample(len(data_new), replace=True)
         mean = mean_of_product(product, data_resample)
         outs[i] = mean
@@ -233,7 +233,7 @@ match_pd['product'].value_counts()
 import requests, time
 recreate_geocode = False
 
-def get_coords_city(city_name) : 
+def get_coords_city(city_name) :
     """
     use nominatim to search a name in maps & parse first value coordinates
     """
@@ -242,18 +242,18 @@ def get_coords_city(city_name) :
     coords = api_req['features'][0]['geometry']['coordinates']
     time.sleep(0.95)
     return coords
-def get_coords_attempt(city_name) : 
-    try : 
+def get_coords_attempt(city_name) :
+    try :
         return get_coords_city(city_name)
     except :
         pass
 
-if recreate_geocode : 
+if recreate_geocode :
     location_name_use = [x + (' port' if 'port' not in x else '') for x in all_locations]
     location_lookup = {x:[y,get_coords_attempt(y)] for x,y in zip(all_locations,location_name_use)}
-    with open(os.path.join(asset_path,'geocode_lookup.pkl'),'wb') as file : 
+    with open(os.path.join(asset_path,'geocode_lookup.pkl'),'wb') as file :
         pickle.dump(location_lookup,file,protocol=pickle.HIGHEST_PROTOCOL)
-with open(os.path.join(asset_path,'geocode_lookup.pkl'),'rb') as file : 
+with open(os.path.join(asset_path,'geocode_lookup.pkl'),'rb') as file :
     location_lookup = pickle.load(file) # note: this is terrible. hong kong, shanghai, long beach are waaaaayy off
 
 # COMMAND ----------
@@ -295,14 +295,14 @@ negbinom_model = smf.glm('clm_line_not_rej ~ product_new + region + Emb + time',
 # COMMAND ----------
 
 # MAGIC %md #model
-# MAGIC 
-# MAGIC should region be collapsed even further? 
-# MAGIC 
+# MAGIC
+# MAGIC should region be collapsed even further?
+# MAGIC
 # MAGIC product collapsed even further?
-# MAGIC 
+# MAGIC
 # MAGIC hmmmmm
-# MAGIC 
-# MAGIC 
+# MAGIC
+# MAGIC
 # MAGIC Use GLM model to determine if coefficients are statistically significant & how many variables to add. It appears adding more variables reduces deviance, MAE, etc. even though some vairables are not statistically significant (Kion, many of the regions with no claims, etc.)
 
 # COMMAND ----------
@@ -334,18 +334,18 @@ negbinom_model.summary()
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC # Modelling approaches
-# MAGIC 
-# MAGIC * GLM model 
+# MAGIC
+# MAGIC * GLM model
 # MAGIC   * add features (product, region, time, loads) and check performance
 # MAGIC   * Poisson/Neg binom model & at least 1 claim model
-# MAGIC * Other models 
+# MAGIC * Other models
 # MAGIC   * nonlinear (boosted trees)
 
 # COMMAND ----------
 
-# MAGIC %md 
+# MAGIC %md
 # MAGIC ## GLM with intercept only
 
 # COMMAND ----------
@@ -357,7 +357,7 @@ top_reg_lists = {i : [*match_pd['region'].value_counts().iloc[:i].index] for i i
 prod_dums = pd.get_dummies(match_pd['product'],prefix='product')
 reg_dums = pd.get_dummies(match_pd['region'],prefix='region')
 
-def top_cat_feats(prod_i, reg_j) : 
+def top_cat_feats(prod_i, reg_j) :
     """
     get top features for products (i) and regions (j) from prod_dums and reg_dums
     """
@@ -372,9 +372,9 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score,roc_auc_score,log_loss,precision_score,recall_score,\
 f1_score,balanced_accuracy_score,mean_absolute_error,mean_poisson_deviance,mean_tweedie_deviance,mean_squared_error
 
-class GLMModel() : 
-    
-    def __init__(self, prod_i, reg_j, emb, time, family, endog_column='clm_line_not_rej', random_state=81249) : 
+class GLMModel() :
+
+    def __init__(self, prod_i, reg_j, emb, time, family, endog_column='clm_line_not_rej', random_state=81249) :
         """
         create model with i products, j regions, in(ex)clude embarques, in(ex)clude time
         """
@@ -383,55 +383,55 @@ class GLMModel() :
         assert (isinstance(emb, bool)) | (emb is None), 'invalid emb'
         assert (isinstance(time, bool)) | (time is None), 'invalid time'
         assert endog_column in ['clm_line_not_rej','clm_not_rej','clm_paid','clm_recoup','clm_insurance_paid','clm_any','clm_line_counter_All']
-        
+
         self.prod_i = prod_i if (prod_i in range(1,17)) else 16
         self.reg_j = reg_j if (reg_j in range(1,17)) else 16
         self.emb_ind, self.time_ind = emb if (emb is not None) else False, time if (time is not None) else False
         self.family = family
-        
-        #endog 
+
+        #endog
         self.data_endog = match_pd[endog_column]
         # build exog table
         data_exog_list = []
         dums_prod, dums_reg = top_cat_feats(self.prod_i, self.reg_j)
-        if prod_i in range(1,17) : 
+        if prod_i in range(1,17) :
             data_exog_list.append(dums_prod)
-        if reg_j in range(1,17) : 
+        if reg_j in range(1,17) :
             data_exog_list.append(dums_reg)
-        if self.emb_ind : 
+        if self.emb_ind :
             data_exog_list.append(match_pd['Emb'])
-        if self.time_ind : 
+        if self.time_ind :
             data_exog_list.append(match_pd['time'])
-        
-        
-        try : 
+
+
+        try :
             self.data_exog = pd.concat(data_exog_list, axis=1)
-        except ValueError : 
+        except ValueError :
             self.data_exog = np.ones(len(self.data_endog))
-        
-        
-        
+
+
+
         # split
-        self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(self.data_exog, 
-                                                                                self.data_endog, 
-                                                                                test_size=0.3, 
+        self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(self.data_exog,
+                                                                                self.data_endog,
+                                                                                test_size=0.3,
                                                                                 random_state=random_state)
-        
+
         self.model = sm.GLM(self.y_train, self.X_train, family=self.family).fit()
-        
-        
-    
-    
-    def summary(self) : 
+
+
+
+
+    def summary(self) :
         return self.model.summary()
-    
-    def score(self) : 
+
+    def score(self) :
         y_pred = self.model.predict(self.X_test)
         mpd = mean_poisson_deviance(self.y_test, y_pred)
         mae = mean_absolute_error(self.y_test, y_pred)
         mse = mean_squared_error(self.y_test, y_pred)
         return mpd, mae, mse
-        
+
 x=GLMModel(10, 4, True, True,sm.families.Poisson(),'clm_line_not_rej')
 x.score()
 
@@ -443,7 +443,7 @@ x.model.deviance
 # COMMAND ----------
 
 from itertools import product
-def model_all_reg(target='clm_line_not_rej') : 
+def model_all_reg(target='clm_line_not_rej') :
     """
     build df to capture all parameters
     """
@@ -454,7 +454,7 @@ def model_all_reg(target='clm_line_not_rej') :
     fams = ['poisson','negbinom']
     fams_lookup = {'poisson':sm.families.Poisson(),'negbinom':sm.families.NegativeBinomial()}
     data_list = []
-    for i,j,e,t,f in product(prods, regions, embs, times, fams) : 
+    for i,j,e,t,f in product(prods, regions, embs, times, fams) :
         data_row = [i,j,e,t,f]
         model = GLMModel(i,j,e,t,fams_lookup[f], target)
         mpd,mae,mse = model.score()
@@ -530,8 +530,8 @@ x.score()
 
 # COMMAND ----------
 
-# MAGIC %md # gradient boosting regressor 
-# MAGIC 
+# MAGIC %md # gradient boosting regressor
+# MAGIC
 # MAGIC does much better even with no hyperparameter tuning
 
 # COMMAND ----------
@@ -563,11 +563,11 @@ test_df[test_df['pred']>1].sort_values('pred',ascending=False)
 
 # MAGIC %md
 # MAGIC # Severity
-# MAGIC 
+# MAGIC
 # MAGIC fill zero claim amounts with mean or something
-# MAGIC 
+# MAGIC
 # MAGIC or maybe not because you don't have a lot of credible data
-# MAGIC 
+# MAGIC
 # MAGIC Going to ignore this for now since the data is low quality
 
 # COMMAND ----------
@@ -591,12 +591,12 @@ exdf['clm_line_counter_Siniestro'].value_counts()
 # COMMAND ----------
 
 # MAGIC %md # Additional data
-# MAGIC 
+# MAGIC
 # MAGIC Use bigger table from expanded dataset
 
 # COMMAND ----------
 
-match_expand = spark.read.table('prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
+match_expand = spark.read.table('parsyl.prod_bronze.arm_match_df_expanded').filter(col('model')=='average_proba')
 
 # COMMAND ----------
 
@@ -653,7 +653,7 @@ poisson_pipe = Pipeline(
 gbt_pipe = Pipeline(
     [
         ('preprocessor',processor),
-        ('regressor',HistGradientBoostingRegressor(learning_rate=0.0289,l2_regularization=0.07,max_bins=244,max_depth=35,max_iter=142,max_leaf_nodes=6,min_samples_leaf=20,loss='poisson'))        
+        ('regressor',HistGradientBoostingRegressor(learning_rate=0.0289,l2_regularization=0.07,max_bins=244,max_depth=35,max_iter=142,max_leaf_nodes=6,min_samples_leaf=20,loss='poisson'))
     ]
 ).fit(df_train, df_train['clm_line_counter_All_rate'], regressor__sample_weight=df_train['Emb_line'])
 
@@ -879,7 +879,7 @@ print(
 
 # COMMAND ----------
 
-def mean_of_product(product, data=match_pd) : 
+def mean_of_product(product, data=match_pd) :
     """
     calcualte mean of frequency for given product
     """
@@ -887,13 +887,13 @@ def mean_of_product(product, data=match_pd) :
     mean = (data[fltr]['clm_line_counter_All_rate'] * data[fltr]['Emb_line']).sum()/data[fltr]['Emb_line'].sum()
     #previous (data[fltr]['clm_line_counter_All_rate'] * data[fltr]['Emb_line']).mean()
     return mean
-def estimate_of_mean_resample(product, data, n=1000) : 
+def estimate_of_mean_resample(product, data, n=1000) :
     """
     resample values of certain product and calculate mean to see distribution of mean
     """
     outs = np.zeros(n)
     data_new = data[data['product']==product]
-    for i in range(n) : 
+    for i in range(n) :
         data_resample = data_new.sample(len(data_new), replace=True)
         mean = mean_of_product(product, data_resample)
         outs[i] = mean

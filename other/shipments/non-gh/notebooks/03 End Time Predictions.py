@@ -203,7 +203,7 @@ def predict_for_shipments(ship_ids,
 
 # MAGIC %md
 # MAGIC For each run, we want to get the shipments that meet several criteria:
-# MAGIC 
+# MAGIC
 # MAGIC 1. We have not already run a prediction against this shipment.
 # MAGIC 2. The shipment is not for a Global Health company.
 # MAGIC 3. The shipment has an departure time that is at least 3 months in the past, so we are confident that we will not stop the shipment prematurely. Note that we are including shipments with a null arrival time.
@@ -268,7 +268,7 @@ sparkDF = spark.createDataFrame(df)
 
 # COMMAND ----------
 
-existing = DeltaTable.forName(spark, "prod_bronze.shipment_corrected_stop")
+existing = DeltaTable.forName(spark, "parsyl.prod_bronze.shipment_corrected_stop")
 existing.alias("existing").merge(
     sparkDF.alias("updated"),
     "existing.shipment_id = updated.shipment_id") \

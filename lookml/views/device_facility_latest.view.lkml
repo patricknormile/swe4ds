@@ -1,5 +1,5 @@
 view: device_facility_latest {
-  sql_table_name: prod_silver.device_facility_latest ;;
+  sql_table_name: `parsyl`.`prod_silver`.device_facility_latest ;;
   suggestions: yes
 
   dimension_group: arrived {

@@ -3,7 +3,7 @@
 
 # COMMAND ----------
 
-spark_shipment = sqlContext.sql('select * from prod_bronze.carrier_agged_shipments')
+spark_shipment = sqlContext.sql('select * from parsyl.prod_bronze.carrier_agged_shipments')
 
 # COMMAND ----------
 
@@ -20,7 +20,7 @@ sample = spark_shipment.sample(withReplacement=False, fraction=0.001, seed=0)
 # COMMAND ----------
 
 import requests, time
-def geo_lookup(server, lat, long, *args) : 
+def geo_lookup(server, lat, long, *args) :
     '''
     use server to reverse geocode lat long
     server - nominatim.openstreetmap.org or 34.224.102.253
@@ -37,7 +37,7 @@ geo_lookup('nominatim.openstreetmap.org', 32.80097, -97.43888)
 # COMMAND ----------
 
 from pyspark.sql.types import MapType
-geo_lookup_udf = udf(lambda x,y : geo_lookup('nominatim.openstreetmap.org', x, y), MapType(StringType(),StringType())) 
+geo_lookup_udf = udf(lambda x,y : geo_lookup('nominatim.openstreetmap.org', x, y), MapType(StringType(),StringType()))
 sample.withColumn('address_data', geo_lookup_udf( sample['first_Latitude'], sample['first_Longitude'])).display()
 
 # COMMAND ----------
@@ -63,7 +63,7 @@ st = (st
       .withColumn('address', geo_lookup_udf( sh['first_Latitude'], sh['first_Longitude']))
      )
 
-st_perm_table = 'prod_bronze.carrier_agged_storage_with_location'
-sh_perm_table = 'prod_bronze.carrier_agged_shipment_with_location'
+st_perm_table = 'parsyl.prod_bronze.carrier_agged_storage_with_location'
+sh_perm_table = 'parsyl.prod_bronze.carrier_agged_shipment_with_location'
 st.write.format("delta").mode('overwrite').saveAsTable(st_perm_table)
 sh.write.format("delta").mode('overwrite').saveAsTable(sh_perm_table)

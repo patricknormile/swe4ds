@@ -1,5 +1,5 @@
 view: temp_exc_info_storage {
-  sql_table_name: prod_silver.temp_exc_info_storage ;;
+  sql_table_name: `parsyl`.`prod_silver`.temp_exc_info_storage ;;
   suggestions: yes
 
   dimension: company_id {

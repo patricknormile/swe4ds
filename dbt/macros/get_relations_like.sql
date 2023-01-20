@@ -1,7 +1,14 @@
-{% macro get_relations_like(database, table_pattern) %}
+{% macro get_relations_like(schema, table_pattern, catalog='parsyl') %}
     {%- call statement('get_tables', fetch_result=True) %}
 
-        show tables in {{ database }} like '{{ table_pattern }}';
+        select
+            table_name
+        from
+            system.information_schema.tables
+        where
+            table_catalog = '{{ catalog }}'
+            and table_schema = '{{ schema }}'
+            and table_name like '{{ table_pattern }}';
 
     {%- endcall -%}
 
@@ -10,8 +17,9 @@
 
     {%- for row in table_list['table'] -%}
         {%- set tbl_relation = api.Relation.create(
-            schema=row.database,
-            identifier=row.tableName,
+            database=catalog,
+            schema=schema,
+            identifier=row.table_name,
             type="table"
         ) -%}
         {%- do tbl_relations.append(tbl_relation) -%}

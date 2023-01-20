@@ -1,12 +1,17 @@
 version: 2
 models:
 - name: device_upload
+
+  config:
+    tags:
+    - selectstar_poc
+
   description: |
-    tracks device uploads by date, device id, and associated gateway id. 
+    tracks device uploads by date, device id, and associated gateway id.
   columns:
   - name: device_id
     data_type: string
-    description: refers to trek device id. 
+    description: refers to trek device id.
   - name: uploaded_at
     data_type: timestamp
   - name: user_id
@@ -17,7 +22,7 @@ models:
     data_type: string
   - name: gateway_id
     data_type: string
-    description: can refer to a passport or a gateway. 
+    description: can refer to a passport or a gateway.
   - name: latest_sensor_data
     data_type: timestamp
   - name: location_id

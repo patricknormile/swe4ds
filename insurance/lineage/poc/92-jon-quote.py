@@ -10,12 +10,12 @@
 try :
     temperature.unpersist()
     inventory.unpersist()
-except : 
+except :
     pass
 
-temperature = sqlContext.sql('select * from prod_bronze.lineage_device_data').cache()
+temperature = sqlContext.sql('select * from parsyl.prod_bronze.lineage_device_data').cache()
 temp_char = temperature.filter(col('facility_id')=='117').withColumn('month', f.last_day('recorded_at'))
-inventory = sqlContext.sql('select * from prod_bronze.lineage_inventory').cache()
+inventory = sqlContext.sql('select * from parsyl.prod_bronze.lineage_inventory').cache()
 inv_mcall = inventory.filter(col('facility_id') == '13').withColumn('dwell_time', f.datediff(col('shipped_datetime'),col('received_datetime')))
 
 # COMMAND ----------
@@ -36,21 +36,21 @@ temp_bounds = [-99999, -20,-10,0,10,20,32,40,45,50,99999]
 
 bound_name = lambda x : repr(int(x)) if x >= 0 else f"minus{repr(int(abs(x)))}"
 
-def get_names(lb,ub,temp_col) : 
+def get_names(lb,ub,temp_col) :
     """
     get the names to keep track
     """
     lb_name, ub_name = map(bound_name, [lb,ub])
-    if lb <= -99999 : 
+    if lb <= -99999 :
         col_name = f"{temp_col}_less_than_{ub_name}"
-    elif ub >= 99999 : 
+    elif ub >= 99999 :
         col_name = f"{temp_col}_at_least_{lb_name}"
-    else : 
+    else :
         col_name = f"{temp_col}_between_{lb_name}_{ub_name}"
     col_name_q = f"{col_name}_quantity"
     return col_name, col_name_q
 
-def add_tb_col(df, lb, ub, temp_col) : 
+def add_tb_col(df, lb, ub, temp_col) :
     """
     add indicator for temp probe if in range
     return df with new column
@@ -63,9 +63,9 @@ def add_tb_col(df, lb, ub, temp_col) :
          )
     return df
 
-fields_row, fields_quantity = [], []    
+fields_row, fields_quantity = [], []
 temp_cols = ['front_temperature','middle_temperature','back_temperature']
-for j in temp_cols : 
+for j in temp_cols :
     for i, x in enumerate(temp_bounds[1:],1) :
         y = temp_bounds[i-1]
         cn, cnq = get_names(y,x,j)

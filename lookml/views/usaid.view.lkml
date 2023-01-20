@@ -1,5 +1,5 @@
 view: usaid {
-  sql_table_name: prod_silver.usaid ;;
+  sql_table_name: `parsyl`.`prod_silver`.usaid ;;
   drill_fields: [id]
   suggestions: no
 

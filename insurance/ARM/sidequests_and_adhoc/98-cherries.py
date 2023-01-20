@@ -13,8 +13,8 @@ cherry_ship['POD'].value_counts()
 # COMMAND ----------
 
 tblch = sql("""
-    select * from prod_bronze.arm_match_df_consolidated where model = 'average_proba' and product = 'cherry'
-    and Destino_final in ('hong kong','shanghai','nansha','keelung','yantian','shekou','kaosiung') 
+    select * from parsyl.prod_bronze.arm_match_df_consolidated where model = 'average_proba' and product = 'cherry'
+    and Destino_final in ('hong kong','shanghai','nansha','keelung','yantian','shekou','kaosiung')
 """)
 tblch.display()
 
