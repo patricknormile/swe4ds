@@ -6,7 +6,16 @@ This product is designed third party haulers who purchase Carrier reefers to hau
 Cargo Legal Liability (CLL) Insurance, but that coverage typically won't pay claims in the event of perished goods due to equipment malfunction. 
 That puts the hauler at risk of losses to equipment malfunction that is out of their control, so LLG coverage is designed to bridge that gap in coverage.
 
-## Current Solutions (May 24, 2022)
+## Current Solution (Sep 13, 2022)
+
+Same as May 24, 2022 with two improvements:
+
+ - New model mapping information and operational hours limits from carrier were included.
+ - The factors were calculated as a average of ten uniformly distributed points across the age buckets, rather than the average of the results of the top and bottom of the bucket.
+ 
+Model is <a href="https://docs.google.com/spreadsheets/d/1R0oNkpwpGWQKcekZzO4QOBiWnQw9Kg40/edit#gid=943493643">here</a> in an excel doc.
+
+## Previous Solutions (May 24, 2022)
 
 Based on feedback from insurance and the Carrier team, the model has transformed to a survival model predicting the likelihood of certain events happening over a year. There are three models involved
 
