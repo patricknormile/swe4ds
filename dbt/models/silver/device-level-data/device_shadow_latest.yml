@@ -1,0 +1,119 @@
+version: 2
+
+models:
+  - name: device_shadow_latest
+    description: |
+      This table contains the most recent attributes reported via the device shadow per-device.
+
+      For a complete audit of all device shadow messages, see
+      [device_shadow](/#!/model/model.parsyl.device_shadow).
+
+      Note that this table exposes the most recent non-null value for each
+      attribute, not necessarily the most recent device shadow message. For
+      example, if we have the following rows device_shadow rows:
+
+      ```
+      | device_id | hardware_version | location_longitude | ... | ingested_at |
+      | abc123    | 1.4.1            | 6.93               | ... | 2023-01-11  |
+      | abc123    | 1.4.1            | null               | ... | 2023-01-12  |
+      ```
+
+      In this case, the the device shadow from `2023-01-11` contained the most recent
+      know value for `location_longitude` because the subsequent update did not
+      include location information. We report the value `6.93` as the most recent
+      value known for `location_longitude`:
+
+      ```
+      | device_id | hardware_version | location_longitude | ... | updated_at  |
+      | abc123    | 1.4.1            | 6.93               | ... | 2023-01-12  |
+      ```
+
+    config:
+      materialized: incremental
+      unique_key: id
+      clustered_cols:
+        - device_id
+
+    columns:
+
+      - name: id
+        description: "Primary key"
+        data_type: string
+        tests:
+          - unique
+          - not_null
+
+      - name: device_id
+        description: "Foreign key to [device](/#!/model/model.parsyl.device).id"
+        data_type: string
+        tests:
+          - unique
+          - not_null
+
+      - name: bootloader_esp
+        description: "ESP bootloader version"
+        data_type: string
+
+      - name: bootloader_nordic
+        description: "Nordic bootloader version"
+        data_type: string
+
+      - name: cell_apn
+        description: "Cell access point name"
+        data_type: string
+
+      - name: cell_carrier
+        description: "Name of the cellular service carrier"
+        data_type: string
+
+      - name: cell_firmware_version
+        description: "Cell firmware version"
+        data_type: string
+
+      - name: cell_operator
+        description: "Cell operator ID"
+        data_type: integer
+
+      - name: cell_sim
+        description: "SIM number (Integrated Circuit Card Identification Number)"
+        data_type: string
+
+      - name: firmware_version_esp
+        description: "ESP firmware version"
+        data_type: string
+
+      - name: firmware_version_nordic
+        description: "Nordic firmware version"
+        data_type: string
+
+      - name: hardware_version
+        description: "Hardware version"
+        data_type: string
+
+      - name: location_accuracy
+        description: "Location accuracy in meters"
+        data_type: float
+
+      - name: location_latitude
+        description: "Latitude of last GPS reading"
+        data_type: float
+
+      - name: location_longitude
+        description: "Longitude of last GPS reading"
+        data_type: float
+
+      - name: last_gps_reading_at
+        description: "Time last GPS reading was taken"
+        data_type: timestamp
+
+      - name: year
+        description: "Year of ingestion. Derived from `updated_at`."
+        data_type: integer
+
+      - name: month
+        description: "Month of ingestion. Derived from `updated_at`."
+        data_type: integer
+
+      - name: updated_at
+        description: "Approximate most recent ingestion timestamp"
+        data_type: timestamp

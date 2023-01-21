@@ -6,6 +6,10 @@ profile: parsyl
 models:
   +file_format: delta
   +incremental_strategy: merge
+  +persist_docs:
+    relation: true
+  # We should try this after the UC migration is complete, since it may be much more efficient to update column comments in UC than in the old hive metastore.
+  #   columns: true
   parsyl:
     gold:
       +schema: prod_gold
