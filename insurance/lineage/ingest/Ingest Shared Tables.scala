@@ -22,6 +22,7 @@ val sfOptions = Map(
   "sfWarehouse" -> "PARSYL_WH",
 )
 
+val destCatalog = "parsyl"
 val destSchema = "prod_bronze"
 val tables = List(
   TableDef(
@@ -42,14 +43,14 @@ val tables = List(
     Some("OUTBOUND_ORDER_DETAIL_ID"),
     Some("ADS_LAST_UPDATED_DATETIME_UTC")
   ),
-  
+
   TableDef(
     "CODELKUP",
     "lineage_code_lookup",
     None,
     None
   ),
-  
+
   TableDef(
     "PALLET_TRANSACTIONS",
     "lineage_pallet_transactions",
@@ -70,20 +71,22 @@ val selectedTables = dbutils.widgets.get("tables").split(",")
 // COMMAND ----------
 
 def importTable(tbl: TableDef, isIncremental: Boolean): Unit = {
-  println(f"Loading ${tbl.src} to ${tbl.dest}")
+  val destTbl = f"`$destCatalog`.`$destSchema`.`${tbl.dest}`"
+
+  println(f"Loading ${tbl.src} to ${destTbl}")
   var rd = spark.read
     .format(SNOWFLAKE_SOURCE_NAME)
     .options(sfOptions)
   rd = if (isIncremental && tbl.timestampCol.isDefined) {
     val timestampCol = tbl.timestampCol.getOrElse("INVALID")
-    val maxTs = spark.sql(f"select max(${timestampCol})::string from $destSchema.${tbl.dest}")
+    val maxTs = spark.sql(f"select max(${timestampCol})::string from ${destTbl}")
       .head
       .getString(0)
     rd.option("query", f"select * from ${tbl.src} where ${timestampCol} > '$maxTs'")
   } else {
     rd.option("dbtable", tbl.src)
   }
-  
+
   var df = rd.load()
   tbl.pkeyCol.foreach(pkeyCol => {
     println(f"\tDeduplicating on column ${pkeyCol}")
@@ -92,10 +95,9 @@ def importTable(tbl: TableDef, isIncremental: Boolean): Unit = {
     val duplicates = initialCount - df.count()
     println(f"\t\tRemoved ${duplicates} duplicates")
   })
-  
-  val destTbl = f"`$destSchema`.`${tbl.dest}`"
+
   println(f"\tFinished reading ${tbl.src}. Starting load into $destTbl.")
-  
+
   if (isIncremental && tbl.pkeyCol.isDefined) {
     val pkeyCol = tbl.pkeyCol.getOrElse("INVALID")
     val target = DeltaTable.forName(spark, destTbl)
@@ -113,7 +115,7 @@ def importTable(tbl: TableDef, isIncremental: Boolean): Unit = {
     df.write
       .mode("overwrite")
       .saveAsTable(destTbl)
-  }  
+  }
   println(f"\tCompleted load into $destTbl")
 }
 
