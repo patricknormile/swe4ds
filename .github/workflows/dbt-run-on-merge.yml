@@ -17,15 +17,16 @@ concurrency:
 
 env:
   DBT_PROFILES_DIR: ./
-
-  DBT_DATABRICKS_HOST_PROD: ${{ secrets.DBT_DATABRICKS_HOST_PROD }}
-  DBT_DATABRICKS_HTTP_PATH_PROD: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_PROD }}
-  DBT_DATABRICKS_TOKEN_PROD: ${{ secrets.DBT_DATABRICKS_TOKEN_PROD }}
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
+  DATABRICKS_SQL_HTTP_PATH: ${{ vars.DATABRICKS_SQL_HTTP_PATH }}
+  DATABRICKS_TOKEN_GITHUB: ${{ secrets.DATABRICKS_TOKEN_GITHUB }}
 
 jobs:
   build:
     name: "Build DBT Project"
     runs-on: ubuntu-latest
+    environment: prod
     permissions:
      id-token: write
      contents: read
@@ -72,6 +73,7 @@ jobs:
 
   test_models:
     name: "Post-deploy test"
+    environment: prod
     needs:
       - build
     runs-on: ubuntu-latest
@@ -94,6 +96,7 @@ jobs:
 
   deploy-docs:
     name: "Deploy Documentation Site"
+    environment: prod
     needs:
       - build
     runs-on: ubuntu-latest

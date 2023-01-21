@@ -13,15 +13,16 @@ defaults:
 
 env:
   DBT_PROFILES_DIR: ./
-
-  DBT_DATABRICKS_HOST_DEV: ${{ secrets.DBT_DATABRICKS_HOST_DEV }}
-  DBT_DATABRICKS_HTTP_PATH_DEV: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_DEV }}
-  DBT_DATABRICKS_TOKEN_DEV: ${{ secrets.DBT_DATABRICKS_TOKEN_DEV }}
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
+  DATABRICKS_SQL_HTTP_PATH: ${{ vars.DATABRICKS_SQL_HTTP_PATH }}
+  DATABRICKS_TOKEN_GITHUB: ${{ secrets.DATABRICKS_TOKEN_GITHUB }}
 
 jobs:
   delete_databricks_branch:
     name: Delete PR Database from Databricks
     runs-on: ubuntu-latest
+    environment: dev
 
     steps:
       - name: Check out

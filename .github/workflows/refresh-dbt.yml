@@ -15,15 +15,16 @@ concurrency:
 
 env:
   DBT_PROFILES_DIR: ./
-
-  DBT_DATABRICKS_HOST_PROD: ${{ secrets.DBT_DATABRICKS_HOST_PROD }}
-  DBT_DATABRICKS_HTTP_PATH_PROD: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_PROD }}
-  DBT_DATABRICKS_TOKEN_PROD: ${{ secrets.DBT_DATABRICKS_TOKEN_PROD }}
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
+  DATABRICKS_SQL_HTTP_PATH: ${{ vars.DATABRICKS_SQL_HTTP_PATH }}
+  DATABRICKS_TOKEN_GITHUB: ${{ secrets.DATABRICKS_TOKEN_GITHUB }}
 
 jobs:
   build:
     name: "Refresh materialized DBT models"
     runs-on: ubuntu-latest
+    environment: prod
     steps:
       - name: Check out
         uses: actions/checkout@master
@@ -43,6 +44,7 @@ jobs:
 
   test_models:
     name: "Test Models"
+    environment: prod
     needs:
       - build
     runs-on: ubuntu-latest
@@ -65,6 +67,7 @@ jobs:
 
   check_sources:
     name: "Check Sources"
+    environment: prod
     needs:
       - build
     runs-on: ubuntu-latest

@@ -18,16 +18,17 @@ concurrency:
 
 env:
   DBT_PROFILES_DIR: ./
-
-  DBT_DATABRICKS_HOST_DEV: ${{ secrets.DBT_DATABRICKS_HOST_DEV }}
-  DBT_DATABRICKS_HTTP_PATH_DEV: ${{ secrets.DBT_DATABRICKS_HTTP_PATH_DEV }}
-  DBT_DATABRICKS_TOKEN_DEV: ${{ secrets.DBT_DATABRICKS_TOKEN_DEV }}
   PR_NUMBER: ${{ github.event.pull_request.number }}
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG }}
+  DATABRICKS_SQL_HTTP_PATH: ${{ vars.DATABRICKS_SQL_HTTP_PATH }}
+  DATABRICKS_TOKEN_GITHUB: ${{ secrets.DATABRICKS_TOKEN_GITHUB }}
 
 jobs:
   pr_check:
     name: pr_check
     runs-on: ubuntu-latest
+    environment: dev
     permissions:
      id-token: write
      contents: read
