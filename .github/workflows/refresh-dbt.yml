@@ -37,10 +37,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps
+          dbt deps --target prod
 
       - name: Run materialized dbt models
-        run: dbt run
+        run: dbt run --target prod
 
   test_models:
     name: "Test Models"
@@ -60,10 +60,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps
+          dbt deps --target prod
 
       - name: Test dbt models
-        run: dbt test --exclude source:*
+        run: dbt test --target prod --exclude source:*
 
   check_sources:
     name: "Check Sources"
@@ -83,7 +83,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps
+          dbt deps --target prod
 
       - name: Test dbt models
-        run: dbt source freshness
+        run: dbt --target prod source freshness

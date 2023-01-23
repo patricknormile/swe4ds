@@ -9,3 +9,11 @@ parsyl:
       host: "{{ env_var('DATABRICKS_HOST') }}"
       http_path: "{{ env_var('DATABRICKS_SQL_HTTP_PATH') }}"
       token: "{{ env_var('DATABRICKS_TOKEN_GITHUB') }}"
+    prod:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG') }}"
+      schema: "SCHEMA_SHOULD_BE_UNUSED_FOR_PROD"
+      threads: 8
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_SQL_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN_GITHUB') }}"

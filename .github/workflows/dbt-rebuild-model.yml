@@ -41,4 +41,4 @@ jobs:
           dbt deps
 
       - name: Recreate models
-        run: dbt run -s ${{ inputs.selector }} --full-refresh
+        run: dbt run --target prod -s ${{ inputs.selector }} --full-refresh
