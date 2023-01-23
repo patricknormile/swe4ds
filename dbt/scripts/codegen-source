@@ -52,6 +52,7 @@ tmpfile="$(mktemp)"
 echo 'version: 2' > "$tmpfile"
 
 dbt run-operation generate_source --args '{
+    "database_name": "parsyl",
     "schema_name": "'"$schema"'",
     "generate_columns": true,
     "include_descriptions": true,
