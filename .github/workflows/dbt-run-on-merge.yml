@@ -43,7 +43,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          dbt deps --target prod
+          dbt deps
 
 
       - name: Download previous DBT state
@@ -55,13 +55,13 @@ jobs:
           s3-bucket: 'parsyl-prod-dbt-state'
 
       - name: Test modified sources
-        run: dbt test --target prod --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'source:*,state:modified'
+        run: dbt test --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'source:*,state:modified'
 
       - name: Rebuild possibly changed incremental models
-        run: dbt run --target prod --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'state:modified+,config.materialized:incremental' --full-refresh
+        run: dbt run --state '${{ steps.get-dbt-state.outputs.state-dir }}' -s 'state:modified+,config.materialized:incremental' --full-refresh
 
       - name: Run dbt
-        run: dbt run --target prod
+        run: dbt run
 
       - name: Upload DBT state
         uses: ./.github/actions/put-dbt-state
@@ -89,10 +89,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps --target prod
+          dbt deps
 
       - name: Test dbt models
-        run: dbt test --target prod --exclude source:*
+        run: dbt test --exclude source:*
 
   deploy-docs:
     name: "Deploy Documentation Site"
@@ -116,10 +116,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps --target prod
+          dbt deps prod
 
       - name: Generate docs
-        run: dbt docs generate --target prod
+        run: dbt docs generate prod
 
       - name: Configure AWS credentials from Test account
         uses: aws-actions/configure-aws-credentials@v1
