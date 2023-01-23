@@ -116,10 +116,10 @@ jobs:
       - name: Install dependencies
         run: |
           pip install dbt-databricks
-          dbt deps prod
+          dbt deps
 
       - name: Generate docs
-        run: dbt docs generate prod
+        run: dbt docs generate
 
       - name: Configure AWS credentials from Test account
         uses: aws-actions/configure-aws-credentials@v1

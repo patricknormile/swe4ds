@@ -4,7 +4,7 @@ parsyl:
     ci:
       type: databricks
       catalog: "{{ env_var('DATABRICKS_CATALOG') }}"
-      schema: "{{ env_var('DBT_CI_SCHEMA', 'schema must be set with DBT_CI_SCHEMA') }}"
+      schema: "{{ env_var('DBT_CI_SCHEMA', 'default') }}"
       threads: 8
       host: "{{ env_var('DATABRICKS_HOST') }}"
       http_path: "{{ env_var('DATABRICKS_SQL_HTTP_PATH') }}"
