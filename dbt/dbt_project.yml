@@ -8,6 +8,8 @@ models:
   +incremental_strategy: merge
   +persist_docs:
     relation: true
+  +post-hook:
+    - '{% if target.name == ''prod'' %}alter table {{ this }} owner to `Data Engineering`{% endif %}'
   # We should try this after the UC migration is complete, since it may be much more efficient to update column comments in UC than in the old hive metastore.
   #   columns: true
   parsyl:
