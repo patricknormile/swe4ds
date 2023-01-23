@@ -31,14 +31,14 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - uses: aws-actions/configure-aws-credentials@v1
+    - uses: aws-actions/configure-aws-credentials@v1-node16
       with:
         role-to-assume: ${{ inputs.aws-role }}
         aws-region: us-east-1
 
     - id: set-state-dir
       run: |
-        echo "::set-output name=state-dir::dbt-state-${RANDOM}"
+        echo "state-dir=dbt-state-${RANDOM}" >> $GITHUB_OUTPUT
       shell: bash
 
     - name: Get revision
