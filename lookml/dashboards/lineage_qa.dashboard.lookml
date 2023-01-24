@@ -1,17 +1,17 @@
-- dashboard: lineage_phase_1_v3do_not_use
-  title: Lineage Phase 1 V3-do not use
+- dashboard: lineage_phase_1_v4_do_not_use
+  title: Lineage Phase 1 V4-do not use
   layout: newspaper
   preferred_viewer: dashboards-next
   description: ''
   preferred_slug: h5ljNtfx3ItiJzsd1F2NaU
   elements:
-  - title: 'Lineage Phase 1 V1 Draft '
-    name: 'Lineage Phase 1 V1 Draft '
-    model: parsyl
-    explore: lineage_facility
+  - title: 'Lineage Phase 1 V4 Draft '
+    name: 'Lineage Phase 1 V4 Draft '
+    model: qa
+    explore: lineage_inventory_qa
     type: single_value
-    fields: [lineage_inventory.weighted_average_dwell_time]
-    sorts: [lineage_inventory.weighted_average_dwell_time]
+    fields: [lineage_inventory_qa.weighted_average_dwell_time]
+    sorts: [lineage_inventory_qa.weighted_average_dwell_time]
     limit: 500
     query_timezone: America/Denver
     custom_color_enabled: true
@@ -55,28 +55,31 @@
     series_types: {}
     note_state: collapsed
     note_display: hover
-    note_text: Filterable by Warehouse Customer Name and Goods Temperature Category
+    note_text: Filterable by Customer, Parent Customer, and Goods Temperature Category
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 63
     col: 16
     width: 8
     height: 19
   - title: Lineage Facility Dwell Times
     name: Lineage Facility Dwell Times
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     type: looker_map
-    fields: [lineage_facility.name, lineage_inventory.weighted_average_dwell_time,
-      lineage_facility.facility_location, lineage_inventory.temp_category]
-    pivots: [lineage_inventory.temp_category]
+    fields: [lineage_facility.name, lineage_inventory_qa.weighted_average_dwell_time,
+      lineage_facility.facility_location, lineage_inventory_qa.temp_category]
+    pivots: [lineage_inventory_qa.temp_category]
     filters: {}
-    sorts: [lineage_inventory.temp_category, lineage_inventory.weighted_average_dwell_time
+    sorts: [lineage_inventory_qa.temp_category, lineage_inventory_qa.weighted_average_dwell_time
         desc 0]
     limit: 500
     query_timezone: America/Denver
@@ -132,28 +135,31 @@
     series_types: {}
     note_state: collapsed
     note_display: hover
-    note_text: Filterable by Warehouse Customer Name and Goods Temperature Category
+    note_text: Filterable by Customer, Parent Customer, and Goods Temperature Category
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 82
     col: 0
     width: 24
     height: 25
   - title: Top 10 Product Descriptions
     name: Top 10 Product Descriptions
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     type: looker_grid
-    fields: [lineage_inventory.product_description, palette_count]
-    sorts: [palette_count desc 0]
+    fields: [lineage_inventory_qa.product_description, case_count]
+    sorts: [case_count desc 0]
     limit: 10
-    dynamic_fields: [{category: measure, expression: '', label: Palette Count, based_on: lineage_inventory.quantity,
-        _kind_hint: measure, measure: palette_count, type: sum, _type_hint: number,
+    dynamic_fields: [{category: measure, expression: '', label: Case Count, based_on: lineage_inventory_qa.quantity,
+        _kind_hint: measure, measure: case_count, type: sum, _type_hint: number,
         id: TWJYHyzJLE}]
     query_timezone: America/Denver
     show_view_names: false
@@ -199,24 +205,27 @@
     defaults_version: 1
     series_types: {}
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 57
     col: 0
     width: 24
     height: 6
-  - title: Palette Quantity
-    name: Palette Quantity
-    model: parsyl
-    explore: lineage_facility
+  - title: Case Quantity
+    name: Case Quantity
+    model: qa
+    explore: lineage_inventory_qa
     type: single_value
     fields: [sum_of_quantity]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number,
         id: 3ZRz3aFtGq}]
     query_timezone: America/Denver
@@ -229,30 +238,33 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: Palette Count
+    single_value_title: Case Count
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 6
     col: 16
     width: 8
     height: 14
-  - title: Lineage Facilities & Number of Palettes Recorded
-    name: Lineage Facilities & Number of Palettes Recorded
-    model: parsyl
-    explore: lineage_facility
+  - title: Lineage Facilities & Number of Cases Recorded
+    name: Lineage Facilities & Number of Cases Recorded
+    model: qa
+    explore: lineage_inventory_qa
     type: looker_map
     fields: [sum_of_quantity, lineage_facility.name, lineage_facility.facility_location,
-      lineage_inventory.temp_category]
-    pivots: [lineage_inventory.temp_category]
-    sorts: [lineage_inventory.temp_category, sum_of_quantity desc 0]
+      lineage_inventory_qa.temp_category]
+    pivots: [lineage_inventory_qa.temp_category]
+    sorts: [lineage_inventory_qa.temp_category, sum_of_quantity desc 0]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number,
         id: 3ZRz3aFtGq}]
     query_timezone: America/Denver
@@ -287,7 +299,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: Palette Count
+    single_value_title: Case Count
     defaults_version: 1
     series_types: {}
     x_axis_gridlines: false
@@ -317,12 +329,15 @@
     show_silhouette: false
     totals_color: "#808080"
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 36
     col: 0
     width: 24
@@ -331,19 +346,19 @@
     type: text
     title_text: ''
     subtitle_text: ''
-    body_text: "#Pallet Volume \n\n##The count tile in this section shows the total\
-      \ number of pallets in the entire Lineage data set, and is filterable by warehouse\
-      \ customer name, goods temperature category, and warehouse name. \n\n##The map\
-      \ below plots circles for each physical Lineage location in the data set. Up\
-      \ to 4 concentric, distinct circles may be plotted for each individual location,\
-      \ representing each of the 4 main goods temperature categories–fresh, frozen,\
-      \ not refrigerated (ambient), and ultra cold. The corresponding colors are in\
+    body_text: "#Case Volume \n\n##The count tile in this section shows the total\
+      \ number of cases in the entire Lineage data set, and is filterable by customer,\
+      \ parent customer, goods temperature category, and facility name. \n\n##The map\
+      \ below plots circles for each physical Lineage facility in the data set with known\
+      \ latitude and longitude. Up to 4 concentric, distinct circles may be plotted for\
+      \ each individual location, representing each of the 4 main goods temperature categories –\
+      \ fresh, frozen, not refrigerated (ambient), and ultra cold. The corresponding colors are in\
       \ the map legend in the lower left hand corner. The circles are proportionally\
-      \ sized based on pallet volume--larger circles represent facilities and goods\
-      \ temperature categories with more pallets, and vice versa. This map is filterable\
-      \ by warehouse customer name, goods temperature category, and warehouse name.\
+      \ sized based on case volume--larger circles represent facilities and goods\
+      \ temperature categories with more cases, and vice versa. This map is filterable\
+      \ by customer, parent customer, goods temperature category, and facility name.\
       \ \n\n##Additionally, users may hover over any circle on the map to view a tooltip\
-      \ with the facility name, goods temp category, and pallet volume."
+      \ with the facility name, goods temp category, and case volume."
     row: 6
     col: 0
     width: 16
@@ -354,20 +369,20 @@
     subtitle_text: ''
     body_text: "#Dwell Time \n\n##Dwell time is defined as the elapsed days between\
       \ the time a P.O. arrives into a Lineage facility and the time it leaves that\
-      \ same facility. Dwell time is normalized to account for varying pallet counts\
+      \ same facility. Dwell time is normalized to account for varying case counts\
       \ in P.O.s. \n\n##The count tile for dwell time shows the weighted average for\
-      \ the entire dataset. This tile may be filtered by warehouse customer name,\
-      \ goods temperature category, or warehouse name, and it will update to reflect\
+      \ the entire dataset. This tile may be filtered by customer, parent customer,\
+      \ goods temperature category, or facility name, and it will update to reflect\
       \ those constraints. \n\n##The map below plots circles for each physical Lineage\
-      \ location in the data set. Up to 4 concentric, distinct circles may be plotted\
-      \ for each individual location, representing each of the 4 main goods temperature\
-      \ categories--fresh, frozen, not refrigerated (ambient), and ultra cold. The\
-      \ map legend is in the lower left hand corner. The circles are sized proportionate\
-      \ to the weighted average dwell time for each goods temperature category--a\
+      \ location in the data set with known latitude and longitude. Up to 4 concentric,\
+      \ distinct circles may be plotted for each individual location, representing each of\
+      \ the 4 main goods temperature categories--fresh, frozen, not refrigerated (ambient),\
+      \ and ultra cold. The map legend is in the lower left hand corner. The circles are sized\
+      \ proportionate  to the weighted average dwell time for each goods temperature category--a\
       \ larger circle reflects a longer average dwell time for that goods category,\
-      \ and vice versa. This map is filterable by warehouse customer name, goods temperature\
-      \ category, and warehouse name. \n\n##The map has tooltips that will show the\
-      \ goods temperature category, warehouse name, and weighted average dwell time\
+      \ and vice versa. This map is filterable by customer, parent customer, goods temperature\
+      \ category, and facility name. \n\n##The map has tooltips that will show the\
+      \ goods temperature category, facility name, and weighted average dwell time\
       \ when the user hovers over one of the circles. "
     row: 63
     col: 0
@@ -378,10 +393,10 @@
     title_text: ''
     subtitle_text: ''
     body_text: "#Top 10 Product Descriptions \n\n##The table below returns the top\
-      \ 10 product descriptions as determined by the associated palette volume. By\
+      \ 10 product descriptions as determined by the associated case volume. By\
       \ default, the table shows the top 10 product descriptions in the entire data\
-      \ set. It is filterable by warehouse customer name, goods temperature category,\
-      \ and warehouse name. "
+      \ set. It is filterable by customer, parent customer, goods temperature category,\
+      \ and facility name. "
     row: 51
     col: 0
     width: 24
@@ -390,9 +405,11 @@
     type: text
     title_text: ''
     subtitle_text: ''
-    body_text: "#Statement of Purpose\n\n##This dashboard represents a preliminary\
-      \ data share from Lineage. It is not inclusive of all existing Lineage facilities.\
-      \ (as of Oct 2022) \n\n###This dashboard will help underwriters understand who\
+    body_text: "#Statement of Purpose\n\n##This dashboard summarizes the data available via\
+      \ the Lineage data share. It includes all available Lineage facilities with data (54\
+      \ facilities as of Jan 2023) but does not include many Lineage facilities for which no\
+      \ data is currently available.\
+      \ \n\n###This dashboard will help underwriters understand who\
       \ is moving what product through Lineage facilities, and  how often they are\
       \ doing so, and how long those products typically stay in a facility before\
       \ moving on."
@@ -413,32 +430,32 @@
       \ based on those raw descriptions. \n\n###A null commodity category indicates\
       \ the model was not able to reliably assign a commodity category. The counts\
       \ of null commodity categories within each goods temperature category were left\
-      \ in the visualization to draw attention to the number of pallets that were\
+      \ in the visualization to draw attention to the number of cases that were\
       \ not able to be assigned a commodity category, but do have a temperature category. "
     row: 20
     col: 15
     width: 9
     height: 16
-  - title: "% Pallets Dumped"
-    name: "% Pallets Dumped"
-    model: parsyl
-    explore: lineage_facility
+  - title: "% Cases Dumped"
+    name: "% Cases Dumped"
+    model: qa
+    explore: lineage_inventory_qa
     type: single_value
-    fields: [sum_of_quantity, lineage_inventory.dumped]
-    fill_fields: [lineage_inventory.dumped]
-    sorts: [pallets_dumped desc]
+    fields: [sum_of_quantity, lineage_inventory_qa.dumped]
+    fill_fields: [lineage_inventory_qa.dumped]
+    sorts: [cases_dumped desc]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number},
-      {category: table_calculation, expression: 'sum(${sum_of_quantity})', label: total_pallets,
+      {category: table_calculation, expression: 'sum(${sum_of_quantity})', label: total_cases,
         value_format: !!null '', value_format_name: !!null '', _kind_hint: measure,
-        table_calculation: total_pallets, _type_hint: number}, {category: table_calculation,
-        expression: 'if(${lineage_inventory.dumped}=yes, ${sum_of_quantity},null)',
+        table_calculation: total_cases, _type_hint: number}, {category: table_calculation,
+        expression: 'if(${lineage_inventory_qa.dumped}=yes, ${sum_of_quantity},null)',
         label: dumped_quantity, value_format: !!null '', value_format_name: !!null '',
         _kind_hint: measure, table_calculation: dumped_quantity, _type_hint: number},
-      {category: table_calculation, expression: "${dumped_quantity}/${total_pallets}",
-        label: "% Pallets Dumped", value_format: !!null '', value_format_name: percent_2,
-        _kind_hint: measure, table_calculation: pallets_dumped, _type_hint: number}]
+      {category: table_calculation, expression: "${dumped_quantity}/${total_cases",
+        label: "% Cases Dumped", value_format: !!null '', value_format_name: percent_2,
+        _kind_hint: measure, table_calculation: cases_dumped, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
     show_single_value_title: true
@@ -449,41 +466,44 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: "% Pallets Dumped"
+    single_value_title: "% Cases Dumped"
     series_types: {}
-    hidden_fields: [sum_of_quantity, total_pallets, dumped_quantity]
+    hidden_fields: [sum_of_quantity, total_cases, dumped_quantity]
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 116
     col: 0
     width: 6
     height: 6
-  - title: "% Pallets Returned"
-    name: "% Pallets Returned"
-    model: parsyl
-    explore: lineage_facility
+  - title: "% Cases Returned"
+    name: "% Cases Returned"
+    model: qa
+    explore: lineage_inventory_qa
     type: single_value
-    fields: [sum_of_quantity, lineage_inventory.returned]
-    fill_fields: [lineage_inventory.returned]
-    sorts: [pallets_returned desc]
+    fields: [sum_of_quantity, lineage_inventory_qa.returned]
+    fill_fields: [lineage_inventory_qa.returned]
+    sorts: [cases_returned desc]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number},
-      {category: table_calculation, expression: 'sum(${sum_of_quantity})', label: total_pallets,
+      {category: table_calculation, expression: 'sum(${sum_of_quantity})', label: total_cases,
         value_format: !!null '', value_format_name: !!null '', _kind_hint: measure,
-        table_calculation: total_pallets, _type_hint: number}, {category: table_calculation,
-        expression: 'if(${lineage_inventory.returned}=yes, ${sum_of_quantity},null)',
+        table_calculation: total_cases, _type_hint: number}, {category: table_calculation,
+        expression: 'if(${lineage_inventory_qa.returned}=yes, ${sum_of_quantity},null)',
         label: returned_quantity, value_format: !!null '', value_format_name: !!null '',
         _kind_hint: measure, table_calculation: returned_quantity, _type_hint: number},
-      {category: table_calculation, expression: "${returned_quantity}/${total_pallets}",
-        label: "% Pallets Returned", value_format: !!null '', value_format_name: percent_2,
-        _kind_hint: measure, table_calculation: pallets_returned, _type_hint: number}]
+      {category: table_calculation, expression: "${returned_quantity}/${total_cases}",
+        label: "% Cases Returned", value_format: !!null '', value_format_name: percent_2,
+        _kind_hint: measure, table_calculation: cases_returned, _type_hint: number}]
     query_timezone: America/Denver
     custom_color_enabled: true
     show_single_value_title: true
@@ -494,31 +514,34 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: "% Pallets Returned"
+    single_value_title: "% Cases Returned"
     series_types: {}
-    hidden_fields: [sum_of_quantity, total_pallets, dumped_quantity, returned_quantity]
+    hidden_fields: [sum_of_quantity, total_cases, dumped_quantity, returned_quantity]
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 110
     col: 0
     width: 6
     height: 6
-  - title: Pallet Quantity by Commodity and Temperature Category
-    name: Pallet Quantity by Commodity and Temperature Category
-    model: parsyl
-    explore: lineage_facility
+  - title: Case Quantity by Commodity and Temperature Category
+    name: Case Quantity by Commodity and Temperature Category
+    model: qa
+    explore: lineage_inventory_qa
     type: looker_column
-    fields: [lineage_inventory.commodity, sum_of_quantity, lineage_inventory.temp_category]
-    pivots: [lineage_inventory.temp_category]
-    sorts: [lineage_inventory.temp_category, sum_of_quantity desc 0]
+    fields: [lineage_inventory_qa.commodity, sum_of_quantity, lineage_inventory_qa.temp_category]
+    pivots: [lineage_inventory_qa.temp_category]
+    sorts: [lineage_inventory_qa.temp_category, sum_of_quantity desc 0]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number}]
     query_timezone: America/Denver
     x_axis_gridlines: false
@@ -548,16 +571,16 @@
     show_totals_labels: false
     show_silhouette: false
     totals_color: "#808080"
-    y_axes: [{label: Pallet Volume, orientation: left, series: [{axisId: sum_of_quantity,
+    y_axes: [{label: Case Volume, orientation: left, series: [{axisId: sum_of_quantity,
             id: fresh - sum_of_quantity, name: Fresh}, {axisId: sum_of_quantity, id: frozen
               - sum_of_quantity, name: Frozen}, {axisId: sum_of_quantity, id: no_temp
               - sum_of_quantity, name: No Temp Caategory}, {axisId: sum_of_quantity,
             id: not refrigerated - sum_of_quantity, name: Not Refrigerated}, {axisId: sum_of_quantity,
             id: ultra cold - sum_of_quantity, name: Ultra Cold}, {axisId: sum_of_quantity,
-            id: lineage_inventory.temp_category___null - sum_of_quantity, name: "∅"}],
+            id: lineage_inventory_qa.temp_category___null - sum_of_quantity, name: "∅"}],
         showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
         tickDensityCustom: 5, type: linear}]
-    hidden_series: [lineage_inventory.temp_category___null - sum_of_quantity, no_temp
+    hidden_series: [lineage_inventory_qa.temp_category___null - sum_of_quantity, no_temp
         - sum_of_quantity]
     series_types: {}
     series_colors:
@@ -572,7 +595,7 @@
       ultra cold - sum_of_quantity: Ultra Cold
     custom_color_enabled: true
     show_single_value_title: true
-    single_value_title: "% Pallets Returned"
+    single_value_title: "% Cases Returned"
     show_comparison: false
     comparison_type: value
     comparison_reverse_colors: false
@@ -583,26 +606,29 @@
     hidden_fields: [dumped_quantity]
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 20
     col: 0
     width: 15
     height: 16
-  - title: Pallet Counts with and Without Temp Abuse
-    name: Pallet Counts with and Without Temp Abuse
-    model: parsyl
-    explore: lineage_facility
+  - title: Case Counts with and Without Temp Abuse
+    name: Case Counts with and Without Temp Abuse
+    model: qa
+    explore: lineage_inventory_qa
     type: looker_column
-    fields: [sum_of_quantity, lineage_inventory.excursion_flag]
-    fill_fields: [lineage_inventory.excursion_flag]
+    fields: [sum_of_quantity, lineage_inventory_qa.excursion_flag]
+    fill_fields: [lineage_inventory_qa.excursion_flag]
     sorts: [sum_of_quantity desc 0]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number}]
     query_timezone: America/Denver
     x_axis_gridlines: false
@@ -632,29 +658,29 @@
     show_totals_labels: false
     show_silhouette: false
     totals_color: "#808080"
-    y_axes: [{label: Pallet Volume, orientation: left, series: [{axisId: sum_of_quantity,
+    y_axes: [{label: Case Volume, orientation: left, series: [{axisId: sum_of_quantity,
             id: fresh - sum_of_quantity, name: Fresh}, {axisId: sum_of_quantity, id: frozen
               - sum_of_quantity, name: Frozen}, {axisId: sum_of_quantity, id: no_temp
               - sum_of_quantity, name: No Temp Caategory}, {axisId: sum_of_quantity,
             id: not refrigerated - sum_of_quantity, name: Not Refrigerated}, {axisId: sum_of_quantity,
             id: ultra cold - sum_of_quantity, name: Ultra Cold}, {axisId: sum_of_quantity,
-            id: lineage_inventory.temp_category___null - sum_of_quantity, name: "∅"}],
+            id: lineage_inventory_qa.temp_category___null - sum_of_quantity, name: "∅"}],
         showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
         tickDensityCustom: 5, type: linear}]
     x_axis_label: Had Temp Abuse?
-    hidden_series: [lineage_inventory.temp_category___null - sum_of_quantity]
+    hidden_series: [lineage_inventory_qa.temp_category___null - sum_of_quantity]
     series_types: {}
     series_colors:
       ultra cold - sum_of_quantity: "#20e5ed"
     series_labels:
       fresh - sum_of_quantity: Fresh
       frozen - sum_of_quantity: Frozen
-      no_temp - sum_of_quantity: No Temp Caategory
+      no_temp - sum_of_quantity: No Temp Category
       not refrigerated - sum_of_quantity: Not Refrigerated
       ultra cold - sum_of_quantity: Ultra Cold
     custom_color_enabled: true
     show_single_value_title: true
-    single_value_title: "% Pallets Returned"
+    single_value_title: "% Cases Returned"
     show_comparison: false
     comparison_type: value
     comparison_reverse_colors: false
@@ -665,34 +691,37 @@
     hidden_fields: [dumped_quantity]
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 115
     col: 10
     width: 6
     height: 7
-  - title: "% Pallets With Temp Abuse"
-    name: "% Pallets With Temp Abuse"
-    model: parsyl
-    explore: lineage_facility
+  - title: "% Cases With Temp Abuse"
+    name: "% Cases With Temp Abuse"
+    model: qa
+    explore: lineage_inventory_qa
     type: single_value
-    fields: [sum_of_quantity, lineage_inventory.excursion_flag]
-    fill_fields: [lineage_inventory.excursion_flag]
+    fields: [sum_of_quantity, lineage_inventory_qa.excursion_flag]
+    fill_fields: [lineage_inventory_qa.excursion_flag]
     sorts: [with_exc_flag desc]
     limit: 500
-    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory.quantity,
+    dynamic_fields: [{measure: sum_of_quantity, based_on: lineage_inventory_qa.quantity,
         expression: '', label: Sum of Quantity, type: sum, _kind_hint: measure, _type_hint: number},
       {category: table_calculation, expression: 'sum(${sum_of_quantity})', label: total
-          pallets, value_format: !!null '', value_format_name: '', _kind_hint: measure,
-        table_calculation: total_pallets, _type_hint: number}, {category: table_calculation,
-        expression: 'if(${lineage_inventory.excursion_flag}=yes,${sum_of_quantity},null)',
-        label: total_pallets_with_exc_flag, value_format: !!null '', value_format_name: !!null '',
-        _kind_hint: measure, table_calculation: total_pallets_with_exc_flag, _type_hint: number},
-      {category: table_calculation, expression: "${total_pallets_with_exc_flag}/${total_pallets}",
+          cases, value_format: !!null '', value_format_name: '', _kind_hint: measure,
+        table_calculation: total_cases, _type_hint: number}, {category: table_calculation,
+        expression: 'if(${lineage_inventory_qa.excursion_flag}=yes,${sum_of_quantity},null)',
+        label: total_cases_with_exc_flag, value_format: !!null '', value_format_name: !!null '',
+        _kind_hint: measure, table_calculation: total_cases_with_exc_flag, _type_hint: number},
+      {category: table_calculation, expression: "${total_cases_with_exc_flag}/${total_cases}",
         label: "% with exc flag", value_format: !!null '', value_format_name: percent_2,
         _kind_hint: measure, table_calculation: with_exc_flag, _type_hint: number}]
     query_timezone: America/Denver
@@ -705,17 +734,17 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: "% Pallets Had Temp Abuse"
+    single_value_title: "% Cases Had Temp Abuse"
     x_axis_gridlines: false
     y_axis_gridlines: true
     show_view_names: false
-    y_axes: [{label: Pallet Volume, orientation: left, series: [{axisId: sum_of_quantity,
+    y_axes: [{label: Case Volume, orientation: left, series: [{axisId: sum_of_quantity,
             id: fresh - sum_of_quantity, name: Fresh}, {axisId: sum_of_quantity, id: frozen
               - sum_of_quantity, name: Frozen}, {axisId: sum_of_quantity, id: no_temp
-              - sum_of_quantity, name: No Temp Caategory}, {axisId: sum_of_quantity,
+              - sum_of_quantity, name: No Temp Category}, {axisId: sum_of_quantity,
             id: not refrigerated - sum_of_quantity, name: Not Refrigerated}, {axisId: sum_of_quantity,
             id: ultra cold - sum_of_quantity, name: Ultra Cold}, {axisId: sum_of_quantity,
-            id: lineage_inventory.temp_category___null - sum_of_quantity, name: "∅"}],
+            id: lineage_inventory_qa.temp_category___null - sum_of_quantity, name: "∅"}],
         showLabels: true, showValues: true, unpinAxis: false, tickDensity: default,
         tickDensityCustom: 5, type: linear}]
     show_y_axis_labels: true
@@ -732,7 +761,7 @@
     trellis: ''
     stacking: ''
     limit_displayed_rows: false
-    hidden_series: [lineage_inventory.temp_category___null - sum_of_quantity]
+    hidden_series: [lineage_inventory_qa.temp_category___null - sum_of_quantity]
     legend_position: center
     series_types: {}
     point_style: none
@@ -753,15 +782,18 @@
     show_totals_labels: false
     show_silhouette: false
     totals_color: "#808080"
-    hidden_fields: [dumped_quantity, sum_of_quantity, total_pallets, total_pallets_with_exc_flag]
+    hidden_fields: [dumped_quantity, sum_of_quantity, total_cases, total_cases_with_exc_flag]
     defaults_version: 1
     listen:
-      Warehouse Customer Name: lineage_inventory.warehouse_customer_name
-      'Goods Temperature Category ': lineage_inventory.temp_category
-      Warehouse Name: lineage_facility.name
-      Shipment Received Month: lineage_inventory.received_datetime_month
-      Product Description: lineage_inventory.product_description
-      Commodity: lineage_inventory.commodity
+      Customer Name: lineage_inventory_qa.customer_name
+      Parent Customer Name: lineage_inventory_qa.parent_customer_name
+      Customer ID: lineage_inventory_qa.customer_id
+      Parent Customer ID: lineage_inventory_qa.parent_customer_id
+      'Goods Temperature Category ': lineage_inventory_qa.temp_category
+      Facility Name: lineage_facility.name
+      Shipment Received Month: lineage_inventory_qa.received_datetime_month
+      Product Description: lineage_inventory_qa.product_description
+      Commodity: lineage_inventory_qa.commodity
     row: 110
     col: 10
     width: 6
@@ -783,8 +815,7 @@
       or outbound order number contains the word "dump" or "return". Usually when
       items are "dumped", it''s by customer request. Customers might request items
       dumped for a variety of reasons, including temperature abuse, expired goods,
-      or oversupply. More information is needed from Lineage to differentiate between
-      these reasons.'
+      oversupply, or to avoid recurring storage fees.'
     row: 110
     col: 6
     width: 4
@@ -811,8 +842,8 @@
     width: 8
     height: 12
   filters:
-  - name: Warehouse Customer Name
-    title: Warehouse Customer Name
+  - name: Customer Name
+    title: Customer Name
     type: field_filter
     default_value: ''
     allow_multiple_values: true
@@ -820,10 +851,49 @@
     ui_config:
       type: advanced
       display: popover
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     listens_to_filters: []
-    field: lineage_inventory.warehouse_customer_name
+    field: lineage_inventory_qa.customer_name
+  - name: Parent Customer Name
+    title: Parent Customer Name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: qa
+    explore: lineage_inventory_qa
+    listens_to_filters: []
+    field: lineage_inventory_qa.parent_customer_name
+  - name: Customer ID
+    title: Customer ID
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: qa
+    explore: lineage_inventory_qa
+    listens_to_filters: []
+    field: lineage_inventory_qa.customer_id
+  - name: Parent Customer ID
+    title: Parent Customer ID
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: advanced
+      display: popover
+    model: qa
+    explore: lineage_inventory_qa
+    listens_to_filters: []
+    field: lineage_inventory_qa.parent_customer_id
   - name: 'Goods Temperature Category '
     title: 'Goods Temperature Category '
     type: field_filter
@@ -833,12 +903,12 @@
     ui_config:
       type: advanced
       display: popover
-    model: parsyl
-    explore: lineage_facility
-    listens_to_filters: [Warehouse Customer Name]
-    field: lineage_inventory.temp_category
-  - name: Warehouse Name
-    title: Warehouse Name
+    model: qa
+    explore: lineage_inventory_qa
+    listens_to_filters: []
+    field: lineage_inventory_qa.temp_category
+  - name: Facility Name
+    title: Facility Name
     type: field_filter
     default_value: ''
     allow_multiple_values: true
@@ -846,8 +916,8 @@
     ui_config:
       type: advanced
       display: popover
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     listens_to_filters: []
     field: lineage_facility.name
   - name: Shipment Received Month
@@ -860,10 +930,10 @@
       type: advanced
       display: popover
       options: []
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     listens_to_filters: []
-    field: lineage_inventory.received_datetime_month
+    field: lineage_inventory_qa.received_datetime_month
   - name: Product Description
     title: Product Description
     type: field_filter
@@ -873,10 +943,10 @@
     ui_config:
       type: advanced
       display: popover
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     listens_to_filters: []
-    field: lineage_inventory.product_description
+    field: lineage_inventory_qa.product_description
   - name: Commodity
     title: Commodity
     type: field_filter
@@ -886,7 +956,7 @@
     ui_config:
       type: checkboxes
       display: popover
-    model: parsyl
-    explore: lineage_facility
+    model: qa
+    explore: lineage_inventory_qa
     listens_to_filters: []
-    field: lineage_inventory.commodity
+    field: lineage_inventory_qa.commodity

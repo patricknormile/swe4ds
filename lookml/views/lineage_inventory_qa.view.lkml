@@ -1,5 +1,5 @@
 view: lineage_inventory_qa {
-  sql_table_name: dbt__silver.lineage_inventory ;;
+  sql_table_name: parsyl_dev.dbt_amcdougal.lineage_inventory_agg ;;
   suggestions: yes
 
   dimension: avg_temperature {
@@ -7,14 +7,23 @@ view: lineage_inventory_qa {
     sql: ${TABLE}.avg_temperature ;;
   }
 
+  dimension: customer_id {
+    type: number
+    sql: ${TABLE}.customer_id ;;
+  }
   dimension: customer_name {
     type: string
     sql:${TABLE}.customer_name ;;
   }
 
-  dimension: ultimate_parent_customer_enterprise_id {
+  dimension: parent_customer_id {
     type: number
     sql: ${TABLE}.ulitmate_parent_customer_enterprise_id ;;
+  }
+
+  dimension: parent_customer_name {
+    type: string
+    sql:${TABLE}.warehouse_customer_name ;;
   }
 
   dimension: destination_address_line1 {
@@ -80,6 +89,16 @@ view: lineage_inventory_qa {
     sql: ${TABLE}.inbound_purchase_order_number ;;
   }
 
+  dimension: inbound_order_detail_id {
+    type: string
+    sql: ${TABLE}.inbound_order_detail_id ;;
+  }
+
+  dimension: item_id {
+    type: string
+    sql: ${TABLE}.item_id ;;
+  }
+
   dimension: origin_address_line1 {
     type: string
     sql: ${TABLE}.origin_address_line1 ;;
@@ -110,6 +129,11 @@ view: lineage_inventory_qa {
     sql: ${TABLE}.outbound_sales_order_number ;;
   }
 
+  dimension: outbound_order_detail_id {
+    type: string
+    sql: ${TABLE}.outbound_order_detail_id ;;
+  }
+
   dimension: product_code {
     type: string
     sql: ${TABLE}.product_code ;;
@@ -118,6 +142,11 @@ view: lineage_inventory_qa {
   dimension: product_description {
     type: string
     sql: ${TABLE}.product_description ;;
+  }
+
+  dimension: item_category_description {
+    type: string
+    sql: ${TABLE}.item_category_description ;;
   }
 
   dimension: quantity {
@@ -194,13 +223,8 @@ view: lineage_inventory_qa {
     sql: ${TABLE}.temp_category ;;
   }
 
-  dimension: warehouse_customer_name {
-    type: string
-    sql: ${TABLE}.warehouse_customer_name ;;
-  }
-
   measure: count {
     type: count
-    drill_fields: [facility_name, warehouse_customer_name, origin_location_name, destination_location_name]
+    drill_fields: [facility_name, parent_customer_name, customer_name]
   }
 }
