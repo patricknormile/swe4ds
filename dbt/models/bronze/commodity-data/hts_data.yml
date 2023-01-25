@@ -1,6 +1,9 @@
 version: 2
+
 sources:
   - name: commodity_data
+    database: parsyl
+    schema: commodity_data
     tables:
       - name: hts_data
         description: |
