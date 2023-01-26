@@ -9,6 +9,7 @@ models:
         data_type: string
         tests:
           - not_null
+          - unique
           - device_id_med_length
 
       - name: trek_type
@@ -26,4 +27,7 @@ models:
               - burkina_dos
               - niger_dos
               - senegal_dos
+              - senegal_gavi
+              - burkina_gavi
+              - cote_gavi
 
