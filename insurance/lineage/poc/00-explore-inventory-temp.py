@@ -4,7 +4,7 @@
 # COMMAND ----------
 
 # MAGIC %md # Load Lineage Bronze Data
-# MAGIC
+# MAGIC 
 # MAGIC Due to the size of the data & dependence on spark, use ds-default cluster
 
 # COMMAND ----------
@@ -59,13 +59,12 @@ temp_comb = temp_count.join(inv_count,'facility_id','inner').cache()
 # COMMAND ----------
 
 # MAGIC %md # Lineage questions
-# MAGIC
+# MAGIC 
 # MAGIC - Which facilities maintain temps well & when? Can we give a discount to customers using well-maintained facilities
 # MAGIC - Find customers that have consistently good probe temps
 # MAGIC - Are there customers that are in a facility that move through quickly & consistently
 # MAGIC - can we use product # or do we need names?
 # MAGIC    - commodity to ideal temp range
-# MAGIC
 
 # COMMAND ----------
 
@@ -279,7 +278,7 @@ bigpiv.loc['Algona',]['Poultry; Fruits & Vegetables']
 # COMMAND ----------
 
 # MAGIC %md ### Plot distribution of average by commodity type/facility
-# MAGIC
+# MAGIC 
 # MAGIC each point in the series is the average of average per good over a customer's experience in that facility, so not that great
 
 # COMMAND ----------
@@ -379,7 +378,7 @@ mira_loma_tubs.groupby(['product_description'])['dwell_days'].agg(['mean','std',
 # COMMAND ----------
 
 # MAGIC %md ## IS SOME OF THIS IN FAHRENHEIT AND CELSIUS?!
-# MAGIC
+# MAGIC 
 # MAGIC I believe it is all in Fahrenheit, but ice cream temps should be really cold (-20 to -15 F in transit, no more than 0 F)
 
 # COMMAND ----------
@@ -459,9 +458,9 @@ plt.show()
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC
+# MAGIC 
 # MAGIC # Metrics wanted
-# MAGIC
+# MAGIC 
 # MAGIC By customer & facility
 # MAGIC - median dwell time, 80th percentile dwell time, 90th percentile dwell time
 # MAGIC   - same metrics for facility overall
@@ -734,9 +733,9 @@ customer_metric_table[customer_metric_table['warehouse_customer_name']=='J&J Sna
 # COMMAND ----------
 
 # MAGIC %md ##Goods
-# MAGIC
+# MAGIC 
 # MAGIC Want to find companies that ship "similar" goods based on a hierarchy
-# MAGIC
+# MAGIC 
 # MAGIC Examples:
 # MAGIC - Ice cream
 # MAGIC - Meat
@@ -744,11 +743,11 @@ customer_metric_table[customer_metric_table['warehouse_customer_name']=='J&J Sna
 # MAGIC     - Meat - Poultry - Frozen
 # MAGIC   - Meat - Beef
 # MAGIC - Finished Meals
-# MAGIC
+# MAGIC 
 # MAGIC etc.
-# MAGIC
+# MAGIC 
 # MAGIC With Hierarchy, want ideal temperature ranges to see how often goods arrive in ideal range
-# MAGIC
+# MAGIC 
 # MAGIC This is in the ideation stage & is continued in the next notebook. Key tables are saved so you don't have to run this script all over again.
 
 # COMMAND ----------
@@ -910,7 +909,7 @@ compare_dists([psg],44, 'dwell_time')
 # COMMAND ----------
 
 # MAGIC %md # Save work
-# MAGIC
+# MAGIC 
 # MAGIC Save most important tables to continue working on
 
 # COMMAND ----------

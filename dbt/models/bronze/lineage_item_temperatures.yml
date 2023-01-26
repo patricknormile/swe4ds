@@ -14,26 +14,45 @@ sources:
           to other lineage tables using the foreign key "item_id".
         columns:
           - name: item_id
+            data_type: string
             description: "Unique ID for the item. Use to join to other Lineage tables."
             tests:
               - not_null
               - unique
+
           - name: quantile_15_9
-            description: "15.9% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
-              of pallets."
+            data_type: float
+            description: |
+              15.9% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity of pallets.
+
           - name: quantile_50
-            description: "50% quantile (median) of the average incoming shipment temperature weighted by the quantity
-              of pallets."
+            data_type: float
+            description: |
+              50% quantile (median) of the average incoming shipment temperature weighted by the quantity of pallets.
+
           - name: quantile_84_1
-            description: "84.1% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity
-              of pallets."
+            data_type: float
+            description: |
+              84.1% quantile (1 sigma) of the average incoming shipment temperature weighted by the quantity of pallets.
+
           - name: temp_category
-            description: "Temperature category of the goods based on avg_temperature. All
+            description: |
+              Temperature category of the goods based on avg_temperature. All
               possible values - ultra cold, frozen, fresh, not refrigerated,
               no_temp. Determined from product_temp_quantile_50 for all
-              shipments with the same item_id."
+              shipments with the same item_id.
             tests:
               - not_null
+
           - name: quantity
-            description: "Number of pallets for each unique product."
+            data_type: double
+            description: Number of pallets for each unique product.
+
+          - name: source_updated_at
+            data_type: timestamp
+            description: The last updated time of the source row from which this was derived.
+
+          - name: created_at
+            data_type: timestamp
+            description: '{{ doc("created_at") }}'
 

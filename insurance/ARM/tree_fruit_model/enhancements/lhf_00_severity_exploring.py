@@ -9,7 +9,7 @@
 
 # MAGIC %md
 # MAGIC # Exploration Notebook
-# MAGIC
+# MAGIC 
 # MAGIC Not meant to be repeated
 
 # COMMAND ----------
@@ -293,23 +293,23 @@ data
 
 # MAGIC %md
 # MAGIC # Methods for pricing severity
-# MAGIC
+# MAGIC 
 # MAGIC - option 1 : tweedie regressor (is paid, if so how much?)
 # MAGIC   - this probably underestimates
 # MAGIC - option 2 : Gamma regressor on paid
 # MAGIC   - this probably overestimates
-# MAGIC
+# MAGIC 
 # MAGIC using these only b.c. the math is easy not necessarily because goodness of fit. but it is reasonable to use gamma
-# MAGIC
+# MAGIC 
 # MAGIC alternatively could use emperical dist, but not a lot of data to assume it should be like that in future
-# MAGIC
+# MAGIC 
 # MAGIC neglected - TREND
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC # Potential pricing scheme - Tweedie
-# MAGIC
+# MAGIC 
 # MAGIC  - known fruit, get probability of paid and average value
 # MAGIC    - average loss may be different (lower) than average value
 # MAGIC  - average claims is loss rate * (p(paid | fruit) * average loss + p(not paid | fruit) * 0) + (1- loss rate) * 0 (or just use gamma regressor)
@@ -317,11 +317,10 @@ data
 # MAGIC    - use nasty loss model formulas to calculate insurance paid portion
 # MAGIC  - for those that do not have statisitical significance, blend toward middle
 # MAGIC  - test if you can do a regressor (dummy regressor) or fit a compound model & if it any different or better
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC  for LHF, need these:
 # MAGIC  ```'grape'✅,'pineapple'✅,'apple'✅,'blueberry'✅,'cherry'✅,'citrus'(sorta),'walnut'❌,'avocado'❌,'pear'✅,'kiwifruit'✅,'stone fruit'(sorta),'plum'✅,'mango'❌```
-# MAGIC
 
 # COMMAND ----------
 
@@ -372,13 +371,13 @@ df_basic = make_analytics_dataset(mod_dataset)
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC
+# MAGIC 
 # MAGIC figure out what p should be.
-# MAGIC
+# MAGIC 
 # MAGIC it should be more than 1.5 because the CV > 1 (most often) but less than 2
-# MAGIC
+# MAGIC 
 # MAGIC how to calculate p? hyperparameter optimization? resampling MCM?
-# MAGIC
+# MAGIC 
 # MAGIC also need to extract gamma coefficients to apply deductible - how to do in this model"??>>>
 
 # COMMAND ----------
@@ -717,19 +716,19 @@ with open(os.path.join(asset_path,'commodity_loss_given_loss_model_bias.pkl'),'w
 
 # MAGIC %md
 # MAGIC # Next
-# MAGIC
+# MAGIC 
 # MAGIC Figure out how to modify expected claims from loss distribution given tweedie coefficients (need gamma coefficients) (or just simulate it)
-# MAGIC
+# MAGIC 
 # MAGIC do with gamma from ground-up
 
 # COMMAND ----------
 
 # MAGIC %md # Gamma
-# MAGIC
+# MAGIC 
 # MAGIC for this one I'm just going to take the losses with a claimed amount and fit a gamma and see if it works good 🤷‍♂️
-# MAGIC
+# MAGIC 
 # MAGIC it might not but it will be simpler & a better reflection of reality (unpaid losses depend on plan design)
-# MAGIC
+# MAGIC 
 # MAGIC just take claims with nonzero amount
 
 # COMMAND ----------
@@ -835,54 +834,54 @@ with open(os.path.join(asset_path,'commodity_loss_gamma_model_bias.pkl'),'wb') a
 # COMMAND ----------
 
 # MAGIC %md #Gamma Deductible/Minimum translation
-# MAGIC
+# MAGIC 
 # MAGIC for Gamma distribution
 # MAGIC \\(X \\sim \\Gamma(\\alpha,\\theta)\\)
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC \\( E[X^k] =  \\frac{\\theta ^k \\Gamma(\\alpha + k)}{\\Gamma(\\alpha)} = \\theta ^ k (\\alpha + k - 1)...\\alpha , \\text{ if k is integer} \\)
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC and
-# MAGIC
+# MAGIC 
 # MAGIC \\(E[\(X \wedge d\)^k]  = \\frac{\\theta ^k \\Gamma(\\alpha + k)}{\\Gamma(\\alpha)} \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)]  =\\alpha(\\alpha+1)...(\\alpha+k-1)\\theta^k  \\Gamma(\\alpha + k ; x / \\theta) + x^k [1 - \\Gamma(\\alpha ; x/\\theta)] \\text{ if k is integer} \\)
-# MAGIC
+# MAGIC 
 # MAGIC \\(E[X ; ded, lim] = E[X \wedge ded] - E[X \wedge lim]\\) or something like that
-# MAGIC
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
+# MAGIC 
 # MAGIC How do you take the E[Gamma] & find coefficients \\(\\alpha, \\theta\\)? MME? MLE?
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC Can do for tweedie ,find \\( \\alpha \\text{ \\& } \\theta \\) https://en.wikipedia.org/wiki/Compound_Poisson_distribution#Compound_Poisson_Gamma_distribution
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC fill in unpaid, how much plan vs severity?
-# MAGIC
+# MAGIC 
 # MAGIC read on low deductible in p&c
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC ^ rate, not container level - can that be done? loss per value
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC
+# MAGIC 
 # MAGIC # What to do next
-# MAGIC
+# MAGIC 
 # MAGIC Given frequency from LHF, use severity from gamma model & make predictions based on this:
 # MAGIC   - total loss = frequency * severity
 # MAGIC   - inputs commodity, destination, container deductible, container limit ; output technical rate per container
 # MAGIC   - create table with space of predictions, UW can access them in looker dashboard by using required filters
-# MAGIC
-# MAGIC
+# MAGIC 
+# MAGIC 
 # MAGIC Fill in unpaid
 # MAGIC   - all 0, all $5,000, randon number in between that fits dist.
 # MAGIC   - see how this affects pricing
 # MAGIC Spot check some claims to see if unpaid reason is mostly due to low cost
-# MAGIC
+# MAGIC 
 # MAGIC Can you make a per exposure rate? (assume container exposure is roughly same)
-# MAGIC
+# MAGIC 
 # MAGIC Get \\(\\alpha,\\theta\\) from expected value - is CV just <a href="https://dept.stat.lsa.umich.edu/~kshedden/Courses/Stat504/posts/glm/">\\(\\sqrt\\phi\\) </a> so need to find scale parameter
 
 # COMMAND ----------

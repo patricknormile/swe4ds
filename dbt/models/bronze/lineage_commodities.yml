@@ -18,19 +18,45 @@ sources:
           a.description = b.description and a.item_category_description = b.item_category_description
           ```
         columns:
+          - name: lineage_commodities_key
+            data_type: bigint
+            description: Primary key
+            tests:
+              - not_null
+              - unique
+
           - name: description
-            description: "Product description. Use with item_category_description to join with
-              prod_bronze.lineage_product_code_key."
+            data_type: string
+            description: |
+              Product description. Use with `item_category_description` to join with
+              `prod_bronze.lineage_product_code_key`.
+
           - name: item_category_description
-            description: "Category description, often the customer name or goods category. Use with description
-              to join with prod_bronze.lineage_product_code_key."
+            data_type: string
+            description: |
+              Category description, often the customer name or goods category. Use with description
+              to join with `prod_bronze.lineage_product_code_key`.
+
           - name: product_description_cleaned
+            data_type: string
             description: "Cleaned combination of description and item_category_description."
+
           - name: commodity
+            data_type: string
             description: |
               Commodity categorization. All possible values: seafood, meat, fruit, vegetable, processed,
               dairy, egg, beverage, durable, null.
-          - name: score
-            description: "Similarity score for commodity categorization. Higher score indicates higher confidence of
-              categorization. Can be used to threshold and select only high confidence commodity categorizations."
 
+          - name: score
+            data_type: float
+            description: |
+              Similarity score for commodity categorization. Higher score indicates higher confidence of
+              categorization. Can be used to threshold and select only high confidence commodity categorizations.
+
+          - name: source_updated_at
+            data_type: timestamp
+            description: The last updated time of the source row from which this was derived.
+
+          - name: created_at
+            data_type: timestamp
+            description: '{{ doc("created_at") }}'

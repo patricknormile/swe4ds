@@ -19,10 +19,14 @@ from pathlib import Path
 import sys
 import os
 import re
+
 sys.path.append(os.path.abspath('../../../shared'))
 from dbenv import db_name, project_dir, public_dir
+import load_utils
+from load_utils import RunMode
 lineage_project_dir = public_dir('lineage')
 lineage_project_dir_spark = lineage_project_dir.replace('/dbfs','dbfs:')
+
 import nltk
 nltk.download('punkt')
 import spacy

@@ -1,18 +1,56 @@
 # Databricks notebook source
+# MAGIC %md # Setup
+# MAGIC - Create the output table if it does not exist.
+# MAGIC - Get the max timestamp of upstream data for incremental load.
+# MAGIC - Set run mode based on "Run Mode" widget.
+
+# COMMAND ----------
+
+# MAGIC %run "./lineage-config"
+
+# COMMAND ----------
+
+output_tbl = "parsyl.prod_bronze.lineage_commodities"
+spark.conf.set('parsyl.output_tbl', output_tbl) # Allow access from SQL cells
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC create table if not exists ${parsyl.output_tbl} (
+# MAGIC   lineage_commodities_key bigint,
+# MAGIC   description string,
+# MAGIC   item_category_description string,
+# MAGIC   product_description__c string,
+# MAGIC   commodity string,
+# MAGIC   score float,
+# MAGIC   source_updated_at timestamp,
+# MAGIC   created_at timestamp
+# MAGIC );
+
+# COMMAND ----------
+
+max_ts = spark.sql(f"select coalesce(max(source_updated_at)::string, 0::timestamp::string) from {output_tbl}").head()[0]
+spark.conf.set('parsyl.max_ts', max_ts)
+
+# COMMAND ----------
+
+dbutils.widgets.dropdown('Run Mode', 'Incremental', ['Incremental', 'Full Refresh', 'Debug'])
+run_mode = load_utils.parse_run_mode(dbutils.widgets.get('Run Mode'))
+
+debug = run_mode == RunMode.DEBUG
+# Note that we are using > because it is highly unlikely that there will be records in the new batch that have an
+# identical timestamp to ones in the previous batch.
+source_condition = f'ADS_LAST_UPDATED_DATETIME_UTC > \'{max_ts}\'' if run_mode == RunMode.INCREMENTAL else 'true'
+spark.conf.set('parsyl.source_condition', source_condition)
+
+# COMMAND ----------
+
 # MAGIC %md # Use vector similarities for phase 1
 # MAGIC Steps to generate commodity category: <br>
 # MAGIC - Clean abbreviations by selecting the word from a corpus of product descriptions that has the shortest string edit distance to the abbreviation.
 # MAGIC - Calculate vector similarity between cleaned product description and each commodity category. Select category with the highest similarity score.
 # MAGIC - Produce prod-bronze table with one commodity category per unique combo of description and item_category_description (equivalent to customer name in more cases). Includes vector similarity score for commodity category.
 # MAGIC - Based on notebook phase1/04-commodity-nlp-dataset, label accuracy section plot, I recommend to cut off the similarities at 0.60 for best trade-off between completeness and accuracy. But all description - item_category_description pairs are included in the prod-bronze table so that this can be tuned more adaptively.
-
-# COMMAND ----------
-
-# %pip install nltk spacy
-
-# COMMAND ----------
-
-# MAGIC %run "./lineage-config"
 
 # COMMAND ----------
 
@@ -49,7 +87,10 @@ cat_long = [
 # COMMAND ----------
 
 # MAGIC %sh
-# MAGIC pip install "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.2.0/en_core_web_lg-3.2.0.tar.gz"
+# MAGIC # The version of the model that is downloaded needs to match the version of spacy installed on the cluster.
+# MAGIC # For runtime 12.1 ML, the spacy version is 3.4.3.
+# MAGIC # The en_core_web_lg-3.4.x releases are compatible with this spacy version, so we select the most recent patch release of this version.
+# MAGIC pip install "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.4.1/en_core_web_lg-3.4.1.tar.gz"
 
 # COMMAND ----------
 
@@ -59,10 +100,35 @@ from nltk.metrics.distance import edit_distance
 
 nltk.download('punkt', download_dir='/dbfs/databricks/nltk_data')
 nlp = spacy.load('en_core_web_lg')
-df = spark.sql("select distinct description, item_category_description from parsyl.prod_bronze.lineage_item")
 
 # COMMAND ----------
 
+# MAGIC %sql
+# MAGIC select
+# MAGIC   description,
+# MAGIC   item_category_description,
+# MAGIC   max(ADS_LAST_UPDATED_DATETIME_UTC) as source_updated_at
+# MAGIC from
+# MAGIC   parsyl.prod_bronze.lineage_item
+# MAGIC where
+# MAGIC   ${parsyl.source_condition}
+# MAGIC   -- Ensure that at least one of description or item_category_description has at least one non-whitespace character.
+# MAGIC   and (
+# MAGIC     trim(coalesce(description, '')) <> ''
+# MAGIC     or
+# MAGIC     trim(coalesce(item_category_description, '')) <> ''
+# MAGIC   )
+# MAGIC group by
+# MAGIC   description,
+# MAGIC   item_category_description
+
+# COMMAND ----------
+
+df = _sqldf
+
+# COMMAND ----------
+
+# TODO: Create bronze table from this data set.
 spark.read\
     .format("csv")\
     .option("header", "true")\
@@ -77,11 +143,27 @@ spark.read\
 
 word_freqs = spark.sql("""
     with corpus as (
-      select explode(split(lower(long_name) || " " || lower(ingredients_english), '\\\W+')) as term from lineage_products
+      select
+        explode(split(lower(long_name) || " " || lower(ingredients_english), '\\\W+')) as term
+      from
+        lineage_products
     ), term_freq as (
-      select term, count(*) as freq from corpus group by term
+      select
+        term,
+        count(*) as freq
+      from
+        corpus
+      group by
+        term
     )
-    select * from term_freq where length(term) > 1 and freq > 1 order by freq desc
+    select
+      *
+    from term_freq
+    where
+      length(term) > 1
+      and freq > 1
+    order by
+      freq desc
 """).toPandas()
 
 words_by_init = {}
@@ -243,8 +325,14 @@ def classify(desc):
     doc = nlp(desc)
     scores = sorted([doc.similarity(c) for c in cat_nlp], reverse=True)
     sorted_cats = sorted(cat_nlp, key=lambda c: doc.similarity(c), reverse=True)
-    return [sorted_cats[0][0].text,scores[0],sorted_cats[1][0].text,scores[1],sorted_cats[2][0].text,scores[2]]
-
+    return [
+        sorted_cats[0][0].text,
+        scores[0],
+        sorted_cats[1][0].text,
+        scores[1],
+        sorted_cats[2][0].text,
+        scores[2]
+    ]
 
 
 schema = StructType([
@@ -267,6 +355,7 @@ df_clean = (df
                .fillna("")
                .select("description",
                        "item_category_description",
+                       "source_updated_at",
                        f.concat_ws(" ",col("description"),col("item_category_description")).alias("long_description"))
                .withColumn("product_description__c", clean_desc_spark(col("long_description")))
                .withColumn("commodity_tuple", classify_spark(col("product_description__c")))
@@ -289,8 +378,19 @@ df_towrite = (df_clean
                           "item_category_description",
                           "product_description__c",
                           "commodity",
-                          "score"))
-df_towrite.display()
+                          "score",
+                          "source_updated_at")
+                   .withColumn('lineage_commodities_key', f.xxhash64(col("item_category_description"), col("description")))
+                   .withColumn('created_at', f.current_timestamp())
+             )
+
+# COMMAND ----------
+
+if debug:
+    df_towrite.display()
+else:
+    # Force parallel materialization.
+    df_towrite.cache().count()
 
 # COMMAND ----------
 
@@ -298,27 +398,8 @@ df_towrite.display()
 
 # COMMAND ----------
 
-overwrite = False
-if overwrite :
-    tbl_name = "parsyl.prod_bronze.lineage_commodities"
-    (df_towrite
-     .write
-     .format('delta')
-     .mode('overwrite')
-     .option("overwriteSchema", "true")
-     .option('header','true')
-     .saveAsTable(tbl_name)
-    )
-    print(f"saved {tbl_name}")
+load_utils.perform_load(df_towrite, output_tbl, "lineage_commodities_key", run_mode)
 
 # COMMAND ----------
 
 # MAGIC %md Time Comments: Took about 1.5 hrs to create
-
-# COMMAND ----------
-
-assert spark.sql("select count(*) as num from parsyl.prod_bronze.lineage_commodities").select("num").collect()[0][0] == df_towrite.count()
-
-# COMMAND ----------
-
-
