@@ -1,0 +1,92 @@
+version: 2
+sources:
+  - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_outbound_order_details
+        description: "Outbound shipments sent from Lineage warehouses."
+        columns:
+          - name: ods_outbound_order_id
+            data_type: string
+            description: "A Lineage specific order id. Not unique, exact use unclear."
+          - name: outbound_order_detail_id
+            data_type: string
+            description: "Unique identifier for this table. One id per outbound shipment."
+            tests:
+              - not_null
+              - unique
+          - name: item_id
+            data_type: string
+            description: "Item in shipment. Foreign key to lineage_item."
+          - name: warehouse_facility_id
+            data_type: string
+            description: "Use unclear. Use facility_id to identify facilities."
+          - name: customer_id
+            data_type: string
+            description: "Unique id for each customer at a facility."
+          - name: customer_enterprise_id
+            data_type: string
+            description: "Unique id for each customer across the entire Lineage system."
+          - name: customer_name
+            data_type: string
+            description: "Name for each customer in Lineage."
+          - name: ultimate_parent_customer_enterprise_id
+            data_type: string
+            description: "Unique id for each rolled-up, high level customer across the entire Lineage system. Use this 
+              or ultimate_parent_customer_name to query by customer."
+          - name: ultimate_parent_customer_name
+            data_type: string
+            description: "Name of each high level customer. Use this or ultimate_parent_customer_enterprise_id to query by customer."
+          - name: facility_id
+            data_type: int
+            description: "Foreign key to lineage_facility. Use this to query by facility."
+          - name: sales_order_number
+            description: "Order number associated with the shipment. Can be multiple shipments per sales order."
+          - name: destination_location_code
+            data_type: string
+            description: "Lineage code for outbound location"
+          - name: destination_location_name
+            data_type: string
+            description: "Name of outbound location"
+          - name: destination_address_line1
+            data_type: string
+            description: "Street address of outbound location"
+          - name: destination_address_line2
+            data_type: string
+          - name: destination_address_line3
+            data_type: string
+          - name: destination_city
+            data_type: string
+          - name: destination_state
+            data_type: string
+          - name: destination_country
+            data_type: string
+          - name: destination_zip
+            data_type: string
+          - name: destination_email
+            data_type: string
+          - name: destination_phone
+            data_type: string
+          - name: destination_fax
+            data_type: string
+          - name: shipped_datetime
+            data_type: timestamp
+            description: "Timestamp order was shipped."
+          - name: requested_delivery_datetime
+            data_type: timestamp
+            description: "Timestamp order was requested to be delivered."
+          - name: actual_delivery_datetime
+            data_type: timestamp
+            description: "Timestamp order was actually delivered."
+          - name: order_confirmation_datetime
+            data_type: timestamp
+            description: "Date and time the order was confirmed on an appointment (in facility local time)"
+          - name: requested_pickup_datetime
+            data_type: timestamp
+            description: "Timestamp order was requested for pickup."
+          - name: ads_last_updated_datetime_utc
+            data_type: timestamp
+            description: "System generated time when record was last updated within Lineage's systems."
+

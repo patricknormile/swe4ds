@@ -1,0 +1,176 @@
+version: 2
+sources:
+  - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_item
+        description: "Table of all unique items that are transported through Lineage warehouses."
+        columns:
+          - name: item_code
+            data_type: string
+            description: "Internal WMS code used by the WMS to track the item or product. Seems to 
+              represent one unified item that is stored as slightly different entries in different facilities. Recommend 
+              that item_id is used for joining instead."
+          - name: item_id
+            data_type: string
+            description: "Unique id for this table. One id per each unique item."
+            tests:
+              - not_null
+              - unique
+          - name: warehouse_facility_id
+            data_type: string
+            description: "Identifier used by the WMS to signify the facility.  This is used by the ODS to map enterprise level identifiers"
+          - name: is_active
+            data_type: boolean
+            description: "Flag for whether this item master entry is active in the source system"
+          - name: catch_weight_type
+            data_type: string
+            description: "Defines when catch weights apply (Possible values: inbound_only, outbound_only, inbound_outbound)"
+          - name: case_dimensions_uom
+            data_type: string
+            description: "Unit of measurement of case_height, case_length, and case_width. (Inches or centimeters)"
+          - name: case_height
+            data_type: float
+            description: "Height of one unit of the item."
+          - name: case_length
+            data_type: float
+            description: "Length of one unit of the item."
+          - name: case_width
+            data_type: float
+            description: "Width of one unit of the item."
+          - name: item_category
+            data_type: string
+            description: "Item category or product group description"
+          - name: customer_code
+            data_type: string
+            description: "Identifier used by the WMS to signify the customer.  This is used by the ODS to map to the customer enterprise id"
+          - name: customer_enterprise_id
+            data_type: string
+            description: "Unique id for each customer across the entire Lineage system."
+          - name: customer_name
+            data_type: string
+            description: "Name for each customer in Lineage."
+          - name: ultimate_parent_customer_enterprise_id
+            data_type: string
+            description: "Unique id for each rolled-up, high level customer across the entire Lineage system. Use this 
+              or ultimate_parent_customer_name to query by customer."
+          - name: ultimate_parent_customer_name
+            data_type: string
+            description: "Name of each high level customer. Use this or ultimate_parent_customer_enterprise_id to query by customer."
+          - name: facility_id
+            data_type: int
+            description: "Foreign key to lineage_facility. Use this to query by facility."
+          - name: description
+            data_type: string
+            description: "Text description of the item. Provided by customer."
+          - name: high
+            data_type: float
+            description: "How many layers of cases can be put on a typical pallet"
+          - name: max_acceptable_temperature
+            data_type: float
+            description: "Maximum acceptable storage temperature for the item before it fails quality control."
+          - name: temperature_uom
+            data_type: string
+            description: "Unit of measurement of max_acceptable_temperature and min_acceptable_temperature (fahrenheit or celsius)."
+          - name: is_stackable
+            data_type: boolean
+            description: "Flag for if pallets containing this item can be stacked."
+          - name: min_acceptable_temperature
+            data_type: float
+            description: "Minimum acceptable storage temperature for the item before it fails quality control."
+          - name: net_weight
+            data_type: float
+            description: "Weight of one unit of the item (in pounds)."
+          - name: is_odor_sensitive
+            data_type: boolean
+            description: "Flag for if item is odor sensitive during storage."
+          - name: billing_customer_code
+            data_type: string
+            description: "Identifier used by the WMS to signify the customer.  This is used by the ODS to map to the customer enterprise id"
+          - name: owner_customer_code
+            data_type: string
+            description: "Identifier used by the WMS to signify the customer.  This is used by the ODS to map to the customer enterprise id"
+          - name: receive_on_hold_code
+            data_type: string
+            description: "Hold code to automatically apply when a pallet/lot with this item enters inventory"
+          - name: rotation_type
+            data_type: string
+            description: "Picking Code used by the item while in inventory"
+          - name: shelf_life_days
+            data_type: float
+            description: "Number of days of shelf life the product has."
+          - name: package_tare_weight
+            data_type: float
+            description: "Tare weight of packaging of item (in specified weight uom)."
+          - name: weight_uom
+            data_type: string
+            description: "Weight unit of measurement (pounds or kilograms)."
+          - name: ti
+            data_type: flaot
+            description: "How many cases are in a typical layer on a pallet"
+          - name: item_uom
+            data_type: string
+            description: "Packaging unit for the item (ie. Case, Pallet, Box, Barrel, …)"
+          - name: product_code
+            data_type: string
+            description: "Customer identifiable product code"
+          - name: is_product
+            description: "Flag for whether the item represents a product-level (higher level) entity.  (Product-level items are used only in MRS)"
+          - name: room_type
+            data_type: string
+            description: "Type of room this product is normally stored in"
+          - name: freight_type
+            data_type: string
+            description: "Freight Class (ie. Frozen, Fresh, Ice Cream, Dry, …). Abbreviations are not consistent and seem to vary across different WMSs."
+          - name: tonnage_group
+            data_type: string
+            description: "Tonnage group"
+          - name: shelf_life_after_delivery_override
+            description: "not used"
+          - name: shelf_life_on_delivery_days
+            data_type: float
+            description: "How many days of shelf life the product needs on delivery"
+          - name: is_warehouse_supply
+            data_type: boolean
+            description: "Flag for whether the product is used by the warehouse in operations as opposed to customer product"
+          - name: quantity_per_pallet
+            data_type: float
+            description: "Count of cases per pallet (should be ti * high)"
+          - name: customer_id
+            data_type: string
+            description: "ODS identifier for the customer (references wms.warehouse_customers_raw.id)"
+          - name: billing_customer_id
+            data_type: string
+            description: "ODS identifier for the billing customer (references wms.warehouse_customers_raw.id)"
+          - name: owner_customer_id
+            data_type: string
+            description: "ODS identifier for the owner (references wms.warehouse_customers_raw.id)"
+          - name: best_by_date_type
+            data_type: string
+            description: "Flag for how the Best By Date is calculated"
+          - name: code_date_type
+            data_type: string
+            description: "Flag for how the Code Date is calculated"
+          - name: case_cube
+            data_type: float
+            description: "Volume of the product"
+          - name: item_category_description
+            data_type: string
+            description: "Full description of the item category"
+          - name: is_expiry_date_control
+            description: "Not used"
+          - name: is_capture_production_date
+            data_type: boolean
+            description: "Flag to check if production date is captured"
+          - name: universal_product_code
+            data_type: string
+            description: "Type of code printed on retail product packaging to aid in identifying a particular item"
+          - name: supplier_product_code
+            data_type: string
+            description: "Customer identifiable product code that potentially varies by supplier"
+          - name: ads_last_updated_datetime_utc
+            data_type: timestamp
+            description: "System generated time when record was last updated within Lineage's systems."
+

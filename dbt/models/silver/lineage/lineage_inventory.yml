@@ -1,119 +1,150 @@
 version: 2
 models:
-- name: lineage_inventory
-  description: Lineage inventory information. Typically joined to lineage facilities and lineage commodities. 
-    One row per unique combination of received_datetime, shipped_datetime, inbound_purchase_order_number, 
-    and outbound_sales_order_number.
-  columns:
-  - name: id
-    data_type: string
-    description: primary key
-    tests:
-    - not_null
-    - unique
-  - name: facility_id
-    data_type: int
-    description: Foreign key to lineage_facility.
-  - name: facility_name
-    data_type: string
-    description: Name of lineage facility
-  - name: product_code
-    data_type: string
-    description: Id of product.
-  - name: product_description
-    data_type: string
-    description: Description of product
-  - name: warehouse_customer_name
-    data_type: string
-    description: Name of customer
-  - name: quantity
-    data_type: int
-    description: Number of pallets
-  - name: receive_datetime
-    data_type: timestamp
-    description: Timestamp goods were received
-  - name: inbound_purchase_order_number
-    data_type: string
-    description: Order number for inbound order
-  - name: origin_location_code
-    data_type: string
-    description: Lineage code for inbound location
-  - name: origin_location_name
-    data_type: string
-    description: Descriptive name of inbound location
-  - name: origin_address_line1
-    data_type: string
-    description: Street address of inbound location
-  - name: origin_city
-    data_type: string
-  - name: origin_state
-    data_type: string
-  - name: avg_temperature
-    data_type: float
-    description: Average shipment probe temp at time of arrival.
-  - name: shipped_datetime
-    data_type: timestamp
-    description: Timestamp goods were shipped.
-  - name: outbound_sales_order_number
-    data_type: string
-    description: Order number for outbound order
-  - name: destination_location_code
-    data_type: string
-    description: Lineage code for outbound location
-  - name: destination_location_name
-    data_type: string
-    description: Name of outbound location
-  - name: destination_address_line1
-    data_type: string
-    description: Street address of outbound location
-  - name: destination_city
-    data_type: string
-  - name: destination_state
-    data_type: string
-  - name: dwell_time
-    data_type: float
-    description: Days between shipped and received dates. Number of days in Lineage facility.
-  - name: temp_category
-    data_type: string
-    description: Temperature category of the goods based on avg_temperature. All possible values - ultra cold, frozen, 
-      fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with the same 
-      product_description, warehouse_customer_name, and product_code.
-    tests:
-      - not_null
-  - name: dumped
-    data_type: boolean
-    description: Shipment destination location, street address, or outbound sales number contains the word "dumped", 
-      indicating that the shipment was dumped.
-  - name: returned
-    data_type: boolean
-    description: Shipment destination location, street address, or outbound sales number contains the word "returned", 
-      indicating that the shipment was returned to the customer.
-  - name: commodity
-    data_type: string
-    description: Commodity categorization. All possible categories - seafood, meat, fruit, vegetable, processed, 
-            dairy, egg, beverage, durable, or null. Only commodities with a similarity score > 0.55 are included for a 
-            trade-off between accuracy and completeness. See insurance/lineage/poc/09-commodity-labeling-scoring for 
-            analysis.
-  - name: min_recommended_temp
-    data_type: float
-    description: Minimum recommended temperature for the given temp_category and commodity based on USDA food safety 
-      guidelines. A null value indicates that there is no recommended minimum.
-  - name: max_recommended_temp
-    data_type: float
-    description: Maximum recommended temperature for the given temp_category and commodity based on USDA food safety 
-      guidelines. A null value indicates that there is no recommended maximum.
-  - name: excursion_flag
-    data_type: boolean
-    description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety 
-      storage temperature guidelines.
-exposures:
-  - name: lineage_phase_one
-    type: dashboard
-    url: https://parsyl.cloud.looker.com/dashboards/42
-    description: Dashboard to help underwriters understand who is moving what product through lineage facilities, how often they are doing so, and the dwell time and dump rate of said product.
-    owner:
-      name: Alex McDougal
-      email: amcdougal@parsyl.com
-    depends_on:
-      - ref('lineage_inventory')
-      - ref('lineage_facility')
+  - name: lineage_inventory
+    description: Lineage inventory information. Typically joined to lineage_facilities, lineage_commodities, and lineage_item_temperatures. 
+      One row per pallet transaction (including inbound orders, expected inbound orders, pallet adjustments, outbound orders, and expected outbound orders).
+      All inbound orders and pallet adjustments are recorded in this table, regardless of whether they have an outbound shipment associated with them.
+    columns:
+      - name: id
+        data_type: string
+        description: primary key. Formed from a combination of inbound_order_detail_id, outbound_order_detail_id, and pallet_id
+        tests:
+        - not_null
+        - unique
+      - name: facility_id
+        data_type: int
+        description: Foreign key to lineage_facility.
+      - name: facility_name
+        data_type: string
+        description: Name of lineage facility
+      - name: item_id
+        data_type: string
+        description: Foreign key to prod_bronze.lineage_item.
+      - name: product_code
+        data_type: string
+        description: Id of product.
+      - name: product_description
+        data_type: string
+        description: Text description of product.
+      - name: item_category_description
+        data_type: string
+        description: Text description of product category.
+      - name: customer_id
+        data_type: string
+        description: Unique id for customer.
+      - name: customer_name
+        data_type: string
+        description: Name of customer.
+      - name: ultimate_parent_customer_enterprise_id
+        data_type: int
+        description: Unique id for parent customer.
+      - name: warehouse_customer_name
+        data_type: string
+        description: Name of parent customer.
+      - name: inbound_order_detail_id
+        data_type: string
+        description: Foreign key to prod_bronze.lineage_inbound_order_details
+      - name: net_pallet_change
+        data_type: int
+        description: Change in number of pallets for this pallet transaction
+      - name: net_case_quantity_change
+        data_type: int
+        description: Change in number of cases for this pallet transaction
+      - name: pallet_id
+        data_type: string
+        description: Unique id for pallet within a facility. Can be matched to id in prod_bronze.lineage_pallet_transacations
+      - name: pallet_transaction_datetime
+        data_type: timestamp
+        description: Time pallet transaction occurred
+      - name: transaction_status
+        data_type: string
+        description: Code for type of transaction. Possible values- X, O, A, C, S
+      - name: transaction_status_description
+        data_type: string
+        description: Long description of type of transaction. Possible values- Expected Inbound, Received Inbound, Adjustment, Committed Outbound, Shipped Outbound
+      - name: receive_datetime
+        data_type: timestamp
+        description: Timestamp goods were received
+      - name: inbound_purchase_order_number
+        data_type: string
+        description: Order number for inbound order
+      - name: origin_location_code
+        data_type: string
+        description: Lineage code for inbound location
+      - name: origin_location_name
+        data_type: string
+        description: Descriptive name of inbound location
+      - name: origin_address_line1
+        data_type: string
+        description: Street address of inbound location
+      - name: origin_city
+        data_type: string
+      - name: origin_state
+        data_type: string
+      - name: origin_zip
+        data_type: string
+      - name: avg_temperature
+        data_type: float
+        description: Average shipment probe temp at time of arrival.
+      - name: outbound_order_detail_id
+        data_type: string
+        description: Foreign key to prod_bronze.lineage_outbound_order_details.
+      - name: shipped_datetime
+        data_type: timestamp
+        description: Timestamp goods were shipped.
+      - name: outbound_sales_order_number
+        data_type: string
+        description: Order number for outbound order
+      - name: destination_location_code
+        data_type: string
+        description: Lineage code for outbound location
+      - name: destination_location_name
+        data_type: string
+        description: Name of outbound location
+      - name: destination_address_line1
+        data_type: string
+        description: Street address of outbound location
+      - name: destination_city
+        data_type: string
+      - name: destination_state
+        data_type: string
+      - name: destination_zip
+        data_type: string
+      - name: dwell_time
+        data_type: float
+        description: Days between shipped and received dates. Number of days in Lineage facility.
+      - name: temp_category
+        data_type: string
+        description: Temperature category of the goods based on avg_temperature. All possible values - ultra cold, frozen, 
+          fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with the same 
+          product_description, warehouse_customer_name, and product_code.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [ 'ultra cold','frozen','fresh','not refrigerated','no_temp' ]
+      - name: dumped
+        data_type: boolean
+        description: Shipment destination location, street address, or outbound sales number contains the word "dumped", 
+          indicating that the shipment was dumped.
+      - name: returned
+        data_type: boolean
+        description: Shipment destination location, street address, or outbound sales number contains the word "returned", 
+          indicating that the shipment was returned to the customer.
+      - name: commodity
+        data_type: string
+        description: Commodity categorization. All possible categories - seafood, meat, fruit, vegetable, processed, 
+                dairy, egg, beverage, durable, or null. Only commodities with a similarity score > 0.6 are included for a 
+                trade-off between accuracy and completeness. See insurance/lineage/phase1/04-commodity-nlp-dataset for 
+                analysis.
+      - name: min_recommended_temp
+        data_type: float
+        description: Minimum recommended temperature for the given temp_category and commodity based on USDA food safety 
+          guidelines. A null value indicates that there is no recommended minimum.
+      - name: max_recommended_temp
+        data_type: float
+        description: Maximum recommended temperature for the given temp_category and commodity based on USDA food safety 
+          guidelines. A null value indicates that there is no recommended maximum.
+      - name: excursion_flag
+        data_type: boolean
+        description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety 
+          storage temperature guidelines.

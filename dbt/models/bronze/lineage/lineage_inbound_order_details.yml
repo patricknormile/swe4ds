@@ -1,0 +1,129 @@
+version: 2
+sources:
+  - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_inbound_order_details
+        description: "Inbound shipments received at Lineage warehouses."
+        columns:
+          - name: ods_inbound_order_id
+            data_type: string
+            description: "A Lineage specific order id. Not unique, exact use unclear."
+          - name: inbound_order_detail_id
+            data_type: string
+            description: "Unique identifier for this table. One id per inbound shipment."
+            tests:
+              - not_null
+              - unique
+          - name: item_id
+            data_type: string
+            description: "Item in shipment. Foreign key to lineage_item."
+          - name: warehouse_facility_id
+            data_type: string
+            description: "Use unclear. Use facility_id to identify facilities."
+          - name: customer_id
+            data_type: string
+            description: "Unique id for each customer at a facility."
+          - name: customer_enterprise_id
+            data_type: string
+            description: "Unique id for each customer across the entire Lineage system."
+          - name: customer_name
+            data_type: string
+            description: "Name for each customer in Lineage."
+          - name: ultimate_parent_customer_enterprise_id
+            data_type: string
+            description: "Unique id for each rolled-up, high level customer across the entire Lineage system. Use this 
+              or ultimate_parent_customer_name to query by customer."
+          - name: ultimate_parent_customer_name
+            data_type: string
+            description: "Name of each high level customer. Use this or ultimate_parent_customer_enterprise_id to query by customer."
+          - name: facility_id
+            data_type: int
+            description: "Foreign key to lineage_facility. Use this to query by facility."
+          - name: quantity
+            data_type: int
+            description: "Number of pallets in the order."
+          - name: purchase_order_number
+            data_type: string
+            description: "Order number associated with the shipment. Can be multiple shipments per purchase order."
+          - name: origin_location_code
+            data_type: string
+            description: "Lineage code for inbound location"
+          - name: origin_location_name
+            data_type: string
+            description: "Descriptive name of inbound location"
+          - name: origin_address_line1
+            data_type: string
+            description: "Street address of inbound location"
+          - name: origin_address_line2
+            data_type: string
+          - name: origin_address_line3
+            data_type: string
+          - name: origin_city
+            data_type: string
+          - name: origin_state
+            data_type: string
+          - name: origin_country
+            data_type: string
+          - name: origin_zip
+            data_type: string
+          - name: origin_email
+            data_type: string
+          - name: origin_phone
+            data_type: string
+          - name: origin_fax
+            data_type: string
+          - name: average_temperature
+            data_type: float
+            description: "Average probe temp at time of arrival."
+          - name: received_datetime
+            data_type: timestamp
+            description: "Timestamp shipment was received"
+          - name: order_confirmation_datetime
+            data_type: timestamp
+            description: "Timestamp order was confirmed."
+          - name: scan_finish_datetime
+            data_type: timestamp
+            description: "Date and time the last product for this order is scanned coming off the trailer (in facility local time)"
+          - name: scan_start_datetime
+            data_type: timestamp
+            description: "Date and time the first product for this order is scanned coming off the trailer (in facility local time)"
+          - name: expected_receive_datetime_start
+            data_type: timestamp
+            description: "Start of window of date and time the order was expected at the facility (in facility local time)"
+          - name: expected_receive_datetime_end
+            data_type: timestamp
+            description: "End of window of ate and time the order was expected at the facility (in facility local time)"
+          - name: signin_datetime
+            data_type: timestamp
+            description: "Date and time the driver signed in at the facility (in facility local time)"
+          - name: signout_datetime
+            data_type: timestamp
+            description: "Date and time the driver signed out at the facility (in facility local time)"
+          - name: start_datetime
+            data_type: timestamp
+            description: "Date and time the product was unloaded from the trailer (in facility local time)"
+          - name: front_temperature
+            data_type: float
+            description: "Front of shipment probe temp at time of arrival."
+          - name: middle_temperature
+            data_type: float
+            description: "Middle of shipment probe temp at time of arrival."
+          - name: back_temperature
+            data_type: float
+            description: "Back of shipment probe temp at time of arrival."
+          - name: ads_last_updated_datetime_utc
+            data_type: timestamp
+            description: "System generated time when record was last updated within Lineage's systems."
+          - name: lot_id
+            data_type: string
+            description: "Identifier to join with pallet_transactions."
+          - name: lot_code
+            data_type: string
+            description: "Unknown"
+          - name: lot_reference
+            data_type: string
+            description: "Unknown"
+

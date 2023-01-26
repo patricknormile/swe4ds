@@ -1,0 +1,114 @@
+version: 2
+sources:
+  - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_pallet_transactions
+        description: "Table of pallet transactions within all available Lineage facilities. One record per transaction. 
+        This table is a conglomeration of multiple tables across several warehouse management systems. 
+        All unique ids are assigned on a per-facility basis and may not be unique across the entire Lineage system. 
+        Therefore, you should always join on both the appropriate id and the facility id.
+        Example joins:
+        
+        ```select * as inbound_id from lineage_pallet_transactions as pallet
+        inner join lineage_inbound_order_details as inbound
+        on inbound.lot_id = pallet.lot_id
+        and inbound.facility_id = pallet.facility_id
+        ```
+        ```
+        select * from lineage_pallet_transactions as pallet
+        inner join lineage_outbound_order_details as outbound
+	    on outbound.ods_outbound_order_id = pallet.ods_outbound_order_id
+	    and outbound.facility_id = pallet.facility_id
+	    ```
+        "
+        columns:
+          - name: id
+            data_type: string
+            description: "Unique id for pallet within a facility"
+            tests:
+              - not_null
+          - name: ods_source_system_id
+            data_type: string
+            description: "Unique id for source warehouse management system"
+          - name: warehouse_facility_id
+            data_type: string
+            description: "Unique id for each warehouse within a facility"
+          - name: facility_id
+            data_type: int
+            description: "Unique id for each facility"
+          - name: ods_pallet_id
+            data_type: string
+            description: "Unknown"
+          - name: warehouse_pallet_code
+            data_type: string
+            description: "Unknown"
+          - name: pallet_transaction_datetime
+            data_type: timestamp
+            description: "Time transaction occurred"
+          - name: lot_id
+            data_type: string
+            description: "Identifier to join with inbound_order_details"
+          - name: customer_name
+            data_type: string
+            description: "Name of customer"
+          - name: ultimate_parent_customer_enterprise_id
+            data_type: string
+            description: "Unique id of parent customer"
+          - name: ultimate_parent_customer_name
+            data_type: string
+            description: "Name of parent customer"
+          - name: customer_id
+            data_type: string
+            description: "Unique id of customer"
+          - name: customer_code
+            data_type: string
+            description: "Unknown"
+          - name: transaction_status
+            data_type: string
+            description: "Code for type of transaction. Possible values: X, O, A, C, S"
+          - name: transaction_status_description
+            data_type: string
+            description: "Long description of type of transaction. Possible values: Expected Inbound, Received Inbound, Adjustment, Committed Outbound, Shipped Outbound"
+          - name: ods_outbound_order_id
+            data_type: string
+            description: "Outbound order id"
+          - name: outbound_warehouse_order_number
+            data_type: string
+            description: "Outbound order number"
+          - name: outbound_order_line_number
+            data_type: string
+            description: "Unknown"
+          - name: inventory_adjustment_id
+            data_type: string
+            description: "Unique id for adjustment transactions within a warehouse"
+          - name: adjustment_number
+            data_type: string
+            description: "Unknown"
+          - name: pick_code
+            data_type: string
+            description: "Unknown"
+          - name: pick_code_description
+            data_type: string
+            description: "Unknown"
+          - name: pick_type
+            data_type: string
+            description: "Letter code for how transaction was fulfilled. Possible values: SF, P, M, SP, F"
+          - name: pick_type_description
+            data_type: string
+            description: "Long description of pick_type. Possible values: Special full pallet, partial pallet, cherry pick pallet, special partial pallet, full pallet"
+          - name: net_pallet_change
+            data_type: float
+            description: "Net change in number of pallets via this transaction"
+          - name: net_case_quantity_change
+            data_type: float
+            description: "Net change in number of cases via this transaction"
+          - name: reservation_code
+            data_type: string
+            description: "Unknown"
+          - name: source_row_id
+            data_type: string
+            description: "Row id of transaction in its source system"
+

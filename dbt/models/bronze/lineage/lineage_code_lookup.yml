@@ -1,0 +1,55 @@
+version: 2
+sources:
+  - name: prod_bronze
+    database: parsyl
+    schema: prod_bronze
+    description: ""
+    tables:
+      - name: lineage_code_lookup
+        description: "Helper table to decode the columns Tonnage Group, Freight Type, and Room Type in lineage_item. 
+        Select the appropriate section of the lookup table depending on the column you want to decode. 
+        Flist = 'CT' for Tonnage Group, 'FC' for Freight Type, and 'RT' for Room Type.
+         
+        Example join:
+        ``` 
+	    select tonnage_group,flong as tonnage_group_desc from lineage_item as item
+	    inner join 
+	    (select * from lineage_code_lookup 
+	    where FLIST='CT') helper 
+	    on helper.fshort = item.tonnage_group
+	    and helper.facility_id = item.facility_id
+	    ```
+	    "
+        columns:
+          - name: facility_id
+            data_type: int
+            description: "Unique id for the lineage facility"
+          - name: fadjtype
+            data_type: string
+            description: "Unknown"
+          - name: fcustcode
+            data_type: string
+            description: "Unknown"
+          - name: fcustlong
+            data_type: string
+            description: "Unknown"
+          - name: flist
+            data_type: string
+            description: "Indicated which column this record is decoding. 'CT' for Tonnage Group, 'FC' for Freight Type, and 'RT' for Room Type."
+          - name: flist_desc
+            data_type: string
+            description: "Long description of the flist category"
+          - name: flmtype
+            data_type: string
+            description: "Unknown"
+          - name: flong
+            data_type: string
+            description: "Long description of the column code"
+          - name: fshort
+            data_type: string
+            description: "Short description of the column code. Matches the codes used in lineage_item"
+          - name: id
+            data_type: int
+            description: "Unknown"
+
+
