@@ -347,7 +347,7 @@
     title_text: ''
     subtitle_text: ''
     body_text: "#Case Volume \n\n##The count tile in this section shows the total\
-      \ number of cases in the entire Lineage data set, and is filterable by customer,\
+      \ number of cases that are shipped, and is filterable by customer,\
       \ parent customer, goods temperature category, and facility name. \n\n##The map\
       \ below plots circles for each physical Lineage facility in the data set with known\
       \ latitude and longitude. Up to 4 concentric, distinct circles may be plotted for\
@@ -368,9 +368,9 @@
     title_text: ''
     subtitle_text: ''
     body_text: "#Dwell Time \n\n##Dwell time is defined as the elapsed days between\
-      \ the time a P.O. arrives into a Lineage facility and the time it leaves that\
+      \ the time a shipment arrives into a Lineage facility and the time it leaves that\
       \ same facility. Dwell time is normalized to account for varying case counts\
-      \ in P.O.s. \n\n##The count tile for dwell time shows the weighted average for\
+      \ in shipments. \n\n##The count tile for dwell time shows the weighted average for\
       \ the entire dataset. This tile may be filtered by customer, parent customer,\
       \ goods temperature category, or facility name, and it will update to reflect\
       \ those constraints. \n\n##The map below plots circles for each physical Lineage\
@@ -407,8 +407,7 @@
     subtitle_text: ''
     body_text: "#Statement of Purpose\n\n##This dashboard summarizes the data available via\
       \ the Lineage data share. It includes all available Lineage facilities with data (54\
-      \ facilities as of Jan 2023) but does not include many Lineage facilities for which no\
-      \ data is currently available.\
+      \ facilities as of Jan 2023).\
       \ \n\n###This dashboard will help underwriters understand who\
       \ is moving what product through Lineage facilities, and  how often they are\
       \ doing so, and how long those products typically stay in a facility before\

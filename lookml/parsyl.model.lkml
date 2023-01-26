@@ -8,7 +8,7 @@ explore: lineage_facility {
   label: "Lineage Inventory & Facilities"
 
   join: lineage_inventory {
-    relationship: one_to_one
+    relationship: one_to_many
     sql_on: ${lineage_facility.id} = ${lineage_inventory.facility_id} ;;
   }
 }
