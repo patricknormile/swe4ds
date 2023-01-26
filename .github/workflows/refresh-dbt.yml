@@ -85,5 +85,5 @@ jobs:
           pip install dbt-databricks
           dbt deps --target prod
 
-      - name: Test dbt models
-        run: dbt --target prod source freshness
+      - name: Check source freshness
+        run: dbt source freshness --target prod
