@@ -112,6 +112,7 @@ explore: container {
     container.company_id,
     container.make,
     container.model,
+    container.serial,
     container.type_normalized,
     container.created_date,
     container.created_month,
