@@ -43,8 +43,11 @@ function directory_changed {
     echo "$changed_dirs" | grep -q "^${1}"
 }
 
-if directory_changed "scripts" ; then
+# Set template.
+if directory_changed "dbt" ; then
     query_params+=("template=dbt-template.md")
+elif directory_changed "lookml" ; then
+    query_params+=("template=looker-template.md")
 fi
 
 for key in "${!query_params[@]}" ; do
