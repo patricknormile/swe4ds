@@ -61,6 +61,13 @@ view: temperature_excursion {
     sql: ${TABLE}.exc_start_date_time ;;
   }
 
+  dimension_group: excursion_duration {
+    type: duration
+    sql_start: ${exc_start_date_raw} ;;
+    sql_end: ${exc_stop_date_raw} ;;
+    intervals: [day, hour, week, minute]
+  }
+
   dimension: exc_start_month {
     hidden: yes
     type: number

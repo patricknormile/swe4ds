@@ -1199,7 +1199,7 @@
     type: single_value
     fields: [sum_of_days_excursion_duration]
     limit: 500
-    dynamic_fields: [{measure: sum_of_days_excursion_duration, based_on: temp_excursion_insurance.days_excursion_duration,
+    dynamic_fields: [{measure: sum_of_days_excursion_duration, based_on: temperature_excursion.days_excursion_duration,
         expression: '', label: Sum of Days Excursion Duration, type: sum, _kind_hint: measure,
         _type_hint: number}]
     query_timezone: America/Denver
@@ -1264,16 +1264,16 @@
     type: single_value
     fields: [count_of_exc_id]
     filters:
-      temp_excursion_insurance.severity: '2'
+      temperature_excursion.severity: '2'
     limit: 500
-    dynamic_fields: [{measure: sum_of_days_excursion_duration, based_on: temp_excursion_insurance.days_excursion_duration,
+    dynamic_fields: [{measure: sum_of_days_excursion_duration, based_on: temperature_excursion.days_excursion_duration,
         expression: '', label: Sum of Days Excursion Duration, type: sum, _kind_hint: measure,
         _type_hint: number}, {measure: count_of_container_id, based_on: container_place.container_id,
         expression: '', label: Count of Container ID, type: count_distinct, _kind_hint: measure,
         _type_hint: number}, {category: table_calculation, expression: "${sum_of_days_excursion_duration}/${count_of_container_id}",
         label: Time Outside of Thresholds per Storage Asset, value_format: !!null '',
         value_format_name: decimal_2, _kind_hint: measure, table_calculation: time_outside_of_thresholds_per_storage_asset,
-        _type_hint: number, is_disabled: true}, {measure: count_of_exc_id, based_on: temp_excursion_insurance.exc_id,
+        _type_hint: number, is_disabled: true}, {measure: count_of_exc_id, based_on: temperature_excursion.exc_id,
         expression: '', label: Count of Exc ID, type: count_distinct, _kind_hint: measure,
         _type_hint: number}, {category: table_calculation, expression: "${count_of_exc_id}",
         label: Alarm Count (Storage), value_format: !!null '', value_format_name: decimal_0,

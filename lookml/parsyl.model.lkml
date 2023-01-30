@@ -183,22 +183,22 @@ explore: container {
     storage_volatility.recorded_year,
     storage_volatility.weekly_rating,
     storage_volatility.container_id,
-    temp_excursion_insurance.device_id,
-    temp_excursion_insurance.exc_id,
-    temp_excursion_insurance.severity,
-    temp_excursion_insurance.exc_start_date_date,
-    temp_excursion_insurance.exc_start_date_month,
-    temp_excursion_insurance.exc_start_date_quarter,
-    temp_excursion_insurance.exc_start_date_year,
-    temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.exc_stop_date_date,
-    temp_excursion_insurance.exc_stop_date_month,
-    temp_excursion_insurance.exc_stop_date_quarter,
-    temp_excursion_insurance.exc_stop_date_year,
-    temp_excursion_insurance.exc_stop_date_time,
-    temp_excursion_insurance.days_excursion_duration,
-    temp_excursion_insurance.hours_excursion_duration,
-    temp_excursion_insurance.minutes_excursion_duration
+    temperature_excursion.device_id,
+    temperature_excursion.exc_id,
+    temperature_excursion.severity,
+    temperature_excursion.exc_start_date_date,
+    temperature_excursion.exc_start_date_month,
+    temperature_excursion.exc_start_date_quarter,
+    temperature_excursion.exc_start_date_year,
+    temperature_excursion.exc_stop_date_time,
+    temperature_excursion.exc_stop_date_date,
+    temperature_excursion.exc_stop_date_month,
+    temperature_excursion.exc_stop_date_quarter,
+    temperature_excursion.exc_stop_date_year,
+    temperature_excursion.exc_stop_date_time,
+    temperature_excursion.days_excursion_duration,
+    temperature_excursion.hours_excursion_duration,
+    temperature_excursion.minutes_excursion_duration
     ]
 
   join: device_container {
@@ -231,9 +231,9 @@ explore: container {
     sql_on: ${device_container.device_id} = ${device_temp_recording_runs.device_id} ;;
   }
 
-  join: temp_excursion_insurance {
+  join: temperature_excursion {
     relationship: one_to_many
-    sql_on: ${temp_excursion_insurance.device_id} = ${device_container.device_id} ;;
+    sql_on: ${temperature_excursion.device_id} = ${device_container.device_id} ;;
   }
 
   join: device_upload {
