@@ -26,6 +26,7 @@ jobs:
   build:
     name: "Refresh materialized DBT models"
     runs-on: ubuntu-latest
+    environment: prod
     steps:
       - name: Check out
         uses: actions/checkout@master
