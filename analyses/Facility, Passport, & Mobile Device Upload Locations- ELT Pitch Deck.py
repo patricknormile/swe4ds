@@ -112,7 +112,7 @@ location_df = spark.sql(esri)
 # Explanation of average hexagon sizes @ varying resolutions (0-15 range): 
     # https://h3geo.org/docs/core-library/restable/#average-area-in-m2
     
-facility_location_df = location_df.select('*',F.lit(mos.grid_longlatascellid('longitude','latitude', lit(3))).alias('h3_id_esri'))
+facility_location_df = location_df.select('*',F.lit(mos.grid_longlatascellid('longitude','latitude', lit(7))).alias('h3_id_esri'))
 
 #Below functions from Databricks H3 did not render reliably in Kepler.GL, so used Mosaic functions (also by Databricks, see GIS resources below)
 #h3_longlatash3string
@@ -257,7 +257,7 @@ shadow_df = spark.sql(shadow)
 # Explanation of average hexagon sizes @ varying resolutions (0-15 range): 
     # https://h3geo.org/docs/core-library/restable/#average-area-in-m2
     
-passport_shadow_df = shadow_df.select('*',F.lit(mos.grid_longlatascellid('passport_longitude_shadow','passport_latitude_shadow', lit(3))).alias('h3_id_shadow'))
+passport_shadow_df = shadow_df.select('*',F.lit(mos.grid_longlatascellid('passport_longitude_shadow','passport_latitude_shadow', lit(7))).alias('h3_id_shadow'))
 
 display(passport_shadow_df)
 
