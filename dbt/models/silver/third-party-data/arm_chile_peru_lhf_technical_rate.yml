@@ -5,7 +5,7 @@ models:
     description: ""
     tests:
       - dbt_utils.expression_is_true:
-          expression: "policy_limit > policy_deductible"
+          expression: "coverage_limit > policy_deductible"
     columns:
       - name: id
         description: "primary key based on product, pod_destination, deductible, and limit"
@@ -28,8 +28,16 @@ models:
               min_value: 5000
               max_value: 250000
               inclusive: true
+      - name: coverage_limit
+        description: "Limit up to what is covered by insurer. For example, if the deductible is 5000 and the limit is 20000, the insurer would pay up to 25000 in losses."
+        data_type: bigint
+        tests: 
+          - dbt_utils.accepted_range:
+              min_value: 5000
+              max_value: 250000
+              inclusive: true
       - name: policy_limit
-        description: "Policy Container Level Limit, 5,000 to 250,000. Must be higher than deductible"
+        description: "Policy Limit, i.e. how much insurer would be willing to pay."
         data_type: bigint
         tests:
           - dbt_utils.accepted_range:

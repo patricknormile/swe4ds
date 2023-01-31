@@ -21,7 +21,7 @@ with freq_table as (
 , severity_table_limit as (
     select 
         product
-        ,cap_value as policy_limit 
+        ,cap_value as coverage_limit 
         ,exp_x_wedge_d as exp_up_to_limit
     from {{ source('prod_bronze','arm_chile_peru_lhf_loss_severity') }}    
 )
@@ -70,11 +70,12 @@ with freq_table as (
 )
 
 select 
-    {{ dbt_utils.surrogate_key(['ft.product', 'ft.pod_region', 'st_d.policy_deductible', 'st_l.policy_limit']) }} as id
+    {{ dbt_utils.surrogate_key(['ft.product', 'ft.pod_region', 'st_d.policy_deductible', 'st_l.coverage_limit']) }} as id
     ,ft.product
     ,ft.pod_region
     ,st_d.policy_deductible
-    ,st_l.policy_limit
+    ,st_l.coverage_limit 
+    ,st_l.coverage_limit - st_d.policy_deductible as policy_limit
     ,ft.frequency
     ,st_d.prediction_regularized as expected_loss_size
     ,st_d.exp_up_to_deductible
@@ -91,7 +92,7 @@ inner join severity_table_deductible st_d
     on ft.product = st_d.product
 inner join severity_table_limit st_l
     on ft.product = st_l.product
-    and st_d.policy_deductible < st_l.policy_limit
+    and st_d.policy_deductible < st_l.coverage_limit 
 inner join lateral (
     select
       0.6 as target_loss_ratio
