@@ -48,7 +48,7 @@ view: action {
   dimension: cause_resolution_pair {
     label: "Cause-Resolution Pair"
     type: string
-    sql: concat(${TABLE}.cause_description, " ", ${TABLE}.resolution_description) ;;
+    sql: concat(${TABLE}.cause_description, "-->", ${TABLE}.resolution_description) ;;
   }
 
   dimension_group: updated {
