@@ -45,6 +45,12 @@ view: action {
     sql: ${TABLE}.resolution_description ;;
   }
 
+  dimension: cause_resolution_pair {
+    label: "Cause-Resolution Pair"
+    type: string
+    sql: concat(${TABLE}.cause_description, " ", ${TABLE}.resolution_description) ;;
+  }
+
   dimension_group: updated {
     type: time
     convert_tz: no

@@ -551,7 +551,7 @@ explore: insurance {
 
 
 explore: action {
-  label: "Actions"
+  label: "Actions-Cold Chain"
 
   join: company {
     relationship: many_to_one
@@ -569,6 +569,32 @@ explore: action {
   }
 }
 
+explore: action_gavi_dos {
+  from: action
+  label: "Actions-GAVI/DOS"
+
+
+  join: company {
+    relationship: many_to_one
+    sql_on: ${company.id} = ${action_gavi_dos.company_id} ;;
+  }
+
+  join: container {
+    relationship: many_to_one
+    sql_on: ${action_gavi_dos.container_id} = ${container.id};;
+  }
+
+  join: device_container {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${device_container.container_id} ;;
+  }
+
+  join: gavi_dos_devices {
+    relationship: one_to_one
+    sql_on: ${device_container.device_id} = ${gavi_dos_devices.device_id} ;;
+  }
+
+}
 explore: device_data {
   label: "Device Data"
 
