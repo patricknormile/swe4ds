@@ -35,7 +35,6 @@ view: action {
   }
 
   dimension: container_id {
-    hidden: yes
     type: string
     sql: ${TABLE}.container_id ;;
   }
@@ -47,7 +46,6 @@ view: action {
   }
 
   dimension_group: updated {
-    hidden: yes
     type: time
     convert_tz: no
     timeframes: [
