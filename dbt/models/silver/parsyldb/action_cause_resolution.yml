@@ -14,6 +14,8 @@ models:
     name: user_id
   - description: date and time at which record was last updated in database.
     name: updated_at
+  - description: date and time at which record was created in database.
+    name: created_at
   - description: matches to a specific, predefined cause of a temperature event (ex
       Power issue, door not closed, etc).
     name: action_cause_id

@@ -4,6 +4,7 @@ select
     a.company_id,
     a.container_id,
     a.user_id,
+    a.created_at,
     a.updated_at,
     aac.action_cause_id,
     ac.cause:['en-US']::string cause_description,
