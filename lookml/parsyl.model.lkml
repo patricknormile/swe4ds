@@ -301,6 +301,11 @@ explore: gavi_dos_devices {
     sql_on: ${container_place.container_id} = ${container_data_status.container_id} ;;
   }
 
+  join: container {
+    relationship: one_to_one
+    sql_on: ${container.id} = ${container_place.container_id} ;;
+  }
+
   join: gavi_dos_storage_overall_2_8_time {
     relationship: one_to_many
     sql_on: ${container_place.container_id} = ${gavi_dos_storage_overall_2_8_time.container_id} ;;
