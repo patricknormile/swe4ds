@@ -1,77 +1,79 @@
 with cleaned as (
    select
-    {{ dbt_utils.surrogate_key([ 'inbound_order_detail_id','outbound_order_detail_id','item.item_id','pallet.id']) }} as `id`,
-    cast(inbound.facility_id as int) as facility_id,
-    facility.name as facility_name,
-    item.item_id,
-    item.product_code,
-    item.description as product_description,
-    item.item_category_description,
-    inbound.customer_id,
-    inbound.customer_name,
-    cast(inbound.ultimate_parent_customer_enterprise_id as int) as ultimate_parent_customer_enterprise_id,
-    inbound.ultimate_parent_customer_name as warehouse_customer_name,
-    inbound.inbound_order_detail_id,
-    case when inbound.received_datetime > current_timestamp() then null else inbound.received_datetime end as received_datetime,
-    inbound.purchase_order_number as inbound_purchase_order_number,
-    inbound.origin_location_code,
-    inbound.origin_location_name,
-    inbound.origin_address_line1,
-    inbound.origin_city,
-    inbound.origin_state,
-    cast(inbound.origin_zip as string) as origin_zip,
-    try_cast(inbound.average_temperature as float) as average_temperature,
-    try_cast(inbound.front_temperature as float) as front_temperature,
-    try_cast(inbound.middle_temperature as float) as middle_temperature,
-    try_cast(inbound.back_temperature as float) as back_temperature,
-    -- inbound and outbound orders should have positive pallet and case changes.
-    case when pallet.net_pallet_change<0 and (pallet.transaction_status='S' or pallet.transaction_status='O')
-        then null
-        else pallet.net_pallet_change end as net_pallet_change,
-    case when pallet.net_case_quantity_change<0 and (pallet.transaction_status='S' or pallet.transaction_status='O')
-        then null
-        else pallet.net_case_quantity_change end as net_case_quantity_change,
-    pallet.id as pallet_id,
-    pallet_transaction_datetime,
-    transaction_status_description,
-    transaction_status,
-    outbound.outbound_order_detail_id,
-    case when outbound.shipped_datetime > current_timestamp() then null
-        else  outbound.shipped_datetime
-        end as shipped_datetime,
-    outbound.sales_order_number as outbound_sales_order_number,
-    outbound.destination_location_code,
-    outbound.destination_location_name,
-    outbound.destination_address_line1,
-    outbound.destination_city,
-    outbound.destination_state,
-    cast(outbound.destination_zip as string) as destination_zip,
-    -- only calculate dwell if it makes sense. there are some bogus dates in the dataset
-    case when (outbound.shipped_datetime >= inbound.received_datetime
-                and inbound.received_datetime < current_timestamp()
-                and outbound.shipped_datetime < current_timestamp())
-        then datediff(to_date(shipped_datetime),to_date(received_datetime))
-        else null end as `dwell_time`,
-    case when lower(`destination_location_name`) like "%dump%"
-		or lower(`destination_location_code`) like "%dump%"
-		or lower(outbound.`sales_order_number`) like "%dump%"
-		or lower(`destination_address_line1`) like "%dump%"
-		or lower(`destination_location_name`) like "%destroy%"
-		or lower(`destination_location_code`) like "%destroy%"
-		or lower(outbound.`sales_order_number`) like "%destroy%"
-		or lower(`destination_address_line1`) like "%destroy%"
-		then true
-		else false
-		end as `dumped`,
-	case when lower(`destination_location_name`) like "%return%"
-		or lower(`destination_location_code`) like "%return%"
-		or lower(outbound.`sales_order_number`) like "%return%"
-		or lower(`destination_address_line1`) like "%return%"
-		or lower(`origin_location_code`) like "%return%"
-		or lower(inbound.`purchase_order_number`) like "%return%"
-		then true
-		else false
-		end as `returned`
+      {{ dbt_utils.surrogate_key([ 'inbound_order_detail_id','outbound_order_detail_id','item.item_id','pallet.id']) }} as `id`,
+      cast(inbound.facility_id as int) as facility_id,
+      facility.name as facility_name,
+      item.item_id,
+      item.product_code,
+      item.description as product_description,
+      item.item_category_description,
+      inbound.customer_id,
+      inbound.customer_name,
+      cast(inbound.ultimate_parent_customer_enterprise_id as int) as ultimate_parent_customer_enterprise_id,
+      inbound.ultimate_parent_customer_name as warehouse_customer_name,
+      inbound.inbound_order_detail_id,
+      case
+        when inbound.received_datetime > current_timestamp() then null else inbound.received_datetime
+      end as received_datetime,
+      inbound.purchase_order_number as inbound_purchase_order_number,
+      inbound.origin_location_code,
+      inbound.origin_location_name,
+      inbound.origin_address_line1,
+      inbound.origin_city,
+      inbound.origin_state,
+      cast(inbound.origin_zip as string) as origin_zip,
+      try_cast(inbound.average_temperature as float) as average_temperature,
+      try_cast(inbound.front_temperature as float) as front_temperature,
+      try_cast(inbound.middle_temperature as float) as middle_temperature,
+      try_cast(inbound.back_temperature as float) as back_temperature,
+      -- inbound and outbound orders should have positive pallet and case changes.
+      case when pallet.net_pallet_change<0 and (pallet.transaction_status='S' or pallet.transaction_status='O')
+          then null
+          else pallet.net_pallet_change end as net_pallet_change,
+      case when pallet.net_case_quantity_change<0 and (pallet.transaction_status='S' or pallet.transaction_status='O')
+          then null
+          else pallet.net_case_quantity_change end as net_case_quantity_change,
+      pallet.id as pallet_id,
+      pallet_transaction_datetime,
+      transaction_status_description,
+      transaction_status,
+      outbound.outbound_order_detail_id,
+      case when outbound.shipped_datetime <= current_timestamp() then shipped_datetime end as shipped_datetime,
+      outbound.sales_order_number as outbound_sales_order_number,
+      outbound.destination_location_code,
+      outbound.destination_location_name,
+      outbound.destination_address_line1,
+      outbound.destination_city,
+      outbound.destination_state,
+      cast(outbound.destination_zip as string) as destination_zip,
+      -- only calculate dwell if it makes sense. there are some bogus dates in the dataset
+      case when (outbound.shipped_datetime >= inbound.received_datetime
+                  and inbound.received_datetime < current_timestamp()
+                  and outbound.shipped_datetime < current_timestamp())
+          then datediff(to_date(shipped_datetime),to_date(received_datetime))
+          else null end as `dwell_time`,
+      case
+        when lower(`destination_location_name`) like "%dump%"
+          or lower(`destination_location_code`) like "%dump%"
+          or lower(outbound.`sales_order_number`) like "%dump%"
+          or lower(`destination_address_line1`) like "%dump%"
+          or lower(`destination_location_name`) like "%destroy%"
+          or lower(`destination_location_code`) like "%destroy%"
+          or lower(outbound.`sales_order_number`) like "%destroy%"
+          or lower(`destination_address_line1`) like "%destroy%"
+        then true
+        else false
+      end as `dumped`,
+    case
+      when lower(`destination_location_name`) like "%return%"
+        or lower(`destination_location_code`) like "%return%"
+        or lower(outbound.`sales_order_number`) like "%return%"
+        or lower(`destination_address_line1`) like "%return%"
+        or lower(`origin_location_code`) like "%return%"
+        or lower(inbound.`purchase_order_number`) like "%return%"
+      then true
+      else false
+    end as `returned`
   from
     {{ source('prod_bronze', 'lineage_inbound_order_details') }} as inbound
   inner join {{ source('prod_bronze' , 'lineage_item') }} as item
@@ -180,7 +182,6 @@ commodity_temps as (select
         when commodity = 'produce' and temp_category = 'fresh' then 30.2
         when commodity = 'produce' and temp_category = 'not refrigerated' then 41
         when temp_category = 'fresh' then 32
-        else null
     end as min_recommended_temp,
     case
         when commodity in ('meat', 'egg') and temp_category = 'fresh' then 41
@@ -193,19 +194,21 @@ commodity_temps as (select
         when commodity in ('fruit','vegetable') and temp_category = 'not refrigerated' then 77
         when temp_category in ('frozen', 'ultra cold') then 32
         when temp_category = 'fresh' then 41
-        else null
     end as max_recommended_temp
     from final_temp
     left join commodity
         on commodity.product_description = final_temp.product_description
         and commodity.item_category_description = final_temp.item_category_description
 ),
-temp_excursion as (select
-	*,
-	case when avg_temperature > max_recommended_temp or avg_temperature < min_recommended_temp then true
-		else false
-		end as excursion_flag
-	from commodity_temps)
+temp_excursion as (
+  select
+	  *,
+    case
+      when avg_temperature > max_recommended_temp or avg_temperature < min_recommended_temp then true
+      else false
+    end as excursion_flag
+	from commodity_temps
+)
 
 select
   `id`,

@@ -6,24 +6,27 @@ sources:
     description: ""
     tables:
       - name: lineage_pallet_transactions
-        description: "Table of pallet transactions within all available Lineage facilities. One record per transaction. 
-        This table is a conglomeration of multiple tables across several warehouse management systems. 
-        All unique ids are assigned on a per-facility basis and may not be unique across the entire Lineage system. 
-        Therefore, you should always join on both the appropriate id and the facility id.
-        Example joins:
-        
-        ```select * as inbound_id from lineage_pallet_transactions as pallet
-        inner join lineage_inbound_order_details as inbound
-        on inbound.lot_id = pallet.lot_id
-        and inbound.facility_id = pallet.facility_id
-        ```
-        ```
-        select * from lineage_pallet_transactions as pallet
-        inner join lineage_outbound_order_details as outbound
-	    on outbound.ods_outbound_order_id = pallet.ods_outbound_order_id
-	    and outbound.facility_id = pallet.facility_id
-	    ```
-        "
+        description: |
+          Table of pallet transactions within all available Lineage facilities. One record per transaction.
+          This table is a conglomeration of multiple tables across several warehouse management systems.
+          All unique ids are assigned on a per-facility basis and may not be unique across the entire Lineage system.
+          Therefore, you should always join on both the appropriate id and the facility id.
+
+          #### Example joins:
+
+          ```sql
+          select * as inbound_id from lineage_pallet_transactions as pallet
+          inner join lineage_inbound_order_details as inbound
+          on inbound.lot_id = pallet.lot_id
+          and inbound.facility_id = pallet.facility_id
+          ```
+          ```sql
+          select * from lineage_pallet_transactions as pallet
+          inner join lineage_outbound_order_details as outbound
+          on outbound.ods_outbound_order_id = pallet.ods_outbound_order_id
+          and outbound.facility_id = pallet.facility_id
+          ```
+
         columns:
           - name: id
             data_type: string

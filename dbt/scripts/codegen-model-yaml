@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
+set -euxo pipefail
 
 function usage {
     cat <<EOT
@@ -71,7 +71,7 @@ fi
 tmpfile="$(mktemp)"
 printf 'version: 2\n\n' > "$tmpfile"
 dbt run-operation generate_model_yaml --args '{
-    "model_name": "'"$model"'",
+    "model_names": ["'"$model"'"],
     "upstream_descriptions": true
 }' | awk '/models/{p=1}p' >> $tmpfile
 

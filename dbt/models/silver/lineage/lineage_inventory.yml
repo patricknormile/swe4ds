@@ -1,7 +1,8 @@
 version: 2
 models:
   - name: lineage_inventory
-    description: Lineage inventory information. Typically joined to lineage_facilities, lineage_commodities, and lineage_item_temperatures. 
+    description: |
+      Lineage inventory information. Typically joined to lineage_facilities, lineage_commodities, and lineage_item_temperatures.
       One row per pallet transaction (including inbound orders, expected inbound orders, pallet adjustments, outbound orders, and expected outbound orders).
       All inbound orders and pallet adjustments are recorded in this table, regardless of whether they have an outbound shipment associated with them.
     columns:
@@ -52,7 +53,7 @@ models:
         description: Change in number of cases for this pallet transaction
       - name: pallet_id
         data_type: string
-        description: Unique id for pallet within a facility. Can be matched to id in prod_bronze.lineage_pallet_transacations
+        description: Unique id for pallet within a facility. Can be matched to id in prod_bronze.lineage_pallet_transactions
       - name: pallet_transaction_datetime
         data_type: timestamp
         description: Time pallet transaction occurred
@@ -115,8 +116,8 @@ models:
         description: Days between shipped and received dates. Number of days in Lineage facility.
       - name: temp_category
         data_type: string
-        description: Temperature category of the goods based on avg_temperature. All possible values - ultra cold, frozen, 
-          fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with the same 
+        description: Temperature category of the goods based on avg_temperature. All possible values - ultra cold, frozen,
+          fresh, not refrigerated, no_temp. Determined from product_temp_quantile_50 for all shipments with the same
           product_description, warehouse_customer_name, and product_code.
         tests:
           - not_null
@@ -124,27 +125,27 @@ models:
               values: [ 'ultra cold','frozen','fresh','not refrigerated','no_temp' ]
       - name: dumped
         data_type: boolean
-        description: Shipment destination location, street address, or outbound sales number contains the word "dumped", 
+        description: Shipment destination location, street address, or outbound sales number contains the word "dumped",
           indicating that the shipment was dumped.
       - name: returned
         data_type: boolean
-        description: Shipment destination location, street address, or outbound sales number contains the word "returned", 
+        description: Shipment destination location, street address, or outbound sales number contains the word "returned",
           indicating that the shipment was returned to the customer.
       - name: commodity
         data_type: string
-        description: Commodity categorization. All possible categories - seafood, meat, fruit, vegetable, processed, 
-                dairy, egg, beverage, durable, or null. Only commodities with a similarity score > 0.6 are included for a 
-                trade-off between accuracy and completeness. See insurance/lineage/phase1/04-commodity-nlp-dataset for 
+        description: Commodity categorization. All possible categories - seafood, meat, fruit, vegetable, processed,
+                dairy, egg, beverage, durable, or null. Only commodities with a similarity score > 0.6 are included for a
+                trade-off between accuracy and completeness. See insurance/lineage/phase1/04-commodity-nlp-dataset for
                 analysis.
       - name: min_recommended_temp
         data_type: float
-        description: Minimum recommended temperature for the given temp_category and commodity based on USDA food safety 
+        description: Minimum recommended temperature for the given temp_category and commodity based on USDA food safety
           guidelines. A null value indicates that there is no recommended minimum.
       - name: max_recommended_temp
         data_type: float
-        description: Maximum recommended temperature for the given temp_category and commodity based on USDA food safety 
+        description: Maximum recommended temperature for the given temp_category and commodity based on USDA food safety
           guidelines. A null value indicates that there is no recommended maximum.
       - name: excursion_flag
         data_type: boolean
-        description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety 
+        description: Boolean flag for shipments whose average probe temperature is outside the recommended USDA food safety
           storage temperature guidelines.
