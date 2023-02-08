@@ -44,4 +44,21 @@ macros:
           https://docs.databricks.com/sql/language-manual/sql-ref-syntax-aux-show-schemas.html#parameters.
       - name: cascade
         type: boolean
-        description: See `caascade` option for operation `drop_database`.
+        description: See `cascade` option for operation `drop_database`.
+
+  - name: promote_table
+    description: creates a copy of a table from the development catalog in the production catalog.
+    arguments:
+      - name: table
+        type: string
+        description: The name of the database to promote
+      - name: source_schema
+        type: string
+        description: |
+          (optional) The name of the schema within `parsyl_dev` from which to copy the table.
+          Default: prod_bronze
+      - name: target_schema
+        type: string
+        description: |
+          (optional) The name of the schema within `parsyl` to which to copy the table.
+          Default: prod_bronze
