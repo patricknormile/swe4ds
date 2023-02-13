@@ -351,16 +351,18 @@ classify_spark = udf(lambda s: classify(s), schema)
 
 # COMMAND ----------
 
-df_clean = (df
-               .fillna("")
-               .select("description",
-                       "item_category_description",
-                       "source_updated_at",
-                       f.concat_ws(" ",col("description"),col("item_category_description")).alias("long_description"))
-               .withColumn("product_description__c", clean_desc_spark(col("long_description")))
-               .withColumn("commodity_tuple", classify_spark(col("product_description__c")))
-               .withColumn("score", col("commodity_tuple").getItem("score"))
-               .withColumn("commodity", col("commodity_tuple").getItem("commodity")))
+(df
+    .fillna("")
+    .select("description",
+            "item_category_description",
+            "source_updated_at",
+            f.concat_ws(" ",col("description"),col("item_category_description")).alias("long_description"))
+    .withColumn("product_description__c", clean_desc_spark(col("long_description")))
+    .withColumn("commodity_tuple", classify_spark(col("product_description__c")))
+    .withColumn("score", col("commodity_tuple").getItem("score"))
+    .withColumn("commodity", col("commodity_tuple").getItem("commodity"))
+    .createOrReplaceTempView('lineage_commodities_clean')
+)
 """
                .withColumn("score_1", col("commodity_tuple").getItem("score1"))
                .withColumn("commodity_1", col("commodity_tuple").getItem("commodity1"))
@@ -373,16 +375,34 @@ df_clean = (df
 
 # COMMAND ----------
 
-df_towrite = (df_clean
-                   .select("description",
-                          "item_category_description",
-                          "product_description__c",
-                          "commodity",
-                          "score",
-                          "source_updated_at")
-                   .withColumn('lineage_commodities_key', f.xxhash64(col("item_category_description"), col("description")))
-                   .withColumn('created_at', f.current_timestamp())
-             )
+# MAGIC %sql
+# MAGIC select
+# MAGIC   xxhash64(item_category_description, description) as lineage_commodities_key
+# MAGIC   ,description
+# MAGIC   ,item_category_description
+# MAGIC   ,product_description__c
+# MAGIC   ,commodity
+# MAGIC   ,score
+# MAGIC   ,source_updated_at
+# MAGIC   ,current_timestamp() as created_at
+# MAGIC from
+# MAGIC   lineage_commodities_clean
+# MAGIC 
+# MAGIC union all
+# MAGIC 
+# MAGIC select
+# MAGIC   0 as lineage_commodities_key
+# MAGIC   ,'Unknown' as description
+# MAGIC   ,'Unknown' as item_category_description
+# MAGIC   ,'' as product_description__c
+# MAGIC   ,'unknown' as commodity
+# MAGIC   ,0 as score
+# MAGIC   ,0::timestamp as source_updated_at
+# MAGIC   ,0::timestamp as created_at
+
+# COMMAND ----------
+
+df_towrite = _sqldf
 
 # COMMAND ----------
 
