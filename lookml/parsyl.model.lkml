@@ -188,6 +188,7 @@ explore: container {
     temperature_excursion.severity,
     temperature_excursion.polarity,
     temperature_excursion.exc_start_date_date,
+    temperature_excursion.exc_start_date_week,
     temperature_excursion.exc_start_date_month,
     temperature_excursion.exc_start_date_quarter,
     temperature_excursion.exc_start_date_year,
