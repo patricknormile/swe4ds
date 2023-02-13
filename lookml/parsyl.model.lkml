@@ -186,6 +186,7 @@ explore: container {
     temperature_excursion.device_id,
     temperature_excursion.exc_id,
     temperature_excursion.severity,
+    temperature_excursion.polarity,
     temperature_excursion.exc_start_date_date,
     temperature_excursion.exc_start_date_month,
     temperature_excursion.exc_start_date_quarter,
