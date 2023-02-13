@@ -1,0 +1,48 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_outbound_order_details
+        identifier: lineage_outbound_order_details
+        columns:
+          - name: lineage_commodities_key"
+            data_type: bigint"
+          - name: year"
+            data_type: int"
+          - name: lineage_outbound_order_details_pk"
+            data_type: bigint"
+          - name: ads_last_updated_datetime_utc"
+            data_type: timestamp"
+          - name: load_ts"
+            data_type: timestamp"
+          - name: lineage_customer_pk"
+            data_type: bigint"
+          - name: shipped_datetime"
+            data_type: timestamp"
+          - name: lineage_ods_outbound_order_id"
+            data_type: string"
+          - name: lineage_ultimate_parent_enterprise_pk"
+            data_type: bigint"
+          - name: sales_order_number"
+            data_type: string"
+          - name: lineage_item_pk"
+            data_type: bigint"
+          - name: lineage_facility_id"
+            data_type: bigint"
+          - name: audit_id"
+            data_type: bigint"
+          - name: outbound_order_detail_id"
+            data_type: string"
+          - name: month"
+            data_type: int"
+          - name: last_updated_ts"
+            data_type: timestamp"
+          - name: is_returned_order_indicator"
+            data_type: string"
+          - name: lineage_destination_pk"
+            data_type: bigint"
+          - name: is_dumped_order_indicator"
+            data_type: string"

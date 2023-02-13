@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_pallet_transactions
+        identifier: lineage_pallet_transactions
+        columns:
+          - name: load_ts"
+            data_type: timestamp"
+          - name: lineage_ods_outbound_order_id"
+            data_type: string"
+          - name: net_pallet_change"
+            data_type: smallint"
+          - name: lineage_pallet_transactions_pk"
+            data_type: bigint"
+          - name: month"
+            data_type: int"
+          - name: lineage_ultimate_parent_enterprise_pk"
+            data_type: bigint"
+          - name: lineage_customer_pk"
+            data_type: bigint"
+          - name: net_case_quantity_change"
+            data_type: smallint"
+          - name: transaction_status_description"
+            data_type: string"
+          - name: lineage_lot_pk"
+            data_type: bigint"
+          - name: pallet_transaction_datetime"
+            data_type: timestamp"
+          - name: year"
+            data_type: int"
+          - name: pallet_transaction_id"
+            data_type: string"
+          - name: lineage_facility_id"
+            data_type: bigint"
+          - name: audit_id"
+            data_type: bigint"
+          - name: outbound_order_line_number"
+            data_type: string"

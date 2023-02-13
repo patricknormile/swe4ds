@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_customer
+        identifier: lineage_customer
+        columns:
+          - name: load_ts"
+            data_type: timestamp"
+          - name: content_hash"
+            data_type: bigint"
+          - name: audit_id"
+            data_type: bigint"
+          - name: lineage_customer_pk"
+            data_type: bigint"
+          - name: last_updated_ts"
+            data_type: timestamp"
+          - name: customer_name"
+            data_type: string"
+          - name: customer_is_masked_indicator"
+            data_type: string"
+          - name: customer_unmasked_date"
+            data_type: date"
+          - name: customer_id"
+            data_type: string"

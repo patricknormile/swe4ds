@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_ultimate_parent_enterprise
+        identifier: lineage_ultimate_parent_enterprise
+        columns:
+          - name: ultimate_parent_enterprise_unmasked_date"
+            data_type: date"
+          - name: lineage_ultimate_parent_enterprise_pk"
+            data_type: bigint"
+          - name: ultimate_parent_enterprise_name"
+            data_type: string"
+          - name: ultimate_parent_enterprise_id"
+            data_type: bigint"
+          - name: ultimate_parent_enterprise_is_masked_indicator"
+            data_type: string"

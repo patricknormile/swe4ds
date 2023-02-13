@@ -1,0 +1,50 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_inbound_order_details
+        identifier: lineage_inbound_order_details
+        columns:
+          - name: lineage_ultimate_parent_enterprise_pk"
+            data_type: bigint"
+          - name: lineage_item_pk"
+            data_type: bigint"
+          - name: inbound_order_detail_id"
+            data_type: string"
+          - name: ads_last_updated_datetime_utc"
+            data_type: timestamp"
+          - name: lineage_inbound_order_details_pk"
+            data_type: bigint"
+          - name: year"
+            data_type: int"
+          - name: lineage_commodities_key"
+            data_type: bigint"
+          - name: lineage_customer_pk"
+            data_type: bigint"
+          - name: month"
+            data_type: int"
+          - name: lineage_origin_pk"
+            data_type: bigint"
+          - name: lineage_lot_pk"
+            data_type: bigint"
+          - name: is_returned_order_indicator"
+            data_type: string"
+          - name: purchase_order_number"
+            data_type: string"
+          - name: lineage_facility_id"
+            data_type: bigint"
+          - name: last_updated_ts"
+            data_type: timestamp"
+          - name: audit_id"
+            data_type: bigint"
+          - name: average_temperature"
+            data_type: float"
+          - name: lineage_ods_inbound_order_id"
+            data_type: string"
+          - name: received_datetime"
+            data_type: timestamp"
+          - name: load_ts"
+            data_type: timestamp"

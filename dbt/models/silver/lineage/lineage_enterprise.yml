@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_enterprise
+        identifier: lineage_enterprise
+        columns:
+          - name: last_updated_ts"
+            data_type: timestamp"
+          - name: enterprise_is_masked_indicator"
+            data_type: string"
+          - name: load_ts"
+            data_type: timestamp"
+          - name: audit_id"
+            data_type: bigint"
+          - name: content_hash"
+            data_type: bigint"
+          - name: enterprise_unmasked_date"
+            data_type: date"
+          - name: enterprise_name"
+            data_type: string"
+          - name: lineage_enterprise_pk"
+            data_type: bigint"
+          - name: enterprise_id"
+            data_type: bigint"

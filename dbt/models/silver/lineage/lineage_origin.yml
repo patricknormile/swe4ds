@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: prod_silver
+    database: parsyl_dev
+    schema: prod_silver
+    tables:
+      - name: lineage_origin
+        identifier: lineage_origin
+        columns:
+          - name: origin_is_masked_indicator"
+            data_type: string"
+          - name: origin_country"
+            data_type: string"
+          - name: origin_zip"
+            data_type: string"
+          - name: origin_address_line3"
+            data_type: string"
+          - name: origin_email"
+            data_type: string"
+          - name: lineage_origin_pk"
+            data_type: bigint"
+          - name: origin_city"
+            data_type: string"
+          - name: origin_fax"
+            data_type: string"
+          - name: origin_phone"
+            data_type: string"
+          - name: origin_address_line1"
+            data_type: string"
+          - name: origin_address_line2"
+            data_type: string"
+          - name: origin_unmasked_date"
+            data_type: date"
+          - name: origin_code"
+            data_type: string"
+          - name: origin_state"
+            data_type: string"
+          - name: origin_name"
+            data_type: string"

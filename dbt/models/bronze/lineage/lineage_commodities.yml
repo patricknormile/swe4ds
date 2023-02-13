@@ -6,16 +6,15 @@ sources:
     schema: prod_bronze
     tables:
       - name: lineage_commodities
-        description: "Commodity categorizations for each unique combination of description and
+        description: |
+          Commodity categorizations for each unique combination of description and
           item_category_description. Generated using an NLP vector similarity technique in python to
           categorize commodities based on their text descriptions. Example join with lineage_item:
 
-          ```
+          ```sql
           select * from lineage_commodities a
-          inner join lineage_item b
-          on 
-          a.description = b.description and a.item_category_description = b.item_category_description
-          ```"
+          inner join lineage_item b using (lineage_commodities_key)
+          ```
         columns:
           - name: lineage_commodities_key
             data_type: bigint
@@ -45,7 +44,7 @@ sources:
           - name: score
             data_type: float
             description: "Similarity score for commodity categorization. Higher score indicates higher confidence of
-              categorization. Can be used to threshold and select only high confidence commodity categorizations. Recommend 
+              categorization. Can be used to threshold and select only high confidence commodity categorizations. Recommend
               a cutoff of > 0.6 for a good blend of completeness and accuracy."
 
           - name: source_updated_at
