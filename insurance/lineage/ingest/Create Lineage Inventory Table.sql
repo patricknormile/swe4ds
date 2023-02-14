@@ -1,4 +1,12 @@
 -- Databricks notebook source
+-- MAGIC %python
+-- MAGIC import datetime
+-- MAGIC 
+-- MAGIC if datetime.datetime.today().weekday() != 6:
+-- MAGIC     dbutils.notebook.exit("Not running today")
+
+-- COMMAND ----------
+
 -- MAGIC %md # Notebook Inputs
 -- MAGIC 
 -- MAGIC - `Target Catalog`: Determines the catalog in which the dimension tables are found Enum of `parsyl`, `parsyl_dev`. Available in SQL as `parsyl.target_catalog`.
