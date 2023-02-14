@@ -1,5 +1,62 @@
-models:
-- description: records incidents of humidity recorded that are above or below the
-    established profile.
-  name: humidity_excursion
 version: 2
+
+models:
+  - name: humidity_excursion
+    description: "records incidents of humidity recorded that are above or below the
+    established profile."
+    columns:
+      - name: id
+        description: "individual humidity excursion id"
+        tests: 
+         - unique
+         - not_null
+
+      - name: device_id
+        description: '{{ doc("device_id") }}'
+        tests:
+          - not_null
+
+      - name: exc_start_date_time
+        description: "timestamp describing when excursion began."
+
+      - name: exc_stop_date_time
+        description: "timestamp describing when excursion ended."
+
+      - name: threshold
+        description: "describes relative humidity level at which an excursion will be triggered"
+
+      - name: maximum
+        description: "maxumum relative humidity reached in excursion event"
+
+      - name: minimum
+        description: "minimum relative humidity reached in excursion event"
+
+      - name: mean
+        description: "mean relative humidity reached in excursion event"
+
+      - name: median
+        description: "median relative humidity reached in excursion event"
+
+      - name: updated_at
+        description: ""
+
+      - name: created_at
+        description: ""
+
+      - name: type
+        description: "describes whether excursion was continuous or cumulative"
+
+      - name: polarity
+        description: "describes whether excursion was above (wet) or below (dry) threshold"
+        tests:
+          - accepted_values:
+              values: ['wet', 'dry']
+
+      - name: severity
+        description: "describes whether excursion was an info level (excursion), warning, or alarm."
+        tests:
+          - accepted_values: 
+              values: ['excursion', 'warning', 'alarm']
+          - not_null
+          
+
