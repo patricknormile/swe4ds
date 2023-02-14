@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: "translation"
+    database: "parsyl"
+    schema: "translation"
+    tables:
+      - name: "product"
+        identifier: "product"
+        columns:
+          - name: "spanish"
+            data_type: "string"
+
+          - name: "english"
+            data_type: "string"
+
+          - name: "english_final"
+            data_type: "string"
+
+          - name: "_row"
+            data_type: "bigint"
+          - name: "_fivetran_synced"
+            data_type: "timestamp"
