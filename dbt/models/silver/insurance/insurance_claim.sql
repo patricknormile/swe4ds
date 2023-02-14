@@ -25,18 +25,14 @@ renamed as (
             else conveyance
         end as conveyance,
         insured_contact,
-        case
-            when regexp_like(date_of_loss, '\\d{1,2}/\\d{1,2}/\\d{4}') then to_date(date_of_loss, 'M/d/yyyy')
-        end as date_of_loss,
+        {{ try_parse_us_date('date_of_loss') }} as date_of_loss,
         case
             when regexp_like(policy_period, '\\d{1,2}/\\d{1,2}/\\d{4}\\s*-\\s*\\d{1,2}/\\d{1,2}/\\d{4}') then to_date(regexp_extract(policy_period, '(\\d{1,2}/\\d{1,2}/\\d{4})\\s*-\\s*(\\d{1,2}/\\d{1,2}/\\d{4})', 1), 'M/d/yyyy')
         end as policy_start,
         case
             when regexp_like(policy_period, '\\d{1,2}/\\d{1,2}/\\d{4}\\s*-\\s*\\d{1,2}/\\d{1,2}/\\d{4}') then to_date(regexp_extract(policy_period, '(\\d{1,2}/\\d{1,2}/\\d{4})\\s*-\\s*(\\d{1,2}/\\d{1,2}/\\d{4})', 2), 'M/d/yyyy')
         end as policy_end,
-        case
-            when regexp_like(date_of_fnol, '\\d{1,2}/\\d{1,2}/\\d{4}') then to_date(date_of_fnol, 'M/d/yyyy')
-        end as date_of_fnol,
+        {{ try_parse_us_date('date_of_fnol') }} as date_of_fnol,
         container_number,
         parsyl_insurance_claim_reference,
         insurer_binder_facility

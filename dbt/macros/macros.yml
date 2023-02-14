@@ -16,6 +16,16 @@ macros:
         type: string
         description: The column holding the number to convert
 
+  - name: try_parse_us_date
+    description: |
+      This macro tries to parse a column containing a string representing a U.S. date in
+      the following format: `mm/dd/yyyy`. Parsing is only attempted if the string matches
+      this pattern and ids month and day numbers are reasonable.
+    arguments:
+      - name: column_name
+        type: string
+        description: The column holding the string to parse as a US date
+
   #########################
   # Operations
 
