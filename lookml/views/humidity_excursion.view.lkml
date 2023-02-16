@@ -1,7 +1,7 @@
 view: humidity_excursion {
   sql_table_name: `parsyl`.`prod_silver`.humidity_excursion ;;
   drill_fields: [id]
-  suggestions: no
+  suggestions: yes
 
   dimension: id {
     primary_key: yes
@@ -9,13 +9,22 @@ view: humidity_excursion {
     sql: ${TABLE}.id ;;
   }
 
-  dimension: created_at {
-    type: string
+  dimension_group: created_at {
+    type: time
+    convert_tz: no
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
     sql: ${TABLE}.created_at ;;
   }
 
   dimension: device_id {
-    hidden: yes
     type: string
     sql: ${TABLE}.device_id ;;
   }
@@ -42,47 +51,12 @@ view: humidity_excursion {
 
   dimension: polarity {
     type: string
-    sql: case when ${TABLE}.polarity THEN 'above' ELSE 'below' END;;
+    sql: ${TABLE}.polarity ;;
   }
 
   dimension: severity {
-    type: number
+    type: string
     sql: ${TABLE}.severity ;;
-  }
-
-  dimension_group: start {
-    type: time
-    convert_tz: no
-    timeframes: [
-      raw,
-      time,
-      date,
-      week,
-      month,
-      quarter,
-      year
-    ]
-    sql: to_timestamp(${TABLE}.start / 1000) ;;
-  }
-
-  dimension_group: stop {
-    type: time
-    convert_tz: no
-    timeframes: [
-      raw,
-      time,
-      date,
-      week,
-      month,
-      quarter,
-      year
-    ]
-    sql: to_timestamp(${TABLE}.stop / 1000) ;;
-  }
-
-  dimension: threshold {
-    type: number
-    sql: ${TABLE}.threshold ;;
   }
 
   dimension: type {
@@ -90,13 +64,61 @@ view: humidity_excursion {
     sql: ${TABLE}.type ;;
   }
 
-  dimension: updated_at {
-    type: string
+  dimension_group: start_time {
+    type: time
+    convert_tz: no
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.exc_start_date_time;;
+  }
+
+  dimension_group: stop_time {
+    type: time
+    convert_tz: no
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
+    sql: ${TABLE}.exc_stop_date_time ;;
+  }
+
+  dimension_group: excursion_duration {
+    type: duration
+    sql_start: ${start_time_raw} ;;
+    sql_end: ${stop_time_raw} ;;
+    intervals: [day, hour, week, minute]
+  }
+
+  dimension: threshold {
+    type: number
+    sql: ${TABLE}.threshold ;;
+  }
+
+  dimension_group: updated_at {
+    type: time
+    convert_tz: no
+    timeframes: [
+      raw,
+      time,
+      date,
+      week,
+      month,
+      quarter,
+      year
+    ]
     sql: ${TABLE}.updated_at ;;
   }
 
-  measure: count {
-    type: count
-    drill_fields: [id]
-  }
 }

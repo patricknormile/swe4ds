@@ -167,6 +167,28 @@ explore: container {
     device_upload.gateway_id,
     device_upload.user_id,
     device_upload.gateway_model,
+    humidity_excursion.id,
+    humidity_excursion.maximum,
+    humidity_excursion.mean,
+    humidity_excursion.median,
+    humidity_excursion.minimum,
+    humidity_excursion.polarity,
+    humidity_excursion.severity,
+    humidity_excursion.start_time_raw,
+    humidity_excursion.start_time_date,
+    humidity_excursion.start_time_week,
+    humidity_excursion.start_time_month,
+    humidity_excursion.start_time_quarter,
+    humidity_excursion.start_time_year,
+    humidity_excursion.stop_time_raw,
+    humidity_excursion.stop_time_date,
+    humidity_excursion.stop_time_week,
+    humidity_excursion.stop_time_month,
+    humidity_excursion.stop_time_quarter,
+    humidity_excursion.stop_time_year,
+    humidity_excursion.days_excursion_duration,
+    humidity_excursion.hours_excursion_duration,
+    humidity_excursion.minutes_excursion_duration,
     location.location_type,
     location.lat_long,
     storage_scoring.container_id,
@@ -236,6 +258,11 @@ explore: container {
   join: temperature_excursion {
     relationship: one_to_many
     sql_on: ${temperature_excursion.device_id} = ${device_container.device_id} ;;
+  }
+
+  join: humidity_excursion {
+    relationship: one_to_many
+    sql_on: ${humidity_excursion.device_id} = ${device_container.device_id} ;;
   }
 
   join: device_upload {
