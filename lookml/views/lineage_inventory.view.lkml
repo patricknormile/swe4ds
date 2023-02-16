@@ -175,12 +175,12 @@ view: lineage_inventory {
   }
 
   dimension: dumped {
-    type: yesno
+    type: string
     sql: ${TABLE}.dumped ;;
   }
 
   dimension: returned {
-    type: yesno
+    type: string
     sql: ${TABLE}.returned ;;
   }
 
