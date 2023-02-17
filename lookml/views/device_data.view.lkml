@@ -465,25 +465,25 @@ view: device_data {
   measure: 95_perc_temp {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.temperature, 0.95) ;;
+    sql: percentile(${TABLE}.temperature, 0.95) ;;
   }
 
   measure: 5_perc_temp {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.temperature, 0.05) ;;
+    sql: percentile(${TABLE}.temperature, 0.05) ;;
   }
 
   measure: 90_perc_temp {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.temperature, 0.90) ;;
+    sql: percentile(${TABLE}.temperature, 0.90) ;;
   }
 
   measure: 10_perc_temp {
     type: number
     value_format: "0.###"
-    sql: percentile(distinct ${TABLE}.temperature, 0.10) ;;
+    sql: percentile(${TABLE}.temperature, 0.10) ;;
   }
 
   measure: med_temp {
