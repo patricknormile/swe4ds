@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: "locale"
+    database: "parsyl"
+    schema: "etl_geolocation"
+    tables:
+      - name: "idx_h3_r8"
+        identifier: "idx_h3_r8"
+        columns:
+          - name: "locality_hk"
+            data_type: "bigint"
+          - name: "h3_cell_id"
+            data_type: "bigint"
+          - name: "level"
+            data_type: "tinyint"
+          - name: "load_dts"
+            data_type: "timestamp"
+            description: "Load timestamp of the row from which the index was generated"

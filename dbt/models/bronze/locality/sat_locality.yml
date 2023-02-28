@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: "locality"
+    database: "parsyl"
+    schema: "business_vault"
+    tables:
+      - name: "sat_locality"
+        identifier: "sat_locality"
+        columns:
+          - name: "region_name"
+            data_type: "string"
+          - name: "neighborhood_name"
+            data_type: "string"
+          - name: "source"
+            data_type: "string"
+          - name: "locality_hk"
+            data_type: "string"
+          - name: "country_name"
+            data_type: "string"
+          - name: "city_name"
+            data_type: "string"
+          - name: "subdivision_name"
+            data_type: "string"
+          - name: "locality_type"
+            data_type: "string"
+          - name: "load_dts"
+            data_type: "timestamp"

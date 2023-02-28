@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: "locality"
+    database: "parsyl"
+    schema: "business_vault"
+    tables:
+      - name: "hub_locality"
+        identifier: "hub_locality"
+        columns:
+          - name: "load_dts"
+            data_type: "timestamp"
+          - name: "source"
+            data_type: "string"
+          - name: "locality_hk"
+            data_type: "string"
+          - name: "locality_id"
+            data_type: "string"
