@@ -21,6 +21,9 @@ models:
     description: primary key
     tests:
      - not_null
+  - name: locality_key
+    data_type: bigint
+    description: Foreign key to dim_locality
   - name: time
     data_type: timestamp
     description: time of location addition? ask craig

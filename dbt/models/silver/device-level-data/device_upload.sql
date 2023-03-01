@@ -23,7 +23,7 @@ source as (
     select
         {{ dbt_utils.surrogate_key(['du.device_id', 'du.uploaded_at']) }} as device_upload_id,
         du.*
-        ,coalesce(h3_idx.locality_hk, '-') as locality_key
+        ,coalesce(h3_idx.locality_hk, 0) as locality_key
         ,d.model as gateway_model
 
         {# Partitioning #}

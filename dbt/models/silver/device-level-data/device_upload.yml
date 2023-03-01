@@ -47,7 +47,7 @@ models:
     data_type: string
 
   - name: locality_key
-    data_type: string
+    data_type: bigint
     description: Foreign key to dim_locality
 
   - name: gateway_model
