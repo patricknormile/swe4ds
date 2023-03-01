@@ -209,3 +209,8 @@ temp_tbl_from_featurecollection('/dbfs/tmp/etl_geolocation-counties-us.json.gz',
 # MAGIC 
 # MAGIC insert into ${parsyl.target_catalog}.etl_geolocation.subdivision
 # MAGIC select * from subdivision_all
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC drop table if exists ${parsyl.target_catalog}.etl_geolocation.iso3166_2;
