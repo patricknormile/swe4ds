@@ -21,10 +21,9 @@
 
 -- COMMAND ----------
 
---create table if not exists ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
-create or replace table ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
+create table if not exists ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
   h3_cell_id bigint
-  ,locality_hk string
+  ,locality_hk bigint
   ,load_dts timestamp comment 'Load timestamp of the row from which the index was generated'
   ,level tinyint
   ,primary key (h3_cell_id)
