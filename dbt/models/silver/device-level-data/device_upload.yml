@@ -3,30 +3,53 @@ models:
 - name: device_upload
 
   config:
+    materialized: incremental
+    unique_key: device_upload_id
+    partition_by:
+      - year_month
     tags:
     - selectstar_poc
 
   description: |
     tracks device uploads by date, device id, and associated gateway id.
   columns:
+  - name: device_upload_id
+    data_type: string
+    description: unique id
+    tests:
+      - unique
+      - not_null
+
   - name: device_id
     data_type: string
     description: refers to trek device id.
+
   - name: uploaded_at
     data_type: timestamp
+
   - name: user_id
     data_type: string
+
   - name: user_agent
     data_type: string
+
   - name: client_id
     data_type: string
+
   - name: gateway_id
     data_type: string
     description: can refer to a passport or a gateway.
+
   - name: latest_sensor_data
     data_type: timestamp
+
   - name: location_id
     data_type: string
+
+  - name: locality_key
+    data_type: string
+    description: Foreign key to dim_locality
+
   - name: gateway_model
     data_type: string
     description: labels gateway_ids as being passports (and their version) or gateways (and their version)

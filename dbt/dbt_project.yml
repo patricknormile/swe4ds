@@ -22,6 +22,9 @@ models:
       +schema: prod_silver
       billing:
         +schema: prod_silver_billing
+    marts:
+      conformed-dimensions:
+        +schema: conformed_dimensions
 
 analysis-paths:
   - analyses
