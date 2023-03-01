@@ -1,8 +1,33 @@
-with filtered as (
+with
+source as (
+    select * from {{ source('prod_bronze', 'device_data') }}
+)
+
+,latest as (
+    select
+        *
+    from
+        source
+    where
+    {%- if is_incremental() %}
+        {# -- Filter to ingested since last incremental run. #}
+        d.ingested_at >= (select max(ingested_at) from {{ this }})
+        {#
+        -- Restrict to the last 3 months of partitions. This will ensure that data uploaded no more than
+        -- 3 months after it is captured will be retained.
+        #}
+        and d.year_month >= date_format((select max(ingested_at) - interval '3' month from {{ this }}), 'yyyyMM')
+        {%- else %}
+        {# -- Filter out unrealistic dates. #}
+        d.year_month >= '201801'
+        {%- endif %}
+)
+
+,filtered as (
     select
         d.*
     from
-        {{ source('prod_bronze', 'device_data') }} as d
+        latest as d
     where
         -- Filter out test devices.
         d.device_id not in (select device_id from {{ source('prod_bronze', 'battery_test_device') }})
@@ -24,17 +49,9 @@ with filtered as (
                     d.device_id = sd.device_id
             )
         )
-        {%- if is_incremental() %}
-        -- Filter to ingested since last incremental run.
-        and d.ingested_at >= (select max(ingested_at) from {{ this }})
-        -- Restrict to the last 3 months of partitions. This will ensure that data uploaded no more than
-        -- 3 months after it is captured will be retained.
-        and d.year_month >= date_format((select max(ingested_at) - interval '3' month from {{ this }}), 'yyyyMM')
-        {%- else %}
-        -- Filter out unrealistic dates.
-        and d.year_month >= '201801'
-        {%- endif %}
-), enriched as (
+)
+
+,enriched as (
     select
         year_month,
         pk,
@@ -182,5 +199,14 @@ with filtered as (
         left outer join {{ ref('thirdparty_device') }} tp_profiles ON dd.device_id = tp_profiles.device_id
 )
 
-select * from enriched
+,locality as (
+    select
+        d.*,
+        ,coalesce(h3_idx.locality_hk, 0) as locality_key
+    from
+        enriched as d
+        left join {{ source('locality', 'idx_h3_r8') }} as h3_idx on h3_longlatash3(d.gps_longitude, d.gps_latitude, 8) = h3_idx.h3_cell_id
+)
+
+select * from locality
 
