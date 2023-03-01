@@ -21,13 +21,17 @@
 
 -- COMMAND ----------
 
-create table if not exists ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
+--create table if not exists ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
+create or replace table ${parsyl.target_catalog}.etl_geolocation.idx_h3_r8 (
   h3_cell_id bigint
-  ,locality_hk bigint
+  ,locality_hk string
   ,load_dts timestamp comment 'Load timestamp of the row from which the index was generated'
   ,level tinyint
   ,primary key (h3_cell_id)
-  ,foreign key (locality_hk) references ${parsyl.target_catalog}.business_vault.hub_locality (locality_hk)
+  -- We cannot use a foreign key constraint, because Databricks enforces that the target
+  -- column is a primary key on its table, and dbt/dbtvault does not support constraints
+  -- set on table creation.
+  -- ,foreign key (locality_hk) references ${parsyl.target_catalog}.business_vault.hub_locality (locality_hk)
 );
 
 -- COMMAND ----------
@@ -60,7 +64,7 @@ select
 from
   ${parsyl.target_catalog}.business_vault.lnk_country_locality as l_cl
   inner join ${parsyl.target_catalog}.raw_vault.sat_country as s_c using(country_hk)
-  where s_c.load_dts > ${parsyl.max_load_dts}::timestamp;
+where s_c.load_dts > ${parsyl.max_load_dts}::timestamp
 
 -- COMMAND ----------
 
@@ -76,6 +80,8 @@ merge
       ${parsyl.target_catalog}.business_vault.lnk_locality_region as l_lr
       inner join ${parsyl.target_catalog}.raw_vault.sat_region as s_r using(region_hk)
       where s_r.load_dts > ${parsyl.max_load_dts}::timestamp
+    qualify
+      row_number() over (partition by h3_cell_id order by locality_hk asc) = 1
   ) as src
   on dst.h3_cell_id = src.h3_cell_id
   
@@ -100,6 +106,8 @@ merge
       ${parsyl.target_catalog}.business_vault.lnk_locality_subdivision as l_ls
       inner join ${parsyl.target_catalog}.raw_vault.sat_subdivision as s_s using(subdivision_hk)
       where s_s.load_dts > ${parsyl.max_load_dts}::timestamp
+    qualify
+      row_number() over (partition by h3_cell_id order by locality_hk asc) = 1
   ) as src
   on dst.h3_cell_id = src.h3_cell_id
   
@@ -124,6 +132,8 @@ merge
       ${parsyl.target_catalog}.business_vault.lnk_city_locality as l_cl
       inner join ${parsyl.target_catalog}.raw_vault.sat_city as s_c using(city_hk)
       where s_c.load_dts > ${parsyl.max_load_dts}::timestamp
+    qualify
+      row_number() over (partition by h3_cell_id order by locality_hk asc) = 1
   ) as src
   on dst.h3_cell_id = src.h3_cell_id
   
@@ -148,6 +158,8 @@ merge
       ${parsyl.target_catalog}.business_vault.lnk_locality_neighborhood as l_ln
       inner join ${parsyl.target_catalog}.raw_vault.sat_neighborhood as s_n using(neighborhood_hk)
       where s_n.load_dts > ${parsyl.max_load_dts}::timestamp
+    qualify
+      row_number() over (partition by h3_cell_id order by locality_hk asc) = 1
   ) as src
   on dst.h3_cell_id = src.h3_cell_id
   
