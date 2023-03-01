@@ -32,7 +32,7 @@ source as (
         filtered as du
         left join {{ ref('device') }} as d on du.gateway_id = d.id
         left join {{ ref('location') }} as l on du.location_id = l.id
-        left join {{ source('locale', 'idx_h3_r8') }} as h3_idx on h3_longlatash3(l.longitude, l.latitude, 8) = h3_idx.h3_cell_id
+        left join {{ source('locality', 'idx_h3_r8') }} as h3_idx on h3_longlatash3(l.longitude, l.latitude, 8) = h3_idx.h3_cell_id
 )
 
 select * from augmented

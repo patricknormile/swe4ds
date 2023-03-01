@@ -22,7 +22,7 @@ with source as (
     ,coalesce(h3_idx.locality_hk, 0) as locality_key
   from
     renamed as r
-    left join {{ source('locale', 'idx_h3_r8') }} as h3_idx on h3_longlatash3(r.longitude, r.latitude, 8) = h3_idx.h3_cell_id
+    left join {{ source('locality', 'idx_h3_r8') }} as h3_idx on h3_longlatash3(r.longitude, r.latitude, 8) = h3_idx.h3_cell_id
 )
 
 select * from locality
