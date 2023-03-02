@@ -201,7 +201,7 @@ source as (
 
 ,locality as (
     select
-        d.*,
+        d.*
         ,coalesce(h3_idx.locality_hk, 0) as locality_key
     from
         enriched as d
