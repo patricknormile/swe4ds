@@ -1,6 +1,6 @@
 -- Databricks notebook source
 -- MAGIC %md # Notebook Inputs
--- MAGIC 
+-- MAGIC
 -- MAGIC - `Target Catalog`: Determines the catalog in which the dimension tables are found Enum of `parsyl`, `parsyl_dev`. Available in SQL as `parsyl.target_catalog`.
 
 -- COMMAND ----------
@@ -13,7 +13,7 @@
 -- COMMAND ----------
 
 -- MAGIC %md # Constants
--- MAGIC 
+-- MAGIC
 -- MAGIC - `parsyl.target_schema` = `prod_silver`: This determines the schema in which the dimension tables are found. Available in SQL as `parsyl.target_schema`.
 
 -- COMMAND ----------
@@ -25,9 +25,9 @@
 -- COMMAND ----------
 
 -- MAGIC %md # Set Up Audit Metadata
--- MAGIC 
+-- MAGIC
 -- MAGIC This next step creates an audiit record associated with the current job and registers the following audit variables for us in SQL:
--- MAGIC 
+-- MAGIC
 -- MAGIC - `parsyl.audit_meta.audit_id`
 -- MAGIC - `parsyl.audit_meta.load_ts`
 -- MAGIC - `parsyl.audit_meta.source`
@@ -47,7 +47,7 @@
 -- MAGIC   runId <- runCtx.currentRunId
 -- MAGIC } yield f"https://${workspaceUrl}/?o=${orgId}#job/${jobId}/run/${runId.toString}"
 -- MAGIC val sourceIdent = sourceUrl.getOrElse(f"mailto:${userEmail}")
--- MAGIC 
+-- MAGIC
 -- MAGIC spark.conf.set("parsyl.audit_meta.audit_id", auditId)
 -- MAGIC spark.conf.set("parsyl.audit_meta.load_ts", loadTs)
 -- MAGIC spark.conf.set("parsyl.audit_meta.source", sourceIdent)
@@ -60,7 +60,7 @@ insert into ${parsyl.target_catalog}.audit.etl_audit (audit_id, source, load_ts,
 -- COMMAND ----------
 
 -- MAGIC %md ## Update lineage_item
--- MAGIC 
+-- MAGIC
 -- MAGIC Update the `lineage_item` table as SCD Type 2.
 
 -- COMMAND ----------
@@ -146,7 +146,7 @@ with source as (
       then 0
       else xxhash64(item_category_description, description)
     end as lineage_commodities_key
-    ,temps.temp_category as temperature_category
+    ,coalesce(temps.temp_category, 'no_temp' as temperature_category
     ,temps.quantile_15_9 as temperature_quantile_15_9
     ,temps.quantile_50 as temperature_quantile_50
     ,temps.quantile_84_1 as temperature_quantile_84_1
@@ -203,9 +203,9 @@ with source as (
     ,lineage_commodities_key
     ,content_hash
   from hash_keys
-  
+
   union all
-  
+
   select
     0 as lineage_item_pk
     ,'' as item_id
@@ -229,7 +229,7 @@ with source as (
     ,null::float as case_height_inches
     ,null::float as min_acceptable_temperature_celsius
     ,null::float as max_acceptable_temperature_celsius
-    ,'Unknown' as temperature_category
+    ,'no_temp' as temperature_category
     ,null::float as temperature_quantile_15_9
     ,null::float as temperature_quantile_50
     ,null::float as temperature_quantile_84_1
@@ -251,7 +251,7 @@ with source as (
 ,new_rows as (
   select
     *
-    ,0::timestamp as valid_from 
+    ,0::timestamp as valid_from
   from
     audit_meta as updates
   where
@@ -295,17 +295,17 @@ merge
       updated_rows
   ) as src
   on dst.item_id = src.merge_key
-  
+
   when matched then update set
     valid_until = current_timestamp()
-    
+
   when not matched then insert *
 
 
 -- COMMAND ----------
 
 -- MAGIC %md # Update `lineage_customer`
--- MAGIC 
+-- MAGIC
 -- MAGIC Updates the `lineage_customer` table as SCD Type 1
 
 -- COMMAND ----------
@@ -317,18 +317,18 @@ with source as (
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_item
-  
+
   union all
-  
+
   select
     CUSTOMER_ID as customer_id
     ,CUSTOMER_NAME as customer_name
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_inbound_order_details
-  
+
   union all
-  
+
   select
     CUSTOMER_ID as customer_id
     ,CUSTOMER_NAME as customer_name
@@ -337,7 +337,7 @@ with source as (
     parsyl.prod_bronze.lineage_outbound_order_details
 
   union all
-  
+
   select
     CUSTOMER_ID as customer_id
     ,CUSTOMER_NAME as customer_name
@@ -456,7 +456,7 @@ merge
       updated_rows
   ) as src
   on dst.customer_id = src.merge_key
-  
+
   when matched then update set *
   when not matched then insert *
 
@@ -464,7 +464,7 @@ merge
 -- COMMAND ----------
 
 -- MAGIC %md # Update `lineage_customer_enterprise`
--- MAGIC 
+-- MAGIC
 -- MAGIC Updates the `lineage_customer_enterprise` table as SCD Type 1
 
 -- COMMAND ----------
@@ -476,18 +476,18 @@ with source as (
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_item
-  
+
   union all
-  
+
   select
     ULTIMATE_PARENT_CUSTOMER_ENTERPRISE_ID as enterprise_id
     ,ULTIMATE_PARENT_CUSTOMER_NAME as enterprise_name
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_inbound_order_details
-  
+
   union all
-  
+
   select
     ULTIMATE_PARENT_CUSTOMER_ENTERPRISE_ID as enterprise_id
     ,ULTIMATE_PARENT_CUSTOMER_NAME as enterprise_name
@@ -496,7 +496,7 @@ with source as (
     parsyl.prod_bronze.lineage_outbound_order_details
 
   union all
-  
+
   select
     ULTIMATE_PARENT_CUSTOMER_ENTERPRISE_ID as enterprise_id
     ,ULTIMATE_PARENT_CUSTOMER_NAME as enterprise_name
@@ -616,7 +616,7 @@ merge
       updated_rows
   ) as src
   on dst.enterprise_id = src.merge_key
-  
+
   when matched then update set *
   when not matched then insert *
 
@@ -624,7 +624,7 @@ merge
 -- COMMAND ----------
 
 -- MAGIC %md ## Update `lineage_lot`
--- MAGIC 
+-- MAGIC
 -- MAGIC Update the lineage_lot table as SCD Type 1
 
 -- COMMAND ----------
@@ -637,9 +637,9 @@ with source as (
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_inbound_order_details
-  
+
   union all
-  
+
   select
     LOT_ID
     ,null::string as LOT_CODE
@@ -715,9 +715,9 @@ with source as (
     ,lot_reference
     ,last_updated_ts
   from hash_keys
-  
+
   union all
-  
+
   select
     0 as lineage_lot_pk
     ,0 as content_hash
@@ -779,7 +779,7 @@ merge
       updated_rows
   ) as src
   on dst.lot_id = src.merge_key
-  
+
   when matched then update set *
   when not matched then insert *
 
@@ -787,7 +787,7 @@ merge
 -- COMMAND ----------
 
 -- MAGIC %md ## Update `lineage_location`
--- MAGIC 
+-- MAGIC
 -- MAGIC Update the lineage_location table as SCD Type 1. Since there is no business key associated with the location information, each row is content-addressed, so an update to any property is refelcted as the insertion of a new row.
 
 -- COMMAND ----------
@@ -809,9 +809,9 @@ with source as (
     ,ADS_LAST_UPDATED_DATETIME_UTC as last_updated_ts
   from
     parsyl.prod_bronze.lineage_inbound_order_details
-  
+
   union all
-  
+
   select
     DESTINATION_LOCATION_CODE as location_code
     ,DESTINATION_LOCATION_NAME as location_name
@@ -894,7 +894,7 @@ with source as (
         or lower(location_code) like '%dump%'
         or lower(location_name) like '%destroy%'
         or lower(location_code) like '%destroy%'
-      then 'Dump'  
+      then 'Dump'
       else 'Not Dump'
     end as location_is_dump_indicator
     ,case
@@ -902,7 +902,7 @@ with source as (
         lower(location_name) like '%return%'
         or lower(location_code) like '%return%'
         or lower(location_address_line1) like '%return%'
-      then 'Return'  
+      then 'Return'
       else 'Not Return'
     end as location_is_return_indicator
   from
