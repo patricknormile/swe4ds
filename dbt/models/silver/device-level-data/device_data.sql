@@ -11,15 +11,15 @@ source as (
     where
     {%- if is_incremental() %}
         {# -- Filter to ingested since last incremental run. #}
-        d.ingested_at >= (select max(ingested_at) from {{ this }})
+        ingested_at >= (select max(ingested_at) from {{ this }})
         {#
         -- Restrict to the last 3 months of partitions. This will ensure that data uploaded no more than
         -- 3 months after it is captured will be retained.
         #}
-        and d.year_month >= date_format((select max(ingested_at) - interval '3' month from {{ this }}), 'yyyyMM')
+        and year_month >= date_format((select max(ingested_at) - interval '3' month from {{ this }}), 'yyyyMM')
         {%- else %}
         {# -- Filter out unrealistic dates. #}
-        d.year_month >= '201801'
+        year_month >= '201801'
         {%- endif %}
 )
 

@@ -1,7 +1,7 @@
 {{
     config(
         materialized='incremental',
-        unique_key='locality_hk',
+        unique_key='locality_key',
         incremental_strategy='merge',
         tags=['conformed-dimensions', 'locality']
     )
