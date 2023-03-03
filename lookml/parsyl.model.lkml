@@ -13,6 +13,10 @@ explore: lineage_facility {
   }
 }
 
+explore: bls_producer_price_index{
+  label: "Bureau of Labor Statistics Producer Price Index"
+}
+
 explore: arm_chile_peru_lhf_cause {}
 
 explore: arm_chile_peru_lhf_technical_rate {}
