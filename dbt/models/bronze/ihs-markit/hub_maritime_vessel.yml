@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "hub_maritime_vessel"
+        identifier: "hub_maritime_vessel"
+        columns:
+          - name: "maritime_vessel_hk"
+            data_type: "bigint"
+
+          - name: "imo"
+            data_type: "bigint"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+

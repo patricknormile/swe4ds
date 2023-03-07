@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "t_lnk_ais_movement"
+        identifier: "t_lnk_ais_movement"
+        columns:
+          - name: "ais_movement_hk"
+            data_type: "bigint"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+
+          - name: "maritime_object_hk"
+            data_type: "bigint"
+
+          - name: "maritime_vessel_hk"
+            data_type: "bigint"
+
+          - name: "destination_hk"
+            data_type: "bigint"
+
+          - name: "movement_date_time"
+            data_type: "timestamp"
+
+          - name: "move_status"
+            data_type: "string"
+
+          - name: "longitude"
+            data_type: "double"
+
+          - name: "latitude"
+            data_type: "double"
+
+          - name: "draught"
+            data_type: "double"
+
+          - name: "speed"
+            data_type: "double"
+
+          - name: "heading"
+            data_type: "double"
+
+          - name: "eta"
+            data_type: "timestamp"
+
+          - name: "additional_info"
+            data_type: "string"
+

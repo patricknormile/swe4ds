@@ -1,0 +1,58 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "t_lnk_berth_call"
+        identifier: "t_lnk_berth_call"
+        columns:
+          - name: "berth_call_hk"
+            data_type: "bigint"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+
+          - name: "maritime_object_hk"
+            data_type: "bigint"
+
+          - name: "maritime_vessel_hk"
+            data_type: "bigint"
+
+          - name: "maritime_port_hk"
+            data_type: "bigint"
+
+          - name: "maritime_terminal_hk"
+            data_type: "bigint"
+
+          - name: "maritime_berth_hk"
+            data_type: "bigint"
+
+          - name: "arrival_date"
+            data_type: "timestamp"
+
+          - name: "arrival_draught"
+            data_type: "double"
+
+          - name: "departure_date"
+            data_type: "timestamp"
+
+          - name: "departure_draught"
+            data_type: "double"
+
+          - name: "maximum_draught"
+            data_type: "double"
+
+          - name: "dead_weight"
+            data_type: "int"
+
+          - name: "gross_tonnage"
+            data_type: "int"
+
+          - name: "teu"
+            data_type: "int"
+

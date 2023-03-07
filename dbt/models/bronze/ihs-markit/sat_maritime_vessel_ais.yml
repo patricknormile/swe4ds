@@ -1,0 +1,37 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "sat_maritime_vessel_ais"
+        identifier: "sat_maritime_vessel_ais"
+        columns:
+          - name: "maritime_vessel_hk"
+            data_type: "bigint"
+
+          - name: "hashdiff"
+            data_type: "bigint"
+
+          - name: "ship_name"
+            data_type: "string"
+
+          - name: "ship_type"
+            data_type: "string"
+
+          - name: "length"
+            data_type: "int"
+
+          - name: "beam"
+            data_type: "int"
+
+          - name: "call_sign"
+            data_type: "string"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+

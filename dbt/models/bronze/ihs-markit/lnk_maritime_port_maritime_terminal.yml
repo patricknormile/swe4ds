@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "lnk_maritime_port_maritime_terminal"
+        identifier: "lnk_maritime_port_maritime_terminal"
+        columns:
+          - name: "maritime_port_maritime_terminal_hk"
+            data_type: "bigint"
+
+          - name: "maritime_port_hk"
+            data_type: "bigint"
+
+          - name: "maritime_terminal_hk"
+            data_type: "bigint"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+

@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "sat_maritime_port_berth_calls"
+        identifier: "sat_maritime_port_berth_calls"
+        columns:
+          - name: "maritime_port_hk"
+            data_type: "bigint"
+
+          - name: "hashdiff"
+            data_type: "bigint"
+
+          - name: "port_name"
+            data_type: "string"
+
+          - name: "country"
+            data_type: "string"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+

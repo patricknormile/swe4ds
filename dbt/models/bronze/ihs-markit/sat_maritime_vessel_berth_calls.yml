@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: "raw_vault"
+    database: "parsyl"
+    schema: "raw_vault"
+    tables:
+      - name: "sat_maritime_vessel_berth_calls"
+        identifier: "sat_maritime_vessel_berth_calls"
+        columns:
+          - name: "maritime_vessel_hk"
+            data_type: "bigint"
+
+          - name: "hashdiff"
+            data_type: "bigint"
+
+          - name: "ship_name"
+            data_type: "string"
+
+          - name: "ship_type_group"
+            data_type: "string"
+
+          - name: "ship_type_level_5"
+            data_type: "string"
+
+          - name: "stat_code_5"
+            data_type: "string"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+
