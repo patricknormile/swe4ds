@@ -6,7 +6,6 @@ sources:
     schema: "raw_vault"
     tables:
       - name: "hub_maritime_terminal"
-        identifier: "hub_maritime_terminal"
         columns:
           - name: "maritime_terminal_hk"
             data_type: "bigint"

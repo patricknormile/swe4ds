@@ -6,7 +6,6 @@ sources:
     schema: "raw_vault"
     tables:
       - name: "t_lnk_ais_movement"
-        identifier: "t_lnk_ais_movement"
         columns:
           - name: "ais_movement_hk"
             data_type: "bigint"

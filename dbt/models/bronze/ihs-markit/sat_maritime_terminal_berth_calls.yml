@@ -6,7 +6,6 @@ sources:
     schema: "raw_vault"
     tables:
       - name: "sat_maritime_terminal_berth_calls"
-        identifier: "sat_maritime_terminal_berth_calls"
         columns:
           - name: "maritime_terminal_hk"
             data_type: "bigint"

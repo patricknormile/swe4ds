@@ -6,7 +6,6 @@ sources:
     schema: "raw_vault"
     tables:
       - name: "sat_maritime_vessel_ais"
-        identifier: "sat_maritime_vessel_ais"
         columns:
           - name: "maritime_vessel_hk"
             data_type: "bigint"

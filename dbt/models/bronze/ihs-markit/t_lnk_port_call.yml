@@ -6,7 +6,6 @@ sources:
     schema: "raw_vault"
     tables:
       - name: "t_lnk_port_call"
-        identifier: "t_lnk_port_call"
         columns:
           - name: "port_call_hk"
             data_type: "bigint"

@@ -6,7 +6,6 @@ sources:
     schema: "business_vault"
     tables:
       - name: "lnk_locality_maritime_berth"
-        identifier: "lnk_locality_maritime_berth"
         columns:
           - name: "locality_maritime_berth_hk"
             data_type: "bigint"
