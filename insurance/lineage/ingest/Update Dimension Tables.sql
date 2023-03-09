@@ -146,7 +146,7 @@ with source as (
       then 0
       else xxhash64(item_category_description, description)
     end as lineage_commodities_key
-    ,coalesce(temps.temp_category, 'no_temp' as temperature_category
+    ,coalesce(temps.temp_category, 'no_temp') as temperature_category
     ,temps.quantile_15_9 as temperature_quantile_15_9
     ,temps.quantile_50 as temperature_quantile_50
     ,temps.quantile_84_1 as temperature_quantile_84_1
