@@ -23,8 +23,12 @@ models:
       billing:
         +schema: prod_silver_billing
     marts:
+      +tags:
+        - mart
       conformed-dimensions:
         +schema: conformed_dimensions
+      insurance:
+        +schema: insurance
 
 analysis-paths:
   - analyses

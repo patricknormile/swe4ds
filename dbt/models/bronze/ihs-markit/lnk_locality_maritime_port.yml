@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: "business_vault"
+    database: "parsyl"
+    schema: "business_vault"
+    tables:
+      - name: "lnk_locality_maritime_port"
+        identifier: "lnk_locality_maritime_port"
+        columns:
+          - name: "locality_maritime_port_hk"
+            data_type: "bigint"
+
+          - name: "locality_hk"
+            data_type: "bigint"
+
+          - name: "maritime_port_hk"
+            data_type: "bigint"
+
+          - name: "load_dts"
+            data_type: "timestamp"
+
+          - name: "source"
+            data_type: "string"
+

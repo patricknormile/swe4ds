@@ -26,6 +26,9 @@ sources:
           - name: "destination_hk"
             data_type: "bigint"
 
+          - name: "locality_hk"
+            data_type: "bigint"
+
           - name: "movement_date_time"
             data_type: "timestamp"
 
