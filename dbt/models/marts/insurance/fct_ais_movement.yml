@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: fct_ais_movement
+    description: |
+      Fact table describing a single AIS movement.
+
+    config:
+      materialized: incremental
+      unique_key: ais_movement_key
+      tags:
+        - fact
+
+    columns:
+      - name: ais_movement_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: ais_movement_profile_key
+        data_type: bigint
+        description: Foreign key to dim_ais_movement_profile.
+        tests:
+          - not_null
+
+      - name: maritime_object_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_object.
+        tests:
+          - not_null
+
+      - name: maritime_vessel_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_vessel.
+        tests:
+          - not_null
+
+      - name: locality_key
+        data_type: bigint
+        description: Foreign key to dim_locality.
+        tests:
+          - not_null
+
+      - name: longitude
+        data_type: double
+        description: Longitude of the vessel's location.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -180
+              max_value: 180
+              inclusive: true
+
+      - name: latitude
+        data_type: double
+        description: Latitude of the vessel's location.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -90
+              max_value: 90
+              inclusive: true
+
+      - name: draught
+        data_type: double
+        description: Distance from the waterline to the bottom of the vessel. The unit of measure is unclear.
+
+      - name: speed
+        data_type: double
+        description: Speed of the vessel in knots.
+
+      - name: heading
+        data_type: double
+        description: Direction of travel of the vessel in degrees.
+
+      - name: movement_date_time
+        data_type: timestamp
+        description: Date and time of the movement.
+        tests:
+          - not_null
+
+      - name: eta
+        data_type: timestamp
+        description: Estimated time of arrival.
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

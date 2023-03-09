@@ -41,13 +41,13 @@ source as (
     ,load_dts
     -- foreign keys
     ,xxhash64(concat(
-        coalesce(destination, 'Unknown')
+        coalesce(trim(destination), 'Unknown')
         ,'^^'
-        ,coalesce(movement_type, 'Unknown')
+        ,coalesce(trim(movement_type_code), 'Unknown')
         ,'^^'
-        ,coalesce(movement_type_code, 'Unknown')
+        ,coalesce(trim(movement_type), 'Unknown') {# -- aliased to movement_type_description in dim_port_call_profile #}
         ,'^^'
-        ,coalesce(zone_name, 'Unknown')
+        ,coalesce(trim(zone_name), 'Unknown')
     )) as port_call_profile_key
     ,coalesce(maritime_vessel_hk, 0) as maritime_vessel_key
     ,coalesce(maritime_port_hk, 0) as maritime_port_key

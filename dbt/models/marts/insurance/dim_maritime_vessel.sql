@@ -47,11 +47,11 @@ keys as (
     select
         maritime_vessel_hk as maritime_vessel_key
         ,imo
-        ,maritime_vessel_name
-        ,maritime_vessel_type
-        ,maritime_vessel_call_sign
-        ,maritime_vessel_length
-        ,maritime_vessel_beam
+        ,trim(maritime_vessel_name) as maritime_vessel_name
+        ,trim(maritime_vessel_type) as maritime_vessel_type
+        ,trim(maritime_vessel_call_sign) as maritime_vessel_call_sign
+        ,trim(maritime_vessel_length) as maritime_vessel_length
+        ,trim(maritime_vessel_beam) as maritime_vessel_beam
         ,load_dts
     from
         attributes

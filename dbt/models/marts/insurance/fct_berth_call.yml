@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: fct_berth_call
+    description: |
+      Fact table describing a single berth call.
+
+    config:
+      materialized: incremental
+      unique_key: berth_call_key
+      tags:
+        - fact
+
+    columns:
+      - name: berth_call_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'
+
+      - name: maritime_object_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_object.
+        tests:
+          - not_null
+
+      - name: maritime_vessel_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_vessel.
+        tests:
+          - not_null
+
+      - name: maritime_port_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_port.
+        tests:
+          - not_null
+
+      - name: maritime_terminal_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_terminal.
+        tests:
+          - not_null
+
+      - name: maritime_berth_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_berth.
+        tests:
+          - not_null
+
+      - name: locality_key
+        data_type: bigint
+        description: Foreign key to dim_locality.
+        tests:
+          - not_null
+
+      - name: arrival_date
+        data_type: timestamp
+        description: Timestamp of the vessel's arrival at the berth.
+
+      - name: departure_date
+        data_type: timestamp
+        description: Timestamp of the vessel's departure from the berth.
+
+      - name: arrival_draught
+        data_type: double
+        description: Vessel draught (distance from the waterline to the bottom of the vessel) at the time of arrival.
+
+      - name: departure_draught
+        data_type: double
+        description: Vessel draught (distance from the waterline to the bottom of the vessel) at the time of departure.
+
+      - name: maximum_draught
+        data_type: double
+        description: Maximum draught (distance from the waterline to the bottom of the vessel) during the berth call.
+
+      - name: dead_weight
+        data_type: int
+        description: Dead weight of the vessel in metric tons.
+
+      - name: gross_tonnage
+        data_type: int
+        description: Gross tonnage of the vessel in metric tons.
+
+      - name: teu
+        data_type: int
+        description: Twenty-foot equivalent unit (TEU) of the vessel.

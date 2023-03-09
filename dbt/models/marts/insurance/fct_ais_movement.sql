@@ -38,7 +38,8 @@ source as (
     )) as ais_movement_profile_key
     ,coalesce(maritime_object_hk, 0) as maritime_object_key
     ,coalesce(maritime_vessel_hk, 0) as maritime_vessel_key
-    ,coalesce(destination_hk, 0) as destination_key
+    -- TODO: Include the following line once we have UN/LOCODE data.
+    -- ,coalesce(destination_hk, 0) as destination_key
     ,coalesce(locality_hk, 0) as locality_key
     -- facts
     ,longitude

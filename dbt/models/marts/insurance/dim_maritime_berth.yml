@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_maritime_berth
+    description: |
+      Dimension table describing a berth at some maritime port.
+
+    config:
+      materialized: incremental
+      unique_key: maritime_berth_key
+      tags:
+        - dimension
+
+    columns:
+      - name: maritime_berth_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: berth_id
+        data_type: bigint
+        description: System identifier from IHS Markit.
+        tests:
+          - not_null
+          - unique
+
+      - name: maritime_berth_name
+        data_type: string
+        description: Human-readable name of the berth.
+
+      - name: maritime_berth_facility_type
+        data_type: string
+        description: Berth facility type, e.g. "Dry Cargo" or "Tanker".
+
+      - name: maritime_berth_type
+        data_type: string
+        description: Berth type, e.g. "Quay" or "Jetty".
+
+      - name: maritime_berth_latitude
+        data_type: double
+        description: Latitude of berth
+
+      - name: maritime_berth_longitude
+        data_type: double
+        description: Longitude of berth
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

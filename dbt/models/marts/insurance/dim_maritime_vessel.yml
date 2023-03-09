@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_maritime_vessel
+    description: |
+      Dimension table describing a maritime vessel.
+
+    config:
+      materialized: incremental
+      unique_key: maritime_vessel_key
+      tags:
+        - dimension
+
+    columns:
+      - name: maritime_vessel_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: imo
+        data_type: bigint
+        description: "[International Maritime Organization](https://www.irs.gov/businesses/small-businesses-self-employed/vessel-identification-numbers) number."
+
+      - name: maritime_vessel_name
+        data_type: string
+        description: Name of vessel.
+
+      - name: maritime_vessel_type
+        data_type: string
+        description: Type of vessel, e.g. "Container Ship (Fully Cellular)" or "Refrigerated Cargo Ship".
+
+      - name: maritime_vessel_call_sign
+        data_type: string
+        description: "[Call sign](https://en.wikipedia.org/wiki/Call_sign) of vessel."
+
+      - name: maritime_vessel_length
+        data_type: int
+        description: Overall length of vessel in meters, measured at the widest point.
+
+      - name: maritime_vessel_beam
+        data_type: int
+        description: Overall width of vessel in meters, measured at the widest point.
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

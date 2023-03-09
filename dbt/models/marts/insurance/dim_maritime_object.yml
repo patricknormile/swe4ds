@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_maritime_object
+    description: |
+      Dimension table describing any type of maritime object that can be assigned
+      an [MMSI](https://www.fcc.gov/wireless/bureau-divisions/mobility-division/maritime-mobile/ship-radio-stations/maritime-mobile).
+      This includes vessels, buoys, coastal radio stations, and other objects.
+
+    config:
+      materialized: incremental
+      unique_key: maritime_object_key
+      tags:
+        - dimension
+
+    columns:
+      - name: maritime_object_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: mmsi
+        data_type: bigint
+        description: Maritime Mobile Service Identity (MMSI) number.
+        tests:
+          - not_null
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

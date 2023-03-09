@@ -31,10 +31,15 @@ source as (
     -- metadata
     load_dts
     -- attributes
-    ,coalesce(destination, 'Unknown') as destination
-    ,coalesce(movement_type, 'Unknown') as movement_type
-    ,coalesce(movement_type_code, 'Unknown') as movement_type_code
-    ,coalesce(zone_name, 'Unknown') as zone_name
+    ,coalesce(trim(destination), 'Unknown') as destination
+    ,coalesce(trim(movement_type), 'Unknown') as movement_type_description
+    ,coalesce(trim(movement_type_code), 'Unknown') as movement_type_code
+    ,case movement_type_code
+      when 'C' then 'Carriage'
+      when 'A' then 'Anchorage'
+      when 'T' then 'Transit'
+    end as movement_type
+    ,coalesce(trim(zone_name), 'Unknown') as zone_name
   from
     filtered
 )
@@ -42,7 +47,7 @@ source as (
 ,surrogate_key as (
     select
         -- primary key
-        xxhash64(concat(destination, '^^', movement_type, '^^', movement_type_code, '^^', zone_name)) as port_call_profile_key
+        xxhash64(concat(destination, '^^', movement_type_code, '^^', movement_type_description, '^^', zone_name)) as port_call_profile_key
         ,*
     from
         renamed
@@ -54,11 +59,12 @@ source as (
         ,destination
         ,movement_type
         ,movement_type_code
+        ,movement_type_description
         ,zone_name
         ,max(load_dts) as load_dts
     from
         surrogate_key
-    group by 1,2,3,4,5
+    group by 1,2,3,4,5,6
 )
 
 select * from deduplicated

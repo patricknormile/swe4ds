@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: dim_maritime_terminal
+    description: |
+      Dimension table describing a maritime terminal. A terminal belongs to a port,
+      and it is where vessels load and unload cargo. A terminal may have multiple
+      berths.
+
+    config:
+      materialized: incremental
+      unique_key: maritime_terminal_key
+      tags:
+        - dimension
+
+    columns:
+      - name: maritime_terminal_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: terminal_id
+        data_type: bigint
+        description: Unique identifier from IHS Markit
+        tests:
+          - not_null
+          - unique
+
+      - name: maritime_terminal_name
+        data_type: string
+        description: Name of terminal.
+
+      - name: maritime_terminal_operator
+        data_type: string
+        description: Name of the terminal operator.
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

@@ -4,7 +4,7 @@ set -euxo pipefail
 
 function usage {
     cat <<EOT
-Usage: $0 <model> [-f|--filename <name>]?[-s|--stage <silver|gold>]?
+Usage: $0 <model> [-f|--filename <name>]?[-s|--stage <silver|gold|marts>]?
 
   Arguments:
     model - The name of the model for which to generate schema docs.

@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: "dim_ais_movement_profile"
+    description:
+      This table serves as a junk dimension for AIS movement data. It provides
+      additional labels for individual AIS movement transactions that are
+      recorded in `fct_ais_movement`.
+
+    config:
+      materialized: incremental
+      unique_key: ais_movement_profile_key
+      tags:
+        - dimension
+
+    columns:
+      - name: ais_movement_profile_key
+        data_type: bigint
+        description: Primary key.
+        tests:
+          - not_null
+          - unique
+
+      - name: additional_info
+        data_type: string
+        description: "Supplementary information about the movement, such as a hazard category."
+
+      - name: move_status
+        data_type: string
+        description: "The status of the movement, e.g. 'Constrained by draught' or 'Under way using engine'."
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'
+

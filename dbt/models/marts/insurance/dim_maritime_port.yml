@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: dim_maritime_port
+    description: |
+      Dimension table describing a maritime port.
+
+    config:
+      materialized: incremental
+      unique_key: maritime_port_key
+      tags:
+        - dimension
+
+    columns:
+      - name: maritime_port_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: port_id
+        data_type: string
+        description: Unique identifier from IHS Markit
+        tests:
+          - not_null
+          - unique
+
+      - name: maritime_port_name
+        data_type: string
+        description: Name of port. Typically a city name.
+
+      - name: maritime_port_country
+        data_type: string
+        description: Full name of the country in which port is located.
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

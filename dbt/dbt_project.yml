@@ -23,6 +23,7 @@ models:
       billing:
         +schema: prod_silver_billing
     marts:
+      +materialized: incremental
       +tags:
         - mart
       conformed-dimensions:

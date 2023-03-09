@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dim_port_call_profile
+    description: |
+      This table serves as a junk dimension for port call data. It provides
+      additional labels for individual port calls that are recorded in
+      `fct_port_call`.
+
+    config:
+      materialized: incremental
+      unique_key: port_call_profile_key
+      tags:
+        - dimension
+
+    columns:
+      - name: port_call_profile_key
+        data_type: bigint
+        description: Primary key.
+        tests:
+          - not_null
+          - unique
+
+      - name: destination
+        data_type: string
+        description: The ultimate destination of the vessel.
+
+      - name: movement_type_description
+        data_type: string
+        description: The type of movement, typically "Transit <location> <cardinal/ordinal direction>".
+
+      - name: movement_type_code
+        data_type: string
+        description: Code for the movement type. The expansion of this code is in the `movement_type` column.
+
+      - name: movement_type
+        data_type: string
+        description: Human-readable description of the movement type.
+        tests:
+          - accepted_values:
+              values:
+                - Transit
+                - Anchorage
+                - Carriage
+
+      - name: zone_name
+        data_type: string
+        description: Region, bay, or anchorage of the port call.
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'

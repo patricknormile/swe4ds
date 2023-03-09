@@ -17,3 +17,7 @@ record insertion time
 {% docs updated_at %}
 last record update time
 {% enddocs %}
+
+{% docs load_dts %}
+Data Vault 2.0 mandatory load timestamp. Used for incremental loads.
+{% enddocs %}

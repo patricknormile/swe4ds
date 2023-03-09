@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fct_port_call
+    description: |
+      Fact table describing a single port call.
+
+    config:
+      materialized: incremental
+      unique_key: port_call_key
+      tags:
+        - fact
+
+    columns:
+      - name: port_call_key
+        data_type: bigint
+        description: Primary key
+        tests:
+          - not_null
+          - unique
+
+      - name: load_dts
+        data_type: timestamp
+        description: '{{ doc("load_dts") }}'
+
+      - name: port_call_profile_key
+        data_type: bigint
+        description: Foreign key to dim_port_call_profile.
+        tests:
+          - not_null
+
+      - name: maritime_vessel_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_vessel.
+        tests:
+          - not_null
+
+      - name: maritime_port_key
+        data_type: bigint
+        description: Foreign key to dim_maritime_port.
+        tests:
+          - not_null
+
+      - name: locality_key
+        data_type: bigint
+        description: Foreign key to dim_locality.
+        tests:
+          - not_null
+
+      - name: sail_date_full
+        data_type: timestamp
+        description: Timestamp of when the ship is scheduled to depart.
+
+      - name: arrival_date_full
+        data_type: timestamp
+        description: Timestamp of the arrival.
+
+      - name: eta
+        data_type: timestamp
+        description: Timestamp of the estimated time of arrival.
+
+      - name: departure_draught
+        data_type: double
+        description: Vessel draught (distance from the waterline to the bottom of the vessel) at the time of departure.
+
+      - name: arrival_draught
+        data_type: double
+        description: Vessel draught (distance from the waterline to the bottom of the vessel) at the time of arrival.
+
+      - name: hours_in_port
+        data_type: int
+        description: Number of hours the vessel spent in port.
