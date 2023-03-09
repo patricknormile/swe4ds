@@ -12,6 +12,7 @@ models:
       unique_key: maritime_object_key
       tags:
         - dimension
+        - ihs-markit
 
     columns:
       - name: maritime_object_key

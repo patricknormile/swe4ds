@@ -10,6 +10,7 @@ models:
       unique_key: maritime_port_key
       tags:
         - dimension
+        - ihs-markit
 
     columns:
       - name: maritime_port_key

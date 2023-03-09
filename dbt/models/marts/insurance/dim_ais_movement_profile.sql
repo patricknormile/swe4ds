@@ -1,12 +1,3 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='ais_movement_profile_key',
-        incremental_strategy='merge',
-        tags=['dimensions', 'insurance', 'ihs-markit']
-    )
-}}
-
 with
 source as (
   select

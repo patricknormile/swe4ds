@@ -9,7 +9,8 @@ models:
       materialized: incremental
       unique_key: maritime_berth_key
       tags:
-        - dimension
+        - dimensions
+        - ihs-markit
 
     columns:
       - name: maritime_berth_key

@@ -10,6 +10,7 @@ models:
       unique_key: berth_call_key
       tags:
         - fact
+        - ihs-markit
 
     columns:
       - name: berth_call_key

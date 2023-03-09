@@ -1,12 +1,3 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='maritime_terminal_key',
-        incremental_strategy='merge',
-        tags=['dimensions', 'insurance', 'ihs-markit']
-    )
-}}
-
 with
 keys as (
   select

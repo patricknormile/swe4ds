@@ -12,6 +12,7 @@ models:
       unique_key: port_call_profile_key
       tags:
         - dimension
+        - ihs-markit
 
     columns:
       - name: port_call_profile_key

@@ -12,6 +12,7 @@ models:
       unique_key: ais_movement_profile_key
       tags:
         - dimension
+        - ihs-markit
 
     columns:
       - name: ais_movement_profile_key

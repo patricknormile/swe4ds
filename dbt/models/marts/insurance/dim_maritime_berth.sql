@@ -1,12 +1,3 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='maritime_berth_key',
-        incremental_strategy='merge',
-        tags=['dimensions', 'insurance', 'ihs-markit']
-    )
-}}
-
 with
 keys as (
   select
@@ -33,8 +24,8 @@ keys as (
         ,coalesce(sat_berth_calls.berth_name, 'Unknown') as maritime_berth_name
         ,coalesce(sat_berth_calls.facility_type, 'Unknown') as maritime_berth_facility_type
         ,coalesce(sat_berth_calls.berth_type, 'Unknown') as maritime_berth_type
-        ,coalesce(sat_berth_calls.latitude, 0) as maritime_berth_latitude
-        ,coalesce(sat_berth_calls.longitude, 0) as maritime_berth_longitude
+        ,sat_berth_calls.latitude as maritime_berth_latitude
+        ,sat_berth_calls.longitude as maritime_berth_longitude
         ,sat_berth_calls.load_dts as load_dts
     from
         filtered
@@ -93,8 +84,8 @@ keys as (
         ,'Unknown' as maritime_berth_name
         ,'Unknown' as maritime_berth_facility_type
         ,'Unknown' as maritime_berth_type
-        ,0 as maritime_berth_latitude
-        ,0 as maritime_berth_longitude
+        ,null::double as maritime_berth_latitude
+        ,null::double as maritime_berth_longitude
         ,0::timestamp as load_dts
 )
 
