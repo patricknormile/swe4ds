@@ -51,10 +51,17 @@ models:
       - name: make
         data_type: string
         description: Refrigerator make
+        tests:
+          - does_not_match_regexp:
+              regexp: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 
       - name: model
         data_type: string
         description: Refrigerator model
+        tests:
+          - does_not_match_regexp:
+              regexp: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+
 
       - name: container_commodity
         data_type: string
