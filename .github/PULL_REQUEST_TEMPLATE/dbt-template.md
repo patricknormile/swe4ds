@@ -30,9 +30,9 @@ your version of the DAG by running `dbt docs generate && dbt docs serve`.
 ## Validation of models:
 <!---
 Include any output that confirms that the models do what is expected. This might
-be a link to an in-development dashboard in Looker, a note that marks that models 
-have been checked against the web app where relevant, or a note that dbt test has passed, or that 
-any dbt models that need to match databricks output do indeed match. 
+be a link to an in-development dashboard in Looker, a note that marks that models
+have been checked against the web app where relevant, or a note that dbt test has passed, or that
+any dbt models that need to match databricks output do indeed match.
 -->
 
 ## Changes to existing models:
@@ -56,5 +56,5 @@ addressed, and remove any items that are not relevant to this PR.
 - [ ] Where available, I have validated model output against the web app.
 - [ ] Each model I have made or modified has a corresponding .yml file with complete documentation--only one model per .yml!
 - [ ] I have placed new models in the appropriate folders.
-- [ ] For incremental models, I have performed dbt run twice and confirmed that it passes both times. 
-- [ ] I have linked this PR to the appropriate Jira ticket in additino to linking the Jira ticket in this PR. 
+- [ ] For incremental models, I have performed dbt run twice and confirmed that it passes both times.
+- [ ] I have linked this PR to the appropriate Jira ticket in addition to linking the Jira ticket in this PR.
