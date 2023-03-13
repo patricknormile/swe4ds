@@ -1,13 +1,13 @@
 // Databricks notebook source
 // MAGIC %md
 // MAGIC ### Problem
-// MAGIC 
+// MAGIC
 // MAGIC On 2022-10-31, I discovered that the `device_data` table had not received any updates since 2022-10-14, which was (I believe) the last time we performed a full sync from production. The cause was that the `device_data_staging` table still had `profile_id` encoded as an integer rather than a bigint, so the streaming job into that table was continuously failing.
-// MAGIC 
+// MAGIC
 // MAGIC ### Solution
-// MAGIC 
+// MAGIC
 // MAGIC This notebook takes the JSON files produced by the [devsync program](https://github.com/parsyl/data-eng/blob/main/cmd/devsync/main.go) and loads them into device_data.
-// MAGIC 
+// MAGIC
 // MAGIC We also removed the `device_data_staging` table so that it can be recreated from scratch with the correct schema.
 
 // COMMAND ----------
@@ -35,7 +35,7 @@ val schema = new StructType()
   .add("button_pressed", BooleanType, true)
   .add("storage_mode", BooleanType, true)
   .add("shipment_mode", BooleanType, true)
-  .add("prev_time", IntegerType, true)
+  .add("previous_time", IntegerType, true)
   .add("current_uptime", IntegerType, true)
   .add("previous_uptime", IntegerType, true)
   .add("light_event_type", IntegerType, true)

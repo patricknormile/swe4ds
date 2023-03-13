@@ -1,6 +1,6 @@
 // Databricks notebook source
 val catalog = "parsyl"
-val schema = "prod_bronze"
+val schema = "device_data"
 val stagingTable = "device_data_staging"
 val targetTable = "device_data"
 
@@ -32,11 +32,6 @@ val deduplicated = snapshot.dropDuplicates("pk")
 
 // COMMAND ----------
 
-val partitions = deduplicated.select($"year_month").distinct
-val partitionSpec = "(" + partitions.collect.map(row => "\"" + row.getString(0) + "\"").mkString(",") + ")"
-
-// COMMAND ----------
-
 import io.delta.tables._
 
 val target = DeltaTable.forName(spark, s"$catalog.$schema.$targetTable")
@@ -51,7 +46,7 @@ target
   .as("target")
   .merge(
     deduplicated.as("staging"),
-    s"target.year_month in $partitionSpec and target.pk = staging.pk")
+    s"target.pk = staging.pk")
   .whenNotMatched()
   .insertAll()
   .execute()
