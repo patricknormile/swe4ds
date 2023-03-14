@@ -1773,16 +1773,6 @@ sources:
 
   - name: container_commodity_location
     description: "provides limited commodity and location information for containers by their container id. derived from conversations with Customer Success team in May 2022, should be removed once upstream solution is in place."
-  - name: device_data
-    freshness:
-      warn_after:
-        count: 2
-        period: hour
-      error_after:
-        count: 1
-        period: day
-      filter: 'year_month >= date_format(now() - interval 1 day, "yyyyMM")'
-    loaded_at_field: ingested_at
 
   - name: databricks_sql_endpoint
     description: |

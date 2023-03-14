@@ -1,0 +1,426 @@
+version: 2
+
+sources:
+  - name: device_data
+    database: parsyl
+    schema: device_data
+    tables:
+      - name: device_data
+        freshness:
+          warn_after:
+            count: 2
+            period: hour
+          error_after:
+            count: 1
+            period: day
+          filter: 'ingested_at >= now() - interval 1 day'
+        loaded_at_field: ingested_at
+
+        columns:
+          - name: pk
+            data_type: string
+            description: ""
+
+          - name: device_id
+            data_type: string
+            description: ""
+
+          - name: type
+            data_type: tinyint
+            description: ""
+
+          - name: time
+            data_type: bigint
+            description: ""
+
+          - name: profile_id
+            data_type: bigint
+            description: ""
+
+          - name: upload_time
+            data_type: bigint
+            description: ""
+
+          - name: ingested_at
+            data_type: timestamp
+            description: ""
+
+          - name: year
+            data_type: int
+            description: ""
+
+          - name: month
+            data_type: int
+            description: ""
+
+          - name: temperature
+            data_type: double
+            description: ""
+
+          - name: humidity
+            data_type: double
+            description: ""
+
+          - name: shock_avg_above_threshold
+            data_type: double
+            description: ""
+
+          - name: shock_duration_above_threshold
+            data_type: int
+            description: ""
+
+          - name: shock_peak_magnitude
+            data_type: double
+            description: ""
+
+          - name: shock_mag_threshold
+            data_type: double
+            description: ""
+
+          - name: shock_duration_threshold
+            data_type: int
+            description: ""
+
+          - name: lux
+            data_type: double
+            description: ""
+
+          - name: battery
+            data_type: smallint
+            description: ""
+
+          - name: switch_to_storage
+            data_type: boolean
+            description: ""
+
+          - name: switch_to_shipment
+            data_type: boolean
+            description: ""
+
+          - name: button_pressed
+            data_type: boolean
+            description: ""
+
+          - name: storage_mode
+            data_type: boolean
+            description: ""
+
+          - name: shipment_mode
+            data_type: boolean
+            description: ""
+
+          - name: previous_time
+            data_type: bigint
+            description: ""
+
+          - name: current_uptime
+            data_type: bigint
+            description: ""
+
+          - name: previous_uptime
+            data_type: bigint
+            description: ""
+
+          - name: light_event_type
+            data_type: tinyint
+            description: ""
+
+          - name: light_event_timestamp
+            data_type: bigint
+            description: ""
+
+          - name: light_reading
+            data_type: double
+            description: ""
+
+          - name: light_threshold
+            data_type: double
+            description: ""
+
+          - name: uptime
+            data_type: bigint
+            description: ""
+
+          - name: shipment_time
+            data_type: bigint
+            description: ""
+
+          - name: voltage
+            data_type: smallint
+            description: ""
+
+          - name: ble_count
+            data_type: bigint
+            description: ""
+
+          - name: ble_time
+            data_type: bigint
+            description: ""
+
+          - name: ble_advert_count
+            data_type: bigint
+            description: ""
+
+          - name: temperature_humidity_readings
+            data_type: bigint
+            description: ""
+
+          - name: light_readings
+            data_type: bigint
+            description: ""
+
+          - name: shock_count
+            data_type: bigint
+            description: ""
+
+          - name: shock_time
+            data_type: bigint
+            description: ""
+
+          - name: shock_enabled_time
+            data_type: bigint
+            description: ""
+
+          - name: led_time
+            data_type: bigint
+            description: ""
+
+          - name: flash_write_count
+            data_type: bigint
+            description: ""
+
+          - name: latitude
+            data_type: double
+            description: ""
+
+          - name: longitude
+            data_type: double
+            description: ""
+
+          - name: elevation
+            data_type: double
+            description: ""
+
+          - name: course
+            data_type: double
+            description: ""
+
+          - name: heading
+            data_type: double
+            description: ""
+
+          - name: speed
+            data_type: double
+            description: ""
+
+          - name: location_accuracy
+            data_type: double
+            description: ""
+
+          - name: shipment_reset
+            data_type: smallint
+            description: ""
+
+          - name: shipment_reset_user
+            data_type: string
+            description: ""
+
+          - name: shipment_switch
+            data_type: boolean
+            description: ""
+
+          - name: tag
+            data_type: string
+            description: ""
+
+          - name: sequence_base
+            data_type: bigint
+            description: ""
+
+          - name: sequence_offset
+            data_type: bigint
+            description: ""
+
+          - name: time_in_silent_mode
+            data_type: bigint
+            description: ""
+
+          - name: gps_timestamp
+            data_type: bigint
+            description: ""
+
+          - name: gps_time_accuracy_estimate
+            data_type: bigint
+            description: ""
+
+          - name: gps_fix_request
+            data_type: smallint
+            description: ""
+
+          - name: gps_fix_type
+            data_type: tinyint
+            description: ""
+
+          - name: gps_fix_status
+            data_type: tinyint
+            description: ""
+
+          - name: gps_num_satellites_used
+            data_type: smallint
+            description: ""
+
+          - name: gps_num_satellites_used_cno_sum
+            data_type: int
+            description: ""
+
+          - name: gps_num_satellites_visible
+            data_type: smallint
+            description: ""
+
+          - name: gps_num_satellites_visible_cno_sum
+            data_type: int
+            description: ""
+
+          - name: gps_seeking_time
+            data_type: int
+            description: ""
+
+          - name: gps_tracking_time
+            data_type: int
+            description: ""
+
+          - name: gps_height_above_mean_sea_level
+            data_type: double
+            description: ""
+
+          - name: gps_horizontal_accuracy_estimate
+            data_type: double
+            description: ""
+
+          - name: gps_vertical_accuracy_estimate
+            data_type: double
+            description: ""
+
+          - name: gps_ned_north_velocity
+            data_type: double
+            description: ""
+
+          - name: gps_ned_east_velocity
+            data_type: double
+            description: ""
+
+          - name: gps_ned_down_velocity
+            data_type: double
+            description: ""
+
+          - name: gps_speed_accuracy_estimate
+            data_type: double
+            description: ""
+
+          - name: gps_heading_accuracy_estimate
+            data_type: double
+            description: ""
+
+          - name: gps_position_dilution_of_precision
+            data_type: double
+            description: ""
+
+          - name: gps_magnetic_declination
+            data_type: double
+            description: ""
+
+          - name: gps_magnetic_declination_accuracy
+            data_type: double
+            description: ""
+
+          - name: gps_metrics_system_uptime
+            data_type: bigint
+            description: ""
+
+          - name: gps_metrics_main_power_time
+            data_type: bigint
+            description: ""
+
+          - name: gps_metrics_aux_power_time
+            data_type: bigint
+            description: ""
+
+          - name: gps_metrics_total_seeking_time
+            data_type: bigint
+            description: ""
+
+          - name: gps_metrics_total_tracking_time
+            data_type: bigint
+            description: ""
+
+          - name: gps_metrics_fix_attempts
+            data_type: smallint
+            description: ""
+
+          - name: gps_metrics_fix_successes
+            data_type: smallint
+            description: ""
+
+          - name: gps_metrics_sats_visible_on_failed_fixes
+            data_type: smallint
+            description: ""
+
+          - name: gps_metrics_cno_of_visible_sats_on_failed_fixes
+            data_type: int
+            description: ""
+
+          - name: gps_metrics_sats_visible_on_successful_fixes
+            data_type: int
+            description: ""
+
+          - name: gps_metrics_cno_of_visible_sats_on_successful_fixes
+            data_type: int
+            description: ""
+
+          - name: gps_metrics_sats_used_in_successful_fixes
+            data_type: smallint
+            description: ""
+
+          - name: gps_metrics_cno_of_used_sats_in_successful_fixes
+            data_type: int
+            description: ""
+
+          - name: gps_metrics_total_horiz_accuracy_estimate
+            data_type: bigint
+            description: ""
+
+          - name: fail_safe_current_temperature
+            data_type: double
+            description: ""
+
+          - name: failsafe_threshold
+            data_type: double
+            description: ""
+
+          - name: gps_blackout_start_time
+            data_type: bigint
+            description: ""
+
+          - name: gps_blackout_start_temperature
+            data_type: double
+            description: ""
+
+          - name: gps_blackout_start_humidity
+            data_type: double
+            description: ""
+
+          - name: gps_blackout_end_temperature
+            data_type: double
+            description: ""
+
+          - name: gps_blackout_end_humidity
+            data_type: double
+            description: ""
+
+          - name: gps_blackout_max_duration
+            data_type: int
+            description: ""
+
+          - name: gps_blackout_temperature_threshold
+            data_type: double
+            description: ""
