@@ -81,23 +81,23 @@ models:
     data_type: float
     description: Illuminance in lux
 
-  - name: shock_avg_above_thresh
+  - name: shock_avg_above_threshold
     data_type: float
     description: Average magnitude of shock event above threshold, measured as acceleration in G
 
-  - name: shock_peak_mag
+  - name: shock_peak_magnitude
     data_type: float
     description: Peak magnitude of shock event above threshold, measured as acceleration in G
 
-  - name: shock_dur_above_thresh
+  - name: shock_duration_above_threshold
     data_type: int
     description: Duration of above-threshold time of shock, measured in milliseconds
 
-  - name: shock_mag_thresh
+  - name: shock_mag_threshold
     data_type: float
     description: Minimum configured acceleration in G for which a shock event should be triggered. This should always be > 5 when not null.
 
-  - name: shock_dur_thresh
+  - name: shock_duration_threshold
     data_type: int
     description: Minimum configured duration of shock, measured in milliseconds. Should be < 20000 when not null.
 
