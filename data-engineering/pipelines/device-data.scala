@@ -1,18 +1,17 @@
 // Databricks notebook source
 // MAGIC %md
-// MAGIC
+// MAGIC 
 // MAGIC # Device Data Pipeline
-// MAGIC
+// MAGIC 
 // MAGIC This pipeline reads the decoded device data written to a Kinesis stream then applies a schema and some minimal enrichment before streaming it into a delta table.
-// MAGIC
+// MAGIC 
 // MAGIC ## Filtering:
-// MAGIC
+// MAGIC 
 // MAGIC _None_
-// MAGIC
+// MAGIC 
 // MAGIC ## Enrichment:
-// MAGIC
+// MAGIC 
 // MAGIC - Add a `pk` column, which is a surrogate primary key derived from `(device_id, type, time)`.
-// MAGIC - Add a `year_month` column, and use it to partition the incoming data.
 // MAGIC - Add an `ingested_at` column with the current timestamp, which can be used to incrementally process derived tables.
 
 // COMMAND ----------
@@ -48,7 +47,7 @@ val schema = new StructType()
   .add("gps_blackout_start_temperature", DoubleType, true)
   .add("gps_blackout_start_time", LongType, true)
   .add("gps_blackout_temperature_threshold", DoubleType, true)
-  .add("gps_fix_request", SmallType, true)
+  .add("gps_fix_request", ShortType, true)
   .add("gps_fix_status", ByteType, true)
   .add("gps_fix_type", ByteType, true)
   .add("gps_heading_accuracy_estimate", DoubleType, true)
@@ -103,7 +102,7 @@ val schema = new StructType()
   .add("sequence_offset", LongType, false)
   .add("shipment_mode", BooleanType, true)
   .add("shipment_reset_user", StringType, true)
-  .add("shipment_reset", SmallType, true)
+  .add("shipment_reset", ShortType, true)
   .add("shipment_switch", BooleanType, true)
   .add("shipment_time", LongType, true)
   .add("shock_avg_above_threshold", DoubleType, true)
