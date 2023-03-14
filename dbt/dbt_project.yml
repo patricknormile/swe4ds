@@ -17,11 +17,31 @@ models:
       +schema: prod_gold
       billing:
         +schema: prod_gold_billing
+      customer_health:
+        +tags:
+          - risk_management
+          - cold_chain
+      qbr_models:
+        +tags:
+          - risk_management
+          - cold_chain
     silver:
       +materialized: table
       +schema: prod_silver
       billing:
         +schema: prod_silver_billing
+      restaurant-depot:
+        +tags:
+          - risk_management
+          - cold_chain
+      modified-temp-excursion-models:
+        +tags:
+          - risk_management
+          - cold_chain
+      modified-container-models:
+        +tags:
+          - risk_management
+          - cold_chain
     marts:
       +materialized: incremental
       +tags:

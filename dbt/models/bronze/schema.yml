@@ -2550,6 +2550,8 @@ sources:
       name: as_of
     - data_type: timestamp
       name: until
+      config:
+        tags: ['cold_chain', 'risk_management', 'confidential' ]
     name: shipment__history
     freshness:
       warn_after:

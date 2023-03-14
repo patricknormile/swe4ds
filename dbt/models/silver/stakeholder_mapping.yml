@@ -2,6 +2,8 @@ version: 2
 models:
 - name: stakeholder_mapping
   description: documents all companies associated with each individual shipment as well as the role of that company in the shipment. 
+  config:
+    tags: ['risk_management']
   columns:
   - name: shipment_id
     data_type: string
