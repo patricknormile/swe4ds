@@ -162,7 +162,7 @@ with source as (
     inner join lateral (
       select
         case
-          when abs(average_temperature) > 3*abs(averages.front_middle_back) or abs(average_temperature) > 200 then named_struct(
+          when abs(average_temperature) <= 3*abs(averages.front_middle_back) or abs(average_temperature) <= 200 then named_struct(
             'temp', t.average,
             'fill', f.average
           )
@@ -172,7 +172,7 @@ with source as (
           )
         end as average
         ,case
-          when abs(middle_temperature) > 3*abs(averages.front_back_average) or abs(middle_temperature) > 200 then named_struct(
+          when abs(middle_temperature) <= 3*abs(averages.front_back_average) or abs(middle_temperature) <= 200 then named_struct(
             'temp', t.middle,
             'fill', f.middle
           )
@@ -182,7 +182,7 @@ with source as (
           )
         end as middle
         ,case
-          when abs(back_temperature) > 3*abs(averages.front_middle_average) or abs(back_temperature) > 200 then named_struct(
+          when abs(back_temperature) <= 3*abs(averages.front_middle_average) or abs(back_temperature) <= 200 then named_struct(
             'temp', t.back,
             'fill', f.back
           )
@@ -192,7 +192,7 @@ with source as (
           )
         end as back
         ,case
-          when abs(front_temperature) > 3*abs(averages.average_middle_back) or abs(front_temperature) > 200 then named_struct(
+          when abs(front_temperature) <= 3*abs(averages.average_middle_back) or abs(front_temperature) <= 200 then named_struct(
             'temp', t.front,
             'fill', f.front
           )
